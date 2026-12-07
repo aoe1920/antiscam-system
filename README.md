@@ -66,7 +66,7 @@ Hệ thống được thiết kế theo kiến trúc phân tầng 2 lớp (Two-T
                       ▼                                    ▼
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                       TẦNG LƯU TRỮ KÉP (HYBRID DATA LAYER)                  │
-│   [PostgreSQL 16: 17 Thực thể 3NF]     [Neo4j 5.18: Đồ thị liên kết thực thể]│
+│   [PostgreSQL 16: 19 Thực thể 3NF]     [Neo4j 5.18: Đồ thị liên kết thực thể]│
 │   (Users, Devices, Disputes, Audits)   (Phone, BankAccount, Reports, Edges) │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -145,13 +145,13 @@ antiscam-system/
 │   │   ├── schemas/      # Định nghĩa cấu trúc dữ liệu Pydantic v2 (Data Contracts)
 │   │   ├── services/     # Các dịch vụ lõi (scoring, vision, nlp, graph, verification)
 │   │   └── main.py       # Điểm khởi động ứng dụng và Middleware đo đạc độ trễ
-│   ├── init-db/          # Script khởi tạo 17 bảng quan hệ PostgreSQL (01-init.sql)
+│   ├── init-db/          # Script khởi tạo cơ sở dữ liệu PostgreSQL (01-init.sql)
 │   ├── tests/            # Bộ kiểm thử tự động Pytest (chạy độc lập không cần Docker)
 │   ├── Dockerfile        # Đóng gói container môi trường backend
 │   └── requirements.txt  # Danh mục các gói thư viện Python chuẩn hóa
 ├── web/                  # Mã nguồn ứng dụng Next.js 14 và Cytoscape Graph Canvas
 ├── mobile/               # Mã nguồn ứng dụng Android Native Kotlin
-├── docs/                 # Hồ sơ tài liệu kỹ thuật hoàn chỉnh (SRS, SDD, ERD, RM, Contract)
+├── docs/                 # Hồ sơ PA01–PA03, hợp đồng API và kế hoạch chạy nước rút
 ├── scripts/              # Tiện ích nạp dữ liệu mẫu đồ thị (Seed Data)
 └── docker-compose.yml    # Điều phối toàn bộ cụm dịch vụ (FastAPI + PostgreSQL + Neo4j)
 ```
@@ -195,14 +195,11 @@ Toàn bộ tài liệu được biên soạn đồng bộ theo chuẩn học thu
 
 | Tài liệu | Nội dung chi tiết |
 | :--- | :--- |
-| 📑 [Báo cáo Phân tích Yêu cầu](docs/ANALYSIS.md) | Báo cáo chi tiết theo cấu trúc phân tích nghiệp vụ, ca sử dụng và ràng buộc |
-| 📋 [Đề cương Đề tài (Proposal)](docs/PROPOSAL.md) | Khảo sát thực trạng, giải pháp đề xuất, kế hoạch nhân sự và ngân sách |
-| 🗄️ [Thiết kế Cơ sở Dữ liệu](docs/DATABASE_SCHEMA.md) | Kiến trúc lưu trữ kép, đặc tả 17 thực thể quan hệ 3NF và Ontology đồ thị Neo4j |
-| 🔌 [Đặc tả Hợp đồng API](docs/API_CONTRACT.md) | Hợp đồng giao tiếp dữ liệu chuẩn RESTful JSON giữa Backend, Web và Mobile |
-| 🌿 [Quy chuẩn Git & Nhịp làm việc](docs/GIT_WORKFLOW.md) | Chiến lược phân nhánh GitFlow rút gọn và quy ước Conventional Commits |
-| 📅 [Kế hoạch Phát triển 12 tuần](docs/WEEKLY_PLAN.md) | Lộ trình phân bổ 5 Sprint theo mô hình Agile/Scrum qua 12 tuần học kỳ |
-| 🎯 [Checklist Phân công Sprint 1](docs/TEAM_SPRINT_GUIDE.md) | Bảng giao việc chi tiết, điều kiện tiên quyết và tiêu chuẩn nghiệm thu độc lập |
-| 📊 Sơ đồ ERD & Mô hình Quan hệ | Các tệp mô hình chuẩn: [docs/ERD_TongHop_ToanHeThong.xml](docs/ERD_TongHop_ToanHeThong.xml) và [docs/RM_TongHop_ToanHeThong.xml](docs/RM_TongHop_ToanHeThong.xml) |
+| 📋 [PA01 — Đề cương Đề tài](docs/PA01_PROPOSAL.md) | Khảo sát thực trạng, giải pháp đề xuất, lộ trình 12 tuần và nhân sự |
+| 📑 [PA02 — Phân tích Yêu cầu](docs/PA02_ANALYSIS.md) | Báo cáo SRS, Context Diagram, Use Case (U001–U012) và Wireframes |
+| 🏗️ [PA03 — Tài liệu Thiết kế](docs/PA03_DESIGN.md) | EER, Kiến trúc 2 tầng, Class, Sequence Diagrams, 19 bảng Postgres & Neo4j |
+| 🔌 [Hợp đồng API & Runbook](docs/API_CONTRACT.md) | Giao ước RESTful JSON giữa Backend, Web, Mobile và hướng dẫn chạy local |
+| 🎯 [Kế hoạch 2 tuần](docs/SPRINT_GUIDE.md) | Phân công đầu việc theo giai đoạn, deadline `dd/mm` và quy tắc chống xung đột |
 
 ---
 
