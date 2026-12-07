@@ -12,6 +12,7 @@ from backend.app.services.scoring_service import ScoringService
 from backend.app.services.vision_service import VisionService
 from backend.app.services.nlp_service import NLPService
 from backend.app.services.graph_service import GraphService
+from backend.app.core.config import settings
 
 class VerificationService:
     def __init__(self, graph_service: Optional[GraphService] = None):
@@ -98,8 +99,10 @@ class VerificationService:
                 s_i = p_img
                 detected_patterns.append(f"Phát hiện ảnh căn hộ trùng lặp với kho lừa đảo (Hamming distance: {dist})")
 
-        # 4. Phân tích NLP kịch bản thao túng tâm lý
-        s_p, nlp_patterns, what_if_scenarios = NLPService.analyze_text_manipulation(request.content)
+        # 4. Phân tích NLP kịch bản thao túng tâm lý (Deep-Path dùng Gemini fallback nếu có key)
+        s_p, nlp_patterns, what_if_scenarios = NLPService.analyze_deep_with_gemini_fallback(
+            request.content, api_key=settings.GEMINI_API_KEY
+        )
         detected_patterns.extend(nlp_patterns)
 
         # 5. Tra cứu đồ thị cho tất cả thực thể liên kết (Phone + Bank)

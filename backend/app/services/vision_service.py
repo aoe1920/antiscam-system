@@ -1,6 +1,17 @@
+from io import BytesIO
 import re
 from typing import Optional, List, Tuple
 from backend.app.schemas.verification import VietQRData
+
+try:
+    from PIL import Image
+except ImportError:
+    Image = None  # type: ignore
+
+try:
+    import imagehash
+except ImportError:
+    imagehash = None  # type: ignore
 
 class VisionService:
     # Danh mục BIN ngân hàng phổ biến tại Việt Nam (Napas)
@@ -168,3 +179,26 @@ class VisionService:
             return penalty, min_dist, matched_hash
 
         return 0.0, min_dist, None
+
+    @classmethod
+    def compute_phash(cls, image_bytes: bytes) -> str:
+        """
+        Tính mã băm tri giác 64-bit (16 ký tự hex) từ bytes ảnh JPEG/PNG.
+        Dùng thư viện imagehash nếu có, fallback sang thuật toán dHash 64-bit bằng Pillow.
+        """
+        if not image_bytes or Image is None:
+            raise ValueError("Invalid image bytes or Pillow unavailable")
+
+        with Image.open(BytesIO(image_bytes)) as img:
+            if imagehash is not None:
+                return str(imagehash.phash(img))
+            # shortcut: 64-bit dHash via Pillow when imagehash isn't installed locally
+            gray = img.convert("L").resize((9, 8), Image.Resampling.LANCZOS)
+            pixels = list(gray.getdata())
+            bits = 0
+            for row in range(8):
+                for col in range(8):
+                    left = pixels[row * 9 + col]
+                    right = pixels[row * 9 + col + 1]
+                    bits = (bits << 1) | (1 if left > right else 0)
+            return f"{bits:016x}"

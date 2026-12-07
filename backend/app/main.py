@@ -4,6 +4,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.app.core.config import settings
 from backend.app.api.v1.endpoints.verification import router as verification_router
 from backend.app.api.v1.endpoints.auth import router as auth_router
+from backend.app.api.v1.endpoints.graph import router as graph_router
+from backend.app.api.v1.endpoints.reports import router as reports_router
+from backend.app.api.v1.endpoints.sos import router as sos_router
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -30,6 +33,9 @@ async def add_process_time_header(request: Request, call_next):
 
 app.include_router(verification_router, prefix=settings.API_V1_STR)
 app.include_router(auth_router, prefix=f"{settings.API_V1_STR}/auth", tags=["Authentication"])
+app.include_router(graph_router, prefix=settings.API_V1_STR)
+app.include_router(reports_router, prefix=settings.API_V1_STR)
+app.include_router(sos_router, prefix=settings.API_V1_STR)
 
 @app.get("/health", tags=["Health"])
 async def health_check():

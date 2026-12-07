@@ -116,3 +116,46 @@ class NLPService:
             ]
 
         return round(total_penalty, 1), detected_patterns, what_if_scenarios
+
+    @classmethod
+    def analyze_deep_with_gemini_fallback(cls, text: str, api_key: str = "") -> Tuple[float, List[str], List[str]]:
+        """
+        Deep-Path analyzer: runs deterministic Regex first, and optionally calls Gemini
+        if api_key is provided and regex finds no clear pattern (timeout <= 2s).
+        """
+        penalty, patterns, scenarios = cls.analyze_text_manipulation(text)
+        if patterns or not api_key or not text.strip():
+            return penalty, patterns, scenarios
+
+        # shortcut: lightweight REST call avoids adding google-genai SDK; upgrade if prompt tuning grows
+        try:
+            import json
+            import urllib.request
+
+            endpoint = (
+                "https://generativelanguage.googleapis.com/v1beta/models/"
+                f"gemini-2.0-flash:generateContent?key={api_key}"
+            )
+            prompt = (
+                "Phân tích ngắn gọn tin nhắn tiếng Việt sau xem có dấu hiệu lừa đảo (chuyển cọc, giả shipper, "
+                "việc nhẹ lương cao, mạo danh công an/người thân) không. Trả về JSON "
+                '{"is_scam": bool, "risk_score": 0-100, "reason": str}: '
+                + text[:500]
+            )
+            body = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
+            req = urllib.request.Request(endpoint, data=body, headers={"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=2.0) as resp:
+                raw = json.loads(resp.read().decode("utf-8"))
+            answer = raw["candidates"][0]["content"]["parts"][0]["text"]
+            parsed = json.loads(answer[answer.find("{"):answer.rfind("}") + 1])
+            if parsed.get("is_scam"):
+                score = float(min(100.0, max(0.0, parsed.get("risk_score", 60.0))))
+                reason = parsed.get("reason") or "Phát hiện dấu hiệu thao túng tâm lý qua AI"
+                return score, [reason], [
+                    "Bước 1: Đối tượng sử dụng kịch bản tạo lòng tin hoặc thúc ép chuyển khoản.",
+                    "Bước 2: Xác minh lại qua kênh chính thức trước khi giao dịch."
+                ]
+        except Exception:
+            pass
+
+        return penalty, patterns, scenarios

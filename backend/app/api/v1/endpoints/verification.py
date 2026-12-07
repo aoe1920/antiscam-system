@@ -1,13 +1,15 @@
 from typing import Optional
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException, Depends, Request, UploadFile, File
 from pydantic import BaseModel, Field
 
+from backend.app.core.database import get_neo4j_driver
 from backend.app.schemas.verification import (
     EntityType,
     VerifyEntityRequest,
     VerifyPostRequest,
     VerificationResult,
 )
+from backend.app.services.graph_service import GraphService
 from backend.app.services.verification_service import VerificationService
 from backend.app.services.vision_service import VisionService
 
@@ -27,7 +29,7 @@ class ImageHashContractRequest(BaseModel):
 
 # Dependency injection
 def get_verification_service() -> VerificationService:
-    return VerificationService()
+    return VerificationService(graph_service=GraphService(neo4j_driver=get_neo4j_driver()))
 
 @router.post("/entity", summary="Kiểm tra an toàn thực thể (Phone, Bank, Content)")
 async def verify_entity(
@@ -94,15 +96,41 @@ async def verify_vietqr(payload: VietQRContractRequest):
     }
 
 @router.post("/image-phash", summary="So khớp mã băm tri giác ảnh lừa đảo")
-async def verify_image_phash(payload: ImageHashContractRequest):
+async def verify_image_phash(
+    request: Request,
+    image: Optional[UploadFile] = File(None),
+):
+    target_phash: Optional[str] = None
+    if image is not None:
+        raw_bytes = await image.read()
+        try:
+            target_phash = VisionService.compute_phash(raw_bytes)
+        except Exception:
+            raise HTTPException(
+                status_code=400,
+                detail={"code": "INVALID_IMAGE", "message": "Tệp ảnh không hợp lệ hoặc không thể đọc được"},
+            )
+    else:
+        try:
+            body = await request.json()
+            target_phash = body.get("phash") if isinstance(body, dict) else None
+        except Exception:
+            target_phash = None
+
+    if not target_phash:
+        raise HTTPException(
+            status_code=400,
+            detail={"code": "MISSING_IMAGE_OR_PHASH", "message": "Vui lòng tải lên tệp ảnh (image) hoặc gửi mã phash"},
+        )
+
     known_hashes = ["a1b2c3d4e5f60718", "ffff0000aaaa5555", "1234567890abcdef"]
-    penalty, min_dist, matched = VisionService.evaluate_image_similarity(payload.phash, known_hashes)
+    penalty, min_dist, matched = VisionService.evaluate_image_similarity(target_phash, known_hashes)
 
     is_duplicate = min_dist <= 10
     return {
         "success": True,
         "data": {
-            "calculated_phash": payload.phash,
+            "calculated_phash": target_phash,
             "is_duplicate_scam_image": is_duplicate,
             "min_hamming_distance": min_dist,
             "matched_report_id": "rep_987654" if is_duplicate else None,
