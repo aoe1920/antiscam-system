@@ -45,14 +45,14 @@ docs/
 
 ### 2.3. Hợp Đồng Giao Diện & Tích Hợp
 - **[API_CONTRACT.md](API_CONTRACT.md):** Giao ước dữ liệu giữa Backend (FastAPI), Web Client (Next.js) và Mobile App (Android Kotlin):
-  - Chuẩn hóa cấu trúc JSON trả về (`success`, `data`, `message`, `error`).
-  - Đặc tả chi tiết từng endpoint: Phương thức HTTP, Headers, Request Body mẫu, Response Codes (200, 400, 401, 403, 404, 500).
-  - Giúp các thành viên xây dựng tính năng độc lập thông qua Mock Data mà không bị nghẽn tiến độ.
+  - Chuẩn hóa cấu trúc JSON trả về (`success`, `data`, `message`, `error`) và xác thực `Bearer <access_token>`.
+  - Đặc tả đầy đủ 5 cụm endpoint: Auth (`/auth/*`), Kiểm chứng (`/verify/*`), Đồ thị (`/graph/entity-tree`), SOS/Cảnh báo (`/sos/*`, `/alerts/nearby`), Báo cáo (`/reports/submit`).
+  - Kèm sơ đồ tuần tự tương tác (Sequence Diagram) và hướng dẫn tích hợp cục bộ (Local Integration Runbook).
 
 ### 2.4. Quản Lý Dự Án & Quy Trình Kỹ Thuật
 - **[GIT_WORKFLOW.md](GIT_WORKFLOW.md):** Quy định kỷ luật làm việc bằng Git: Mô hình phân nhánh GitFlow rút gọn (`main`, `develop`, `feature/*`, `fix/*`), chuẩn đặt tên commit theo Conventional Commits và quy trình Code Review bắt buộc trước khi merge.
 - **[WEEKLY_PLAN.md](WEEKLY_PLAN.md):** Kế hoạch chi tiết phân bổ 12 tuần học kỳ thành 5 Sprint (Sprint 0: Khảo sát; Sprint 1: MVP 1; Sprint 2: Đồ thị & SOS; Sprint 3: Trực quan hóa & Test; Sprint 4: Đóng gói & Nghiệm thu).
-- **[TEAM_SPRINT_GUIDE.md](TEAM_SPRINT_GUIDE.md):** Bản kế hoạch hành động cụ thể cho từng cá nhân trong nhóm, liệt kê checklist công việc độc lập cho 4 thành viên trong Sprint 1.
+- **[TEAM_SPRINT_GUIDE.md](TEAM_SPRINT_GUIDE.md):** Kế hoạch hành động 2 tuần (3 giai đoạn, deadline `dd/mm` từng đầu việc) kèm ma trận sở hữu thư mục chống xung đột và tiêu chuẩn nghiệm thu chi tiết cho cả 4 thành viên.
 
 ---
 

@@ -140,13 +140,13 @@ antiscam-system/
 ├── .github/workflows/    # Kịch bản tự động hóa kiểm thử liên tục (CI Pipeline)
 ├── backend/              # Mã nguồn dịch vụ máy chủ FastAPI
 │   ├── app/
-│   │   ├── api/v1/       # Bộ định tuyến các endpoints (verify, auth, reports)
-│   │   ├── core/         # Cấu hình tập trung hệ thống (config.py đọc từ .env)
+│   │   ├── api/v1/       # Bộ định tuyến endpoints (auth, verify, graph, reports, sos)
+│   │   ├── core/         # Cấu hình (.env), kết nối DB (database.py), bảo mật JWT (security.py)
 │   │   ├── schemas/      # Định nghĩa cấu trúc dữ liệu Pydantic v2 (Data Contracts)
 │   │   ├── services/     # Các dịch vụ lõi (scoring, vision, nlp, graph, verification)
 │   │   └── main.py       # Điểm khởi động ứng dụng và Middleware đo đạc độ trễ
 │   ├── init-db/          # Script khởi tạo 17 bảng quan hệ PostgreSQL (01-init.sql)
-│   ├── tests/            # Bộ kiểm thử tự động (25 unit & integration tests)
+│   ├── tests/            # Bộ kiểm thử tự động Pytest (chạy độc lập không cần Docker)
 │   ├── Dockerfile        # Đóng gói container môi trường backend
 │   └── requirements.txt  # Danh mục các gói thư viện Python chuẩn hóa
 ├── web/                  # Mã nguồn ứng dụng Next.js 14 và Cytoscape Graph Canvas
@@ -183,7 +183,7 @@ docker compose exec backend python scripts/seed_data.py
 
 ### 7.3. Thực thi bộ kiểm thử tự động:
 ```bash
-# Chạy toàn bộ 25 bài kiểm thử đơn vị và tích hợp:
+# Chạy toàn bộ bộ kiểm thử đơn vị và tích hợp (không cần bật Docker):
 python -m pytest backend/tests/ -v
 ```
 

@@ -3,7 +3,7 @@
 > **Dự án:** SmartGuard — Hệ thống kiểm chứng & cảnh báo lừa đảo trực tuyến  
 > **Nhóm thực hiện:** Nhóm 03 — Lớp 24_31 (FIT, HCMUS)  
 > **Kiến trúc:** FastAPI (Backend) • Android Kotlin (Mobile) • Next.js 14 (Web) • Neo4j & PostgreSQL (DB)  
-> **Mốc nền tảng hiện tại (`07/12/2026`):** Nhánh `main` đã hợp nhất đầy đủ Spec (`docs/`), CI/CD (`.github/`), Database DDL (`01-init.sql`), Lõi AI rule-based + Phân hệ Auth (`/api/v1/auth/*`, **29/29 Unit Tests PASSED**). `web/` mới có `package.json`, `mobile/` mới có `README.md`.
+> **Mốc nền tảng hiện tại (`07/12/2026`):** Nhánh `main` đã hợp nhất đầy đủ Spec (`docs/`), CI/CD (`.github/`), Database DDL (`01-init.sql`), toàn bộ cụm Backend API (`auth`, `verify`, `graph`, `reports`, `sos` — **35/35 Unit Tests PASSED**). `web/` mới có `package.json`, `mobile/` mới có `README.md`.
 
 ---
 
@@ -31,7 +31,7 @@
 
 ### 1.1. Đặng Quang Tiến (`24120149`) — Lead Backend Engineer
 
-#### Việc 1.1.1: Chuẩn hóa API `POST /verify/image-phash` theo `API_CONTRACT.md`
+#### Việc 1.1.1: Chuẩn hóa API `POST /verify/image-phash` theo `API_CONTRACT.md` ✅ `[ĐÃ XONG]`
 * **Deadline:** **`08/12`**
 * **Nội dung công việc:** Hiện tại `backend/app/api/v1/endpoints/verification.py` đang nhận JSON `{"phash": "..."}` trong khi `docs/API_CONTRACT.md` quy định nhận file ảnh (`multipart/form-data`). Cần cập nhật `VisionService` để tính mã băm pHash 64-bit trực tiếp từ bytes ảnh tải lên bằng `Pillow` + `imagehash`, đồng thời giữ tương thích ngược cho unit test cũ (hoặc hỗ trợ cả upload file ảnh `image: UploadFile = File(...)`).
 * **Đầu vào (Input):**
@@ -42,7 +42,7 @@
   * Endpoint `POST /api/v1/verify/image-phash` nhận file JPEG/PNG qua `multipart/form-data`, trả JSON đúng format contract (`calculated_phash`, `is_duplicate_scam_image`, `min_hamming_distance`, `matched_report_id`, `matched_image_url`).
 * **Yêu cầu kỹ thuật:** Không làm hỏng các test `test_vision.py` và `test_api.py`; từ chối file không phải ảnh hoặc file rỗng với HTTP 400.
 
-#### Việc 1.1.2: Dựng lớp kết nối DB thật (PostgreSQL Async + Neo4j Driver) & Public Dev Server
+#### Việc 1.1.2: Dựng lớp kết nối DB thật (PostgreSQL Async + Neo4j Driver) & Public Dev Server 🟡 `[ĐÃ XONG CODE — CÒN PUBLIC LINK CHO TEAM]`
 * **Deadline:** **`09/12`**
 * **Nội dung công việc:** Tạo `backend/app/core/database.py` quản lý `AsyncSession` (SQLAlchemy + `asyncpg`) và `GraphDatabase.driver` (Neo4j). Truyền `neo4j_driver` vào `GraphService` trong `verification.py`. Đóng gói chạy thử FastAPI và mở URL công khai (Render/Railway hoặc Ngrok/Local tunnel kèm hướng dẫn chạy local) cho Web và Mobile trỏ tới.
 * **Đầu vào (Input):**
@@ -121,7 +121,7 @@
 
 ### 2.1. Đặng Quang Tiến (`24120149`) — Lead Backend Engineer
 
-#### Việc 2.1.1: Hiện thực cụm API Đồ thị & Báo cáo (`/graph/entity-tree`, `/reports/submit`)
+#### Việc 2.1.1: Hiện thực cụm API Đồ thị & Báo cáo (`/graph/entity-tree`, `/reports/submit`) ✅ `[ĐÃ XONG]`
 * **Deadline:** **`12/12`**
 * **Nội dung công việc:**
   1. Tạo `backend/app/api/v1/endpoints/graph.py`: API `GET /api/v1/graph/entity-tree?entity_value=...&max_depth=3`. Truy vấn Neo4j (hoặc trả cấu trúc đồ thị mẫu fallback khi không có Neo4j) về đúng format `elements: { nodes: [...], edges: [...] }` cho Cytoscape.js.
@@ -130,7 +130,7 @@
 * **Đầu ra (Output):** 2 file router mới đăng ký vào `backend/app/main.py`, xuất hiện đầy đủ trên `/docs`.
 * **Yêu cầu kỹ thuật:** API `/graph/entity-tree` phải gán màu/thuộc tính `type` (`BankAccount`, `PhoneNumber`, `ScamReport`) và `is_violation` đúng để Web tô màu node.
 
-#### Việc 2.1.2: Hiện thực cụm API SOS & Cảnh báo khu vực (`/sos/*`, `/alerts/nearby`) + Nâng cấp AI NLP
+#### Việc 2.1.2: Hiện thực cụm API SOS & Cảnh báo khu vực (`/sos/*`, `/alerts/nearby`) + Nâng cấp AI NLP ✅ `[ĐÃ XONG]`
 * **Deadline:** **`14/12`**
 * **Nội dung công việc:**
   1. Tạo `backend/app/api/v1/endpoints/sos.py`: Hiện thực `POST /api/v1/sos/link-guardian`, `POST /api/v1/sos/trigger` (lưu lịch sử SOS và ghi log/gửi FCM nếu có cấu hình Firebase), và `GET /api/v1/alerts/nearby?lat=...&lng=...&radius_km=3`.
