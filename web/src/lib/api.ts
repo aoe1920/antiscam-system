@@ -1,0 +1,97 @@
+import axios from "axios";
+
+export const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
+
+export const apiClient = axios.create({
+  baseURL: API_BASE_URL,
+  timeout: 10000,
+});
+
+export type RiskLevel = "SAFE" | "CAUTION" | "HIGH_RISK" | "CRITICAL";
+
+export interface PenaltyBreakdown {
+  graph_penalty: number;
+  psychology_penalty: number;
+  community_penalty: number;
+  image_penalty: number;
+}
+
+export interface VerificationResponseData {
+  entity_type: string;
+  entity_value: string;
+  credit_score: number;
+  risk_level: RiskLevel;
+  penalties: PenaltyBreakdown;
+  detected_patterns: string[];
+  detected_tactics?: string[];
+  extracted_entities?: {
+    phone_numbers?: string[];
+    bank_accounts?: string[];
+    urls?: string[];
+    social_profiles?: string[];
+  };
+  what_if_scenarios: string[];
+  trigger_sos: boolean;
+  graph_depth: number;
+  message: string;
+}
+
+export interface GraphNodeItem {
+  id: string;
+  label: string;
+  value: string;
+  is_violation: boolean;
+}
+
+export interface GraphEdgeItem {
+  source: string;
+  target: string;
+  relationship: string;
+}
+
+export const smartGuardApi = {
+  verifyPost: async (payload: {
+    content: string;
+    qr_payloads?: string[];
+    image_hashes?: string[];
+  }) => {
+    const res = await apiClient.post("/verify/post", payload);
+    return res.data.data as VerificationResponseData;
+  },
+  verifyEntity: async (entity_type: string, value: string, content_text?: string) => {
+    const res = await apiClient.post("/verify/entity", {
+      entity_type,
+      value,
+      content_text,
+      channel: "WEB",
+    });
+    return res.data.data as VerificationResponseData;
+  },
+  verifyUrl: async (url: string) => {
+    const res = await apiClient.post("/verify/url", { url });
+    return res.data.data;
+  },
+  verifyImagePhash: async (file: File) => {
+    const form = new FormData();
+    form.append("image", file);
+    const res = await apiClient.post("/verify/image-phash", form);
+    return res.data.data;
+  },
+  fetchEntityGraph: async (entityValue: string, maxDepth = 3) => {
+    const res = await apiClient.get("/graph/entity-tree", {
+      params: { entity_value: entityValue, max_depth: maxDepth },
+    });
+    return res.data.data as { nodes: GraphNodeItem[]; edges: GraphEdgeItem[] };
+  },
+  fetchNearbyAlerts: async (lat = 10.762622, lng = 106.682333, radius_km = 3) => {
+    const res = await apiClient.get("/alerts/nearby", {
+      params: { lat, lng, radius_km },
+    });
+    return res.data.data;
+  },
+  fetchHistory: async (limit = 10) => {
+    const res = await apiClient.get("/verify/history", { params: { limit } });
+    return res.data.data;
+  },
+};

@@ -1,5 +1,51 @@
-"""Data models package.
+"""Lược đồ 19 thực thể PostgreSQL 3NF theo thiết kế PA03_DESIGN.md."""
 
-This package contains SQLAlchemy / SQLModel ORM models representing
-the database entities defined in backend/init-db/01-init.sql.
-"""
+from backend.app.models.entities import (
+    ALL_TABLES,
+    AreaAlert,
+    AuditLog,
+    Bank,
+    BankAccount,
+    Base,
+    Dispute,
+    EvidenceAttachment,
+    FamilyGuardian,
+    ImageHash,
+    IncidentCategory,
+    LookupHistory,
+    MaliciousDomain,
+    PhoneNumber,
+    SQLALCHEMY_AVAILABLE,
+    ScamReport,
+    SocialProfile,
+    SosAlert,
+    SosAlertRecipient,
+    SystemConfig,
+    User,
+    UserDevice,
+)
+
+__all__ = [
+    "ALL_TABLES",
+    "SQLALCHEMY_AVAILABLE",
+    "Base",
+    "User",
+    "UserDevice",
+    "FamilyGuardian",
+    "SosAlert",
+    "SosAlertRecipient",
+    "Bank",
+    "BankAccount",
+    "PhoneNumber",
+    "MaliciousDomain",
+    "SocialProfile",
+    "IncidentCategory",
+    "ScamReport",
+    "EvidenceAttachment",
+    "ImageHash",
+    "LookupHistory",
+    "Dispute",
+    "AuditLog",
+    "SystemConfig",
+    "AreaAlert",
+]

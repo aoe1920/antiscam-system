@@ -7,6 +7,8 @@ from backend.app.api.v1.endpoints.auth import router as auth_router
 from backend.app.api.v1.endpoints.graph import router as graph_router
 from backend.app.api.v1.endpoints.reports import router as reports_router
 from backend.app.api.v1.endpoints.sos import router as sos_router
+from backend.app.api.v1.endpoints.disputes import router as disputes_router
+from backend.app.api.v1.endpoints.admin import router as admin_router
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -36,6 +38,8 @@ app.include_router(auth_router, prefix=f"{settings.API_V1_STR}/auth", tags=["Aut
 app.include_router(graph_router, prefix=settings.API_V1_STR)
 app.include_router(reports_router, prefix=settings.API_V1_STR)
 app.include_router(sos_router, prefix=settings.API_V1_STR)
+app.include_router(disputes_router, prefix=settings.API_V1_STR)
+app.include_router(admin_router, prefix=settings.API_V1_STR)
 
 @app.get("/health", tags=["Health"])
 async def health_check():

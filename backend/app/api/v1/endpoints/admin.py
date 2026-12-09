@@ -1,0 +1,261 @@
+from datetime import datetime, timezone
+from typing import Any, Dict, Optional
+from fastapi import APIRouter, HTTPException, Query
+from pydantic import BaseModel, Field
+
+from backend.app.api.v1.endpoints.auth import MOCK_USERS_DB
+from backend.app.api.v1.endpoints.disputes import MOCK_DISPUTES_STORE
+from backend.app.api.v1.endpoints.reports import MOCK_REPORTS_STORE
+from backend.app.api.v1.endpoints.sos import SEEDED_REGIONAL_ALERTS
+from backend.app.core.database import get_neo4j_driver
+from backend.app.services.repositories import (
+    AuditRepository,
+    BankRepository,
+    ConfigRepository,
+    OutboxSyncService,
+)
+
+router = APIRouter(prefix="/admin", tags=["Administration"])
+
+
+class ModerateReportRequest(BaseModel):
+    decision: str = Field(..., description="APPROVED | REJECTED")
+    reviewer_note: str = Field("", max_length=500)
+    lat: Optional[float] = 10.762622
+    lng: Optional[float] = 106.682333
+    community_group: Optional[str] = None
+    simulate_sync_failure: bool = False
+
+
+class ResolveDisputeRequest(BaseModel):
+    decision: str = Field(..., description="ACCEPTED | REJECTED")
+    resolution_note: str = Field("", max_length=500)
+
+
+class BankUpsertRequest(BaseModel):
+    bin: str = Field(..., min_length=4, max_length=10)
+    code: str = Field(..., min_length=2, max_length=20)
+    short_name: str = Field(..., min_length=2, max_length=50)
+    name: str = Field(..., min_length=3, max_length=200)
+    account_no_regex: str = Field(r"^[0-9]{6,19}$")
+    is_napas_supported: bool = True
+    is_active: bool = True
+
+
+class UserStatusUpdateRequest(BaseModel):
+    status: str = Field(..., description="active | suspended | banned")
+    suspended_until: Optional[str] = None
+    reason: str = Field("", max_length=300)
+
+
+@router.post("/reports/{report_id}/moderate", summary="Kiểm duyệt báo cáo, đồng bộ Neo4j Outbox & phát sóng 3 km (TC-28)")
+async def moderate_report(report_id: str, payload: ModerateReportRequest):
+    decision = payload.decision.upper()
+    if decision not in ("APPROVED", "REJECTED"):
+        raise HTTPException(
+            status_code=400,
+            detail={"code": "INVALID_DECISION", "message": "Quyết định chỉ nhận APPROVED hoặc REJECTED"},
+        )
+
+    report = next((r for r in MOCK_REPORTS_STORE if r["report_id"] == report_id), None)
+    if report is None:
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "REPORT_NOT_FOUND", "message": "Không tìm thấy báo cáo cần duyệt"},
+        )
+
+    old_snapshot = {"status": report.get("status"), "sync_status": report.get("sync_status")}
+    now_iso = datetime.now(timezone.utc).isoformat()
+    report["status"] = decision
+    report["reviewer_note"] = payload.reviewer_note
+    report["reviewed_at"] = now_iso
+
+    broadcast_alert = None
+    if decision == "APPROVED":
+        sync_status = OutboxSyncService.sync_approved_report(
+            report,
+            neo4j_driver=get_neo4j_driver(),
+            simulate_failure=payload.simulate_sync_failure,
+        )
+        if payload.lat is not None and payload.lng is not None:
+            broadcast_alert = {
+                "id": report_id,
+                "title": f"Cảnh báo lừa đảo ({report['incident_type']}): {report['description'][:90]}",
+                "lat": payload.lat,
+                "lng": payload.lng,
+                "community_group": payload.community_group,
+                "reported_at": now_iso,
+                "risk_level": "CRITICAL",
+            }
+            if not any(a["id"] == report_id for a in SEEDED_REGIONAL_ALERTS):
+                SEEDED_REGIONAL_ALERTS.insert(0, broadcast_alert)
+    else:
+        sync_status = "SKIPPED"
+        report["sync_status"] = "SYNCED"
+
+    AuditRepository.record(
+        action="MODERATE_REPORT",
+        target_table="scam_reports",
+        target_id=report_id,
+        old_values=old_snapshot,
+        new_values={"status": decision, "sync_status": sync_status, "note": payload.reviewer_note},
+    )
+    return {
+        "success": True,
+        "data": {
+            "report_id": report_id,
+            "status": decision,
+            "sync_status": sync_status,
+            "area_alert": broadcast_alert,
+        },
+        "message": "Đã cập nhật kết quả kiểm duyệt báo cáo",
+    }
+
+
+@router.post("/outbox/retry", summary="Đồng bộ lại các bản ghi Outbox lỗi sang Neo4j bằng MERGE (TC-29)")
+async def retry_outbox():
+    result = OutboxSyncService.retry_failed(neo4j_driver=get_neo4j_driver())
+    return {
+        "success": True,
+        "data": result,
+        "message": "Đã thực thi đồng bộ lại hàng đợi Outbox sang Neo4j",
+    }
+
+
+@router.post("/disputes/{dispute_id}/resolve", summary="Xử lý khiếu nại chính chủ & gỡ nhãn cảnh báo (FR-5.3, TC-30)")
+async def resolve_dispute(dispute_id: str, payload: ResolveDisputeRequest):
+    decision = payload.decision.upper()
+    if decision not in ("ACCEPTED", "REJECTED"):
+        raise HTTPException(
+            status_code=400,
+            detail={"code": "INVALID_DECISION", "message": "Quyết định chỉ nhận ACCEPTED hoặc REJECTED"},
+        )
+
+    dispute = next((d for d in MOCK_DISPUTES_STORE if d["dispute_id"] == dispute_id), None)
+    if dispute is None:
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "DISPUTE_NOT_FOUND", "message": "Không tìm thấy hồ sơ khiếu nại"},
+        )
+
+    old_status = dispute["status"]
+    dispute["status"] = decision
+    dispute["resolution_note"] = payload.resolution_note
+    dispute["resolved_at"] = datetime.now(timezone.utc).isoformat()
+
+    report = next((r for r in MOCK_REPORTS_STORE if r["report_id"] == dispute["report_id"]), None)
+    if decision == "ACCEPTED" and report is not None:
+        report["status"] = "DISPUTED"
+        dispute["sync_status"] = OutboxSyncService.sync_accepted_dispute(
+            report, neo4j_driver=get_neo4j_driver()
+        )
+    else:
+        dispute["sync_status"] = "SYNCED"
+
+    AuditRepository.record(
+        action="RESOLVE_DISPUTE",
+        target_table="disputes",
+        target_id=dispute_id,
+        old_values={"status": old_status},
+        new_values={"status": decision, "sync_status": dispute["sync_status"]},
+    )
+    return {
+        "success": True,
+        "data": dispute,
+        "message": "Đã xử lý hồ sơ khiếu nại thành công",
+    }
+
+
+@router.get("/banks", summary="Danh sách ngân hàng Napas & biểu thức nhận diện STK (FR-5.4, TC-31)")
+async def list_banks(include_inactive: bool = Query(True)):
+    return {
+        "success": True,
+        "data": BankRepository.list_banks(include_inactive=include_inactive),
+        "message": "Lấy danh mục ngân hàng thành công",
+    }
+
+
+@router.post("/banks", summary="Thêm mới hoặc cập nhật ngân hàng Napas (FR-5.4, TC-31)")
+async def upsert_bank(payload: BankUpsertRequest):
+    try:
+        bank = BankRepository.upsert_bank(payload.model_dump())
+    except Exception as exc:
+        raise HTTPException(
+            status_code=400,
+            detail={"code": "INVALID_BANK_CONFIG", "message": f"Cấu hình ngân hàng không hợp lệ: {exc}"},
+        )
+    return {"success": True, "data": bank, "message": "Đã lưu thông tin ngân hàng"}
+
+
+@router.put("/banks/{bank_bin}", summary="Cập nhật hoặc ngừng kích hoạt ngân hàng theo mã BIN (TC-31)")
+async def update_bank(bank_bin: str, payload: BankUpsertRequest):
+    data = payload.model_dump()
+    data["bin"] = bank_bin
+    try:
+        bank = BankRepository.upsert_bank(data)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=400,
+            detail={"code": "INVALID_BANK_CONFIG", "message": str(exc)},
+        )
+    return {"success": True, "data": bank, "message": "Đã cập nhật ngân hàng"}
+
+
+@router.get("/configs", summary="Xem cấu hình trọng số rủi ro & ngưỡng phân tầng (FR-5.5)")
+async def get_configs():
+    return {"success": True, "data": ConfigRepository.get_all(), "message": "Lấy cấu hình hệ thống thành công"}
+
+
+@router.put("/configs", summary="Hiệu chỉnh trọng số rủi ro (tổng = 1.00) & lưu nhật ký kiểm toán (FR-5.5, TC-32)")
+async def update_configs(updates: Dict[str, Any]):
+    try:
+        updated = ConfigRepository.update_configs(updates)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=400,
+            detail={"code": "INVALID_SYSTEM_CONFIGS", "message": str(exc)},
+        )
+    return {"success": True, "data": updated, "message": "Đã cập nhật tham số hệ thống"}
+
+
+@router.post("/users/{phone}/status", summary="Khóa tạm / khóa vĩnh viễn tài khoản vi phạm & ghi kiểm toán (FR-5.6, TC-33)")
+async def update_user_status(phone: str, payload: UserStatusUpdateRequest):
+    new_status = payload.status.lower()
+    if new_status not in ("active", "suspended", "banned"):
+        raise HTTPException(
+            status_code=400,
+            detail={"code": "INVALID_USER_STATUS", "message": "Trạng thái chỉ nhận active, suspended hoặc banned"},
+        )
+    user = MOCK_USERS_DB.get(phone)
+    if not user:
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "USER_NOT_FOUND", "message": "Không tìm thấy tài khoản người dùng"},
+        )
+
+    old_values = {"status": user.get("status", "active"), "suspended_until": user.get("suspended_until")}
+    user["status"] = new_status
+    user["suspended_until"] = payload.suspended_until
+    new_values = {"status": new_status, "suspended_until": payload.suspended_until, "reason": payload.reason}
+
+    audit = AuditRepository.record(
+        action="UPDATE_USER_STATUS",
+        target_table="users",
+        target_id=user["user_id"],
+        old_values=old_values,
+        new_values=new_values,
+    )
+    return {
+        "success": True,
+        "data": {"phone": phone, "status": new_status, "suspended_until": payload.suspended_until, "audit_id": audit["id"]},
+        "message": "Đã cập nhật trạng thái tài khoản người dùng",
+    }
+
+
+@router.get("/audit-logs", summary="Truy vấn nhật ký kiểm toán quản trị (FR-5.5, FR-5.6)")
+async def get_audit_logs(limit: int = Query(50, ge=1, le=200)):
+    return {
+        "success": True,
+        "data": AuditRepository.list_logs(limit=limit),
+        "message": "Lấy nhật ký kiểm toán thành công",
+    }

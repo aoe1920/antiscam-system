@@ -1,5 +1,6 @@
-from typing import Tuple
+from typing import Optional, Tuple
 from backend.app.schemas.verification import RiskLevel, PenaltyBreakdown
+from backend.app.services.repositories import ConfigRepository
 
 class ScoringService:
     W_GRAPH = 0.40
@@ -16,36 +17,40 @@ class ScoringService:
         s_i: float = 0.0,
         tactic_count: int = 0,
         graph_depth: int = 0,
-        max_hops: int = 3,
+        max_hops: Optional[int] = None,
     ) -> Tuple[float, RiskLevel, PenaltyBreakdown, bool]:
         """
-        Tính toán điểm tín nhiệm dựa trên 4 chiều trọng số:
+        Tính toán điểm tín nhiệm dựa trên 4 chiều trọng số đọc từ ConfigRepository:
         P = w_g * s_g + w_p * s_p + w_s * s_s + w_i * s_i
         Score = 100 - P
         Áp dụng quy tắc sàn nhãn theo số đòn tâm lý (TC-20) và ghi đè đồ thị k <= max_hops (TC-24).
         """
+        cfg = ConfigRepository.CONFIGS
+        w_g = float(cfg.get("w_graph", cls.W_GRAPH))
+        w_p = float(cfg.get("w_payment", cls.W_PSYCHOLOGY))
+        w_s = float(cfg.get("w_script", cls.W_COMMUNITY))
+        w_i = float(cfg.get("w_image", cls.W_IMAGE))
+        t_safe = float(cfg.get("threshold_safe", 80.0))
+        t_caution = float(cfg.get("threshold_caution", 50.0))
+        t_high = float(cfg.get("threshold_high_risk", 25.0))
+        hops_limit = int(max_hops if max_hops is not None else cfg.get("graph_max_hops", 3))
+
         s_g = max(0.0, min(100.0, float(s_g)))
         s_p = max(0.0, min(100.0, float(s_p)))
         s_s = max(0.0, min(100.0, float(s_s)))
         s_i = max(0.0, min(100.0, float(s_i)))
 
-        total_penalty = (
-            cls.W_GRAPH * s_g +
-            cls.W_PSYCHOLOGY * s_p +
-            cls.W_COMMUNITY * s_s +
-            cls.W_IMAGE * s_i
-        )
-
+        total_penalty = w_g * s_g + w_p * s_p + w_s * s_s + w_i * s_i
         score = round(max(0.0, 100.0 - min(100.0, total_penalty)), 1)
 
-        # Bước 1: Ánh xạ ngưỡng 80 / 50 / 25
-        if score >= 80.0:
+        # Bước 1: Ánh xạ ngưỡng SAFE / CAUTION / HIGH_RISK / CRITICAL
+        if score >= t_safe:
             level = RiskLevel.SAFE
             trigger_sos = False
-        elif score >= 50.0:
+        elif score >= t_caution:
             level = RiskLevel.CAUTION
             trigger_sos = False
-        elif score >= 25.0:
+        elif score >= t_high:
             level = RiskLevel.HIGH_RISK
             trigger_sos = False
         else:
@@ -58,8 +63,8 @@ class ScoringService:
         elif tactic_count == 1 and level == RiskLevel.SAFE:
             level = RiskLevel.CAUTION
 
-        # Bước 3: Quy tắc ghi đè đồ thị (s_g == 100 hoặc liên kết 1..max_hops bước)
-        if s_g >= 100.0 or (1 <= graph_depth <= max_hops):
+        # Bước 3: Quy tắc ghi đè đồ thị (s_g == 100 hoặc liên kết 1..hops_limit bước)
+        if s_g >= 100.0 or (1 <= graph_depth <= hops_limit):
             if s_g >= 100.0:
                 score = min(score, 15.0)
             level = RiskLevel.CRITICAL

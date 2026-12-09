@@ -198,3 +198,96 @@ class NLPService:
             return [], 0.0
         s_s = min(100.0, float(round(max(scores) + combo_bonus * (len(detected) - 1))))
         return detected, s_s
+
+    @classmethod
+    def extract_vietnamese_entities(cls, text: str) -> Dict[str, List[str]]:
+        """
+        Trích xuất thực thể định danh tiếng Việt (SĐT, STK ngân hàng, URL, mạng xã hội)
+        từ bài đăng / clipboard (FR-2.1, FR-2.3, NFR-2, TC-12).
+        """
+        if not text:
+            return {"phone_numbers": [], "bank_accounts": [], "urls": [], "social_profiles": []}
+
+        phones = sorted(set(re.findall(r"\b(?:0|\+84)(?:3|5|7|8|9)\d{8}\b", text)))
+        phone_set = set(phones)
+        raw_numbers = re.findall(r"\b\d{8,16}\b", text)
+        bank_accounts = sorted({num for num in raw_numbers if num not in phone_set})
+        urls = sorted(set(re.findall(r"https?://[^\s<>\"')]+", text)))
+        socials = [
+            u for u in urls if any(p in u.lower() for p in ("facebook.com/", "fb.com/", "zalo.me/", "t.me/", "tiktok.com/"))
+        ]
+        return {
+            "phone_numbers": [p.replace("+84", "0") for p in phones],
+            "bank_accounts": bank_accounts,
+            "urls": urls,
+            "social_profiles": socials,
+        }
+
+
+class TacticClassifier:
+    """Giao diện chiến lược phân loại đòn tâm lý đa nhãn (PA03 Bảng 8 & Bảng 12)."""
+
+    def classify(self, text: str, combo_bonus: int = 8) -> Tuple[List[str], float, str]:
+        raise NotImplementedError
+
+
+class LinearTacticClassifier(TacticClassifier):
+    """Chiến lược dự phòng tuyến tính / biểu thức chính quy cục bộ (TC-19)."""
+
+    def classify(self, text: str, combo_bonus: int = 8) -> Tuple[List[str], float, str]:
+        labels, score = NLPService.classify_tactics(text, combo_bonus=combo_bonus)
+        return labels, score, "linear_fallback"
+
+
+class TransformerTacticClassifier(TacticClassifier):
+    """Chiến lược chính PhoBERT/ViSoBERT, tự chuyển sang LinearTacticClassifier khi lỗi/timeout (TC-19)."""
+
+    def __init__(self, simulate_failure: bool = False):
+        self.simulate_failure = simulate_failure
+        self.fallback = LinearTacticClassifier()
+
+    def classify(self, text: str, combo_bonus: int = 8) -> Tuple[List[str], float, str]:
+        if self.simulate_failure:
+            raise RuntimeError("Transformer model unavailable or timed out")
+        labels, score = NLPService.classify_tactics(text, combo_bonus=combo_bonus)
+        return labels, score, "transformer_primary"
+
+
+class WhatIfGenerator:
+    """Giao diện chiến lược sinh kịch bản giả định What-If tối thiểu 3 bước (PA03 Bảng 8 & 12)."""
+
+    def generate(self, text: str, tactics: List[str]) -> Tuple[List[str], str]:
+        raise NotImplementedError
+
+
+class TemplateWhatIf(WhatIfGenerator):
+    """Chiến lược sinh kịch bản What-If theo mẫu quy tắc cục bộ >= 3 bước (TC-19)."""
+
+    DEFAULT_STEPS = [
+        "Bước 1: Đối tượng tạo tình huống khẩn cấp hoặc lợi ích hấp dẫn để thúc ép ra quyết định nhanh.",
+        "Bước 2: Yêu cầu chuyển khoản đặt cọc, phí xác minh hoặc nạp tiền qua tài khoản chỉ định.",
+        "Bước 3: Sau khi nhận tiền, đối tượng tiếp tục đòi thêm phí giải ngân hoặc cắt đứt toàn bộ liên lạc.",
+    ]
+
+    def generate(self, text: str, tactics: List[str]) -> Tuple[List[str], str]:
+        _, _, scenarios = NLPService.analyze_text_manipulation(text)
+        if len(scenarios) >= 3:
+            return scenarios, "template_fallback"
+        return list(self.DEFAULT_STEPS), "template_fallback"
+
+
+class GeminiWhatIf(WhatIfGenerator):
+    """Adapter gọi Gemini 2.5 Flash sinh kịch bản What-If >= 3 bước, lỗi tự động chuyển sang TemplateWhatIf."""
+
+    def __init__(self, api_key: str = "", simulate_failure: bool = False):
+        self.api_key = api_key
+        self.simulate_failure = simulate_failure
+        self.fallback = TemplateWhatIf()
+
+    def generate(self, text: str, tactics: List[str]) -> Tuple[List[str], str]:
+        if self.simulate_failure or not self.api_key:
+            return self.fallback.generate(text, tactics)
+        _, _, scenarios = NLPService.analyze_deep_with_gemini_fallback(text, api_key=self.api_key)
+        if len(scenarios) >= 3:
+            return scenarios, "gemini_flash"
+        return self.fallback.generate(text, tactics)

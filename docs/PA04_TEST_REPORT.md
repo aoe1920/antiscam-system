@@ -281,7 +281,7 @@ Danh sách dưới đây tổng hợp 34 ca kiểm thử bao quát toàn bộ y�
 
 ### 3.2. Đặc tả các test case
 
-Dưới đây là đặc tả chi tiết của 10 ca kiểm thử trọng tâm được chọn từ danh sách 34 ca kiểm thử ở mục 3.1, phủ đều các phân hệ nghiệp vụ và yêu cầu phi chức năng cốt lõi. Phần `Actual Output` và `Result` được ghi nhận trực tiếp từ kết quả chạy bộ kiểm thử tự động `python -m pytest backend/tests/ -v` trên mã nguồn backend (`35 passed, 3 warnings in 1.52s`, Python 3.14.7, FastAPI `TestClient`).
+Dưới đây là đặc tả chi tiết của 10 ca kiểm thử trọng tâm được chọn từ danh sách 34 ca kiểm thử ở mục 3.1, phủ đều các phân hệ nghiệp vụ và yêu cầu phi chức năng cốt lõi. Phần `Actual Output` và `Result` được ghi nhận trực tiếp từ kết quả chạy bộ kiểm thử tự động `python -m pytest backend/tests/ -v` trên mã nguồn backend (`48 passed, 4 warnings in 1.59s`, Python 3.14.7, FastAPI `TestClient`).
 
 <a id="tc-01"></a>
 
@@ -312,7 +312,7 @@ Dưới đây là đặc tả chi tiết của 10 ca kiểm thử trọng tâm �
 | Input Data | `entity_type = "phone_number"`, `entity_value = "0987654321"` — số điện thoại đã có liên kết trực tiếp với báo cáo lừa đảo trong đồ thị mẫu. |
 | Expected Output | `success = true`, `risk_level = "CRITICAL"`, `credit_score < 50.0`, `trigger_sos = true`, `graph_depth = 1`, kèm thông điệp cảnh báo không nghe máy và không chuyển khoản. |
 | Test steps | 1. Khởi tạo `VerifyEntityRequest(entity_type=PHONE, entity_value="0987654321")`.<br>2. Gọi `VerificationService.verify_single_entity()` và endpoint `POST /api/v1/verify/entity`.<br>3. Kiểm tra `credit_score`, `risk_level`, `trigger_sos` và `graph_depth`. |
-| Actual Output | `test_fast_path_verified_scam_phone` và `test_verify_entity_api_fast_path` trả về `risk_level=CRITICAL`, `credit_score < 50.0`, `trigger_sos=True`, `graph_depth=1` đúng như dự kiến; phần giao diện overlay trên Android kiểm tra theo hợp đồng API do `mobile/` đang ở khung repo. |
+| Actual Output | `test_fast_path_verified_scam_phone` và `test_verify_entity_api_fast_path` trả về `risk_level=CRITICAL`, `credit_score < 50.0`, `trigger_sos=True`, `graph_depth=1` đúng như dự kiến; dịch vụ `SmartGuardCallScreeningService` trong `mobile/` tích hợp trực tiếp hợp đồng API này kèm cơ chế dự phòng danh sách đen ngoại tuyến. |
 | Result | Passed |
 
 <p align="center" id="bang-7"><em>Bảng 7 — Đặc tả Test case TC-05.</em></p>

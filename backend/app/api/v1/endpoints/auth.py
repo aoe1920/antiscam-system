@@ -26,7 +26,20 @@ MOCK_USERS_DB: Dict[str, Dict[str, Any]] = {
         "email": "vana@example.com",
         "hashed_password": hash_password("Password123@"),
         "role": "user",
+        "status": "active",
+        "suspended_until": None,
         "created_at": "2026-11-06T08:00:00Z"
+    },
+    "0900000001": {
+        "user_id": "usr-admin-001",
+        "full_name": "Quản Trị Viên SmartGuard",
+        "phone": "0900000001",
+        "email": "admin@smartguard.vn",
+        "hashed_password": hash_password("Admin123@"),
+        "role": "admin",
+        "status": "active",
+        "suspended_until": None,
+        "created_at": "2026-11-01T08:00:00Z"
     }
 }
 
@@ -47,6 +60,8 @@ async def register(payload: UserRegisterRequest):
         "email": payload.email,
         "hashed_password": hash_password(payload.password),
         "role": payload.role,
+        "status": "active",
+        "suspended_until": None,
         "created_at": now_iso
     }
     MOCK_USERS_DB[payload.phone] = user_record
@@ -70,6 +85,15 @@ async def login(payload: UserLoginRequest):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail={"code": "INVALID_CREDENTIALS", "message": "Số điện thoại hoặc mật khẩu không chính xác"}
+        )
+
+    if user.get("status") in ("suspended", "banned"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={
+                "code": f"ACCOUNT_{user['status'].upper()}",
+                "message": "Tài khoản đang bị tạm khóa hoặc cấm truy cập do vi phạm quy định",
+            },
         )
 
     token = create_access_token(
@@ -119,6 +143,15 @@ async def get_current_user(authorization: Optional[str] = Header(None)):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail={"code": "USER_NOT_FOUND", "message": "Người dùng không tồn tại"}
+        )
+
+    if user.get("status") in ("suspended", "banned"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={
+                "code": f"ACCOUNT_{user['status'].upper()}",
+                "message": "Tài khoản đã bị khóa quyền truy cập",
+            },
         )
 
     return GenericAuthResponse(

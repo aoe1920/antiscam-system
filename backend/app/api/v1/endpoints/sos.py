@@ -1,13 +1,15 @@
 import math
+import uuid
 from datetime import datetime, timezone
-from typing import Any, Dict, List
-from fastapi import APIRouter, Query
+from typing import Any, Dict, List, Optional
+from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
+
+from backend.app.services.fcm_service import FcmAdapter
 
 router = APIRouter(tags=["SOS & Alerts"])
 
-# shortcut: In-memory guardian links & regional alerts for MVP / CI tests
-GUARDIAN_LINKS: Dict[str, List[Dict[str, str]]] = {}
+GUARDIAN_LINKS: Dict[str, List[Dict[str, Any]]] = {}
 SOS_EVENTS_LOG: List[Dict[str, Any]] = []
 
 SEEDED_REGIONAL_ALERTS: List[Dict[str, Any]] = [
@@ -36,10 +38,22 @@ class LinkGuardianRequest(BaseModel):
     relationship: str = Field(..., min_length=1)
 
 
+class ConfirmGuardianRequest(BaseModel):
+    user_phone: str = Field(..., min_length=9, max_length=15)
+    guardian_phone: str = Field(..., min_length=9, max_length=15)
+
+
+class RegisterDeviceRequest(BaseModel):
+    user_phone: str = Field(..., min_length=9, max_length=15)
+    fcm_token: str = Field(..., min_length=4)
+    device_state: str = Field("ONLINE", description="ONLINE | OFFLINE | EXPIRED")
+
+
 class SosTriggerRequest(BaseModel):
     user_id: str
     suspicious_entity: str
-    risk_score: float
+    risk_score: Optional[float] = None
+    credit_score: Optional[float] = None
     incident_type: str = "HIGH_RISK_CALL_OR_TRANSFER"
     lat: float = 10.762622
     lng: float = 106.682333
@@ -56,23 +70,100 @@ def _haversine_meters(lat1: float, lng1: float, lat2: float, lng2: float) -> int
 
 @router.post("/sos/link-guardian", summary="Liên kết tài khoản với người bảo hộ gia đình")
 async def link_guardian(payload: LinkGuardianRequest):
-    links = GUARDIAN_LINKS.setdefault(payload.user_phone, [])
-    if not any(item["guardian_phone"] == payload.guardian_phone for item in links):
-        links.append({"guardian_phone": payload.guardian_phone, "relationship": payload.relationship})
+    if payload.user_phone.strip() == payload.guardian_phone.strip():
+        raise HTTPException(
+            status_code=400,
+            detail={"code": "SELF_GUARDIAN_NOT_ALLOWED", "message": "Không thể tự liên kết bảo hộ với chính mình"},
+        )
+
+    links = GUARDIAN_LINKS.setdefault(payload.user_phone.strip(), [])
+    if any(item["guardian_phone"] == payload.guardian_phone.strip() for item in links):
+        raise HTTPException(
+            status_code=400,
+            detail={"code": "DUPLICATE_GUARDIAN_LINK", "message": "Cặp liên kết bảo hộ này đã tồn tại"},
+        )
+
+    link_entry = {
+        "guardian_phone": payload.guardian_phone.strip(),
+        "relationship": payload.relationship.strip(),
+        "is_confirmed": False,
+        "can_receive_sos": True,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    links.append(link_entry)
     return {
         "success": True,
-        "data": {"user_phone": payload.user_phone, "guardians_count": len(links)},
-        "message": "Đã liên kết người bảo hộ thành công",
+        "data": {
+            "user_phone": payload.user_phone.strip(),
+            "guardian_phone": payload.guardian_phone.strip(),
+            "is_confirmed": False,
+            "guardians_count": len(links),
+        },
+        "message": "Đã gửi yêu cầu liên kết người bảo hộ thành công",
     }
 
 
-@router.post("/sos/trigger", summary="Phát tín hiệu SOS khẩn cấp tới người bảo hộ")
+@router.post("/sos/confirm-guardian", summary="Người bảo hộ xác nhận chấp nhận liên kết hai chiều")
+async def confirm_guardian(payload: ConfirmGuardianRequest):
+    links = GUARDIAN_LINKS.get(payload.user_phone.strip(), [])
+    for item in links:
+        if item["guardian_phone"] == payload.guardian_phone.strip():
+            item["is_confirmed"] = True
+            return {
+                "success": True,
+                "data": item,
+                "message": "Đã xác nhận liên kết bảo hộ gia đình hai chiều",
+            }
+    raise HTTPException(
+        status_code=404,
+        detail={"code": "GUARDIAN_LINK_NOT_FOUND", "message": "Không tìm thấy yêu cầu liên kết bảo hộ"},
+    )
+
+
+@router.post("/sos/register-device", summary="Đăng ký FCM token thiết bị nhận cảnh báo SOS")
+async def register_device(payload: RegisterDeviceRequest):
+    rec = FcmAdapter.register_device(
+        user_phone=payload.user_phone.strip(),
+        fcm_token=payload.fcm_token.strip(),
+        device_state=payload.device_state.upper(),
+    )
+    return {"success": True, "data": rec, "message": "Đã đăng ký thiết bị FCM"}
+
+
+@router.post("/sos/trigger", summary="Phát tín hiệu SOS khẩn cấp tới người bảo hộ qua FCM")
 async def trigger_sos(payload: SosTriggerRequest):
     now_iso = datetime.now(timezone.utc).isoformat()
-    SOS_EVENTS_LOG.append({**payload.model_dump(), "sent_time": now_iso})
-    notified_count = max(1, len(GUARDIAN_LINKS.get(payload.user_id, [])))
+    alert_id = f"sos_{uuid.uuid4().hex[:8]}"
+    effective_score = payload.credit_score if payload.credit_score is not None else (payload.risk_score or 0.0)
+    guardians = GUARDIAN_LINKS.get(payload.user_id, [])
+    deliveries = FcmAdapter.dispatch_sos(
+        alert_id=alert_id,
+        guardians=guardians,
+        payload={
+            "user_id": payload.user_id,
+            "suspicious_entity": payload.suspicious_entity,
+            "credit_score": effective_score,
+            "lat": payload.lat,
+            "lng": payload.lng,
+        },
+    )
+    event_record = {
+        "alert_id": alert_id,
+        "user_id": payload.user_id,
+        "suspicious_entity": payload.suspicious_entity,
+        "credit_score": effective_score,
+        "incident_type": payload.incident_type,
+        "lat": payload.lat,
+        "lng": payload.lng,
+        "sent_time": now_iso,
+        "deliveries": deliveries,
+    }
+    SOS_EVENTS_LOG.append(event_record)
+    notified_count = max(1, len(guardians))
     return {
         "success": True,
+        "alert_id": alert_id,
+        "deliveries": deliveries,
         "message": f"Đã phát tín hiệu SOS đến {notified_count} người bảo hộ liên kết thành công",
         "sent_time": now_iso,
     }
@@ -82,19 +173,21 @@ async def trigger_sos(payload: SosTriggerRequest):
 async def get_nearby_alerts(
     lat: float = Query(10.762622),
     lng: float = Query(106.682333),
-    radius_km: float = Query(5.0, gt=0.1, le=50.0),
+    radius_km: float = Query(3.0, gt=0.1, le=50.0),
 ):
     max_meters = radius_km * 1000.0
     results = []
     for alert in SEEDED_REGIONAL_ALERTS:
         dist = _haversine_meters(lat, lng, alert["lat"], alert["lng"])
         if dist <= max_meters:
-            results.append({
-                "id": alert["id"],
-                "title": alert["title"],
-                "distance_meters": dist,
-                "reported_at": alert["reported_at"],
-                "risk_level": alert["risk_level"],
-            })
+            results.append(
+                {
+                    "id": alert["id"],
+                    "title": alert["title"],
+                    "distance_meters": dist,
+                    "reported_at": alert["reported_at"],
+                    "risk_level": alert["risk_level"],
+                }
+            )
     results.sort(key=lambda x: x["distance_meters"])
     return {"success": True, "data": results}

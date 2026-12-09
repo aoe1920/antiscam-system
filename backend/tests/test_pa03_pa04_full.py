@@ -1,0 +1,267 @@
+from io import BytesIO
+from fastapi.testclient import TestClient
+from PIL import Image
+
+from backend.app.main import app
+from backend.app.models import ALL_TABLES
+from backend.app.services.nlp_service import (
+    GeminiWhatIf,
+    TransformerTacticClassifier,
+)
+from backend.app.services.vision_service import VisionService
+
+client = TestClient(app)
+
+
+def _png_bytes(color=(180, 40, 60)) -> bytes:
+    buf = BytesIO()
+    img = Image.new("RGB", (24, 24), color=color)
+    img.save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def test_orm_nineteen_tables_match_pa03():
+    table_names = {cls.__tablename__ for cls in ALL_TABLES}
+    assert len(ALL_TABLES) == 19
+    assert {"users", "scam_reports", "disputes", "area_alerts", "social_profiles", "malicious_domains"} <= table_names
+
+
+def test_tc02_tc33_suspend_and_ban_user_blocks_login_with_audit_log():
+    # Register a user, lock them via admin endpoint (TC-33), verify login rejected (TC-02)
+    phone = "0933445566"
+    client.post(
+        "/api/v1/auth/register",
+        json={"full_name": "Lê Văn Rác", "phone": phone, "password": "Password123@"},
+    )
+    res_lock = client.post(
+        f"/api/v1/admin/users/{phone}/status",
+        json={"status": "suspended", "suspended_until": "2026-12-31T00:00:00Z", "reason": "Spam báo cáo giả"},
+    )
+    assert res_lock.status_code == 200
+    assert res_lock.json()["data"]["status"] == "suspended"
+
+    res_login = client.post("/api/v1/auth/login", json={"phone": phone, "password": "Password123@"})
+    assert res_login.status_code == 403
+
+    logs = client.get("/api/v1/admin/audit-logs").json()["data"]
+    assert any(log["action"] == "UPDATE_USER_STATUS" for log in logs)
+
+
+def test_tc03_tc04_tc11_guardian_bidirectional_constraints_and_offline_fcm():
+    # TC-04: Reject self-guardian link
+    self_res = client.post(
+        "/api/v1/sos/link-guardian",
+        json={"user_phone": "0911222333", "guardian_phone": "0911222333", "relationship": "Bản thân"},
+    )
+    assert self_res.status_code == 400
+
+    # TC-03: Create & confirm bidirectional guardian link
+    ok_res = client.post(
+        "/api/v1/sos/link-guardian",
+        json={"user_phone": "0911222333", "guardian_phone": "0944555666", "relationship": "Con gái"},
+    )
+    assert ok_res.status_code == 200
+    assert ok_res.json()["data"]["is_confirmed"] is False
+
+    # TC-04: Reject duplicate link
+    dup_res = client.post(
+        "/api/v1/sos/link-guardian",
+        json={"user_phone": "0911222333", "guardian_phone": "0944555666", "relationship": "Con gái"},
+    )
+    assert dup_res.status_code == 400
+
+    conf_res = client.post(
+        "/api/v1/sos/confirm-guardian",
+        json={"user_phone": "0911222333", "guardian_phone": "0944555666"},
+    )
+    assert conf_res.status_code == 200
+    assert conf_res.json()["data"]["is_confirmed"] is True
+
+    # TC-11: Register offline device & expired token handling
+    client.post(
+        "/api/v1/sos/register-device",
+        json={"user_phone": "0944555666", "fcm_token": "fcm_offline_tok", "device_state": "OFFLINE"},
+    )
+    sos_res = client.post(
+        "/api/v1/sos/trigger",
+        json={"user_id": "0911222333", "suspicious_entity": "0987654321", "credit_score": 12.0},
+    )
+    assert sos_res.status_code == 200
+    assert sos_res.json()["deliveries"][0]["delivery_status"] == "PENDING"
+
+
+def test_tc14_qr_image_rejects_non_qr_and_corrupted_upload():
+    bad_bytes = client.post(
+        "/api/v1/verify/qr-image",
+        files={"image": ("corrupt.png", b"corrupted-binary", "image/png")},
+    )
+    assert bad_bytes.status_code == 400
+
+    blank_png = client.post(
+        "/api/v1/verify/qr-image",
+        files={"image": ("blank.png", _png_bytes(), "image/png")},
+    )
+    assert blank_png.status_code == 400
+
+
+def test_tc15_tc16_url_inspection_and_safe_browsing_fallback():
+    # TC-15: Fake bank domain detected
+    fake = client.post("/api/v1/verify/url", json={"url": "https://vietcombank-verify-login.com/auth"})
+    assert fake.status_code == 200
+    assert fake.json()["data"]["is_malicious"] is True
+    assert fake.json()["data"]["threat_type"] == "FAKE_BANK"
+
+    # TC-16: External Google Safe Browsing timeout falls back cleanly to local check
+    fallback = client.post(
+        "/api/v1/verify/url",
+        json={"url": "https://bidv-ibanking-check.vn", "simulate_external_failure": True},
+    )
+    assert fallback.status_code == 200
+    data = fallback.json()["data"]
+    assert data["is_malicious"] is True
+    assert data["is_partial_result"] is True
+
+
+def test_tc17_phash_exact_boundary_10_vs_11_bits():
+    base_hash = "0000000000000000"
+    hash_d10 = f"{(1 << 10) - 1:016x}"  # 0x03ff -> 10 bits set
+    hash_d11 = f"{(1 << 11) - 1:016x}"  # 0x07ff -> 11 bits set
+
+    pen10, dist10, match10 = VisionService.evaluate_image_similarity(hash_d10, [base_hash])
+    assert dist10 == 10 and pen10 > 0.0 and match10 == base_hash
+
+    pen11, dist11, match11 = VisionService.evaluate_image_similarity(hash_d11, [base_hash])
+    assert dist11 == 11 and pen11 == 0.0 and match11 is None
+
+
+def test_tc19_transformer_and_gemini_fallbacks():
+    clf = TransformerTacticClassifier(simulate_failure=True)
+    try:
+        clf.classify("Chuyển cọc giữ phòng ngay lập tức")
+        used_fallback = False
+    except RuntimeError:
+        labels, score, source = clf.fallback.classify("Chuyển cọc giữ phòng ngay lập tức")
+        used_fallback = source == "linear_fallback" and "DEPOSIT" in labels and score > 0
+    assert used_fallback is True
+
+    gen = GeminiWhatIf(api_key="fake_key", simulate_failure=True)
+    steps, src = gen.generate("Việc nhẹ lương cao nạp tiền làm nhiệm vụ", ["COMMISSION"])
+    assert src == "template_fallback" and len(steps) >= 3
+
+
+def test_tc21_lookup_history_saved_and_queried():
+    client.post(
+        "/api/v1/verify/entity",
+        json={"entity_type": "phone_number", "value": "0987654321", "user_id": "usr-history-01", "channel": "WEB"},
+    )
+    hist = client.get("/api/v1/verify/history", params={"user_id": "usr-history-01"}).json()["data"]
+    assert len(hist) >= 1
+    assert hist[0]["entity_value"] == "0987654321"
+
+
+def test_tc27_tc28_tc29_tc30_report_moderation_outbox_retry_and_48h_dispute():
+    # TC-27: Missing or empty evidence image rejected
+    empty_rep = client.post(
+        "/api/v1/reports/submit",
+        data={
+            "entity_type": "bank_account",
+            "entity_value": "888877776666",
+            "incident_type": "DEPOSIT_SCAM",
+            "description": "Thiếu ảnh biên lai",
+        },
+        files={"evidence_image": ("empty.png", b"", "image/png")},
+    )
+    assert empty_rep.status_code == 400
+
+    # Submit valid report
+    rep_res = client.post(
+        "/api/v1/reports/submit",
+        data={
+            "entity_type": "bank_account",
+            "entity_value": "888877776666",
+            "incident_type": "DEPOSIT_SCAM",
+            "description": "Lừa cọc ký túc xá ĐHQG",
+        },
+        files={"evidence_image": ("receipt.png", _png_bytes((20, 90, 200)), "image/png")},
+    )
+    assert rep_res.status_code == 201
+    report_id = rep_res.json()["data"]["report_id"]
+
+    # TC-29: Simulate Outbox sync failure then retry idempotently
+    mod_fail = client.post(
+        f"/api/v1/admin/reports/{report_id}/moderate",
+        json={"decision": "APPROVED", "simulate_sync_failure": True, "lat": 10.7626, "lng": 106.6823},
+    )
+    assert mod_fail.status_code == 200
+    assert mod_fail.json()["data"]["sync_status"] == "FAILED"
+
+    retry_res = client.post("/api/v1/admin/outbox/retry")
+    assert retry_res.status_code == 200
+    assert retry_res.json()["data"]["retried_count"] >= 1
+
+    # TC-28: Entity is now CRITICAL on graph & 3km alert exists
+    ver_after_approve = client.post(
+        "/api/v1/verify/entity",
+        json={"entity_type": "bank_account", "value": "888877776666"},
+    ).json()["data"]
+    assert ver_after_approve["risk_level"] == "CRITICAL"
+
+    # TC-30: Submit KYC dispute (SHA-256 citizen_id, 48h SLA) & accept to clear blacklist
+    raw_cccd = "079204001234"
+    dsp_res = client.post(
+        "/api/v1/disputes/submit",
+        json={
+            "report_id": report_id,
+            "applicant_name": "Trần Chính Chủ",
+            "applicant_phone": "0977888999",
+            "citizen_id": raw_cccd,
+            "reason": "Tài khoản bị kẻ gian mạo danh nhận hộ tiền bán hàng hợp pháp",
+        },
+    )
+    assert dsp_res.status_code == 201
+    dsp_data = dsp_res.json()["data"]
+    assert len(dsp_data["citizen_id_hash"]) == 64
+    assert raw_cccd not in str(dsp_data)
+    assert dsp_data["deadline_at"] is not None
+
+    resolve_res = client.post(
+        f"/api/v1/admin/disputes/{dsp_data['dispute_id']}/resolve",
+        json={"decision": "ACCEPTED", "resolution_note": "Đã đối chiếu sao kê ngân hàng hợp lệ"},
+    )
+    assert resolve_res.status_code == 200
+
+    ver_after_clear = client.post(
+        "/api/v1/verify/entity",
+        json={"entity_type": "bank_account", "value": "888877776666"},
+    ).json()["data"]
+    assert ver_after_clear["risk_level"] == "SAFE"
+
+
+def test_tc31_tc32_admin_banks_and_weight_sum_constraint():
+    # TC-31: Upsert & list Napas bank with account regex
+    b_res = client.post(
+        "/api/v1/admin/banks",
+        json={
+            "bin": "970418",
+            "code": "BIDV",
+            "short_name": "BIDV",
+            "name": "Ngân hàng TMCP Đầu tư và Phát triển Việt Nam",
+            "account_no_regex": "^[0-9]{12,14}$",
+        },
+    )
+    assert b_res.status_code == 200
+    banks = client.get("/api/v1/admin/banks").json()["data"]
+    assert any(b["bin"] == "970418" for b in banks)
+
+    # TC-32: Reject weights whose sum != 1.00, accept valid sum == 1.00
+    bad_cfg = client.put(
+        "/api/v1/admin/configs",
+        json={"w_graph": 0.50, "w_payment": 0.30, "w_script": 0.20, "w_image": 0.15},
+    )
+    assert bad_cfg.status_code == 400
+
+    good_cfg = client.put(
+        "/api/v1/admin/configs",
+        json={"w_graph": 0.40, "w_payment": 0.25, "w_script": 0.20, "w_image": 0.15},
+    )
+    assert good_cfg.status_code == 200

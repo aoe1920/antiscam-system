@@ -48,6 +48,8 @@ class VerificationResult(BaseModel):
     risk_level: RiskLevel
     penalties: PenaltyBreakdown
     detected_patterns: List[str] = Field(default_factory=list)
+    detected_tactics: List[str] = Field(default_factory=list, description="Danh sách nhãn đòn tâm lý phát hiện được (URGENCY, DEPOSIT, COMMISSION, AUTHORITY)")
+    extracted_entities: Dict[str, List[str]] = Field(default_factory=dict, description="Thực thể trích xuất tự động từ văn bản/bài đăng")
     what_if_scenarios: List[str] = Field(default_factory=list)
     trigger_sos: bool = False
     graph_depth: int = 0

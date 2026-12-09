@@ -263,9 +263,9 @@ Tài liệu này xác lập hợp đồng dữ liệu giữa **Backend (Module A
 #### `POST /reports/submit`
 * **Mô tả:** Gửi báo cáo tố cáo kèm ảnh biên lai ngân hàng.
 * **Request:** `multipart/form-data`
-  * `entity_type`: "bank_account" hoặc "phone_number"
+  * `entity_type`: "bank_account", "phone_number", "domain" hoặc "social_profile"
   * `entity_value`: Giá trị bị tố cáo
-  * `incident_type`: "DEPOSIT_SCAM" (Lừa cọc) hoặc "RECRUIT_SCAM" (Tuyển dụng)
+  * `incident_type`: "DEPOSIT_SCAM", "TASK_SCAM", "AUTHORITY_IMPERSONATION" hoặc "PHISHING"
   * `description`: Mô tả chi tiết hành vi
   * `evidence_image`: File ảnh ủy nhiệm chi (Bắt buộc)
 * **Response (HTTP 201):**
@@ -275,10 +275,34 @@ Tài liệu này xác lập hợp đồng dữ liệu giữa **Backend (Module A
   "data": {
     "report_id": "rep_550e8400",
     "status": "PENDING_VERIFICATION",
+    "evidence_phash": "a1b2c3d4e5f60718",
     "message": "Báo cáo đã được tiếp nhận và chuyển đến hàng đợi thẩm định"
   }
 }
 ```
+
+#### `POST /disputes/submit` & `GET /disputes`
+* **Mô tả:** Gửi khiếu nại chính chủ gỡ nhãn cảnh báo (số CCCD được băm một chiều SHA-256 `citizen_id_hash`, tự động tính `deadline_at` theo 48 giờ làm việc — `FR-5.3`).
+
+---
+
+### 2.6. Các Endpoint Mở Rộng (Kiểm chứng Sâu & Quản trị — Module A, B)
+
+| Endpoint | Phương thức | Mô tả nghiệp vụ |
+| :--- | :---: | :--- |
+| `/verify/post` | `POST` | Thẩm định đa phương thức bài đăng (văn bản, VietQR, pHash, NER, đòn tâm lý & What-If) |
+| `/verify/url` | `POST` | Chuẩn hóa URL, đối chiếu `malicious_domains` & Google Safe Browsing (kèm dự phòng `NFR-6`) |
+| `/verify/qr-image` | `POST` | Giải mã ảnh QR/VietQR tải lên và từ chối ảnh hỏng (`HTTP 400`) |
+| `/verify/history` | `GET` | Tra cứu lịch sử các lần kiểm chứng (`FR-2.8`) |
+| `/sos/confirm-guardian` | `POST` | Người bảo hộ xác nhận liên kết gia đình hai chiều (`FR-0.2`) |
+| `/sos/register-device` | `POST` | Đăng ký `fcm_token` và trạng thái thiết bị phục vụ chuyển phát SOS (`FR-4.2`) |
+| `/admin/reports/{id}/moderate` | `POST` | Duyệt/từ chối báo cáo, đồng bộ Neo4j theo mẫu Outbox & phát cảnh báo 3 km (`FR-5.2`) |
+| `/admin/outbox/retry` | `POST` | Chạy lại các bản ghi Outbox `FAILED`/`PENDING` sang Neo4j bằng `MERGE` luỹ đẳng |
+| `/admin/disputes/{id}/resolve` | `POST` | Chấp nhận/bác bỏ khiếu nại chính chủ trong 48h & gỡ nhãn trên đồ thị (`FR-5.3`) |
+| `/admin/banks` & `/admin/banks/{bin}` | `GET/POST/PUT` | Quản lý danh mục ngân hàng Napas, mã BIN và `account_no_regex` (`FR-5.4`) |
+| `/admin/configs` | `GET/PUT` | Hiệu chỉnh bộ 4 trọng số rủi ro (ràng buộc tổng `= 1.00`) & ngưỡng phân tầng (`FR-5.5`) |
+| `/admin/users/{phone}/status` | `POST` | Khóa tạm (`suspended`) / khóa vĩnh viễn (`banned`) tài khoản vi phạm (`FR-5.6`) |
+| `/admin/audit-logs` | `GET` | Truy vấn nhật ký kiểm toán quản trị (`old_values` / `new_values`) |
 
 
 ---
