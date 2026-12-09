@@ -1,220 +1,211 @@
-# SmartGuard — Hệ Thống Kiểm Chứng và Cảnh Báo Lừa Đảo Trực Tuyến
+# SmartGuard — Hệ thống kiểm chứng và cảnh báo lừa đảo trực tuyến bằng đồ thị liên kết thực thể
 
-> **Đề tài:** Hệ thống kiểm chứng và cảnh báo lừa đảo trực tuyến bằng đồ thị liên kết thực thể  
-> **Môn học:** Nhập môn Công nghệ Phần mềm (24_31) — Khoa Công nghệ Thông tin, Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM  
-> **Giảng viên hướng dẫn:** ThS. Ngô Ngọc Đăng Khoa • **Nhóm thực hiện:** Nhóm 03  
+[![CI](https://github.com/aoe1920/antiscam-system/actions/workflows/ci.yml/badge.svg)](https://github.com/aoe1920/antiscam-system/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.110%2B-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Next.js](https://img.shields.io/badge/Next.js-14-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![Android](https://img.shields.io/badge/Android-8.0%2B%20(Kotlin)-3DDC84?logo=android&logoColor=white)](https://developer.android.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Neo4j](https://img.shields.io/badge/Neo4j-5-008CC1?logo=neo4j&logoColor=white)](https://neo4j.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-[![Platform](https://img.shields.io/badge/Nền_tảng-Web_%7C_Android_Native-0d1117?style=flat-square&logo=android&logoColor=white)](#kiến-trúc-công-nghệ)
-[![Backend](https://img.shields.io/badge/Máy_chủ-FastAPI_(Python_3.11)-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
-[![Graph DB](https://img.shields.io/badge/Cơ_sở_dữ_liệu_đồ_thị-Neo4j_5.18-008CC1?style=flat-square&logo=neo4j&logoColor=white)](https://neo4j.com)
-[![Relational DB](https://img.shields.io/badge/Cơ_sở_dữ_liệu_quan_hệ-PostgreSQL_16-336791?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org)
-[![Frontend](https://img.shields.io/badge/Giao_diện_Web-Next.js_14-black?style=flat-square&logo=nextdotjs&logoColor=white)](https://nextjs.org)
-[![License: MIT](https://img.shields.io/badge/Giấy_phép-MIT-blue?style=flat-square)](LICENSE)
-
-SmartGuard là nền tảng công nghệ phần mềm hỗ trợ phát hiện và cảnh báo sớm các hành vi lừa đảo trực tuyến đa phương thức. Hệ thống kết hợp giữa năng lực giám sát thời gian thực trên thiết bị di động Android và công nghệ phân tích đồ thị tri thức (Entity Knowledge Graph) trên máy chủ, nhằm bảo vệ hai nhóm đối tượng dễ bị tổn thương nhất trên không gian mạng: **học sinh, sinh viên tìm trọ/việc làm** và **người cao tuổi trong gia đình**.
-
----
-
-## Mục Lục
-
-- [1. Giới thiệu bài toán & Mục tiêu](#1-giới-thiệu-bài-toán--mục-tiêu)
-- [2. Kiến trúc hệ thống & Phân tầng xử lý](#2-kiến-trúc-hệ-thống--phân-tầng-xử-lý)
-- [3. Tính năng cốt lõi](#3-tính-năng-cốt-lõi)
-- [4. Mô hình tính điểm tín nhiệm](#4-mô-hình-tính-điểm-tín-nhiệm)
-- [5. Danh mục công nghệ sử dụng](#5-danh-mục-công-nghệ-sử-dụng)
-- [6. Cấu trúc mã nguồn](#6-cấu-trúc-mã-nguồn)
-- [7. Hướng dẫn cài đặt & Chạy thử](#7-hướng-dẫn-cài-đặt--chạy-thử)
-- [8. Danh mục tài liệu kỹ thuật](#8-danh-mục-tài-liệu-kỹ-thuật)
-- [9. Thành viên thực hiện](#9-thành-viên-thực-hiện)
+Đồ án môn học **Nhập môn Công nghệ Phần mềm** (`24_31`) — Khoa Công nghệ Thông tin, Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM.  
+**Giảng viên hướng dẫn:** ThS. Ngô Ngọc Đăng Khoa • **Nhóm thực hiện:** Nhóm 03.
 
 ---
 
-## 1. Giới thiệu bài toán & Mục tiêu
+## 1. Tổng quan đề tài
 
-Trong bối cảnh tội phạm công nghệ cao liên tục biến tướng, các đối tượng lừa đảo thường xuyên thay đổi số điện thoại rác (burner SIM) và tài khoản mạng xã hội ảo nhằm qua mặt các danh sách đen tĩnh. Tuy nhiên, các mắt xích cốt lõi bao gồm **số tài khoản ngân hàng thụ hưởng**, **kho ảnh chụp căn hộ/tuyển dụng** và **mô thức thao túng tâm lý** luôn có tính tái sử dụng và liên kết ngầm chặt chẽ.
+SmartGuard là hệ thống phần mềm hỗ trợ kiểm chứng thông tin giao dịch và cảnh báo sớm hành vi lừa đảo trực tuyến tại Việt Nam, tập trung vào hai nhóm người dùng chính: sinh viên tìm phòng trọ hoặc việc làm bán thời gian, và người cao tuổi sử dụng điện thoại thông minh trong gia đình.
 
-**Mục tiêu của SmartGuard:**
-1. **Chặn đứng từ xa:** Nhận diện và cảnh báo cuộc gọi mạo danh cơ quan công quyền, bệnh viện ngay trước khi phát chuông ($<\; 500\text{ ms}$).
-2. **Vạch trần mạng lưới:** Mô hình hóa mối quan hệ giữa các thực thể vi phạm qua cơ sở dữ liệu đồ thị Neo4j, truy vết các đường dây lừa đảo liên kết đa bước ($k \;\le\; 3\text{ hops}$).
-3. **Bảo vệ gia đình:** Tự động kích hoạt quy trình cảnh báo khẩn cấp SOS tới người thân bảo hộ khi người cao tuổi đàm thoại kéo dài với số máy nguy hiểm.
-4. **Minh bạch hóa (Explainable AI):** Bóc tách mã VietQR Napas, đối soát ảnh trùng lặp bằng mã băm tri giác 64-bit `pHash`, và sinh chuỗi kịch bản giả định What-If giúp nạn nhân tỉnh táo nhận diện thủ đoạn.
+Thay vì chỉ tra cứu danh sách đen tĩnh theo từng định danh đơn lẻ (dễ bị vô hiệu khi đối tượng đổi SIM rác hoặc tạo tài khoản mạng xã hội mới), hệ thống kết hợp dữ liệu giao dịch trên **PostgreSQL 16** với đồ thị liên kết thực thể trên **Neo4j 5** để truy vết mối quan hệ đa bước giữa số điện thoại, số tài khoản ngân hàng thụ hưởng, tên miền, tài khoản mạng xã hội và mã băm hình ảnh (`pHash`).
 
 ---
 
-## 2. Kiến trúc hệ thống & Phân tầng xử lý
+## 2. Kiến trúc hệ thống
 
-Hệ thống được thiết kế theo kiến trúc phân tầng 2 lớp (Two-Tier Processing Pipeline) bảo đảm tối ưu hóa độ trễ thời gian thực và năng lực tính toán chuyên sâu:
+![Kiến trúc phân tầng hệ thống SmartGuard](docs/img/layers.png)
 
-```
-                          KIẾN TRÚC TỔNG THỂ SMARTGUARD
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                          TẦNG THIẾT BỊ ĐẦU CUỐI                             │
-│   [Android Client: CallScreening & FCM]    [Web Forensic Dashboard: Next.js]│
-└──────────────────────┬───────────────────────────────────────┬──────────────┘
-                       │ HTTPS / JSON                          │ HTTPS / WSS
-                       ▼                                       ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                       TẦNG MÁY CHỦ TRUNG TÂM (FASTAPI)                      │
-│                                                                             │
-│   ┌───────────────────────────────────┐ ┌─────────────────────────────────┐ │
-│   │     FAST-PATH ENGINE (< 100 ms)   │ │     DEEP-PATH ENGINE            │ │
-│   │  • Regex Validator & Local Cache  │ │  • Napas VietQR TLV Parser      │ │
-│   │  • Direct Entity Blacklist Check  │ │  • 64-bit Perceptual Hash pHash │ │
-│   │  • Neo4j Direct Hop Lookup        │ │  • Vietnamese NLP & What-If XAI │ │
-│   └─────────────────┬─────────────────┘ └────────────────┬────────────────┘ │
-└─────────────────────┼────────────────────────────────────┼──────────────────┘
-                      ▼                                    ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                       TẦNG LƯU TRỮ KÉP (HYBRID DATA LAYER)                  │
-│   [PostgreSQL 16: 19 Thực thể 3NF]     [Neo4j 5.18: Đồ thị liên kết thực thể]│
-│   (Users, Devices, Disputes, Audits)   (Phone, BankAccount, Reports, Edges) │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
+Hệ thống chia thành 4 phân hệ chức năng và vận hành trên hai nhánh xử lý tách biệt theo yêu cầu thời gian phản hồi:
 
-1. **Nhánh nhanh (Fast-Path):** Phục vụ các truy vấn yêu cầu phản hồi tức thời dưới 100 ms từ dịch vụ `CallScreeningService` của Android, xác định nhanh tình trạng của số điện thoại gọi đến.
-2. **Nhánh phân tích sâu (Deep-Path):** Phục vụ thẩm định đa kênh các bài đăng nghi vấn trên Web, kết hợp bóc tách mã VietQR, so khớp mã băm ảnh `pHash`, phân tích đòn tâm lý bằng xử lý ngôn ngữ tự nhiên và truy vấn đường đi ngắn nhất trên đồ thị Neo4j.
+1. **Nhánh xử lý nhanh (Fast-Path, mục tiêu `< 500 ms`):** Phục vụ `CallScreeningService` và `NotificationListenerService` trên Android. Máy chủ chuẩn hóa định danh, tra cứu nhanh dữ liệu vi phạm và truy vấn đường đi ngắn nhất tối đa 3 bước trên đồ thị Neo4j để hiển thị cảnh báo trước khi người dùng bắt máy hoặc chuyển tiền.
+2. **Nhánh phân tích sâu (Deep-Path):** Phục vụ cổng kiểm chứng đa phương thức trên Web. Đầu vào đi qua chuỗi bộ lọc gồm trích xuất thực thể tiếng Việt (SĐT, STK, URL, mạng xã hội), giải mã thanh toán VietQR chuẩn EMVCo Napas247, kiểm tra tên miền giả mạo (kho cục bộ kết hợp Google Safe Browsing), đối sánh mã băm tri giác ảnh 64-bit (`pHash`), phân loại 4 nhóm đòn thao túng tâm lý và sinh kịch bản giả định What-If tối thiểu 3 bước.
 
----
+### Các phân hệ trong mã nguồn
 
-## 3. Tính năng cốt lõi
-
-### 3.1. Giám sát cuộc gọi lạ thời gian thực trên Android Native
-- Tích hợp trực tiếp `CallScreeningService` của hệ điều hành Android, tự động chặn và hiển thị màn hình cảnh báo đỏ đối với các cuộc gọi có điểm rủi ro cao trước khi chuông điện thoại reo.
-- Ứng dụng `NotificationListenerService` quét an toàn các chuỗi ký tự khớp mẫu số tài khoản hoặc số điện thoại trong thanh thông báo của Zalo, Messenger, SMS mà không xâm phạm quyền riêng tư của người dùng.
-
-### 3.2. Cơ chế cảnh báo khẩn cấp SOS gia đình
-- Thiết lập liên kết tài khoản giữa người cần bảo hộ (người cao tuổi) và người giám hộ (con cái, người thân).
-- Khi phát hiện cuộc gọi lừa đảo nguy hiểm kéo dài trên 10 giây hoặc khi người dùng bấm nút SOS, hệ thống lập tức phát cảnh báo đẩy ưu tiên cao qua Firebase Cloud Messaging (FCM) tới người giám hộ với thời gian phản hồi dưới 1 giây.
-
-### 3.3. Thẩm định đa phương thức & Giải mã VietQR
-- **Bóc tách chuẩn Napas EMVCo:** Tự động giải mã chuỗi mã QR `000201...` thành các trường dữ liệu định danh: Mã ngân hàng (BIN), Số tài khoản đích, Số tiền và Nội dung thanh toán.
-- **Mã băm tri giác 64-bit (`pHash`):** So khớp khoảng cách Hamming ($d \;\le\; 10$) đối với hình ảnh phòng trọ hoặc bảng tuyển dụng tải lên, phát hiện hành vi sử dụng lại kho ảnh căn hộ lừa đảo.
-- **Mô phỏng kịch bản giả định What-If:** Ứng dụng mô hình trí tuệ nhân tạo diễn giải minh bạch các bước tiếp theo của kẻ gian nhằm giải thích trực quan nguy cơ tiềm ẩn cho người dùng.
-
-### 3.4. Bảng điều khiển phân tích đồ thị liên kết (Forensic Canvas)
-- Giao diện trực quan hóa trên nền Next.js và thư viện Cytoscape.js.
-- Cho phép điều tra viên và quản trị viên quan sát cấu trúc mạng lưới tội phạm, các cụm tài khoản luân chuyển tiền và vết liên kết giữa các số điện thoại rác dùng chung thiết bị.
-
----
-
-## 4. Mô hình tính điểm tín nhiệm
-
-Hệ thống tính toán **Điểm tín nhiệm (Credit Score — $CS$)** chuẩn hóa từ $0.0$ đến $100.0$ dựa trên 4 thành phần trọng số độc lập:
-
-$$P = w_g \cdot S_g + w_p \cdot S_p + w_s \cdot S_s + w_i \cdot S_i$$
-
-$$CS = \max\left(0.0, 100.0 - \min(100.0, P)\right)$$
-
-Trong đó:
-- $w_g = 0.40$ (Điểm phạt liên kết đồ thị Neo4j $S_g$, xác định theo khoảng cách ngắn nhất $k \le 3$).
-- $w_p = 0.25$ (Điểm phạt đòn thao túng tâm lý NLP $S_p$: tạo áp lực thời gian, đe dọa, mồi chài).
-- $w_s = 0.20$ (Điểm phạt lịch sử báo cáo cộng đồng $S_s$).
-- $w_i = 0.15$ (Điểm phạt trùng lặp hình ảnh băm tri giác $S_i$).
-
-| Điểm tín nhiệm ($CS$) | Phân loại rủi ro | Nhãn hiển thị | Hành động hệ thống |
-| :---: | :---: | :---: | :--- |
-| **80.0 – 100.0** | **SAFE** | 🟢 An toàn | Cho phép hoạt động bình thường, không phát hiện dấu hiệu rủi ro. |
-| **50.0 – 79.9** | **CAUTION** | 🟡 Thận trọng | Hiển thị biểu ngữ nhắc nhở kiểm tra danh tính đối phương trước khi chuyển tiền. |
-| **25.0 – 49.9** | **HIGH_RISK** | 🟠 Nguy cơ cao | Hiển thị cảnh báo trực quan đậm nét, yêu cầu xác nhận 2 bước khi thao tác. |
-| **0.0 – 24.9** | **CRITICAL** | 🔴 Cực kỳ nguy hiểm | Chặn cuộc gọi trước chuông; tự động kích hoạt giao thức cảnh báo SOS gia đình. |
-
----
-
-## 5. Danh mục công nghệ sử dụng
-
-| Phân hệ | Công nghệ | Vai trò kỹ thuật |
+| Phân hệ | Thành phần | Trách nhiệm chính |
 | :--- | :--- | :--- |
-| **Ứng dụng Di động** | Android Native (Kotlin), Jetpack Compose | Giám sát cuộc gọi ngầm, lắng nghe thông báo, giao diện cảnh báo SOS 1-chạm |
-| **Giao diện Web** | Next.js 14, React, Tailwind CSS, Cytoscape.js | Bảng điều khiển tra cứu, trực quan hóa đồ thị liên kết thực thể, duyệt khiếu nại |
-| **Máy chủ Dịch vụ** | FastAPI (Python 3.11, AsyncIO), Pydantic v2 | Xử lý logic nghiệp vụ, định tuyến API, tính điểm tín nhiệm bất đồng bộ |
-| **Cơ sở dữ liệu Đồ thị** | Neo4j Community 5.18, Cypher Query Language | Mô hình hóa đồ thị thực thể (`PhoneNumber`, `BankAccount`, `ScamReport`) |
-| **Cơ sở dữ liệu Quan hệ** | PostgreSQL 16, SQLAlchemy ORM | Quản lý người dùng, thiết bị, nhật ký SOS, hồ sơ báo cáo và kiểm toán |
-| **Tự động hóa & Kiểm thử** | Docker Compose, GitHub Actions, Pytest | Đóng gói môi trường container, tự động hóa quy trình kiểm thử liên tục (CI) |
+| **Module A** | `backend/app/api/v1/endpoints/` (`auth`, `reports`, `disputes`, `sos`, `admin`) | Xác thực JWT, liên kết người bảo hộ gia đình hai chiều, chuyển phát SOS qua FCM, phát cảnh báo khu vực bán kính 3 km, tiếp nhận tố cáo kèm biên lai, xử lý khiếu nại chính chủ trong 48 giờ làm việc và ghi nhật ký kiểm toán. |
+| **Module B** | `backend/app/services/` (`verification`, `scoring`, `graph`, `vision`, `nlp`, `url`) | Điều phối kiểm chứng hai nhánh, truy vấn Cypher `<= 3` bước trên Neo4j, giải mã VietQR, tính khoảng cách Hamming `pHash`, nhận diện đòn tâm lý, đồng bộ hai kho dữ liệu theo mẫu Outbox (`MERGE` luỹ đẳng). |
+| **Module C** | `web/` (Next.js 14, TypeScript, Tailwind CSS, Cytoscape.js) | Cổng kiểm chứng đa phương thức, hiển thị dải cảnh báo đòn tâm lý độc lập với nhãn màu rủi ro, trực quan hóa mạng lưới liên kết thực thể, gửi tố cáo/khiếu nại và bảng điều khiển quản trị. |
+| **Module D** | `mobile/` (Kotlin, Android 8.0+, Jetpack Compose, Retrofit, FCM) | Giám sát cuộc gọi số lạ ngoài danh bạ, chỉ bóc tách định danh thanh toán từ thông báo (không truyền nội dung hội thoại cá nhân về máy chủ), hiển thị cảnh báo đỏ và gửi/nhận tín hiệu khẩn cấp SOS. |
 
 ---
 
-## 6. Cấu trúc mã nguồn
+## 3. Quy tắc tính điểm tín nhiệm và phân tầng rủi ro
+
+Điểm tín nhiệm $CS \in [0, 100]$ được tính qua quy trình 3 bước tại `ScoringService`:
+
+**Bước 1 — Tổng hợp điểm phạt trọng số:**
+
+$$P = w_g \cdot S_g + w_p \cdot S_p + w_s \cdot S_s + w_i \cdot S_i, \qquad CS = \max\left(0,\; 100 - \min(100, P)\right)$$
+
+Mặc định trong bảng `system_configs`: $w_g = 0.40$ (liên kết đồ thị), $w_p = 0.25$ (thanh toán / nội dung), $w_s = 0.20$ (kịch bản / báo cáo cộng đồng), $w_i = 0.15$ (trùng lặp ảnh `pHash` với khoảng cách Hamming $d \le 10$), ràng buộc $\sum w = 1.00$.
+
+**Bước 2 — Quy tắc sàn nhãn theo số đòn tâm lý:** Văn bản phát hiện 1 đòn tâm lý có mức tối thiểu là `CAUTION`; từ 2 đòn tâm lý trở lên (`URGENCY`, `DEPOSIT`, `COMMISSION`, `AUTHORITY`) có mức tối thiểu là `HIGH_RISK` (không tự động đẩy lên `CRITICAL`).
+
+**Bước 3 — Quy tắc ghi đè đồ thị:** Định danh có đường đi nối tới báo cáo vi phạm đã duyệt (`status = 'APPROVED'`) trong phạm vi tối đa 3 bước trên Neo4j luôn bị ghi đè mức `CRITICAL` và bật cờ `trigger_sos = true`.
+
+| Khoảng điểm ($CS$) | Nhãn rủi ro | Hành vi hệ thống |
+| :---: | :---: | :--- |
+| `80.0 – 100.0` | `SAFE` | Không ghi nhận liên kết vi phạm hoặc dấu hiệu bất thường. |
+| `50.0 – 79.9` | `CAUTION` | Nhắc người dùng kiểm tra kỹ danh tính và thông tin thụ hưởng trước khi giao dịch. |
+| `25.0 – 49.9` | `HIGH_RISK` | Cảnh báo rủi ro cao, hiển thị cây phân rã điểm phạt và kịch bản What-If. |
+| `0.0 – 24.9` | `CRITICAL` | Hiển thị biểu ngữ cảnh báo đỏ trên Android (không tự ý ngắt cuộc gọi) và kích hoạt SOS tới người bảo hộ. |
+
+---
+
+## 4. Công nghệ và hạ tầng triển khai
+
+| Tầng | Công nghệ sử dụng |
+| :--- | :--- |
+| **Backend API** | Python 3.11+, FastAPI, Pydantic v2, SQLAlchemy 2.0, `psycopg` / `asyncpg`, `neo4j` driver |
+| **Cơ sở dữ liệu** | PostgreSQL 16 (19 bảng chuẩn 3NF trên Supabase), Supabase Storage (`evidence`), Neo4j 5 (AuraDB) |
+| **Xử lý AI & Thị giác** | Gemini Flash-Lite (xoay vòng khóa đa project, fallback về mẫu quy tắc cục bộ), `imagehash` / Pillow (`pHash` 64-bit), `pyzbar`, Google Safe Browsing API v4 |
+| **Web Frontend** | Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, Cytoscape.js, Axios |
+| **Mobile Android** | Kotlin, Android SDK 26+ (Android 8.0+), Jetpack Compose, Retrofit, OkHttp, Firebase Cloud Messaging HTTP v1, ML Kit Barcode Scanning |
+| **CI/CD & Đóng gói** | GitHub Actions (`pytest` + `next build`), Docker Compose, Render Blueprint (`render.yaml`), Vercel |
+
+---
+
+## 5. Cấu trúc thư mục
 
 ```text
 antiscam-system/
-├── .github/workflows/    # Kịch bản tự động hóa kiểm thử liên tục (CI Pipeline)
-├── backend/              # Mã nguồn dịch vụ máy chủ FastAPI
+├── .github/
+│   ├── workflows/ci.yml          # Pipeline kiểm thử tự động Backend (pytest) & Web (next build)
+│   ├── CODEOWNERS                # Phân quyền rà soát mã nguồn theo phân hệ
+│   └── PULL_REQUEST_TEMPLATE.md  # Mẫu kiểm tra trước khi hợp nhất nhánh
+├── backend/
 │   ├── app/
-│   │   ├── api/v1/       # Bộ định tuyến endpoints (auth, verify, graph, reports, sos)
-│   │   ├── core/         # Cấu hình (.env), kết nối DB (database.py), bảo mật JWT (security.py)
-│   │   ├── schemas/      # Định nghĩa cấu trúc dữ liệu Pydantic v2 (Data Contracts)
-│   │   ├── services/     # Các dịch vụ lõi (scoring, vision, nlp, graph, verification)
-│   │   └── main.py       # Điểm khởi động ứng dụng và Middleware đo đạc độ trễ
-│   ├── init-db/          # Script khởi tạo cơ sở dữ liệu PostgreSQL (01-init.sql)
-│   ├── tests/            # Bộ kiểm thử tự động Pytest (chạy độc lập không cần Docker)
-│   ├── Dockerfile        # Đóng gói container môi trường backend
-│   └── requirements.txt  # Danh mục các gói thư viện Python chuẩn hóa
-├── web/                  # Mã nguồn ứng dụng Next.js 14 và Cytoscape Graph Canvas
-├── mobile/               # Mã nguồn ứng dụng Android Native Kotlin
-├── docs/                 # Hồ sơ PA01–PA04, hợp đồng API và kế hoạch chạy nước rút
-├── scripts/              # Tiện ích nạp dữ liệu mẫu đồ thị (Seed Data)
-└── docker-compose.yml    # Điều phối toàn bộ cụm dịch vụ (FastAPI + PostgreSQL + Neo4j)
+│   │   ├── api/v1/endpoints/     # REST routers: auth, verification, graph, reports, disputes, sos, admin
+│   │   ├── core/                 # Cấu hình (.env), kết nối Neo4j/SQLAlchemy, JWT security, SupabasePgStore
+│   │   ├── models/               # Định nghĩa 19 thực thể dữ liệu tương ứng lược đồ PostgreSQL
+│   │   ├── schemas/              # Hợp đồng dữ liệu đầu vào/đầu ra Pydantic v2
+│   │   ├── services/             # Lớp dịch vụ, chiến lược phân loại và adapter dịch vụ ngoài
+│   │   └── main.py               # Khởi tạo ứng dụng FastAPI, CORS và middleware đo độ trễ
+│   ├── init-db/01-init.sql       # Lược đồ DDL 19 bảng PostgreSQL, chỉ mục và cấu hình mặc định
+│   ├── tests/                    # 49 ca kiểm thử đơn vị và tích hợp (chạy độc lập không cần Docker)
+│   ├── Dockerfile                # Đóng gói container dịch vụ máy chủ
+│   └── requirements.txt          # Danh sách thư viện Python
+├── web/
+│   ├── src/app/                  # Các trang Next.js: Kiểm chứng (/), Tố cáo & Khiếu nại (/report), Quản trị (/admin)
+│   ├── src/components/           # EntityGraphCanvas (Cytoscape.js), TacticWarningBanner
+│   ├── src/lib/api.ts            # Trình khách HTTP giao tiếp Backend API
+│   └── package.json              # Cấu hình thư viện giao diện Web
+├── mobile/
+│   ├── app/src/main/java/.../    # CallScreeningService, NotificationListenerService, FcmService, Compose UI
+│   ├── app/src/main/AndroidManifest.xml
+│   └── build.gradle.kts          # Cấu hình Gradle cho dự án Android Kotlin
+├── scripts/
+│   ├── init_supabase.py          # Khởi tạo tự động 19 bảng và dữ liệu danh mục lên Supabase
+│   └── seed_data.py              # Nạp tập đồ thị mẫu 1.150 nút lên Neo4j và đo độ trễ 3 bước
+├── docs/                         # Hồ sơ PA01–PA04, hợp đồng API, kế hoạch phân công và checklist tiến độ
+├── docker-compose.yml            # Môi trường phát triển cục bộ (FastAPI + PostgreSQL 16 + Neo4j 5.18)
+└── render.yaml                   # Cấu hình triển khai dịch vụ máy chủ trên Render
 ```
 
 ---
 
-## 7. Hướng dẫn cài đặt & Chạy thử
+## 6. Hướng dẫn cài đặt và chạy kiểm thử
 
-### Yêu cầu tiên quyết:
-- Docker Engine 24.0+ và Docker Compose v2.
-- Python 3.11+ (nếu chạy kiểm thử cục bộ).
+### 6.1. Chuẩn bị biến môi trường
 
-### 7.1. Khởi chạy cụm dịch vụ bằng Docker
+Sao chép tệp mẫu và điền thông tin kết nối cơ sở dữ liệu cùng khóa dịch vụ ngoài (xem chi tiết các biến trong `.env.example`):
+
 ```bash
-# 1. Sao chép biến môi trường mẫu
 cp .env.example .env
+```
 
-# 2. Khởi chạy toàn bộ hạ tầng (PostgreSQL 16, Neo4j 5.18, FastAPI Backend)
-docker compose up -d
+Nếu sử dụng Firebase cho tính năng SOS đẩy thông báo thật, đặt tệp khóa dịch vụ máy chủ tại `backend/app/core/firebase-service-account.json` và tệp cấu hình Android tại `mobile/app/google-services.json` (cả hai đường dẫn đã được loại trừ trong `.gitignore`).
 
-# 3. Nạp dữ liệu mẫu ban đầu (Seed Data)
+### 6.2. Khởi chạy Backend API
+
+**Cách 1 — Chạy trực tiếp với Python 3.11+ (kết nối Cloud DB hoặc chạy chế độ in-memory fallback):**
+
+```bash
+pip install -r backend/requirements.txt
+
+# (Tùy chọn) Khởi tạo 19 bảng trên PostgreSQL/Supabase và nạp 1.150 nút lên Neo4j
+python scripts/init_supabase.py
+python scripts/seed_data.py
+
+# Khởi động máy chủ phát triển tại http://localhost:8000 (Swagger UI: /docs)
+uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --reload
+```
+
+**Cách 2 — Chạy trọn bộ bằng Docker Compose:**
+
+```bash
+docker compose up -d --build
 docker compose exec backend python scripts/seed_data.py
 ```
 
-### 7.2. Các cổng dịch vụ mặc định:
-- **Tài liệu API Swagger (OpenAPI):** [http://localhost:8000/docs](http://localhost:8000/docs)
-- **Cơ sở dữ liệu đồ thị Neo4j Console:** [http://localhost:7474](http://localhost:7474) *(Tài khoản: `neo4j` / Mật khẩu: `antiscam_neo4j_pass`)*
-- **Giao diện Web Client:** [http://localhost:3000](http://localhost:3000)
+### 6.3. Khởi chạy Web Frontend (`web/`)
 
-### 7.3. Thực thi bộ kiểm thử tự động:
 ```bash
-# Chạy toàn bộ bộ kiểm thử đơn vị và tích hợp (không cần bật Docker):
+cd web
+npm install
+npm run dev
+```
+
+Giao diện Web chạy mặc định tại `http://localhost:3000` và gọi về `NEXT_PUBLIC_API_URL` (`http://localhost:8000/api/v1`).
+
+### 6.4. Biên dịch ứng dụng Android (`mobile/`)
+
+Mở thư mục `mobile/` bằng **Android Studio** (JDK 17, Android SDK 34), chỉnh hằng số `API_BASE_URL` trong `mobile/app/build.gradle.kts` trỏ tới địa chỉ máy chủ Backend, sau đó biên dịch và cài đặt lên thiết bị chạy Android 8.0 trở lên.
+
+### 6.5. Chạy bộ kiểm thử tự động
+
+Bộ kiểm thử Backend gồm 49 ca kiểm thử đơn vị và tích hợp (tự động chuyển sang kho dữ liệu giả lập trong bộ nhớ để thực thi độc lập dưới 3 giây mà không làm thay đổi dữ liệu trên Cloud DB):
+
+```bash
 python -m pytest backend/tests/ -v
+```
+
+Kiểm tra biên dịch sản xuất cho giao diện Web:
+
+```bash
+cd web && npm run build
 ```
 
 ---
 
-## 8. Danh mục tài liệu kỹ thuật
+## 7. Tài liệu kỹ thuật
 
-Toàn bộ tài liệu được biên soạn đồng bộ theo chuẩn học thuật của Bộ môn Công nghệ Phần mềm — FIT, HCMUS:
-
-| Tài liệu | Nội dung chi tiết |
+| Tài liệu | Nội dung |
 | :--- | :--- |
-| 📋 [PA01 — Đề cương Đề tài](docs/PA01_PROPOSAL.md) | Khảo sát thực trạng, giải pháp đề xuất, lộ trình 12 tuần và nhân sự |
-| 📑 [PA02 — Phân tích Yêu cầu](docs/PA02_ANALYSIS.md) | Báo cáo SRS, Context Diagram, Use Case (U001–U012) và Wireframes |
-| 🏗️ [PA03 — Tài liệu Thiết kế](docs/PA03_DESIGN.md) | EER, Kiến trúc 2 tầng, Class, Sequence Diagrams, 19 bảng Postgres & Neo4j |
-| 🧪 [PA04 — Báo cáo Kiểm thử](docs/PA04_TEST_REPORT.md) | Kế hoạch kiểm thử, danh sách 34 Test Cases & đặc tả 10 ca trọng tâm |
-| 🔌 [Hợp đồng API & Runbook](docs/API_CONTRACT.md) | Giao ước RESTful JSON giữa Backend, Web, Mobile và hướng dẫn chạy local |
-| 🎯 [Kế hoạch 2 tuần](docs/SPRINT_GUIDE.md) | Phân công đầu việc theo giai đoạn, deadline `dd/mm` và quy tắc chống xung đột |
+| [docs/PA01_PROPOSAL.md](docs/PA01_PROPOSAL.md) | Đề cương đề tài, khảo sát hiện trạng, phạm vi hệ thống và lộ trình 12 tuần |
+| [docs/PA02_ANALYSIS.md](docs/PA02_ANALYSIS.md) | Đặc tả yêu cầu phần mềm (SRS), sơ đồ ngữ cảnh, Use Case và giao diện khung dây |
+| [docs/PA03_DESIGN.md](docs/PA03_DESIGN.md) | Thiết kế kiến trúc, mô hình EER, sơ đồ lớp/tuần tự, đặc tả 19 bảng PostgreSQL và đồ thị Neo4j |
+| [docs/PA04_TEST_REPORT.md](docs/PA04_TEST_REPORT.md) | Kế hoạch kiểm thử, danh mục 34 ca kiểm thử hệ thống và kết quả thực thi chi tiết |
+| [docs/API_CONTRACT.md](docs/API_CONTRACT.md) | Đặc tả giao thức REST JSON giữa Backend, Web Frontend và Android |
+| [docs/SPRINT_GUIDE.md](docs/SPRINT_GUIDE.md) | Phân chia đầu việc chi tiết theo giai đoạn và quy ước làm việc trên Git |
+| [docs/PROJECT_CHECKLIST.md](docs/PROJECT_CHECKLIST.md) | Bảng theo dõi tiến độ hoàn thành từng hạng mục đến khi nghiệm thu |
 
 ---
 
-## 9. Thành viên thực hiện
+## 8. Thành viên thực hiện
 
-| MSSV | Họ và Tên | Role | Phân hệ phụ trách |
+| MSSV | Họ và tên | Vai trò | Phụ trách chính |
 | :---: | :--- | :--- | :--- |
-| **24120149** | **Đặng Quang Tiến** | Lead Backend Engineer | Backend Core & Neo4j Engine |
-| **24120334** | **Hoàng Khang** | Mobile Engineer | Android CallScreening & Notification Listener |
-| **24120397** | **Trương Bảo Nguyên** | Frontend Engineer | Next.js Dashboard & Graph Canvas |
-| **24120425** | **Sỉn Thăng Quyền** | DevOps / QA Engineer | Verification Engine & CI/CD Pipeline |
+| `24120149` | Đặng Quang Tiến | Nhóm trưởng / Backend & Core | Kiến trúc hệ thống, REST API, PostgreSQL, Neo4j và tích hợp dịch vụ lõi |
+| `24120334` | Hoàng Khang | Mobile Developer | Ứng dụng Android Kotlin (`CallScreeningService`, `NotificationListenerService`, SOS) |
+| `24120397` | Trương Bảo Nguyên | Frontend Developer | Ứng dụng Web Next.js 14, trực quan hóa đồ thị Cytoscape.js và trang quản trị |
+| `24120425` | Sỉn Thăng Quyền | QA & Data / DevOps | Dữ liệu kiểm thử, kiểm thử tích hợp hệ thống và đóng gói tư liệu nghiệm thu |
 
 ---
 
 ## Giấy phép
 
-Mã nguồn dự án được phát hành theo giấy phép mã nguồn mở [MIT License](LICENSE).
+Dự án được phát hành theo giấy phép [MIT License](LICENSE).
