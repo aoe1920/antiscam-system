@@ -15,10 +15,9 @@ docs/
 ├── PA02_ANALYSIS.md    # PA02 — Báo cáo Phân tích Yêu cầu Phần mềm (SRS, Use Case, Wireframes)
 ├── PA03_DESIGN.md      # PA03 — Tài liệu Thiết kế (EER, Kiến trúc, Class, Sequence, 19 Bảng & Neo4j)
 ├── PA04_TEST_REPORT.md # PA04 — Báo cáo Kiểm thử (Test Plan, 34 Test Cases & Kết quả Pytest)
-├── API_CONTRACT.md      # Hợp đồng RESTful JSON & Hướng dẫn tích hợp cục bộ cho Dev
-├── SPRINT_GUIDE.md      # Kế hoạch hành động 2 tuần (07/12 – 21/12) & Ma trận chống xung đột
-├── PROJECT_CHECKLIST.md # Checklist tick theo dõi toàn bộ công việc đến khi nghiệm thu
-└── img/                 # Toàn bộ sơ đồ UML, EER, Relational, Graph & Wireframes cho PA02–PA03
+├── API_CONTRACT.md     # Hợp đồng RESTful JSON & Hướng dẫn tích hợp cục bộ cho Dev
+├── SPRINT_GUIDE.md     # Kế hoạch hành động 2 tuần (07/12 – 21/12) & Ma trận chống xung đột
+└── img/                # Toàn bộ sơ đồ UML, EER, Relational, Graph & Wireframes cho PA02–PA03
 ```
 
 ---

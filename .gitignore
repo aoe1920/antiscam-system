@@ -61,5 +61,6 @@ Thumbs.db
 .vscode/
 !.vscode/settings.json
 
-# Tooling & Knowledge Graph
+# Tooling & Local Notes
 graphify-out/
+docs/PROJECT_CHECKLIST.md

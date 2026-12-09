@@ -110,7 +110,7 @@ antiscam-system/
 ├── scripts/
 │   ├── init_supabase.py          # Khởi tạo tự động 19 bảng và dữ liệu danh mục lên Supabase
 │   └── seed_data.py              # Nạp tập đồ thị mẫu 1.150 nút lên Neo4j và đo độ trễ 3 bước
-├── docs/                         # Hồ sơ PA01–PA04, hợp đồng API, kế hoạch phân công và checklist tiến độ
+├── docs/                         # Hồ sơ PA01–PA04, hợp đồng API và kế hoạch phân công
 ├── docker-compose.yml            # Môi trường phát triển cục bộ (FastAPI + PostgreSQL 16 + Neo4j 5.18)
 └── render.yaml                   # Cấu hình triển khai dịch vụ máy chủ trên Render
 ```
@@ -191,7 +191,6 @@ cd web && npm run build
 | [docs/PA04_TEST_REPORT.md](docs/PA04_TEST_REPORT.md) | Kế hoạch kiểm thử, danh mục 34 ca kiểm thử hệ thống và kết quả thực thi chi tiết |
 | [docs/API_CONTRACT.md](docs/API_CONTRACT.md) | Đặc tả giao thức REST JSON giữa Backend, Web Frontend và Android |
 | [docs/SPRINT_GUIDE.md](docs/SPRINT_GUIDE.md) | Phân chia đầu việc chi tiết theo giai đoạn và quy ước làm việc trên Git |
-| [docs/PROJECT_CHECKLIST.md](docs/PROJECT_CHECKLIST.md) | Bảng theo dõi tiến độ hoàn thành từng hạng mục đến khi nghiệm thu |
 
 ---
 
