@@ -159,3 +159,42 @@ class NLPService:
             pass
 
         return penalty, patterns, scenarios
+
+    # Bộ nhãn đòn tâm lý chuẩn hóa theo PA03/PA04 (LinearTacticClassifier fallback)
+    TACTIC_RULES = {
+        "URGENCY": (
+            r"gấp|ngay lập tức|trong \d+ phút|chỉ còn hôm nay|khóa tài khoản|nhiều người (đang|hỏi|xem)",
+            85.0,
+        ),
+        "DEPOSIT": (
+            r"cọc giữ (chỗ|phòng)|chuyển cọc|chuyển khoản trước|phí hồ sơ|nạp tiền",
+            88.0,
+        ),
+        "COMMISSION": (
+            r"việc nhẹ lương cao|hoa hồng \d+%|hoàn tiền cả gốc lẫn lãi|thu nhập \d+00k",
+            90.0,
+        ),
+        "AUTHORITY": (
+            r"bộ công an|công an điều tra|viện kiểm sát|tòa án|lệnh bắt|rửa tiền|tài khoản tạm giữ",
+            92.0,
+        ),
+    }
+
+    @classmethod
+    def classify_tactics(cls, text: str, combo_bonus: int = 8) -> Tuple[List[str], float]:
+        """
+        Phân loại 4 nhãn đòn tâm lý (URGENCY, DEPOSIT, COMMISSION, AUTHORITY) và tính S_s.
+        """
+        if not text or not isinstance(text, str):
+            return [], 0.0
+        text_lower = text.lower()
+        detected: List[str] = []
+        scores: List[float] = []
+        for label, (pattern, base_score) in cls.TACTIC_RULES.items():
+            if re.search(pattern, text_lower, re.IGNORECASE):
+                detected.append(label)
+                scores.append(base_score)
+        if not detected:
+            return [], 0.0
+        s_s = min(100.0, float(round(max(scores) + combo_bonus * (len(detected) - 1))))
+        return detected, s_s

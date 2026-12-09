@@ -113,11 +113,11 @@ Tài liệu này xác lập hợp đồng dữ liệu giữa **Backend (Module A
     "entity_type": "bank_account",
     "credit_score": 18.5,
     "risk_level": "CRITICAL", // "SAFE" (80-100), "CAUTION" (50-79), "HIGH_RISK" (25-49), "CRITICAL" (<25)
-    "penalty_breakdown": {
-      "graph_penalty": 40.0,      // W_g * S_g (tối đa 40 điểm)
-      "payment_penalty": 25.0,    // W_p * S_p (tối đa 25 điểm)
-      "psychology_penalty": 16.5, // W_s * S_s (tối đa 20 điểm)
-      "image_penalty": 0.0        // W_i * S_i (tối đa 15 điểm)
+    "penalties": {
+      "graph_penalty": 40.0,      // S_g (0-100), trọng số W_g = 0.40
+      "psychology_penalty": 25.0, // S_p (0-100), trọng số W_p = 0.25
+      "community_penalty": 16.5,  // S_s (0-100), trọng số W_s = 0.20
+      "image_penalty": 0.0        // S_i (0-100), trọng số W_i = 0.15
     },
     "graph_summary": {
       "has_violation_in_path": true,

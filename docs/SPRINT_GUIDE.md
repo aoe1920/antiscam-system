@@ -47,7 +47,7 @@
 * **Nội dung công việc:** Tạo `backend/app/core/database.py` quản lý `AsyncSession` (SQLAlchemy + `asyncpg`) và `GraphDatabase.driver` (Neo4j). Truyền `neo4j_driver` vào `GraphService` trong `verification.py`. Đóng gói chạy thử FastAPI và mở URL công khai (Render/Railway hoặc Ngrok/Local tunnel kèm hướng dẫn chạy local) cho Web và Mobile trỏ tới.
 * **Đầu vào (Input):**
   * Cấu hình biến môi trường trong `backend/app/core/config.py` và `.env.example`.
-  * Lược đồ 17 bảng trong `backend/init-db/01-init.sql`.
+  * Lược đồ 19 bảng trong `backend/init-db/01-init.sql` (khớp `PA03_DESIGN.md`).
 * **Đầu ra (Output):**
   * File `backend/app/core/database.py`.
   * Link Swagger `/docs` hoạt động được (kèm file/tin nhắn thông báo `BASE_URL` cho Nguyên và Khang).

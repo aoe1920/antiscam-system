@@ -14,6 +14,7 @@ docs/
 ├── PA01_PROPOSAL.md    # PA01 — Đề cương đề tài, khảo sát bài toán & kế hoạch 12 tuần
 ├── PA02_ANALYSIS.md    # PA02 — Báo cáo Phân tích Yêu cầu Phần mềm (SRS, Use Case, Wireframes)
 ├── PA03_DESIGN.md      # PA03 — Tài liệu Thiết kế (EER, Kiến trúc, Class, Sequence, 19 Bảng & Neo4j)
+├── PA04_TEST_REPORT.md # PA04 — Báo cáo Kiểm thử (Test Plan, 34 Test Cases & Kết quả Pytest)
 ├── API_CONTRACT.md     # Hợp đồng RESTful JSON & Hướng dẫn tích hợp cục bộ cho Dev
 ├── SPRINT_GUIDE.md     # Kế hoạch hành động 2 tuần (07/12 – 21/12) & Ma trận chống xung đột
 └── img/                # Toàn bộ sơ đồ UML, EER, Relational, Graph & Wireframes cho PA02–PA03
@@ -22,6 +23,6 @@ docs/
 ---
 
 ## 2. Quy ước đồng bộ
-1. Mọi đặc tả nghiệp vụ, kiến trúc và lược đồ dữ liệu chuẩn đều nằm trong bộ hồ sơ chính thức `PA01_PROPOSAL.md`, `PA02_ANALYSIS.md`, `PA03_DESIGN.md`.
+1. Mọi đặc tả nghiệp vụ, kiến trúc, dữ liệu và kiểm thử chuẩn đều nằm trong bộ hồ sơ chính thức `PA01_PROPOSAL.md`, `PA02_ANALYSIS.md`, `PA03_DESIGN.md`, `PA04_TEST_REPORT.md`.
 2. Không tạo thêm tài liệu mô tả trùng lặp; khi thay đổi JSON API, cập nhật trực tiếp tại `API_CONTRACT.md`.
 3. Điều phối công việc hàng ngày của 4 thành viên theo đúng `SPRINT_GUIDE.md`.

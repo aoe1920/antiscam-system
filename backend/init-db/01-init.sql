@@ -234,6 +234,51 @@ CREATE TABLE IF NOT EXISTS system_configs (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
+-- 18. Social Profiles (PA03 4.2.2.9)
+CREATE TABLE IF NOT EXISTS social_profiles (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    platform VARCHAR(20) NOT NULL CHECK (platform IN ('FACEBOOK', 'ZALO', 'TIKTOK', 'TELEGRAM', 'OTHER')),
+    profile_url VARCHAR(255) UNIQUE NOT NULL,
+    display_name VARCHAR(150),
+    risk_level VARCHAR(20) DEFAULT 'UNKNOWN' CHECK (risk_level IN ('UNKNOWN', 'SAFE', 'CAUTION', 'HIGH_RISK', 'CRITICAL')),
+    total_reports INT DEFAULT 0,
+    is_blacklisted BOOLEAN NOT NULL DEFAULT FALSE,
+    first_reported_at TIMESTAMP WITH TIME ZONE,
+    last_reported_at TIMESTAMP WITH TIME ZONE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 19. Area Alerts (PA03 4.2.2.16)
+CREATE TABLE IF NOT EXISTS area_alerts (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    report_id UUID NOT NULL REFERENCES scam_reports(id) ON DELETE CASCADE,
+    lat DOUBLE PRECISION NOT NULL,
+    lng DOUBLE PRECISION NOT NULL,
+    radius_m INT DEFAULT 3000,
+    community_group VARCHAR(100),
+    content TEXT NOT NULL,
+    recipient_count INT DEFAULT 0,
+    sent_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Default System Configs (PA03 Table 34)
+INSERT INTO system_configs (config_key, config_value, value_type, description) VALUES
+    ('w_graph', '0.40', 'FLOAT', 'Trọng số điểm phạt đồ thị liên kết S_g'),
+    ('w_payment', '0.25', 'FLOAT', 'Trọng số điểm phạt bất thường thanh toán S_p'),
+    ('w_image', '0.15', 'FLOAT', 'Trọng số điểm phạt trùng lặp ảnh S_i'),
+    ('w_script', '0.20', 'FLOAT', 'Trọng số điểm phạt kịch bản thao túng S_s'),
+    ('script_combo_bonus', '8', 'INT', 'Điểm phạt cộng thêm cho mỗi đòn tâm lý phối hợp'),
+    ('text_floor_one_tactic', 'CAUTION', 'STRING', 'Nhãn tối thiểu khi phát hiện một đòn tâm lý'),
+    ('text_floor_multi_tactic', 'HIGH_RISK', 'STRING', 'Nhãn tối thiểu khi phát hiện từ hai đòn tâm lý'),
+    ('threshold_safe', '80', 'INT', 'Ngưỡng dưới của mức An toàn'),
+    ('threshold_caution', '50', 'INT', 'Ngưỡng dưới của mức Cần thận trọng'),
+    ('threshold_high_risk', '25', 'INT', 'Ngưỡng dưới của mức Nguy cơ cao'),
+    ('phash_max_distance', '10', 'INT', 'Ngưỡng khoảng cách Hamming coi là trùng ảnh'),
+    ('graph_max_hops', '3', 'INT', 'Số bước tối đa khi truy vấn đồ thị'),
+    ('broadcast_radius_m', '3000', 'INT', 'Bán kính phát sóng cảnh báo khu vực'),
+    ('dispute_deadline_hours', '48', 'INT', 'Hạn xử lý khiếu nại tính theo giờ làm việc')
+ON CONFLICT (config_key) DO NOTHING;
+
 -- Indexes (Business lookups & Foreign Key Join performance)
 CREATE INDEX IF NOT EXISTS idx_users_phone ON users(phone);
 CREATE INDEX IF NOT EXISTS idx_user_devices_user ON user_devices(user_id);

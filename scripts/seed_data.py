@@ -36,6 +36,7 @@ def seed_neo4j():
 
             query = """
             CREATE (b1:BankAccount {
+                value: '970415:1029384756',
                 account_number: '1029384756',
                 bank_bin: '970415',
                 bank_name: 'VietinBank',
@@ -43,6 +44,7 @@ def seed_neo4j():
                 test_data: true
             })
             CREATE (b2:BankAccount {
+                value: '970436:0987654321001',
                 account_number: '0987654321001',
                 bank_bin: '970436',
                 bank_name: 'Vietcombank',
@@ -50,27 +52,31 @@ def seed_neo4j():
                 test_data: true
             })
             CREATE (p1:PhoneNumber {
+                value: '0987654321',
                 phone: '0987654321',
                 carrier: 'Viettel',
-                risk_score: 95.0,
+                risk_level: 'CRITICAL',
                 test_data: true
             })
             CREATE (p2:PhoneNumber {
+                value: '0912999888',
                 phone: '0912999888',
                 carrier: 'Vinaphone',
-                risk_score: 80.0,
+                risk_level: 'HIGH_RISK',
                 test_data: true
             })
             CREATE (s1:SocialProfile {
+                value: 'https://facebook.com/phongtro_giare_q5',
                 profile_id: 'fb_phongtro_giare_q5',
-                platform: 'Facebook',
+                platform: 'FACEBOOK',
                 profile_name: 'Phong Tro Gia Re Q5',
                 profile_url: 'https://facebook.com/phongtro_giare_q5',
                 test_data: true
             })
             CREATE (s2:SocialProfile {
+                value: 'https://zalo.me/0987654321',
                 profile_id: 'zalo_0987654321',
-                platform: 'Zalo',
+                platform: 'ZALO',
                 profile_name: 'Chu Tro Hoang Anh',
                 test_data: true
             })
@@ -78,11 +84,12 @@ def seed_neo4j():
                 report_id: 'rep_demo_001',
                 incident_type: 'DEPOSIT_SCAM',
                 title: 'Lua coc phong tro',
-                is_verified: true,
+                status: 'APPROVED',
                 created_at: '2026-11-01T10:00:00Z',
                 test_data: true
             })
-            CREATE (img1:ImagePhash {
+            CREATE (img1:ImageHash {
+                value: 'a3b2c1d4e5f60718',
                 hash_value: 'a3b2c1d4e5f60718',
                 test_data: true
             })

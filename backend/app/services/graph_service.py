@@ -40,8 +40,10 @@ class GraphService:
                 with self.driver.session() as session:
                     cypher = """
                     MATCH (target {value: $value})
-                    OPTIONAL MATCH path = shortestPath((target)-[*1..3]-(scam:ScamReport {status: 'VERIFIED'}))
-                    RETURN length(path) AS depth, scam.description AS reason
+                    WHERE target:PhoneNumber OR target:BankAccount OR target:SocialProfile OR target:Domain
+                    OPTIONAL MATCH path = shortestPath((target)-[:TARGETS_ACCOUNT|TARGETS_PHONE|TARGETS_PROFILE|TARGETS_DOMAIN|CONTAINS_IMAGE|USES_ACCOUNT|USES_PHONE|USED_TO_RECEIVE|SHARED_CONTACT|MONEY_FLOW*1..3]-(scam:ScamReport {status: 'APPROVED'}))
+                    RETURN length(path) AS depth, scam.title AS reason
+                    ORDER BY depth
                     LIMIT 1
                     """
                     record = session.run(cypher, value=normalized_value).single()

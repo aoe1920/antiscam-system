@@ -151,7 +151,7 @@ antiscam-system/
 │   └── requirements.txt  # Danh mục các gói thư viện Python chuẩn hóa
 ├── web/                  # Mã nguồn ứng dụng Next.js 14 và Cytoscape Graph Canvas
 ├── mobile/               # Mã nguồn ứng dụng Android Native Kotlin
-├── docs/                 # Hồ sơ PA01–PA03, hợp đồng API và kế hoạch chạy nước rút
+├── docs/                 # Hồ sơ PA01–PA04, hợp đồng API và kế hoạch chạy nước rút
 ├── scripts/              # Tiện ích nạp dữ liệu mẫu đồ thị (Seed Data)
 └── docker-compose.yml    # Điều phối toàn bộ cụm dịch vụ (FastAPI + PostgreSQL + Neo4j)
 ```
@@ -198,6 +198,7 @@ Toàn bộ tài liệu được biên soạn đồng bộ theo chuẩn học thu
 | 📋 [PA01 — Đề cương Đề tài](docs/PA01_PROPOSAL.md) | Khảo sát thực trạng, giải pháp đề xuất, lộ trình 12 tuần và nhân sự |
 | 📑 [PA02 — Phân tích Yêu cầu](docs/PA02_ANALYSIS.md) | Báo cáo SRS, Context Diagram, Use Case (U001–U012) và Wireframes |
 | 🏗️ [PA03 — Tài liệu Thiết kế](docs/PA03_DESIGN.md) | EER, Kiến trúc 2 tầng, Class, Sequence Diagrams, 19 bảng Postgres & Neo4j |
+| 🧪 [PA04 — Báo cáo Kiểm thử](docs/PA04_TEST_REPORT.md) | Kế hoạch kiểm thử, danh sách 34 Test Cases & đặc tả 10 ca trọng tâm |
 | 🔌 [Hợp đồng API & Runbook](docs/API_CONTRACT.md) | Giao ước RESTful JSON giữa Backend, Web, Mobile và hướng dẫn chạy local |
 | 🎯 [Kế hoạch 2 tuần](docs/SPRINT_GUIDE.md) | Phân công đầu việc theo giai đoạn, deadline `dd/mm` và quy tắc chống xung đột |
 
