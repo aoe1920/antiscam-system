@@ -9,6 +9,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     libpq-dev \
+    libzbar0 \
     && rm -rf /var/lib/apt/lists/*
 
 COPY backend/requirements.txt .

@@ -265,3 +265,15 @@ def test_tc31_tc32_admin_banks_and_weight_sum_constraint():
         json={"w_graph": 0.40, "w_payment": 0.25, "w_script": 0.20, "w_image": 0.15},
     )
     assert good_cfg.status_code == 200
+
+
+def test_admin_rbac_blocks_normal_user_jwt_and_allows_admin_jwt():
+    user_login = client.post("/api/v1/auth/login", json={"phone": "0912345678", "password": "Password123@"}).json()
+    user_token = user_login["data"]["access_token"]
+    denied = client.get("/api/v1/admin/configs", headers={"Authorization": f"Bearer {user_token}"})
+    assert denied.status_code == 403
+
+    admin_login = client.post("/api/v1/auth/login", json={"phone": "0900000001", "password": "Admin123@"}).json()
+    admin_token = admin_login["data"]["access_token"]
+    allowed = client.get("/api/v1/admin/configs", headers={"Authorization": f"Bearer {admin_token}"})
+    assert allowed.status_code == 200

@@ -25,6 +25,18 @@ data class SosTriggerPayload(
     val lng: Double = 106.682333
 )
 
+data class RegisterDevicePayload(
+    val user_phone: String,
+    val fcm_token: String,
+    val device_state: String = "ONLINE"
+)
+
+data class LinkGuardianPayload(
+    val user_phone: String,
+    val guardian_phone: String,
+    val relationship: String
+)
+
 data class VerificationDto(
     val entity_type: String,
     val entity_value: String,
@@ -47,6 +59,12 @@ interface SmartGuardApiService {
 
     @POST("sos/trigger")
     suspend fun triggerSos(@Body body: SosTriggerPayload): Map<String, Any>
+
+    @POST("sos/register-device")
+    suspend fun registerDevice(@Body body: RegisterDevicePayload): Map<String, Any>
+
+    @POST("sos/link-guardian")
+    suspend fun linkGuardian(@Body body: LinkGuardianPayload): Map<String, Any>
 
     @GET("verify/history")
     suspend fun getHistory(@Query("limit") limit: Int = 20): ApiEnvelope<List<Map<String, Any>>>

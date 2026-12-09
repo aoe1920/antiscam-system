@@ -1,9 +1,11 @@
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from pydantic import BaseModel, Field
 
 from backend.app.api.v1.endpoints.auth import MOCK_USERS_DB
+from backend.app.core.config import settings
+from backend.app.core.security import decode_access_token
 from backend.app.api.v1.endpoints.disputes import MOCK_DISPUTES_STORE
 from backend.app.api.v1.endpoints.reports import MOCK_REPORTS_STORE
 from backend.app.api.v1.endpoints.sos import SEEDED_REGIONAL_ALERTS
@@ -15,7 +17,38 @@ from backend.app.services.repositories import (
     OutboxSyncService,
 )
 
-router = APIRouter(prefix="/admin", tags=["Administration"])
+def require_admin_role(authorization: Optional[str] = Header(None)) -> None:
+    """
+    Kiểm tra phân quyền quản trị viên (role == 'admin') qua JWT Bearer Token (FR-0.1).
+    Bắt buộc có token admin khi APP_ENV == 'production' hoặc khi client gửi header Authorization.
+    """
+    if not authorization:
+        if settings.APP_ENV.lower() == "production":
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail={"code": "ADMIN_TOKEN_REQUIRED", "message": "Yêu cầu đăng nhập tài khoản quản trị viên"},
+            )
+        return
+    if not authorization.startswith("Bearer "):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"code": "INVALID_AUTH_HEADER", "message": "Định dạng Bearer token không hợp lệ"},
+        )
+    token = authorization.split("Bearer ", 1)[1].strip()
+    claims = decode_access_token(token)
+    if not claims:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"code": "TOKEN_EXPIRED_OR_INVALID", "message": "Token không hợp lệ hoặc đã hết hạn"},
+        )
+    if claims.get("role") != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={"code": "ADMIN_REQUIRED", "message": "Tài khoản không có quyền quản trị hệ thống"},
+        )
+
+
+router = APIRouter(prefix="/admin", tags=["Administration"], dependencies=[Depends(require_admin_role)])
 
 
 class ModerateReportRequest(BaseModel):

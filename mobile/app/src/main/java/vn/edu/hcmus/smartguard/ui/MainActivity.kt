@@ -1,44 +1,83 @@
 package vn.edu.hcmus.smartguard.ui
 
+import android.app.role.RoleManager
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.google.firebase.messaging.FirebaseMessaging
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import vn.edu.hcmus.smartguard.data.LocalOfflineBlacklist
-import vn.edu.hcmus.smartguard.data.SmartGuardNetwork
-import vn.edu.hcmus.smartguard.data.SosTriggerPayload
-import vn.edu.hcmus.smartguard.data.VerifyEntityPayload
+import vn.edu.hcmus.smartguard.data.*
 import vn.edu.hcmus.smartguard.service.AlertOverlayState
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        syncFcmToken("0912345678")
         setContent {
             MaterialTheme {
-                SmartGuardMobileScreen()
+                SmartGuardMobileScreen(activity = this)
+            }
+        }
+    }
+
+    fun requestCallScreeningRole() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val roleManager = getSystemService(RoleManager::class.java)
+            if (roleManager != null && !roleManager.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)) {
+                val intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING)
+                startActivityForResult(intent, 1001)
+            }
+        }
+    }
+
+    private fun syncFcmToken(userPhone: String) {
+        runCatching {
+            FirebaseMessaging.getInstance().token.addOnSuccessListener { token ->
+                if (!token.isNullOrBlank()) {
+                    CoroutineScope(Dispatchers.IO).launch {
+                        runCatching {
+                            SmartGuardNetwork.api.registerDevice(
+                                RegisterDevicePayload(user_phone = userPhone, fcm_token = token)
+                            )
+                        }
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-fun SmartGuardMobileScreen() {
+fun SmartGuardMobileScreen(activity: MainActivity) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    var userPhone by remember { mutableStateOf("0912345678") }
+    var guardianPhone by remember { mutableStateOf("0988776655") }
     var query by remember { mutableStateOf("0987654321") }
-    var statusText by remember { mutableStateOf("Sẵn sàng bảo vệ cuộc gọi & thông báo thanh toán.") }
+    var statusText by remember { mutableStateOf("Sẵn sàng bảo vệ cuộc gọi & thông báo thanh toán độc lập.") }
     var banner by remember { mutableStateOf(AlertOverlayState.latestBannerMessage) }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -59,52 +98,116 @@ fun SmartGuardMobileScreen() {
             }
         }
 
-        OutlinedTextField(
-            value = query,
-            onValueChange = { query = it },
-            label = { Text("Số điện thoại hoặc Số tài khoản ngân hàng") },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = {
-                scope.launch {
-                    val verdict = try {
-                        SmartGuardNetwork.api.verifyEntity(
-                            VerifyEntityPayload(entity_type = "phone_number", value = query)
-                        ).data ?: LocalOfflineBlacklist.checkOffline(query)
-                    } catch (_: Exception) {
-                        LocalOfflineBlacklist.checkOffline(query)
+        // Khối cấp 3 quyền hệ thống Android (chạy độc lập trên máy thật)
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("1. Thiết lập quyền bảo vệ nền", fontWeight = FontWeight.SemiBold)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { activity.requestCallScreeningRole() }) {
+                        Text("Lọc cuộc gọi")
                     }
-                    statusText = "Điểm tín nhiệm: ${verdict.credit_score}/100 (${verdict.risk_level}) — ${verdict.message}"
-                    if (verdict.risk_level == "CRITICAL") {
-                        AlertOverlayState.emitRedAlert(query, verdict.credit_score, verdict.message)
-                        banner = AlertOverlayState.latestBannerMessage
+                    OutlinedButton(onClick = {
+                        context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                    }) {
+                        Text("Đọc thông báo")
+                    }
+                    OutlinedButton(onClick = {
+                        context.startActivity(
+                            Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))
+                        )
+                    }) {
+                        Text("Đè màn hình")
                     }
                 }
-            }) {
-                Text("Tra cứu nhanh")
             }
+        }
 
-            Button(
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB91C1C)),
-                onClick = {
+        // Khối tra cứu nhanh & SOS khẩn cấp
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("2. Kiểm chứng nhanh & Phát SOS", fontWeight = FontWeight.SemiBold)
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    label = { Text("Số điện thoại / Số tài khoản / Chuỗi VietQR") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = {
+                        scope.launch {
+                            val verdict = try {
+                                SmartGuardNetwork.api.verifyEntity(
+                                    VerifyEntityPayload(entity_type = "phone_number", value = query)
+                                ).data ?: LocalOfflineBlacklist.checkOffline(query)
+                            } catch (_: Exception) {
+                                LocalOfflineBlacklist.checkOffline(query)
+                            }
+                            statusText = "Điểm tín nhiệm: ${verdict.credit_score}/100 (${verdict.risk_level}) — ${verdict.message}"
+                            if (verdict.risk_level == "CRITICAL") {
+                                AlertOverlayState.emitRedAlert(query, verdict.credit_score, verdict.message)
+                                banner = AlertOverlayState.latestBannerMessage
+                            }
+                        }
+                    }) {
+                        Text("Tra cứu ngay")
+                    }
+
+                    Button(
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB91C1C)),
+                        onClick = {
+                            scope.launch {
+                                runCatching {
+                                    SmartGuardNetwork.api.triggerSos(
+                                        SosTriggerPayload(
+                                            user_id = userPhone,
+                                            suspicious_entity = query,
+                                            credit_score = 10.0,
+                                            incident_type = "MANUAL_BUTTON"
+                                        )
+                                    )
+                                }
+                                statusText = "Đã phát tín hiệu SOS khẩn cấp tới người bảo hộ qua FCM!"
+                            }
+                        }
+                    ) {
+                        Text("PHÁT SOS")
+                    }
+                }
+            }
+        }
+
+        // Khối liên kết bảo hộ gia đình trực tiếp trên App (không phụ thuộc Web)
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("3. Liên kết Người bảo hộ gia đình", fontWeight = FontWeight.SemiBold)
+                OutlinedTextField(
+                    value = userPhone,
+                    onValueChange = { userPhone = it },
+                    label = { Text("SĐT của bạn") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = guardianPhone,
+                    onValueChange = { guardianPhone = it },
+                    label = { Text("SĐT người thân bảo hộ") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Button(onClick = {
                     scope.launch {
-                        runCatching {
-                            SmartGuardNetwork.api.triggerSos(
-                                SosTriggerPayload(
-                                    user_id = "0912345678",
-                                    suspicious_entity = query,
-                                    credit_score = 10.0,
-                                    incident_type = "MANUAL_BUTTON"
+                        val ok = runCatching {
+                            SmartGuardNetwork.api.linkGuardian(
+                                LinkGuardianPayload(
+                                    user_phone = userPhone,
+                                    guardian_phone = guardianPhone,
+                                    relationship = "Người thân gia đình"
                                 )
                             )
-                        }
-                        statusText = "Đã phát tín hiệu khẩn cấp SOS tới người bảo hộ gia đình!"
+                        }.isSuccess
+                        statusText = if (ok) "Đã gửi liên kết bảo hộ tới $guardianPhone!" else "Liên kết thất bại hoặc đã tồn tại."
                     }
+                }) {
+                    Text("Liên kết bảo hộ")
                 }
-            ) {
-                Text("PHÁT SOS KHẨN CẤP")
             }
         }
 

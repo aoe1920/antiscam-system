@@ -117,46 +117,74 @@ class NLPService:
 
         return round(total_penalty, 1), detected_patterns, what_if_scenarios
 
+    _key_cursor: int = 0
+
+    @classmethod
+    def _next_gemini_keys(cls, explicit_key: str = "") -> List[str]:
+        from backend.app.core.config import settings
+        if os.getenv("PYTEST_CURRENT_TEST"):
+            return []
+        pool = list(settings.GEMINI_KEY_POOL)
+        if explicit_key and explicit_key not in pool:
+            pool.insert(0, explicit_key)
+        if not pool:
+            return []
+        start = cls._key_cursor % len(pool)
+        cls._key_cursor = (cls._key_cursor + 1) % len(pool)
+        # Thử tối đa 4 key liên tiếp (tương ứng 4 GCP project độc lập) nếu gặp 429/lỗi mạng
+        ordered = pool[start:] + pool[:start]
+        return ordered[:4]
+
     @classmethod
     def analyze_deep_with_gemini_fallback(cls, text: str, api_key: str = "") -> Tuple[float, List[str], List[str]]:
         """
-        Deep-Path analyzer: runs deterministic Regex first, and optionally calls Gemini
-        if api_key is provided and regex finds no clear pattern (timeout <= 2s).
+        Deep-Path analyzer: runs deterministic Regex first, and calls Gemini Flash-Lite
+        with 4-project key rotation when regex finds no clear pattern or needs 3-step What-If.
         """
         penalty, patterns, scenarios = cls.analyze_text_manipulation(text)
-        if patterns or not api_key or not text.strip():
+        candidate_keys = cls._next_gemini_keys(api_key)
+        if patterns or not candidate_keys or not text.strip():
             return penalty, patterns, scenarios
 
-        # shortcut: lightweight REST call avoids adding google-genai SDK; upgrade if prompt tuning grows
-        try:
-            import json
-            import urllib.request
+        import json
+        import urllib.request
+        from backend.app.core.config import settings
 
-            endpoint = (
-                "https://generativelanguage.googleapis.com/v1beta/models/"
-                f"gemini-2.0-flash:generateContent?key={api_key}"
-            )
-            prompt = (
-                "Phân tích ngắn gọn tin nhắn tiếng Việt sau xem có dấu hiệu lừa đảo (chuyển cọc, giả shipper, "
-                "việc nhẹ lương cao, mạo danh công an/người thân) không. Trả về JSON "
-                '{"is_scam": bool, "risk_score": 0-100, "reason": str}: '
-                + text[:500]
-            )
-            body = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
-            req = urllib.request.Request(endpoint, data=body, headers={"Content-Type": "application/json"})
-            with urllib.request.urlopen(req, timeout=2.0) as resp:
-                raw = json.loads(resp.read().decode("utf-8"))
-            answer = raw["candidates"][0]["content"]["parts"][0]["text"]
-            parsed = json.loads(answer[answer.find("{"):answer.rfind("}") + 1])
-            if parsed.get("is_scam"):
-                score = float(min(100.0, max(0.0, parsed.get("risk_score", 60.0))))
-                reason = parsed.get("reason") or "Phát hiện dấu hiệu thao túng tâm lý qua AI"
-                return score, [reason], [
-                    "Bước 1: Đối tượng sử dụng kịch bản tạo lòng tin hoặc thúc ép chuyển khoản.",
-                    "Bước 2: Xác minh lại qua kênh chính thức trước khi giao dịch."
-                ]
-        except Exception:
-            pass
+        model_name = settings.GEMINI_MODEL or "gemini-3.1-flash-lite-preview"
+        prompt = (
+            "Phân tích tin nhắn tiếng Việt sau xem có dấu hiệu lừa đảo trực tuyến (chuyển cọc, giả shipper, "
+            "việc nhẹ lương cao, mạo danh công an/người thân, link giả ngân hàng) không. "
+            "Trả về đúng JSON không kèm markdown: "
+            '{"is_scam": bool, "risk_score": 0-100, "reason": str, "what_if": ["Bước 1: ...", "Bước 2: ...", "Bước 3: ..."]}. '
+            "Nội dung: " + text[:600]
+        )
+        body = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
+
+        for key in candidate_keys:
+            try:
+                endpoint = (
+                    "https://generativelanguage.googleapis.com/v1beta/models/"
+                    f"{model_name}:generateContent?key={key}"
+                )
+                req = urllib.request.Request(endpoint, data=body, headers={"Content-Type": "application/json"})
+                with urllib.request.urlopen(req, timeout=3.5) as resp:
+                    raw = json.loads(resp.read().decode("utf-8"))
+                answer = raw["candidates"][0]["content"]["parts"][0]["text"]
+                parsed = json.loads(answer[answer.find("{"):answer.rfind("}") + 1])
+                if parsed.get("is_scam"):
+                    score = float(min(100.0, max(0.0, parsed.get("risk_score", 65.0))))
+                    reason = parsed.get("reason") or "Phát hiện dấu hiệu thao túng tâm lý qua AI"
+                    steps = parsed.get("what_if") or []
+                    if not isinstance(steps, list) or len(steps) < 3:
+                        steps = [
+                            "Bước 1: Đối tượng sử dụng kịch bản tạo lòng tin hoặc thúc ép giao dịch gấp.",
+                            "Bước 2: Dẫn dụ nạn nhân chuyển tiền đặt cọc, phí xác minh hoặc bấm vào liên kết giả mạo.",
+                            "Bước 3: Chiếm đoạt tiền rồi yêu cầu đóng thêm phí hoàn tiền hoặc chặn liên lạc.",
+                        ]
+                    return score, [reason], [str(s) for s in steps[:3]]
+                return penalty, patterns, scenarios
+            except Exception:
+                continue
 
         return penalty, patterns, scenarios
 

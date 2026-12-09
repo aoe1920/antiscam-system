@@ -3,14 +3,8 @@ name: CI Pipeline
 on:
   push:
     branches: [ "main", "develop" ]
-    paths:
-      - "backend/**"
-      - ".github/workflows/**"
   pull_request:
     branches: [ "main", "develop" ]
-    paths:
-      - "backend/**"
-      - ".github/workflows/**"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -41,4 +35,17 @@ jobs:
         PYTHONPATH: .
       run: |
         pytest backend/tests/ -v
+
+    - name: Set up Node.js 20
+      uses: actions/setup-node@v4
+      with:
+        node-version: "20"
+        cache: "npm"
+        cache-dependency-path: web/package-lock.json
+
+    - name: Build Next.js Web Frontend
+      working-directory: ./web
+      run: |
+        npm ci
+        npm run build
 

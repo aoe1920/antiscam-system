@@ -11,14 +11,19 @@ class GoogleSafeBrowsingAdapter:
     Tự động xử lý lỗi/timeout để hệ thống tiếp tục đối chiếu kho tên miền độc hại cục bộ.
     """
 
-    def __init__(self, api_key: Optional[str] = None, timeout_sec: float = 1.5):
-        self.api_key = api_key if api_key is not None else os.getenv("GOOGLE_SAFE_BROWSING_KEY", "")
+    def __init__(self, api_key: Optional[str] = None, timeout_sec: float = 2.0):
+        from backend.app.core.config import settings
+        self.api_key = (
+            api_key
+            if api_key is not None
+            else (settings.GOOGLE_SAFE_BROWSING_KEY or os.getenv("GOOGLE_SAFE_BROWSING_KEY", ""))
+        )
         self.timeout_sec = timeout_sec
 
     def check_url(self, normalized_url: str, simulate_error: bool = False) -> Dict[str, Any]:
         if simulate_error:
             raise TimeoutError("Google Safe Browsing simulated timeout")
-        if not self.api_key:
+        if not self.api_key or os.getenv("PYTEST_CURRENT_TEST"):
             return {"available": False, "is_threat": False, "threat_type": None}
 
         endpoint = f"https://safebrowsing.googleapis.com/v4/threatMatches:find?key={self.api_key}"

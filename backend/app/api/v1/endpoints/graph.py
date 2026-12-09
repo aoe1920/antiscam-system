@@ -44,7 +44,9 @@ async def get_entity_tree(
 
     if driver is not None:
         try:
-            with driver.session() as session:
+            from backend.app.core.config import settings
+            db_kwargs = {"database": settings.NEO4J_DATABASE} if settings.NEO4J_DATABASE else {}
+            with driver.session(**db_kwargs) as session:
                 cypher = f"""
                 MATCH (start)
                 WHERE start.phone = $val OR start.account_number = $val OR start.value = $val
@@ -63,13 +65,24 @@ async def get_entity_tree(
                             nid = str(node.element_id)
                             labels = list(node.labels)
                             ntype = labels[0] if labels else "Entity"
-                            label_text = node.get("phone") or node.get("account_number") or node.get("title") or nid
+                            label_text = (
+                                node.get("phone")
+                                or node.get("account_number")
+                                or node.get("title")
+                                or node.get("value")
+                                or nid
+                            )
+                            is_viol = bool(
+                                node.get("status") == "APPROVED"
+                                or node.get("risk_level") in ("CRITICAL", "HIGH_RISK")
+                                or node.get("is_verified")
+                            )
                             nodes_map[nid] = {
                                 "data": {
                                     "id": nid,
                                     "label": f"{ntype}: {label_text}",
                                     "type": ntype,
-                                    "is_violation": bool(node.get("is_verified") or node.get("risk_score", 0) >= 50),
+                                    "is_violation": is_viol,
                                 }
                             }
                         for rel in (rec["rels"] or []):

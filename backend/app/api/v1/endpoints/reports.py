@@ -2,6 +2,8 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile, status
+from backend.app.core.pg_store import SupabasePgStore
+from backend.app.services.storage_service import SupabaseStorageAdapter
 from backend.app.services.vision_service import VisionService
 
 router = APIRouter(prefix="/reports", tags=["Reports"])
@@ -45,6 +47,11 @@ async def submit_report(
         )
 
     report_id = f"rep_{uuid.uuid4().hex[:8]}"
+    evidence_url = SupabaseStorageAdapter.upload_evidence_image(
+        raw_bytes,
+        filename=evidence_image.filename,
+        content_type=evidence_image.content_type or "image/png",
+    )
     record = {
         "report_id": report_id,
         "entity_type": entity_type,
@@ -53,9 +60,11 @@ async def submit_report(
         "description": description.strip(),
         "status": "PENDING_VERIFICATION",
         "evidence_phash": phash,
+        "evidence_url": evidence_url,
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
     MOCK_REPORTS_STORE.insert(0, record)
+    SupabasePgStore.insert_report(record)
 
     return {
         "success": True,
@@ -63,6 +72,7 @@ async def submit_report(
             "report_id": report_id,
             "status": "PENDING_VERIFICATION",
             "evidence_phash": phash,
+            "evidence_url": evidence_url,
             "message": "Báo cáo đã được tiếp nhận và chuyển đến hàng đợi thẩm định",
         },
     }

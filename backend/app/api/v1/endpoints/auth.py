@@ -14,6 +14,7 @@ from backend.app.core.security import (
     decode_access_token
 )
 from backend.app.core.config import settings
+from backend.app.core.pg_store import SupabasePgStore
 
 router = APIRouter()
 
@@ -65,6 +66,7 @@ async def register(payload: UserRegisterRequest):
         "created_at": now_iso
     }
     MOCK_USERS_DB[payload.phone] = user_record
+    SupabasePgStore.upsert_user(user_record)
 
     return GenericAuthResponse(
         success=True,
@@ -80,7 +82,9 @@ async def register(payload: UserRegisterRequest):
 
 @router.post("/login", response_model=GenericAuthResponse)
 async def login(payload: UserLoginRequest):
-    user = MOCK_USERS_DB.get(payload.phone)
+    user = MOCK_USERS_DB.get(payload.phone) or SupabasePgStore.get_user_by_phone(payload.phone)
+    if user and payload.phone not in MOCK_USERS_DB:
+        MOCK_USERS_DB[payload.phone] = user
     if not user or not verify_password(payload.password, user["hashed_password"]):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

@@ -3,6 +3,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
+from backend.app.core.pg_store import SupabasePgStore
 from backend.app.services.graph_service import GraphService
 
 
@@ -32,6 +33,7 @@ class AuditRepository:
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
         cls.LOGS.insert(0, entry)
+        SupabasePgStore.insert_audit_log(entry)
         return entry
 
     @classmethod
@@ -128,6 +130,7 @@ class LookupRepository:
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
         cls.HISTORY.insert(0, record)
+        SupabasePgStore.insert_lookup_history(record)
         return record
 
     @classmethod
@@ -245,7 +248,9 @@ class OutboxSyncService:
         # Idempotent MERGE on Neo4j if driver available
         if neo4j_driver is not None:
             try:
-                with neo4j_driver.session() as session:
+                from backend.app.core.config import settings
+                db_kwargs = {"database": settings.NEO4J_DATABASE} if settings.NEO4J_DATABASE else {}
+                with neo4j_driver.session(**db_kwargs) as session:
                     label_map = {
                         "phone_number": ("PhoneNumber", "TARGETS_PHONE"),
                         "bank_account": ("BankAccount", "TARGETS_ACCOUNT"),
@@ -290,7 +295,9 @@ class OutboxSyncService:
         entity_val = report["entity_value"]
         if neo4j_driver is not None:
             try:
-                with neo4j_driver.session() as session:
+                from backend.app.core.config import settings
+                db_kwargs = {"database": settings.NEO4J_DATABASE} if settings.NEO4J_DATABASE else {}
+                with neo4j_driver.session(**db_kwargs) as session:
                     session.run(
                         "MATCH (r:ScamReport {report_id: $report_id}) SET r.status = 'DISPUTED_CLEARED'",
                         report_id=report["report_id"],

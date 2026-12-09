@@ -82,7 +82,25 @@ export const smartGuardApi = {
     const res = await apiClient.get("/graph/entity-tree", {
       params: { entity_value: entityValue, max_depth: maxDepth },
     });
-    return res.data.data as { nodes: GraphNodeItem[]; edges: GraphEdgeItem[] };
+    const elements = res.data?.data?.elements || { nodes: [], edges: [] };
+    const nodes: GraphNodeItem[] = (elements.nodes || []).map((n: any) => {
+      const d = n.data || n;
+      return {
+        id: d.id,
+        label: d.type || d.label || "Entity",
+        value: d.label || d.value || d.id,
+        is_violation: Boolean(d.is_violation),
+      };
+    });
+    const edges: GraphEdgeItem[] = (elements.edges || []).map((e: any) => {
+      const d = e.data || e;
+      return {
+        source: d.source,
+        target: d.target,
+        relationship: d.label || d.relationship || "LINKED",
+      };
+    });
+    return { nodes, edges };
   },
   fetchNearbyAlerts: async (lat = 10.762622, lng = 106.682333, radius_km = 3) => {
     const res = await apiClient.get("/alerts/nearby", {

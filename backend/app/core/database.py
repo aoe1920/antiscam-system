@@ -1,3 +1,4 @@
+import os
 from typing import Any, AsyncGenerator, Optional
 from backend.app.core.config import settings
 
@@ -15,23 +16,28 @@ except ImportError:
     create_async_engine = None  # type: ignore
 
 _neo4j_driver: Optional[Any] = None
+_neo4j_checked_uri: Optional[str] = None
 _async_engine: Optional[Any] = None
 _async_session_factory: Optional[Any] = None
 
 
 def get_neo4j_driver() -> Optional[Any]:
-    """Return a cached Neo4j driver if available and configured, else None."""
-    global _neo4j_driver
+    """Return a verified cached Neo4j driver if reachable, else None (fast fallback)."""
+    global _neo4j_driver, _neo4j_checked_uri
     if _neo4j_driver is not None:
         return _neo4j_driver
-    if GraphDatabase is None or not settings.NEO4J_URI:
+    if GraphDatabase is None or not settings.NEO4J_URI or os.getenv("PYTEST_CURRENT_TEST"):
         return None
+    if _neo4j_checked_uri == settings.NEO4J_URI:
+        return None
+    _neo4j_checked_uri = settings.NEO4J_URI
     try:
         driver = GraphDatabase.driver(
             settings.NEO4J_URI,
-            auth=(settings.NEO4J_USER, settings.NEO4J_PASSWORD),
-            connection_timeout=1.5,
+            auth=(settings.EFFECTIVE_NEO4J_USER, settings.NEO4J_PASSWORD),
+            connection_timeout=3.0,
         )
+        driver.verify_connectivity()
         _neo4j_driver = driver
         return _neo4j_driver
     except Exception:
