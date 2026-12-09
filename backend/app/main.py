@@ -49,6 +49,43 @@ async def health_check():
         "version": "1.0.0"
     }
 
+@app.get("/keepalive", tags=["Health"])
+async def keepalive():
+    """Lightweight ping touching PostgreSQL (Supabase) and Neo4j AuraDB so free-tier DBs stay awake."""
+    import os
+    from backend.app.core.database import get_db_session, get_neo4j_driver
+
+    pg_status = "skipped"
+    neo4j_status = "skipped"
+
+    if not os.getenv("PYTEST_CURRENT_TEST"):
+        try:
+            async for session in get_db_session():
+                if session is not None:
+                    from sqlalchemy import text
+                    await session.execute(text("SELECT 1"))
+                    pg_status = "alive"
+                break
+        except Exception as exc:
+            pg_status = f"error: {type(exc).__name__}"
+
+        try:
+            driver = get_neo4j_driver()
+            if driver is not None:
+                db_kwargs = {"database": settings.NEO4J_DATABASE} if settings.NEO4J_DATABASE else {}
+                with driver.session(**db_kwargs) as neo_session:
+                    neo_session.run("RETURN 1 AS ok").single()
+                neo4j_status = "alive"
+        except Exception as exc:
+            neo4j_status = f"error: {type(exc).__name__}"
+
+    return {
+        "status": "ok",
+        "service": "antiscam-backend",
+        "postgres": pg_status,
+        "neo4j": neo4j_status,
+    }
+
 @app.get("/api/v1/mock/verify-demo", tags=["Mock"])
 async def mock_verify_demo(account_number: str = "1029384756"):
     return {
