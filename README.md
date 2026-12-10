@@ -13,7 +13,7 @@
 - **Môn học:** Nhập môn Công nghệ Phần mềm (`24_31`)
 - **Trường:** Khoa Công nghệ Thông tin, Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM
 - **Giảng viên hướng dẫn:** ThS. Ngô Ngọc Đăng Khoa
-- **Nhóm thực hiện:** Nhóm 03 (`24120149` Đặng Quang Tiến, `24120334` Hoàng Khang, `24120397` Trương Bảo Nguyên, `24120425` Sỉn Thăng Quyền)
+- **Nhóm thực hiện:** Nhóm 03
 
 ---
 
