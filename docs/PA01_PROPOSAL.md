@@ -1,28 +1,52 @@
-# PROJECT PROPOSAL
+<div align="center">
 
-# HỆ THỐNG KIỂM CHỨNG VÀ CẢNH BÁO LỪA ĐẢO TRỰC TUYẾN BẰNG ĐỒ THỊ LIÊN KẾT THỰC THỂ
+**ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH**  
+**TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN**  
+KHOA CÔNG NGHỆ THÔNG TIN — BỘ MÔN CÔNG NGHỆ PHẦN MỀM  
 
-Đại học Quốc gia Thành phố Hồ Chí Minh  
-Trường Đại học Khoa học Tự nhiên  
-Khoa Công nghệ Thông tin  
-Bộ môn Công nghệ Phần mềm  
-Môn học: Nhập môn Công nghệ Phần mềm  
-Lớp học phần: 24_31  
-Nhóm thực hiện: Nhóm 03  
-Giảng viên hướng dẫn: ThS. Ngô Ngọc Đăng Khoa  
-Thành phố Hồ Chí Minh, ngày 17 tháng 10 năm 2026  
+---
+
+**NHẬP MÔN CÔNG NGHỆ PHẦN MỀM**
+
+# ĐỀ CƯƠNG ĐỀ TÀI
+
+### HỆ THỐNG KIỂM CHỨNG VÀ CẢNH BÁO LỪA ĐẢO TRỰC TUYẾN
+
+| | |
+|---:|:---|
+| **Môn học** | Nhập môn Công nghệ Phần mềm |
+| **Lớp học phần** | 24_31 |
+| **Nhóm thực hiện** | Nhóm 03 |
+| **Giảng viên hướng dẫn** | ThS. Ngô Ngọc Đăng Khoa |
+| **Thành viên thực hiện** | 24120149 - Đặng Quang Tiến<br>24120334 - Hoàng Khang<br>24120397 - Trương Bảo Nguyên<br>24120425 - Sỉn Thăng Quyền |
+
+*Thành phố Hồ Chí Minh, ngày 17 tháng 10 năm 2026*
+
+</div>
 
 ---
 
 ## MỤC LỤC
-1. Bảng đánh giá thành viên
-2. Phát biểu bài toán sơ lược
-3. Giải pháp đề xuất
-4. Kế hoạch phát triển
-5. Kế hoạch nhân sự và chi phí
-6. Phụ lục A: Thuật ngữ
+
+- [1. Bảng đánh giá thành viên](#1-bang-danh-gia-thanh-vien)
+- [2. Phát biểu bài toán sơ lược](#2-phat-bieu-bai-toan-so-luoc)
+    - [2.1. Bối cảnh và vấn đề](#21-boi-canh-va-van-de)
+    - [2.2. Mục tiêu dự án](#22-muc-tieu-du-an)
+    - [2.3. Đối tượng sử dụng](#23-doi-tuong-su-dung)
+    - [2.4. Nghiệp vụ chính](#24-nghiep-vu-chinh)
+    - [2.5. Phạm vi](#25-pham-vi)
+    - [2.6. Môi trường hoạt động](#26-moi-truong-hoat-dong)
+    - [2.7. Ràng buộc thiết kế và triển khai](#27-rang-buoc-thiet-ke-va-trien-khai)
+- [3. Giải pháp đề xuất](#3-giai-phap-de-xuat)
+    - [3.1. Phần mềm](#31-phan-mem)
+    - [3.2. Phần cứng](#32-phan-cung)
+- [4. Kế hoạch phát triển](#4-ke-hoach-phat-trien)
+- [5. Kế hoạch nhân sự và chi phí](#5-ke-hoach-nhan-su-va-chi-phi)
+- [6. Phụ lục A: Thuật ngữ](#6-phu-luc-a-thuat-ngu)
 
 ---
+
+<a id="1-bang-danh-gia-thanh-vien"></a>
 
 ## 1. Bảng đánh giá thành viên
 
@@ -35,7 +59,11 @@ Thành phố Hồ Chí Minh, ngày 17 tháng 10 năm 2026
 
 ---
 
+<a id="2-phat-bieu-bai-toan-so-luoc"></a>
+
 ## 2. Phát biểu bài toán sơ lược
+
+<a id="21-boi-canh-va-van-de"></a>
 
 ### 2.1. Bối cảnh và vấn đề
 
@@ -55,6 +83,8 @@ Trường hợp 2, nếu số điện thoại, tài khoản ngân hàng hoặc n
 
 Sau giao dịch, người dùng có thể gửi báo cáo tố giác kèm ảnh chụp biên lai ngân hàng. Hệ thống áp dụng cơ chế đánh giá độ uy tín nguồn tin và cho phép chủ tài khoản khiếu nại xác minh chính chủ để bảo đảm tính minh bạch.
 
+<a id="22-muc-tieu-du-an"></a>
+
 ### 2.2. Mục tiêu dự án
 
 Mục tiêu chính là xây dựng giải pháp phần mềm kiểm chứng và cảnh báo sớm lừa đảo trực tuyến dựa trên đồ thị liên kết thực thể, kết hợp ứng dụng di động Android và ứng dụng web.
@@ -71,6 +101,8 @@ Các mục tiêu cụ thể gồm:
 
 5. Cài đặt thuật toán phân tích kịch bản thao túng tâm lý, tính điểm tín nhiệm đa tiêu chí từ không đến một trăm điểm kèm mô phỏng chuỗi kịch bản giả định rủi ro và cơ chế phát sóng cảnh báo theo khu vực địa lý.
 
+<a id="23-doi-tuong-su-dung"></a>
+
 ### 2.3. Đối tượng sử dụng
 
 Hệ thống phục vụ ba nhóm tác nhân:
@@ -80,6 +112,8 @@ Hệ thống phục vụ ba nhóm tác nhân:
 2. Người bảo hộ và đóng góp cộng đồng: Người thân, người giám hộ trong gia đình nhận cảnh báo SOS khẩn cấp khi người được bảo hộ gặp rủi ro; nạn nhân gửi báo cáo tố cáo kèm chứng từ chuyển tiền và lịch sử hội thoại.
 
 3. Quản trị viên: Kiểm duyệt các báo cáo tranh chấp, quản lý danh mục ngân hàng, vận hành cơ sở dữ liệu đồ thị và hiệu chỉnh tham số đánh giá rủi ro.
+
+<a id="24-nghiep-vu-chinh"></a>
 
 ### 2.4. Nghiệp vụ chính
 
@@ -101,17 +135,23 @@ Quy tắc tính điểm: Điểm tín nhiệm bằng một trăm trừ đi tổn
 
 Quy tắc xếp loại rủi ro: Từ tám mươi đến một trăm điểm là mức an toàn; từ năm mươi đến bảy mươi chín điểm là cần thận trọng; từ hai mươi lăm đến bốn mươi chín điểm là nguy cơ cao; dưới hai mươi lăm điểm là cực kỳ nguy hiểm.
 
+<a id="25-pham-vi"></a>
+
 ### 2.5. Phạm vi
 
 Trong phạm vi: Tập trung phòng chống lừa đảo đặt cọc phòng trọ, tuyển dụng cộng tác viên online và kịch bản lừa đảo mạo danh nhắm vào người lớn tuổi; hỗ trợ số điện thoại các nhà mạng Việt Nam và tài khoản các ngân hàng nội địa; phát triển ứng dụng web responsive và ứng dụng di động trên nền tảng Android (phiên bản 8.0 trở lên) tích hợp cơ chế SOS gia đình.
 
 Ngoài phạm vi: Không phát triển trên hệ điều hành iOS trong khuôn khổ đề tài môn học; không can thiệp sâu vào bộ nhớ ứng dụng bên thứ ba ngoài việc sử dụng API thông báo hệ thống; không thực hiện phong tỏa tài khoản ngân hàng; không đưa ra kết luận tư pháp thay cơ quan điều tra và không hỗ trợ các giao dịch ngoại hối hay tiền mã hóa.
 
+<a id="26-moi-truong-hoat-dong"></a>
+
 ### 2.6. Môi trường hoạt động
 
 Phía người dùng: Thiết bị di động chạy hệ điều hành Android phiên bản 8.0 trở lên; hoặc máy tính cá nhân chạy trình duyệt Chrome, Edge, Firefox kết nối Internet ổn định.
 
 Phía máy chủ: Hệ điều hành Ubuntu Linux 22.04 LTS, máy chủ ứng dụng Python 3.11 với FastAPI, cơ sở dữ liệu đồ thị Neo4j Community, cơ sở dữ liệu quan hệ PostgreSQL 16 và hạ tầng thông báo đẩy Firebase Cloud Messaging.
+
+<a id="27-rang-buoc-thiet-ke-va-trien-khai"></a>
 
 ### 2.7. Ràng buộc thiết kế và triển khai
 
@@ -123,7 +163,11 @@ Phía máy chủ: Hệ điều hành Ubuntu Linux 22.04 LTS, máy chủ ứng d�
 
 ---
 
+<a id="3-giai-phap-de-xuat"></a>
+
 ## 3. Giải pháp đề xuất
+
+<a id="31-phan-mem"></a>
 
 ### 3.1. Phần mềm
 
@@ -181,6 +225,8 @@ Hệ thống được thiết kế theo kiến trúc ba tầng:
 
 3. Tầng lưu trữ dữ liệu: Cơ sở dữ liệu đồ thị Neo4j quản lý mạng lưới các nút Người dùng, Số điện thoại, Tài khoản ngân hàng, Mã băm ảnh và Báo cáo vi phạm; cơ sở dữ liệu quan hệ PostgreSQL quản lý tài khoản, nhật ký phiên và lưu trữ chỉ mục mã băm.
 
+<a id="32-phan-cung"></a>
+
 ### 3.2. Phần cứng
 
 Thiết bị người dùng: Điện thoại thông minh chạy hệ điều hành Android với RAM tối thiểu hai gigabyte, hoặc máy tính cá nhân kết nối Internet ổn định.
@@ -190,6 +236,8 @@ Máy chủ vận hành: Máy chủ ảo đám mây Linux Ubuntu 22.04 LTS, cấu
 Máy trạm phát triển: Máy tính cá nhân bộ xử lý bốn nhân trở lên, RAM tối thiểu tám gigabyte, hỗ trợ Android Studio, Docker và môi trường phát triển phần mềm.
 
 ---
+
+<a id="4-ke-hoach-phat-trien"></a>
 
 ## 4. Kế hoạch phát triển
 
@@ -226,6 +274,8 @@ Tuần 11 đến tuần 12: Đóng gói tệp cài đặt APK cho Android; tri�
 | Sprint 4 | Tuần 11–12 | Đóng gói Docker, phát hành bản cài đặt APK Android, hoàn thiện video demo và báo cáo | Tệp APK, URL Web, Mã nguồn |
 
 ---
+
+<a id="5-ke-hoach-nhan-su-va-chi-phi"></a>
 
 ## 5. Kế hoạch nhân sự và chi phí
 
@@ -269,6 +319,8 @@ Dự án áp dụng chiến lược tối ưu hóa ngân sách tối đa nhằm 
 | | **Tổng kinh phí dự kiến** | **Kinh phí tự túc do bốn thành viên nhóm đóng góp (200.000 VNĐ / người)** | **800.000 VNĐ** |
 
 ---
+
+<a id="6-phu-luc-a-thuat-ngu"></a>
 
 ## 6. Phụ lục A: Thuật ngữ
 

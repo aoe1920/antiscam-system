@@ -16,9 +16,9 @@ KHOA CÔNG NGHỆ THÔNG TIN — BỘ MÔN CÔNG NGHỆ PHẦN MỀM
 |---:|:---|
 | **Môn học** | Nhập môn Công nghệ Phần mềm |
 | **Lớp học phần** | 24_31 |
-| **Nhóm thực hiện** | Nhóm 3 |
+| **Nhóm thực hiện** | Nhóm 03 |
 | **Giảng viên hướng dẫn** | ThS. Ngô Ngọc Đăng Khoa |
-| **Thành viên thực hiện** | Đặng Quang Tiến (24120149)<br>Hoàng Khang (24120334)<br>Trương Bảo Nguyên (24120397)<br>Sỉn Thăng Quyền (24120425) |
+| **Thành viên thực hiện** | 24120149 - Đặng Quang Tiến<br>24120334 - Hoàng Khang<br>24120397 - Trương Bảo Nguyên<br>24120425 - Sỉn Thăng Quyền |
 
 *Thành phố Hồ Chí Minh, ngày 07 tháng 11 năm 2026*
 
