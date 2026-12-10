@@ -10,6 +10,12 @@ def test_health_check_endpoint():
     assert data["status"] == "healthy"
     assert data["service"] == "antiscam-backend"
 
+
+def test_keepalive_endpoint():
+    response = client.get("/keepalive")
+    assert response.status_code == 200
+    assert response.json()["status"] == "awake"
+
 def test_mock_verify_demo_endpoint():
     response = client.get("/api/v1/mock/verify-demo?account_number=1029384756")
     assert response.status_code == 200

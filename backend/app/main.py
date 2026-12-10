@@ -41,12 +41,62 @@ app.include_router(sos_router, prefix=settings.API_V1_STR)
 app.include_router(disputes_router, prefix=settings.API_V1_STR)
 app.include_router(admin_router, prefix=settings.API_V1_STR)
 
+@app.get("/", tags=["Health"])
+async def root_info():
+    return {
+        "service": settings.PROJECT_NAME,
+        "version": settings.VERSION,
+        "docs": "/docs",
+        "health": "/health",
+        "keepalive": "/keepalive",
+    }
+
+
 @app.get("/health", tags=["Health"])
 async def health_check():
     return {
         "status": "healthy",
         "service": "antiscam-backend",
         "version": "1.0.0"
+    }
+
+
+@app.get("/keepalive", tags=["Health"])
+async def keepalive_ping(db: bool = False):
+    """
+    Endpoint siêu nhẹ cho UptimeRobot / Cron-job ping mỗi 10 phút giữ Render Free thức 24/7.
+    Khi truyền ?db=true (1 lần/ngày), đồng thời giữ ấm luôn cả Supabase và Neo4j AuraDB.
+    """
+    db_state = {}
+    if db:
+        from backend.app.core.database import get_neo4j_driver
+        from backend.app.core.pg_store import SupabasePgStore
+
+        dsn = SupabasePgStore._dsn()
+        if dsn:
+            try:
+                import psycopg
+                with psycopg.connect(dsn) as conn:
+                    with conn.cursor() as cur:
+                        cur.execute("SELECT 1;")
+                db_state["supabase"] = "awake"
+            except Exception:
+                db_state["supabase"] = "error"
+
+        drv = get_neo4j_driver()
+        if drv is not None:
+            try:
+                db_kwargs = {"database": settings.NEO4J_DATABASE} if settings.NEO4J_DATABASE else {}
+                with drv.session(**db_kwargs) as session:
+                    session.run("RETURN 1").consume()
+                db_state["neo4j"] = "awake"
+            except Exception:
+                db_state["neo4j"] = "error"
+
+    return {
+        "status": "awake",
+        "service": "smartguard-hcmus",
+        "db_keepalive": db_state if db else "skipped",
     }
 
 @app.get("/keepalive", tags=["Health"])
