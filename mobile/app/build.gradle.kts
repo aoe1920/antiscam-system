@@ -14,7 +14,7 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "1.0.0"
-        buildConfigField("String", "API_BASE_URL", "\"https://smartguard-backend-api-re89.onrender.com/api/v1/\"")
+        buildConfigField("String", "API_BASE_URL", "\"https://smartguard-hcmus-api.onrender.com/api/v1/\"")
     }
 
     buildFeatures {

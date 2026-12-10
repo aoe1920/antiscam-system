@@ -2,8 +2,8 @@
 
 > **Dự án:** SmartGuard — Hệ thống kiểm chứng và cảnh báo lừa đảo trực tuyến bằng đồ thị liên kết thực thể  
 > **Nhóm thực hiện:** Nhóm 03 — Lớp 24_31 (FIT, HCMUS)  
-> **Máy chủ API Production (Live HTTPS 24/7):** `https://smartguard-backend-api-re89.onrender.com/api/v1`  
-> **Tài liệu Swagger UI thử nghiệm trực tiếp:** `https://smartguard-backend-api-re89.onrender.com/docs`
+> **Máy chủ API Production (Live HTTPS 24/7):** `https://smartguard-hcmus-api.onrender.com/api/v1`  
+> **Tài liệu Swagger UI thử nghiệm trực tiếp:** `https://smartguard-hcmus-api.onrender.com/docs`
 
 ---
 
@@ -16,7 +16,7 @@ Nhóm trưởng (**Đặng Quang Tiến — `24120149`**) đã hoàn thành toà
   - **Supabase PostgreSQL 16:** Đã khởi tạo đủ **19 bảng chuẩn 3NF**, bật bảo mật RLS và nối kho lưu ảnh biên lai **Supabase Storage (`evidence`)**.
   - **Neo4j AuraDB:** Đã nạp đủ **1.150 nút / 998 cạnh** theo đúng quy mô nghiệm thu `PA04` (truy vấn đường đi ngắn nhất 3 bước đạt `< 140 ms`).
   - **Dịch vụ AI & Bảo mật:** Đã nối 12 khóa xoay vòng **Gemini Flash-Lite**, **Google Safe Browsing API v4** và **Firebase Cloud Messaging HTTP v1** (`smartguard-63673`).
-- **Khung Web (`web/`) & Khung Android (`mobile/`):** Đã dựng sẵn cấu trúc code kết nối thẳng tới `https://smartguard-backend-api-re89.onrender.com/api/v1`; thư mục `web/` đã kiểm chứng `npm run build` thành công 100%.
+- **Khung Web (`web/`) & Khung Android (`mobile/`):** Đã dựng sẵn cấu trúc code kết nối thẳng tới `https://smartguard-hcmus-api.onrender.com/api/v1`; thư mục `web/` đã kiểm chứng `npm run build` thành công 100%.
 
 ### Tài khoản mẫu có sẵn trên hệ thống để các thành viên đăng nhập test
 - **Tài khoản Người dùng thường (`role = "user"`):** SĐT `0912345678` — Mật khẩu: `Password123@`
@@ -46,7 +46,7 @@ Nhóm trưởng (**Đặng Quang Tiến — `24120149`**) đã hoàn thành toà
 
 ### 3.1. HOÀNG KHANG (`24120334`) — Phụ trách Giao diện Web Frontend (`web/`)
 
-> **Điểm xuất phát rất thuận lợi:** Trong thư mục `web/` đã có sẵn khung Next.js 14 + Tailwind CSS + Cytoscape.js gồm 3 trang `/` (`src/app/page.tsx`), `/report` (`src/app/report/page.tsx`), `/admin` (`src/app/admin/page.tsx`), dải cảnh báo đòn tâm lý `TacticWarningBanner.tsx`, khung đồ thị `EntityGraphCanvas.tsx` và client `src/lib/api.ts` đã trỏ sẵn về `https://smartguard-backend-api-re89.onrender.com/api/v1`. Khang chỉ cần chạy `cd web && npm install && npm run dev` là web chạy ngay mà không cần bật Backend.
+> **Điểm xuất phát rất thuận lợi:** Trong thư mục `web/` đã có sẵn khung Next.js 14 + Tailwind CSS + Cytoscape.js gồm 3 trang `/` (`src/app/page.tsx`), `/report` (`src/app/report/page.tsx`), `/admin` (`src/app/admin/page.tsx`), dải cảnh báo đòn tâm lý `TacticWarningBanner.tsx`, khung đồ thị `EntityGraphCanvas.tsx` và client `src/lib/api.ts` đã trỏ sẵn về `https://smartguard-hcmus-api.onrender.com/api/v1`. Khang chỉ cần chạy `cd web && npm install && npm run dev` là web chạy ngay mà không cần bật Backend.
 
 #### Đầu việc FE-1: Xây dựng luồng Đăng nhập / Đăng ký (`/login`) & Phân quyền Menu theo JWT
 - **Deadline:** **`13/12/2026`**
@@ -81,7 +81,7 @@ Nhóm trưởng (**Đặng Quang Tiến — `24120149`**) đã hoàn thành toà
 - **Đầu vào (Input):** Nhánh `main` sau khi đã merge PR của FE-1 và FE-2.
 - **Nội dung công việc cần làm:**
   1. Đăng nhập https://vercel.com bằng GitHub, import repo, chọn **Root Directory** là `web`.
-  2. Cài biến môi trường `NEXT_PUBLIC_API_URL=https://smartguard-backend-api-re89.onrender.com/api/v1` và bấm Deploy.
+  2. Cài biến môi trường `NEXT_PUBLIC_API_URL=https://smartguard-hcmus-api.onrender.com/api/v1` và bấm Deploy.
   3. Gửi đường link `https://...vercel.app` lên nhóm để Quyền chạy kiểm thử nghiệm thu toàn trình.
 - **Đầu ra (Output):** Link Web Production chạy HTTPS ổn định 24/7.
 
@@ -89,7 +89,7 @@ Nhóm trưởng (**Đặng Quang Tiến — `24120149`**) đã hoàn thành toà
 
 ### 3.2. TRƯƠNG BẢO NGUYÊN (`24120397`) — Phụ trách Build APK & Kiểm thử Ứng dụng Android (`mobile/`)
 
-> **Điểm xuất phát rất thuận lợi:** Toàn bộ mã nguồn lõi Kotlin trong `mobile/` đã được viết sẵn và trỏ thẳng vào máy chủ thật `https://smartguard-backend-api-re89.onrender.com/api/v1/`, gồm: `SmartGuardCallScreeningService.kt` (lọc cuộc gọi lạ `< 500 ms`, bỏ qua danh bạ, dự phòng ngoại tuyến), `SmartGuardNotificationListenerService.kt` (chỉ bóc tách SĐT/STK/URL từ thông báo Zalo/SMS/Messenger đảm bảo quyền riêng tư), `SmartGuardFcmService.kt` (nhận thông báo SOS) và màn hình Jetpack Compose `MainActivity.kt`.  
+> **Điểm xuất phát rất thuận lợi:** Toàn bộ mã nguồn lõi Kotlin trong `mobile/` đã được viết sẵn và trỏ thẳng vào máy chủ thật `https://smartguard-hcmus-api.onrender.com/api/v1/`, gồm: `SmartGuardCallScreeningService.kt` (lọc cuộc gọi lạ `< 500 ms`, bỏ qua danh bạ, dự phòng ngoại tuyến), `SmartGuardNotificationListenerService.kt` (chỉ bóc tách SĐT/STK/URL từ thông báo Zalo/SMS/Messenger đảm bảo quyền riêng tư), `SmartGuardFcmService.kt` (nhận thông báo SOS) và màn hình Jetpack Compose `MainActivity.kt`.  
 > **Lưu ý:** Tiến sẽ gửi riêng cho Nguyên 1 tệp `google-services.json` qua Zalo — Nguyên chép tệp đó vào đúng đường dẫn `mobile/app/google-services.json` trước khi mở Android Studio (tệp này đã chặn trong `.gitignore`, không đẩy lên GitHub).
 
 #### Đầu việc MB-1: Cài đặt môi trường Android Studio, Sinh Gradle Wrapper & Xuất bản `app-debug.apk`
@@ -134,7 +134,7 @@ Nhóm trưởng (**Đặng Quang Tiến — `24120149`**) đã hoàn thành toà
 - **Deadline:** **`14/12/2026`**
 - **Đầu vào (Input):**
   - Mục `2.4` và `2.5` trong `docs/PA04_TEST_REPORT.md`.
-  - Trang Swagger trực tuyến `https://smartguard-backend-api-re89.onrender.com/docs` (các API `/verify/post`, `/verify/vietqr`, `/reports/submit`, `/admin/reports/{id}/moderate`).
+  - Trang Swagger trực tuyến `https://smartguard-hcmus-api.onrender.com/docs` (các API `/verify/post`, `/verify/vietqr`, `/reports/submit`, `/admin/reports/{id}/moderate`).
 - **Nội dung công việc cần làm:**
   1. Sưu tầm và biên tập bộ mẫu kiểm thử thực tế tại Việt Nam lưu gọn vào thư mục `scripts/demo_samples/` (không chứa thông tin nhạy cảm cá nhân thật):
      - **20 mẫu bài đăng / tin nhắn tiếng Việt** phủ đủ 4 kịch bản: lừa cọc phòng trọ sinh viên, tuyển CTV Shopee/TikTok làm nhiệm vụ, giả danh công an/tòa án/shipper, và tin nhắn giao dịch sạch bình thường (để đối chứng không báo nhầm).
@@ -151,7 +151,7 @@ Nhóm trưởng (**Đặng Quang Tiến — `24120149`**) đã hoàn thành toà
   - Link Web Vercel từ Hoàng Khang (`18/12`) và tệp `SmartGuard-release.apk` từ Trương Bảo Nguyên (`18/12`).
   - Danh sách ca kiểm thử trong `docs/PA04_TEST_REPORT.md`.
 - **Nội dung công việc cần làm:**
-  1. Trước khi bấm test, mở link `https://smartguard-backend-api-re89.onrender.com/keepalive?db=true` một lần để đảm bảo cả Render, Supabase và Neo4j Aura đều đang thức.
+  1. Trước khi bấm test, mở link `https://smartguard-hcmus-api.onrender.com/keepalive?db=true` một lần để đảm bảo cả Render, Supabase và Neo4j Aura đều đang thức.
   2. Thực thi kiểm thử đầu-cuối (End-to-End) trên giao diện thật của Web và Android theo 4 luồng cốt lõi:
      - *Luồng 1:* Đăng ký, đăng nhập người dùng/admin, khóa thử 1 tài khoản rác và xác nhận bị chặn đăng nhập (`TC-01`, `TC-02`, `TC-33`).
      - *Luồng 2:* Dán bài đăng thuê trọ kèm VietQR & ảnh lên Web -> kiểm tra dải cảnh báo đòn tâm lý, kịch bản What-If 3 bước, cây điểm phạt và đồ thị liên kết Cytoscape (`TC-12`, `TC-18`, `TC-22`, `TC-34`).
@@ -174,7 +174,7 @@ Nhóm trưởng (**Đặng Quang Tiến — `24120149`**) đã hoàn thành toà
 
 - **Đã hoàn thành (`10/12`):** Toàn bộ Backend API, 19 bảng Supabase + Storage, 1.150 nút Neo4j AuraDB, xoay vòng 12 khóa Gemini, Google Safe Browsing, Firebase FCM, 50/50 pytest, khung `web/` + `mobile/` và server Render HTTPS.
 - **Công việc duy trì (`10/12 – 21/12`):**
-  1. **Ngày `10/12`:** Cài monitor miễn phí trên UptimeRobot / Cron-job.org gọi `https://smartguard-backend-api-re89.onrender.com/keepalive` mỗi **10 phút** (và `?db=true` mỗi **24 giờ**) để giữ cả Render, Supabase, Neo4j Aura luôn thức 24/7 cho nhóm làm việc; gửi riêng file `google-services.json` cho Trương Bảo Nguyên.
+  1. **Ngày `10/12`:** Cài monitor miễn phí trên UptimeRobot / Cron-job.org gọi `https://smartguard-hcmus-api.onrender.com/keepalive` mỗi **10 phút** (và `?db=true` mỗi **24 giờ**) để giữ cả Render, Supabase, Neo4j Aura luôn thức 24/7 cho nhóm làm việc; gửi riêng file `google-services.json` cho Trương Bảo Nguyên.
   2. **Ngày `11/12 – 19/12`:** Review & merge các Pull Request của Khang (`web/`), Nguyên (`mobile/`), Quyền (`scripts/`); trực hỗ trợ ngay nếu Web hoặc Android cần tinh chỉnh dữ liệu trả về từ API.
   3. **Ngày `20/12 – 21/12`:** Đăng tải `SmartGuard-release.apk` lên **GitHub Releases**, gắn thẻ phiên bản **`v1.0.0`**, rà soát lần cuối toàn bộ repo sạch đẹp trước giờ nộp bài và phân chia phần nói khi bảo vệ đồ án.
 

@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: smartguard-backend-api
+    name: smartguard-hcmus-api
     region: singapore
     runtime: docker
     dockerfilePath: ./backend/Dockerfile
