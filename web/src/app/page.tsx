@@ -19,9 +19,7 @@ const RISK_STYLES: Record<RiskLevel, { label: string; badge: string }> = {
 };
 
 export default function VerificationPortalPage() {
-  const [content, setContent] = useState(
-    "Cho thuê phòng trọ Q10 giá rẻ bất ngờ 2tr, nhiều người đang hỏi xem, yêu cầu chuyển cọc giữ phòng ngay vào STK 1029384756 hoặc liên hệ 0987654321."
-  );
+  const [content, setContent] = useState("");
   const [qrPayload, setQrPayload] = useState("");
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);

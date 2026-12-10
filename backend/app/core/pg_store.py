@@ -1,9 +1,3 @@
-"""
-Lớp lưu trữ bền vững trực tiếp xuống 19 bảng PostgreSQL 16 trên Supabase qua psycopg.
-Khi chạy kiểm thử đơn vị (PYTEST_CURRENT_TEST) hoặc không cấu hình DATABASE_URL, tự động bỏ qua
-để giữ bộ test chạy độc lập dưới 2 giây không phụ thuộc mạng.
-"""
-
 import json
 import os
 from typing import Any, Dict, List, Optional
@@ -13,14 +7,14 @@ from backend.app.core.config import settings
 try:
     import psycopg
     from psycopg.rows import dict_row
-except ImportError:  # pragma: no cover
-    psycopg = None  # type: ignore
-    dict_row = None  # type: ignore
+except ImportError:
+    psycopg = None
+    dict_row = None
 
 
 class SupabasePgStore:
     @classmethod
-    def _dsn(cls) -> Optional[str]:
+    def dsn(cls) -> Optional[str]:
         if psycopg is None or os.getenv("PYTEST_CURRENT_TEST"):
             return None
         raw = settings.DATABASE_URL
@@ -33,11 +27,11 @@ class SupabasePgStore:
 
     @classmethod
     def is_enabled(cls) -> bool:
-        return bool(cls._dsn())
+        return bool(cls.dsn())
 
     @classmethod
     def upsert_user(cls, user: Dict[str, Any]) -> None:
-        dsn = cls._dsn()
+        dsn = cls.dsn()
         if not dsn:
             return
         try:
@@ -66,7 +60,7 @@ class SupabasePgStore:
 
     @classmethod
     def get_user_by_phone(cls, phone: str) -> Optional[Dict[str, Any]]:
-        dsn = cls._dsn()
+        dsn = cls.dsn()
         if not dsn:
             return None
         try:
@@ -82,7 +76,7 @@ class SupabasePgStore:
 
     @classmethod
     def insert_report(cls, record: Dict[str, Any]) -> None:
-        dsn = cls._dsn()
+        dsn = cls.dsn()
         if not dsn:
             return
         try:
@@ -135,7 +129,7 @@ class SupabasePgStore:
 
     @classmethod
     def insert_lookup_history(cls, entry: Dict[str, Any]) -> None:
-        dsn = cls._dsn()
+        dsn = cls.dsn()
         if not dsn:
             return
         try:
@@ -167,7 +161,7 @@ class SupabasePgStore:
 
     @classmethod
     def insert_audit_log(cls, entry: Dict[str, Any]) -> None:
-        dsn = cls._dsn()
+        dsn = cls.dsn()
         if not dsn:
             return
         try:
@@ -193,3 +187,39 @@ class SupabasePgStore:
                     )
         except Exception:
             pass
+
+    @classmethod
+    def find_malicious_domain(cls, domain: str) -> Optional[Dict[str, Any]]:
+        dsn = cls.dsn()
+        if not dsn:
+            return None
+        try:
+            with psycopg.connect(dsn, row_factory=dict_row) as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        "SELECT threat_type, target_brand FROM malicious_domains WHERE domain = %s AND is_active LIMIT 1;",
+                        (domain,),
+                    )
+                    return cur.fetchone()
+        except Exception:
+            return None
+
+    @classmethod
+    def fetch_approved_phashes(cls) -> List[str]:
+        dsn = cls.dsn()
+        if not dsn:
+            return []
+        try:
+            with psycopg.connect(dsn) as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        SELECT DISTINCT ih.phash
+                        FROM image_hashes ih
+                        JOIN scam_reports sr ON sr.id = ih.report_id
+                        WHERE sr.status = 'APPROVED';
+                        """
+                    )
+                    return [row[0].strip() for row in cur.fetchall()]
+        except Exception:
+            return []

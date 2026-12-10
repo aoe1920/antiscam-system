@@ -1,8 +1,3 @@
-"""
-Khởi tạo tự động lược đồ 19 bảng PostgreSQL (01-init.sql) và dữ liệu danh mục ban đầu lên Supabase.
-Đọc kết nối từ biến môi trường DATABASE_URL hoặc tệp .env cục bộ.
-"""
-
 import os
 from pathlib import Path
 
@@ -40,13 +35,6 @@ def main() -> None:
         ('AUTHORITY_IMPERSONATION', 'Mạo danh cơ quan công quyền', 'Giả danh công an, viện kiểm sát, tòa án đe dọa rửa tiền', 50.0, TRUE),
         ('PHISHING', 'Giả mạo đường dẫn ngân hàng / dịch vụ công', 'Website đánh cắp thông tin đăng nhập và mã OTP', 45.0, TRUE)
     ON CONFLICT (code) DO NOTHING;
-
-    INSERT INTO malicious_domains (domain, threat_type, target_brand, is_active, reported_count) VALUES
-        ('vietcombank-verify-login.com', 'FAKE_BANK', 'Vietcombank', TRUE, 12),
-        ('bidv-ibanking-check.vn', 'FAKE_BANK', 'BIDV', TRUE, 9),
-        ('dichvucong-capnhat-cccd.net', 'PHISHING', 'Cổng Dịch vụ công', TRUE, 18),
-        ('shopee-nhiemvu-ctv.top', 'SCAM_ECOMMERCE', 'Shopee', TRUE, 25)
-    ON CONFLICT (domain) DO NOTHING;
     """
 
     with psycopg.connect(dsn, autocommit=True) as conn:

@@ -8,7 +8,6 @@ def test_vietqr_url_parsing():
     assert data.account_number == "1029384756"
 
 def test_vietqr_emvco_tlv_parsing():
-    # Chuỗi EMVCo mẫu đơn giản: 000201 (Payload) 5406100000 (Amount: 100000)
     raw_payload = "0002015406100000"
     data = VisionService.parse_vietqr_tlv(raw_payload)
     assert data.is_valid is True
@@ -26,7 +25,7 @@ def test_hamming_distance_one_bit():
 
 def test_evaluate_image_similarity_match():
     known = ["a1b2c3d4e5f60718"]
-    target = "a1b2c3d4e5f60719"  # 1 bit khác biệt
+    target = "a1b2c3d4e5f60719"
     penalty, dist, matched = VisionService.evaluate_image_similarity(target, known)
     assert dist == 1
     assert penalty > 90.0
@@ -34,7 +33,7 @@ def test_evaluate_image_similarity_match():
 
 def test_evaluate_image_similarity_safe():
     known = ["0000000000000000"]
-    target = "ffffffffffffffff"  # 64 bits khác biệt
+    target = "ffffffffffffffff"
     penalty, dist, matched = VisionService.evaluate_image_similarity(target, known)
     assert dist == 64
     assert penalty == 0.0

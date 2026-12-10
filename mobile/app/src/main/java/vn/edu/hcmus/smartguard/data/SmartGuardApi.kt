@@ -71,7 +71,7 @@ interface SmartGuardApiService {
 }
 
 object SmartGuardNetwork {
-    // Fast-Path HTTPS timeout cho kết nối di động 4G/Wi-Fi thực tế tới Cloud Render
+
     private val fastClient = OkHttpClient.Builder()
         .connectTimeout(1500, TimeUnit.MILLISECONDS)
         .readTimeout(2000, TimeUnit.MILLISECONDS)
@@ -87,11 +87,9 @@ object SmartGuardNetwork {
     }
 }
 
-/**
- * Danh sách đen cục bộ phục vụ dự phòng khi mất kết nối mạng (FR-1.1, NFR-6, TC-07).
- */
+
 object LocalOfflineBlacklist {
-    private val KNOWN_CRITICAL_NUMBERS = setOf("0987654321", "0912345678", "1029384756")
+    private val KNOWN_CRITICAL_NUMBERS = emptySet<String>()
 
     fun checkOffline(entityValue: String): VerificationDto {
         val normalized = entityValue.trim().replace("+84", "0")

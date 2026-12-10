@@ -14,9 +14,7 @@ interface Props {
   tactics: string[];
 }
 
-/**
- * Dải cảnh báo đòn tâm lý hiển thị độc lập với nhãn màu rủi ro (PA03 mục 3.4.2, TC-34).
- */
+
 export function TacticWarningBanner({ tactics }: Props) {
   if (!tactics || tactics.length === 0) return null;
 

@@ -3,12 +3,12 @@ from typing import Any, Dict, Optional
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from pydantic import BaseModel, Field
 
-from backend.app.api.v1.endpoints.auth import MOCK_USERS_DB
+from backend.app.api.v1.endpoints.auth import USER_STORE
 from backend.app.core.config import settings
 from backend.app.core.security import decode_access_token
-from backend.app.api.v1.endpoints.disputes import MOCK_DISPUTES_STORE
-from backend.app.api.v1.endpoints.reports import MOCK_REPORTS_STORE
-from backend.app.api.v1.endpoints.sos import SEEDED_REGIONAL_ALERTS
+from backend.app.api.v1.endpoints.disputes import DISPUTE_STORE
+from backend.app.api.v1.endpoints.reports import REPORT_STORE
+from backend.app.api.v1.endpoints.sos import REGIONAL_ALERTS
 from backend.app.core.database import get_neo4j_driver
 from backend.app.services.repositories import (
     AuditRepository,
@@ -18,10 +18,6 @@ from backend.app.services.repositories import (
 )
 
 def require_admin_role(authorization: Optional[str] = Header(None)) -> None:
-    """
-    Kiểm tra phân quyền quản trị viên (role == 'admin') qua JWT Bearer Token (FR-0.1).
-    Bắt buộc có token admin khi APP_ENV == 'production' hoặc khi client gửi header Authorization.
-    """
     if not authorization:
         if settings.APP_ENV.lower() == "production":
             raise HTTPException(
@@ -90,7 +86,7 @@ async def moderate_report(report_id: str, payload: ModerateReportRequest):
             detail={"code": "INVALID_DECISION", "message": "Quyết định chỉ nhận APPROVED hoặc REJECTED"},
         )
 
-    report = next((r for r in MOCK_REPORTS_STORE if r["report_id"] == report_id), None)
+    report = next((r for r in REPORT_STORE if r["report_id"] == report_id), None)
     if report is None:
         raise HTTPException(
             status_code=404,
@@ -120,8 +116,8 @@ async def moderate_report(report_id: str, payload: ModerateReportRequest):
                 "reported_at": now_iso,
                 "risk_level": "CRITICAL",
             }
-            if not any(a["id"] == report_id for a in SEEDED_REGIONAL_ALERTS):
-                SEEDED_REGIONAL_ALERTS.insert(0, broadcast_alert)
+            if not any(a["id"] == report_id for a in REGIONAL_ALERTS):
+                REGIONAL_ALERTS.insert(0, broadcast_alert)
     else:
         sync_status = "SKIPPED"
         report["sync_status"] = "SYNCED"
@@ -164,7 +160,7 @@ async def resolve_dispute(dispute_id: str, payload: ResolveDisputeRequest):
             detail={"code": "INVALID_DECISION", "message": "Quyết định chỉ nhận ACCEPTED hoặc REJECTED"},
         )
 
-    dispute = next((d for d in MOCK_DISPUTES_STORE if d["dispute_id"] == dispute_id), None)
+    dispute = next((d for d in DISPUTE_STORE if d["dispute_id"] == dispute_id), None)
     if dispute is None:
         raise HTTPException(
             status_code=404,
@@ -176,7 +172,7 @@ async def resolve_dispute(dispute_id: str, payload: ResolveDisputeRequest):
     dispute["resolution_note"] = payload.resolution_note
     dispute["resolved_at"] = datetime.now(timezone.utc).isoformat()
 
-    report = next((r for r in MOCK_REPORTS_STORE if r["report_id"] == dispute["report_id"]), None)
+    report = next((r for r in REPORT_STORE if r["report_id"] == dispute["report_id"]), None)
     if decision == "ACCEPTED" and report is not None:
         report["status"] = "DISPUTED"
         dispute["sync_status"] = OutboxSyncService.sync_accepted_dispute(
@@ -259,7 +255,7 @@ async def update_user_status(phone: str, payload: UserStatusUpdateRequest):
             status_code=400,
             detail={"code": "INVALID_USER_STATUS", "message": "Trạng thái chỉ nhận active, suspended hoặc banned"},
         )
-    user = MOCK_USERS_DB.get(phone)
+    user = USER_STORE.get(phone)
     if not user:
         raise HTTPException(
             status_code=404,

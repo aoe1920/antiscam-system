@@ -19,20 +19,13 @@ class VerificationService:
         self.graph_service = graph_service or GraphService()
 
     def verify_single_entity(self, request: VerifyEntityRequest) -> VerificationResult:
-        """
-        [Fast-Path] Thẩm định tức thì một thực thể đơn lẻ (< 100 ms)
-        Phục vụ trực tiếp cho CallScreeningService của Android và tra cứu nhanh.
-        """
         val = request.entity_value.strip()
         e_type = request.entity_type
 
-        # 1. Tra cứu đồ thị đa bước (Graph Traversal)
         s_g, depth, reason = self.graph_service.query_entity_risk(val)
 
-        # 2. Điểm phạt cộng đồng (nếu có lý do xác minh)
         s_s = 60.0 if depth > 0 else 0.0
 
-        # 3. Tính điểm tín nhiệm đa yếu tố
         score, level, penalties, trigger_sos = ScoringService.calculate_score(
             s_g=s_g,
             s_p=0.0,
@@ -63,22 +56,16 @@ class VerificationService:
         )
 
     def verify_post(self, request: VerifyPostRequest) -> VerificationResult:
-        """
-        [Deep-Path] Thẩm định đa kênh bài đăng / tin nhắn chuyên sâu
-        Tích hợp: Giải mã VietQR, so khớp ảnh pHash, NLP phân tích kịch bản và Graph Traversal.
-        """
         all_phone_numbers = list(request.phone_numbers)
         all_bank_accounts = list(request.bank_accounts)
         detected_patterns = []
 
-        # 1. Trích xuất tự động số điện thoại, STK, URL và mạng xã hội từ văn bản (FR-2.3, TC-12)
         extracted = NLPService.extract_vietnamese_entities(request.content)
         all_phone_numbers.extend(extracted["phone_numbers"])
         for acc in extracted["bank_accounts"]:
             if acc not in all_phone_numbers:
                 all_bank_accounts.append(acc)
 
-        # 2. Giải mã chuỗi VietQR (nếu có)
         for qr in request.qr_payloads:
             qr_data = VisionService.parse_vietqr_tlv(qr)
             if qr_data.is_valid and qr_data.account_number:
@@ -86,9 +73,9 @@ class VerificationService:
                 bank_name = VisionService.KNOWN_BANKS.get(qr_data.bank_bin or "", "Napas")
                 detected_patterns.append(f"Mã VietQR thụ hưởng: {bank_name} - {qr_data.account_number}")
 
-        # 2b. Kiểm tra an toàn URL trong bài đăng (FR-2.7, TC-15)
         from backend.app.services.url_service import UrlService
         from backend.app.services.repositories import OutboxSyncService
+        from backend.app.core.pg_store import SupabasePgStore
         url_penalty = 0.0
         for raw_url in extracted["urls"]:
             try:
@@ -100,8 +87,7 @@ class VerificationService:
             except ValueError:
                 pass
 
-        # 3. Phân tích ảnh băm tri giác (pHash) kết hợp kho Outbox
-        known_scam_hashes = list({"a1b2c3d4e5f60718", "ffff0000aaaa5555", "1234567890abcdef"} | set(OutboxSyncService.KNOWN_SCAM_PHASHES))
+        known_scam_hashes = list(set(SupabasePgStore.fetch_approved_phashes()) | set(OutboxSyncService.APPROVED_PHASHES))
         s_i = 0.0
         for h in request.image_hashes:
             p_img, dist, matched = VisionService.evaluate_image_similarity(h, known_scam_hashes)
@@ -109,7 +95,6 @@ class VerificationService:
                 s_i = p_img
                 detected_patterns.append(f"Phát hiện ảnh căn hộ trùng lặp với kho lừa đảo (Hamming distance: {dist})")
 
-        # 4. Phân tích NLP kịch bản thao túng tâm lý & nhãn đòn tâm lý (TC-18, TC-20, TC-34)
         s_p, nlp_patterns, what_if_scenarios = NLPService.analyze_deep_with_gemini_fallback(
             request.content, api_key=settings.GEMINI_API_KEY
         )
@@ -117,7 +102,6 @@ class VerificationService:
         s_p = max(s_p, url_penalty)
         detected_patterns.extend(nlp_patterns)
 
-        # 5. Tra cứu đồ thị cho tất cả thực thể liên kết (Phone + Bank + Domain + Social)
         max_s_g = 0.0
         max_depth = 0
         linked_entities = set(all_phone_numbers + all_bank_accounts + extracted["social_profiles"])
@@ -129,10 +113,8 @@ class VerificationService:
                 if reason:
                     detected_patterns.append(f"Thực thể {entity}: {reason}")
 
-        # 6. Điểm phạt kịch bản/cộng đồng
         s_s = max(40.0 if max_depth > 0 else 0.0, tactic_score * 0.5 if tactics else 0.0)
 
-        # 7. Tính tổng điểm tín nhiệm (kèm quy tắc sàn đòn tâm lý & ghi đè đồ thị <= 3 bước)
         score, level, penalties, trigger_sos = ScoringService.calculate_score(
             s_g=max_s_g,
             s_p=s_p,

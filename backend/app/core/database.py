@@ -2,18 +2,17 @@ import os
 from typing import Any, AsyncGenerator, Optional
 from backend.app.core.config import settings
 
-# Optional DB drivers so local dev & CI run cleanly without external containers
 try:
     from neo4j import GraphDatabase
 except ImportError:
-    GraphDatabase = None  # type: ignore
+    GraphDatabase = None
 
 try:
     from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 except ImportError:
-    AsyncSession = None  # type: ignore
-    async_sessionmaker = None  # type: ignore
-    create_async_engine = None  # type: ignore
+    AsyncSession = None
+    async_sessionmaker = None
+    create_async_engine = None
 
 _neo4j_driver: Optional[Any] = None
 _neo4j_checked_uri: Optional[str] = None
@@ -22,7 +21,6 @@ _async_session_factory: Optional[Any] = None
 
 
 def get_neo4j_driver() -> Optional[Any]:
-    """Return a verified cached Neo4j driver if reachable, else None (fast fallback)."""
     global _neo4j_driver, _neo4j_checked_uri
     if _neo4j_driver is not None:
         return _neo4j_driver
@@ -45,7 +43,6 @@ def get_neo4j_driver() -> Optional[Any]:
 
 
 async def get_db_session() -> AsyncGenerator[Optional[Any], None]:
-    """Yield an async SQLAlchemy session when configured, or None in mock/CI mode."""
     global _async_engine, _async_session_factory
     if create_async_engine is None or async_sessionmaker is None:
         yield None

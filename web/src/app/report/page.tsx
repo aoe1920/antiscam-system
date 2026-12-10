@@ -11,7 +11,7 @@ export default function ReportAndDisputePage() {
   const [receipt, setReceipt] = useState<File | null>(null);
   const [reportStatus, setReportStatus] = useState<string | null>(null);
 
-  const [reportId, setReportId] = useState("rep_demo_001");
+  const [reportId, setReportId] = useState("");
   const [applicantName, setApplicantName] = useState("");
   const [applicantPhone, setApplicantPhone] = useState("");
   const [citizenId, setCitizenId] = useState("");

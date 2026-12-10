@@ -4,12 +4,10 @@ import urllib.parse
 import urllib.request
 from typing import Any, Dict, Optional
 
+from backend.app.core.pg_store import SupabasePgStore
+
 
 class GoogleSafeBrowsingAdapter:
-    """
-    Adapter kết nối Google Safe Browsing API v4 (PA03 Bảng 9 & Bảng 12, FR-2.7, TC-15, TC-16).
-    Tự động xử lý lỗi/timeout để hệ thống tiếp tục đối chiếu kho tên miền độc hại cục bộ.
-    """
 
     def __init__(self, api_key: Optional[str] = None, timeout_sec: float = 2.0):
         from backend.app.core.config import settings
@@ -54,15 +52,6 @@ class GoogleSafeBrowsingAdapter:
 
 
 class UrlService:
-    """Bộ chuẩn hóa đường dẫn và kiểm tra tên miền giả mạo / độc hại (FR-2.7, TC-15, TC-16)."""
-
-    LOCAL_MALICIOUS_DOMAINS: Dict[str, Dict[str, str]] = {
-        "vietcombank-verify-login.com": {"threat_type": "FAKE_BANK", "target_brand": "Vietcombank"},
-        "bidv-ibanking-check.vn": {"threat_type": "FAKE_BANK", "target_brand": "BIDV"},
-        "dichvucong-capnhat-cccd.net": {"threat_type": "PHISHING", "target_brand": "Cổng Dịch vụ công"},
-        "shopee-nhiemvu-ctv.top": {"threat_type": "SCAM_ECOMMERCE", "target_brand": "Shopee"},
-        "mbbank-xacthuc247.xyz": {"threat_type": "FAKE_BANK", "target_brand": "MBBank"},
-    }
 
     SUSPICIOUS_TLDS = (".xyz", ".top", ".click", ".buzz", ".loan", ".work")
     PROTECTED_BRANDS = ("vietcombank", "vietinbank", "mbbank", "techcombank", "bidv", "dichvucong", "vneid")
@@ -108,15 +97,13 @@ class UrlService:
         target_brand: Optional[str] = None
         penalty = 0.0
 
-        # 1. Tra danh sách đen cục bộ (bảng malicious_domains)
-        if domain in cls.LOCAL_MALICIOUS_DOMAINS:
-            hit = cls.LOCAL_MALICIOUS_DOMAINS[domain]
+        recorded = SupabasePgStore.find_malicious_domain(domain)
+        if recorded is not None:
             is_malicious = True
-            threat_type = hit["threat_type"]
-            target_brand = hit["target_brand"]
+            threat_type = recorded["threat_type"]
+            target_brand = recorded["target_brand"]
             penalty = 100.0
         else:
-            # Phát hiện giả mạo thương hiệu ngân hàng / cổng dịch vụ công
             for brand in cls.PROTECTED_BRANDS:
                 if brand in domain and not any(domain == off or domain.endswith("." + off) for off in cls.OFFICIAL_DOMAINS):
                     is_malicious = True
@@ -128,7 +115,6 @@ class UrlService:
                 threat_type = "SUSPICIOUS_TLD"
                 penalty = 45.0
 
-        # 2. Tra Google Safe Browsing qua Adapter (có fallback theo NFR-6 / TC-16)
         gsb = adapter or GoogleSafeBrowsingAdapter()
         is_partial = False
         note = "Đã kiểm tra đầy đủ"

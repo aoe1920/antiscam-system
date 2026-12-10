@@ -40,7 +40,6 @@ def test_deep_path_rental_scam_post_with_vietqr():
     )
     result = service.verify_post(req)
     assert result.success is True
-    # Có cả NLP lừa cọc + TK 1029384756 (trong black graph) + pHash trùng
     assert result.risk_level == RiskLevel.CRITICAL
     assert result.trigger_sos is True
     assert len(result.detected_patterns) >= 2

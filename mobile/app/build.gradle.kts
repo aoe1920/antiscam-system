@@ -10,7 +10,7 @@ android {
 
     defaultConfig {
         applicationId = "vn.edu.hcmus.smartguard"
-        minSdk = 26 // Android 8.0+ (PA03 3.4.1 & PA04 Bảng 3)
+        minSdk = 26
         targetSdk = 34
         versionCode = 1
         versionName = "1.0.0"

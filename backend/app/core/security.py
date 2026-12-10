@@ -8,7 +8,6 @@ from typing import Any, Dict, Optional
 from backend.app.core.config import settings
 
 def hash_password(password: str) -> str:
-    # shortcut: PBKDF2-HMAC-SHA256 with random salt, upgrade to argon2/bcrypt in prod cluster
     salt = secrets.token_hex(16)
     key = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("utf-8"), 100000)
     return f"{salt}:{key.hex()}"
@@ -29,7 +28,6 @@ def _b64decode(s: str) -> bytes:
     return base64.urlsafe_b64decode(s + padding)
 
 def create_access_token(data: Dict[str, Any], expires_delta: Optional[int] = None) -> str:
-    # shortcut: zero-dependency standard HS256 JWT, replace with python-jose if needed
     header = {"alg": "HS256", "typ": "JWT"}
     expire = int(time.time()) + (expires_delta or settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60)
     payload = {**data, "exp": expire}

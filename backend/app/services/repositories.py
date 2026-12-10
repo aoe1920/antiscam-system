@@ -8,7 +8,6 @@ from backend.app.services.graph_service import GraphService
 
 
 class AuditRepository:
-    """Kho nhật ký kiểm toán quản trị (bảng audit_logs, FR-5.5, FR-5.6, TC-32, TC-33)."""
 
     LOGS: List[Dict[str, Any]] = []
 
@@ -42,7 +41,6 @@ class AuditRepository:
 
 
 class ConfigRepository:
-    """Kho cấu hình tham số chấm điểm & ngưỡng rủi ro (bảng system_configs, PA03 Bảng 8 & 34, TC-32)."""
 
     CONFIGS: Dict[str, Any] = {
         "w_graph": 0.40,
@@ -101,7 +99,6 @@ class ConfigRepository:
 
 
 class LookupRepository:
-    """Kho lưu vết lịch sử kiểm chứng (bảng lookup_history, PA03 Bảng 8, FR-2.8, TC-21)."""
 
     HISTORY: List[Dict[str, Any]] = []
 
@@ -142,7 +139,6 @@ class LookupRepository:
 
 
 class BankRepository:
-    """Kho danh mục ngân hàng Napas & mẫu số tài khoản (bảng banks, FR-5.4, TC-31)."""
 
     BANKS: Dict[str, Dict[str, Any]] = {
         "970415": {
@@ -193,7 +189,7 @@ class BankRepository:
     @classmethod
     def upsert_bank(cls, payload: Dict[str, Any], actor_id: str = "admin") -> Dict[str, Any]:
         regex = payload.get("account_no_regex", r"^[0-9]{6,19}$")
-        re.compile(regex)  # Validate regex syntax
+        re.compile(regex)
         bank_bin = str(payload["bin"]).strip()
         old_val = dict(cls.BANKS[bank_bin]) if bank_bin in cls.BANKS else None
         record = {
@@ -218,12 +214,8 @@ class BankRepository:
 
 
 class OutboxSyncService:
-    """
-    Đồng bộ Outbox nhất quán giữa PostgreSQL và Neo4j bằng lệnh MERGE luỹ đẳng
-    (PA03 mục 3.5.1, TC-28, TC-29, TC-30).
-    """
 
-    KNOWN_SCAM_PHASHES: List[str] = ["a1b2c3d4e5f60718", "0011223344556677", "f0e1d2c3b4a59687"]
+    APPROVED_PHASHES: List[str] = []
     OUTBOX_QUEUE: Dict[str, Dict[str, Any]] = {}
 
     @classmethod
@@ -245,7 +237,6 @@ class OutboxSyncService:
             return "FAILED"
 
         entity_val = report["entity_value"]
-        # Idempotent MERGE on Neo4j if driver available
         if neo4j_driver is not None:
             try:
                 from backend.app.core.config import settings
@@ -276,15 +267,14 @@ class OutboxSyncService:
                 report["sync_status"] = "FAILED"
                 return "FAILED"
 
-        # Idempotent update to in-memory graph & image hash store
-        GraphService.IN_MEMORY_SCAM_ENTITIES[entity_val] = {
+        GraphService.OFFLINE_REGISTRY[entity_val] = {
             "depth": 1,
             "penalty": 100.0,
             "reason": report.get("description") or f"Báo cáo đã duyệt #{report_id}",
         }
         phash = report.get("evidence_phash")
-        if phash and phash not in cls.KNOWN_SCAM_PHASHES:
-            cls.KNOWN_SCAM_PHASHES.append(phash)
+        if phash and phash not in cls.APPROVED_PHASHES:
+            cls.APPROVED_PHASHES.append(phash)
 
         cls.OUTBOX_QUEUE[report_id]["sync_status"] = "SYNCED"
         report["sync_status"] = "SYNCED"
@@ -305,10 +295,10 @@ class OutboxSyncService:
             except Exception:
                 return "FAILED"
 
-        GraphService.IN_MEMORY_SCAM_ENTITIES.pop(entity_val, None)
+        GraphService.OFFLINE_REGISTRY.pop(entity_val, None)
         phash = report.get("evidence_phash")
-        if phash and phash in cls.KNOWN_SCAM_PHASHES and phash != "a1b2c3d4e5f60718":
-            cls.KNOWN_SCAM_PHASHES.remove(phash)
+        if phash and phash in cls.APPROVED_PHASHES:
+            cls.APPROVED_PHASHES.remove(phash)
         return "SYNCED"
 
     @classmethod

@@ -2,7 +2,7 @@ def calculate_credit_score(s_g: float, s_p: float, s_s: float, s_i: float) -> tu
     w_g, w_p, w_s, w_i = 0.40, 0.25, 0.20, 0.15
     total_penalty = w_g * s_g + w_p * s_p + w_s * s_s + w_i * s_i
     score = round(max(0.0, 100.0 - min(100.0, total_penalty)), 1)
-    
+
     if score >= 80.0:
         level = "SAFE"
     elif score >= 50.0:
@@ -11,7 +11,7 @@ def calculate_credit_score(s_g: float, s_p: float, s_s: float, s_i: float) -> tu
         level = "HIGH_RISK"
     else:
         level = "CRITICAL"
-        
+
     return score, level
 
 def test_perfect_safe_entity():

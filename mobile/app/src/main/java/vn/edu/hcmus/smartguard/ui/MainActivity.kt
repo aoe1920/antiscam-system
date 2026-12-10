@@ -68,9 +68,9 @@ class MainActivity : ComponentActivity() {
 fun SmartGuardMobileScreen(activity: MainActivity) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var userPhone by remember { mutableStateOf("0912345678") }
-    var guardianPhone by remember { mutableStateOf("0988776655") }
-    var query by remember { mutableStateOf("0987654321") }
+    var userPhone by remember { mutableStateOf("") }
+    var guardianPhone by remember { mutableStateOf("") }
+    var query by remember { mutableStateOf("") }
     var statusText by remember { mutableStateOf("Sẵn sàng bảo vệ cuộc gọi & thông báo thanh toán độc lập.") }
     var banner by remember { mutableStateOf(AlertOverlayState.latestBannerMessage) }
 
@@ -82,7 +82,7 @@ fun SmartGuardMobileScreen(activity: MainActivity) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
-            text = "SmartGuard Android",
+            text = "SmartGuard",
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold
         )
@@ -98,7 +98,7 @@ fun SmartGuardMobileScreen(activity: MainActivity) {
             }
         }
 
-        // Khối cấp 3 quyền hệ thống Android (chạy độc lập trên máy thật)
+
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("1. Thiết lập quyền bảo vệ nền", fontWeight = FontWeight.SemiBold)
@@ -122,7 +122,7 @@ fun SmartGuardMobileScreen(activity: MainActivity) {
             }
         }
 
-        // Khối tra cứu nhanh & SOS khẩn cấp
+
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("2. Kiểm chứng nhanh & Phát SOS", fontWeight = FontWeight.SemiBold)
@@ -176,7 +176,7 @@ fun SmartGuardMobileScreen(activity: MainActivity) {
             }
         }
 
-        // Khối liên kết bảo hộ gia đình trực tiếp trên App (không phụ thuộc Web)
+
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("3. Liên kết Người bảo hộ gia đình", fontWeight = FontWeight.SemiBold)

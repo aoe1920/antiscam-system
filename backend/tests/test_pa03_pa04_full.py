@@ -27,7 +27,6 @@ def test_orm_nineteen_tables_match_pa03():
 
 
 def test_tc02_tc33_suspend_and_ban_user_blocks_login_with_audit_log():
-    # Register a user, lock them via admin endpoint (TC-33), verify login rejected (TC-02)
     phone = "0933445566"
     client.post(
         "/api/v1/auth/register",
@@ -48,14 +47,12 @@ def test_tc02_tc33_suspend_and_ban_user_blocks_login_with_audit_log():
 
 
 def test_tc03_tc04_tc11_guardian_bidirectional_constraints_and_offline_fcm():
-    # TC-04: Reject self-guardian link
     self_res = client.post(
         "/api/v1/sos/link-guardian",
         json={"user_phone": "0911222333", "guardian_phone": "0911222333", "relationship": "Bản thân"},
     )
     assert self_res.status_code == 400
 
-    # TC-03: Create & confirm bidirectional guardian link
     ok_res = client.post(
         "/api/v1/sos/link-guardian",
         json={"user_phone": "0911222333", "guardian_phone": "0944555666", "relationship": "Con gái"},
@@ -63,7 +60,6 @@ def test_tc03_tc04_tc11_guardian_bidirectional_constraints_and_offline_fcm():
     assert ok_res.status_code == 200
     assert ok_res.json()["data"]["is_confirmed"] is False
 
-    # TC-04: Reject duplicate link
     dup_res = client.post(
         "/api/v1/sos/link-guardian",
         json={"user_phone": "0911222333", "guardian_phone": "0944555666", "relationship": "Con gái"},
@@ -77,7 +73,6 @@ def test_tc03_tc04_tc11_guardian_bidirectional_constraints_and_offline_fcm():
     assert conf_res.status_code == 200
     assert conf_res.json()["data"]["is_confirmed"] is True
 
-    # TC-11: Register offline device & expired token handling
     client.post(
         "/api/v1/sos/register-device",
         json={"user_phone": "0944555666", "fcm_token": "fcm_offline_tok", "device_state": "OFFLINE"},
@@ -105,13 +100,11 @@ def test_tc14_qr_image_rejects_non_qr_and_corrupted_upload():
 
 
 def test_tc15_tc16_url_inspection_and_safe_browsing_fallback():
-    # TC-15: Fake bank domain detected
     fake = client.post("/api/v1/verify/url", json={"url": "https://vietcombank-verify-login.com/auth"})
     assert fake.status_code == 200
     assert fake.json()["data"]["is_malicious"] is True
     assert fake.json()["data"]["threat_type"] == "FAKE_BANK"
 
-    # TC-16: External Google Safe Browsing timeout falls back cleanly to local check
     fallback = client.post(
         "/api/v1/verify/url",
         json={"url": "https://bidv-ibanking-check.vn", "simulate_external_failure": True},
@@ -124,8 +117,8 @@ def test_tc15_tc16_url_inspection_and_safe_browsing_fallback():
 
 def test_tc17_phash_exact_boundary_10_vs_11_bits():
     base_hash = "0000000000000000"
-    hash_d10 = f"{(1 << 10) - 1:016x}"  # 0x03ff -> 10 bits set
-    hash_d11 = f"{(1 << 11) - 1:016x}"  # 0x07ff -> 11 bits set
+    hash_d10 = f"{(1 << 10) - 1:016x}"
+    hash_d11 = f"{(1 << 11) - 1:016x}"
 
     pen10, dist10, match10 = VisionService.evaluate_image_similarity(hash_d10, [base_hash])
     assert dist10 == 10 and pen10 > 0.0 and match10 == base_hash
@@ -160,7 +153,6 @@ def test_tc21_lookup_history_saved_and_queried():
 
 
 def test_tc27_tc28_tc29_tc30_report_moderation_outbox_retry_and_48h_dispute():
-    # TC-27: Missing or empty evidence image rejected
     empty_rep = client.post(
         "/api/v1/reports/submit",
         data={
@@ -173,7 +165,6 @@ def test_tc27_tc28_tc29_tc30_report_moderation_outbox_retry_and_48h_dispute():
     )
     assert empty_rep.status_code == 400
 
-    # Submit valid report
     rep_res = client.post(
         "/api/v1/reports/submit",
         data={
@@ -187,7 +178,6 @@ def test_tc27_tc28_tc29_tc30_report_moderation_outbox_retry_and_48h_dispute():
     assert rep_res.status_code == 201
     report_id = rep_res.json()["data"]["report_id"]
 
-    # TC-29: Simulate Outbox sync failure then retry idempotently
     mod_fail = client.post(
         f"/api/v1/admin/reports/{report_id}/moderate",
         json={"decision": "APPROVED", "simulate_sync_failure": True, "lat": 10.7626, "lng": 106.6823},
@@ -199,14 +189,12 @@ def test_tc27_tc28_tc29_tc30_report_moderation_outbox_retry_and_48h_dispute():
     assert retry_res.status_code == 200
     assert retry_res.json()["data"]["retried_count"] >= 1
 
-    # TC-28: Entity is now CRITICAL on graph & 3km alert exists
     ver_after_approve = client.post(
         "/api/v1/verify/entity",
         json={"entity_type": "bank_account", "value": "888877776666"},
     ).json()["data"]
     assert ver_after_approve["risk_level"] == "CRITICAL"
 
-    # TC-30: Submit KYC dispute (SHA-256 citizen_id, 48h SLA) & accept to clear blacklist
     raw_cccd = "079204001234"
     dsp_res = client.post(
         "/api/v1/disputes/submit",
@@ -238,7 +226,6 @@ def test_tc27_tc28_tc29_tc30_report_moderation_outbox_retry_and_48h_dispute():
 
 
 def test_tc31_tc32_admin_banks_and_weight_sum_constraint():
-    # TC-31: Upsert & list Napas bank with account regex
     b_res = client.post(
         "/api/v1/admin/banks",
         json={
@@ -253,7 +240,6 @@ def test_tc31_tc32_admin_banks_and_weight_sum_constraint():
     banks = client.get("/api/v1/admin/banks").json()["data"]
     assert any(b["bin"] == "970418" for b in banks)
 
-    # TC-32: Reject weights whose sum != 1.00, accept valid sum == 1.00
     bad_cfg = client.put(
         "/api/v1/admin/configs",
         json={"w_graph": 0.50, "w_payment": 0.30, "w_script": 0.20, "w_image": 0.15},

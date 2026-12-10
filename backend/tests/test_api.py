@@ -8,7 +8,7 @@ def test_health_check_endpoint():
     assert response.status_code == 200
     data = response.json()
     assert data["status"] == "healthy"
-    assert data["service"] == "antiscam-backend"
+    assert data["service"] == "SmartGuard"
 
 
 def test_keepalive_endpoint():
@@ -16,14 +16,7 @@ def test_keepalive_endpoint():
     assert response.status_code == 200
     assert response.json()["status"] == "awake"
 
-def test_mock_verify_demo_endpoint():
-    response = client.get("/api/v1/mock/verify-demo?account_number=1029384756")
-    assert response.status_code == 200
-    data = response.json()
-    assert data["success"] is True
-    assert data["data"]["entity_value"] == "1029384756"
-    assert data["data"]["risk_level"] == "CRITICAL"
-    assert len(data["data"]["what_if_scenarios"]) >= 3
+
 
 def test_verify_entity_api_fast_path():
     payload = {

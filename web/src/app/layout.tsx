@@ -4,8 +4,8 @@ import { ShieldCheck } from "lucide-react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "SmartGuard — Kiểm chứng & Cảnh báo Lừa đảo Trực tuyến",
-  description: "Hệ thống kiểm chứng đa phương thức bằng đồ thị liên kết thực thể Neo4j",
+  title: "SmartGuard",
+  description: "Hệ thống kiểm chứng và cảnh báo lừa đảo trực tuyến bằng đồ thị liên kết thực thể",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

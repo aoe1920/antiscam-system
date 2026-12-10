@@ -23,7 +23,7 @@
             </intent-filter>
         </activity>
 
-        <!-- FR-1.1: Giám sát cuộc gọi số lạ ngoài danh bạ (< 500 ms) -->
+
         <service
             android:name=".service.SmartGuardCallScreeningService"
             android:exported="true"
@@ -33,7 +33,7 @@
             </intent-filter>
         </service>
 
-        <!-- FR-1.2 & NFR-3: Chỉ bóc tách định danh thanh toán từ thông báo, không gửi hội thoại -->
+
         <service
             android:name=".service.SmartGuardNotificationListenerService"
             android:exported="true"
@@ -43,7 +43,7 @@
             </intent-filter>
         </service>
 
-        <!-- FR-4.2: Nhận cảnh báo SOS bảo hộ gia đình & cảnh báo khu vực 3 km -->
+
         <service
             android:name=".service.SmartGuardFcmService"
             android:exported="false">

@@ -18,35 +18,11 @@ from backend.app.core.pg_store import SupabasePgStore
 
 router = APIRouter()
 
-# shortcut: In-memory store for MVP / test suite, upgrade to SQLAlchemy User model when DB connected
-MOCK_USERS_DB: Dict[str, Dict[str, Any]] = {
-    "0912345678": {
-        "user_id": "usr-seed-001",
-        "full_name": "Nguyễn Văn A",
-        "phone": "0912345678",
-        "email": "vana@example.com",
-        "hashed_password": hash_password("Password123@"),
-        "role": "user",
-        "status": "active",
-        "suspended_until": None,
-        "created_at": "2026-11-06T08:00:00Z"
-    },
-    "0900000001": {
-        "user_id": "usr-admin-001",
-        "full_name": "Quản Trị Viên SmartGuard",
-        "phone": "0900000001",
-        "email": "admin@smartguard.vn",
-        "hashed_password": hash_password("Admin123@"),
-        "role": "admin",
-        "status": "active",
-        "suspended_until": None,
-        "created_at": "2026-11-01T08:00:00Z"
-    }
-}
+USER_STORE: Dict[str, Dict[str, Any]] = {}
 
 @router.post("/register", status_code=status.HTTP_201_CREATED, response_model=GenericAuthResponse)
 async def register(payload: UserRegisterRequest):
-    if payload.phone in MOCK_USERS_DB:
+    if payload.phone in USER_STORE:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail={"code": "PHONE_ALREADY_EXISTS", "message": "Số điện thoại đã được đăng ký"}
@@ -65,7 +41,7 @@ async def register(payload: UserRegisterRequest):
         "suspended_until": None,
         "created_at": now_iso
     }
-    MOCK_USERS_DB[payload.phone] = user_record
+    USER_STORE[payload.phone] = user_record
     SupabasePgStore.upsert_user(user_record)
 
     return GenericAuthResponse(
@@ -82,9 +58,9 @@ async def register(payload: UserRegisterRequest):
 
 @router.post("/login", response_model=GenericAuthResponse)
 async def login(payload: UserLoginRequest):
-    user = MOCK_USERS_DB.get(payload.phone) or SupabasePgStore.get_user_by_phone(payload.phone)
-    if user and payload.phone not in MOCK_USERS_DB:
-        MOCK_USERS_DB[payload.phone] = user
+    user = USER_STORE.get(payload.phone) or SupabasePgStore.get_user_by_phone(payload.phone)
+    if user and payload.phone not in USER_STORE:
+        USER_STORE[payload.phone] = user
     if not user or not verify_password(payload.password, user["hashed_password"]):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -138,7 +114,7 @@ async def get_current_user(authorization: Optional[str] = Header(None)):
         )
 
     user = None
-    for u in MOCK_USERS_DB.values():
+    for u in USER_STORE.values():
         if u["user_id"] == payload.get("sub"):
             user = u
             break

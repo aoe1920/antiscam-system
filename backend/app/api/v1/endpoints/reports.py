@@ -8,19 +8,7 @@ from backend.app.services.vision_service import VisionService
 
 router = APIRouter(prefix="/reports", tags=["Reports"])
 
-# shortcut: In-memory report queue for MVP / CI tests; persist to PostgreSQL scam_reports when DB active
-MOCK_REPORTS_STORE: List[Dict[str, Any]] = [
-    {
-        "report_id": "rep_demo_001",
-        "entity_type": "bank_account",
-        "entity_value": "1029384756",
-        "incident_type": "DEPOSIT_SCAM",
-        "description": "Lừa chuyển khoản cọc phòng trọ Q.10 rồi chặn Zalo",
-        "status": "VERIFIED",
-        "evidence_phash": "a1b2c3d4e5f60718",
-        "created_at": "2026-11-05T14:20:00Z",
-    }
-]
+REPORT_STORE: List[Dict[str, Any]] = []
 
 
 @router.post("/submit", status_code=status.HTTP_201_CREATED, summary="Gửi báo cáo tố cáo kèm ảnh bằng chứng")
@@ -63,7 +51,7 @@ async def submit_report(
         "evidence_url": evidence_url,
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
-    MOCK_REPORTS_STORE.insert(0, record)
+    REPORT_STORE.insert(0, record)
     SupabasePgStore.insert_report(record)
 
     return {
@@ -82,6 +70,6 @@ async def submit_report(
 async def list_reports(limit: int = 20):
     return {
         "success": True,
-        "data": MOCK_REPORTS_STORE[:max(1, min(limit, 100))],
+        "data": REPORT_STORE[:max(1, min(limit, 100))],
         "message": "Lấy danh sách báo cáo thành công",
     }

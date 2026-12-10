@@ -147,7 +147,7 @@ async def verify_qr_image(image: UploadFile = File(...)):
     decoded_payload: Optional[str] = None
     try:
         from PIL import Image
-        from pyzbar.pyzbar import decode as zbar_decode  # type: ignore
+        from pyzbar.pyzbar import decode as zbar_decode
         with Image.open(BytesIO(raw_bytes)) as pil_img:
             results = zbar_decode(pil_img)
             if results:
@@ -216,12 +216,11 @@ async def verify_image_phash(
             detail={"code": "MISSING_IMAGE_OR_PHASH", "message": "Vui lòng tải lên tệp ảnh (image) hoặc gửi mã phash"},
         )
 
-    known_hashes = list(
-        {"a1b2c3d4e5f60718", "ffff0000aaaa5555", "1234567890abcdef"}
-        | set(OutboxSyncService.KNOWN_SCAM_PHASHES)
-    )
+    from backend.app.core.pg_store import SupabasePgStore
+
+    known_hashes = list(set(SupabasePgStore.fetch_approved_phashes()) | set(OutboxSyncService.APPROVED_PHASHES))
     max_dist = int(ConfigRepository.CONFIGS.get("phash_max_distance", 10))
-    penalty, min_dist, _ = VisionService.evaluate_image_similarity(target_phash, known_hashes)
+    penalty, min_dist, matched = VisionService.evaluate_image_similarity(target_phash, known_hashes)
     is_duplicate = min_dist <= max_dist
 
     return {
@@ -230,8 +229,8 @@ async def verify_image_phash(
             "calculated_phash": target_phash,
             "is_duplicate_scam_image": is_duplicate,
             "min_hamming_distance": min_dist,
-            "matched_report_id": "rep_987654" if is_duplicate else None,
-            "matched_image_url": "https://storage.antiscam.vn/evidence/img_01.jpg" if is_duplicate else None,
+            "matched_report_id": matched if is_duplicate else None,
+            "matched_image_url": None,
             "penalty_score": penalty if is_duplicate else 0.0,
         },
         "message": "So khớp ảnh thành công",

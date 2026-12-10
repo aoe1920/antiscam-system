@@ -7,10 +7,6 @@ from backend.app.core.config import settings
 
 
 class SupabaseStorageAdapter:
-    """
-    Adapter tải tệp ảnh biên lai ủy nhiệm chi / CCCD lên Supabase Storage bucket `evidence`
-    (PA03 mục 3.6 & FR-5.1). Tự động chuyển về URL cục bộ giả lập khi chạy pytest hoặc thiếu khóa.
-    """
 
     BUCKET = "evidence"
 
@@ -31,7 +27,6 @@ class SupabaseStorageAdapter:
             base_url = base_url[: -len("/rest/v1")]
         secret_key = settings.SUPABASE_SERVICE_KEY
 
-        # Tránh đẩy ảnh rác lên cloud khi đang chạy bộ kiểm thử tự động pytest
         if not base_url or not secret_key or os.getenv("PYTEST_CURRENT_TEST"):
             return f"https://storage.smartguard.vn/{cls.BUCKET}/{object_path}"
 
