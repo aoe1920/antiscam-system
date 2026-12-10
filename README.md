@@ -21,7 +21,7 @@
 
 SmartGuard là hệ thống phần mềm hỗ trợ kiểm chứng thông tin giao dịch và cảnh báo sớm hành vi lừa đảo trực tuyến tại Việt Nam, tập trung vào hai nhóm người dùng chính: sinh viên tìm phòng trọ hoặc việc làm bán thời gian, và người cao tuổi sử dụng điện thoại thông minh trong gia đình.
 
-Thay vì chỉ tra cứu danh sách đen tĩnh theo từng định danh đơn lẻ (dễ bị vô hiệu khi đối tượng đổi SIM rác hoặc tạo tài khoản mạng xã hội mới), hệ thống kết hợp dữ liệu giao dịch trên **PostgreSQL 16** với đồ thị liên kết thực thể trên **Neo4j 5** để truy vết mối quan hệ đa bước giữa số điện thoại, số tài khoản ngân hàng thụ hưởng, tên miền, tài khoản mạng xã hội và mã băm hình ảnh (`pHash`).
+Thay vì chỉ tra cứu danh sách đen tĩnh theo từng định danh đơn lẻ, hệ thống kết hợp dữ liệu giao dịch trên **PostgreSQL 16** với đồ thị liên kết thực thể trên **Neo4j 5** để truy vết mối quan hệ đa bước giữa số điện thoại, số tài khoản ngân hàng thụ hưởng, tên miền, tài khoản mạng xã hội và mã băm hình ảnh `pHash`.
 
 ---
 
@@ -31,8 +31,8 @@ Thay vì chỉ tra cứu danh sách đen tĩnh theo từng định danh đơn l�
 
 Hệ thống chia thành 4 phân hệ chức năng và vận hành trên hai nhánh xử lý tách biệt theo yêu cầu thời gian phản hồi:
 
-1. **Nhánh xử lý nhanh (Fast-Path, mục tiêu `< 500 ms`):** Phục vụ `CallScreeningService` và `NotificationListenerService` trên Android. Máy chủ chuẩn hóa định danh, tra cứu nhanh dữ liệu vi phạm và truy vấn đường đi ngắn nhất tối đa 3 bước trên đồ thị Neo4j để hiển thị cảnh báo trước khi người dùng bắt máy hoặc chuyển tiền.
-2. **Nhánh phân tích sâu (Deep-Path):** Phục vụ cổng kiểm chứng đa phương thức trên Web. Đầu vào đi qua chuỗi bộ lọc gồm trích xuất thực thể tiếng Việt (SĐT, STK, URL, mạng xã hội), giải mã thanh toán VietQR chuẩn EMVCo Napas247, kiểm tra tên miền giả mạo (kho cục bộ kết hợp Google Safe Browsing), đối sánh mã băm tri giác ảnh 64-bit (`pHash`), phân loại 4 nhóm đòn thao túng tâm lý và sinh kịch bản giả định What-If tối thiểu 3 bước.
+1. **Nhánh xử lý nhanh Fast-Path (mục tiêu `< 500 ms`):** Phục vụ `CallScreeningService` và `NotificationListenerService` trên Android. Máy chủ chuẩn hóa định danh, tra cứu nhanh dữ liệu vi phạm và truy vấn đường đi ngắn nhất tối đa 3 bước trên đồ thị Neo4j để hiển thị cảnh báo trước khi người dùng bắt máy hoặc chuyển tiền.
+2. **Nhánh phân tích sâu Deep-Path:** Phục vụ cổng kiểm chứng đa phương thức trên Web. Đầu vào đi qua chuỗi bộ lọc gồm trích xuất thực thể tiếng Việt, giải mã thanh toán VietQR chuẩn EMVCo Napas247, kiểm tra tên miền giả mạo qua kho cục bộ kết hợp Google Safe Browsing, đối sánh mã băm tri giác ảnh 64-bit `pHash`, phân loại 4 nhóm đòn thao túng tâm lý và sinh kịch bản giả định What-If tối thiểu 3 bước.
 
 ### Các phân hệ trong mã nguồn
 
@@ -64,7 +64,7 @@ Mặc định trong bảng `system_configs`: $w_g = 0.40$ (liên kết đồ th�
 | `80.0 – 100.0` | `SAFE` | Không ghi nhận liên kết vi phạm hoặc dấu hiệu bất thường. |
 | `50.0 – 79.9` | `CAUTION` | Nhắc người dùng kiểm tra kỹ danh tính và thông tin thụ hưởng trước khi giao dịch. |
 | `25.0 – 49.9` | `HIGH_RISK` | Cảnh báo rủi ro cao, hiển thị cây phân rã điểm phạt và kịch bản What-If. |
-| `0.0 – 24.9` | `CRITICAL` | Hiển thị biểu ngữ cảnh báo đỏ trên Android (không tự ý ngắt cuộc gọi) và kích hoạt SOS tới người bảo hộ. |
+| **0.0 – 24.9** | `CRITICAL` | Hiển thị biểu ngữ cảnh báo đỏ trên Android mà không tự ý ngắt cuộc gọi và kích hoạt SOS tới người bảo hộ. |
 
 ---
 
@@ -73,11 +73,11 @@ Mặc định trong bảng `system_configs`: $w_g = 0.40$ (liên kết đồ th�
 | Tầng | Công nghệ sử dụng |
 | :--- | :--- |
 | **Backend API** | Python 3.11+, FastAPI, Pydantic v2, SQLAlchemy 2.0, `psycopg` / `asyncpg`, `neo4j` driver |
-| **Cơ sở dữ liệu** | PostgreSQL 16 (19 bảng chuẩn 3NF trên Supabase), Supabase Storage (`evidence`), Neo4j 5 (AuraDB) |
-| **Xử lý AI & Thị giác** | Gemini Flash-Lite (xoay vòng khóa đa project, fallback về mẫu quy tắc cục bộ), `imagehash` / Pillow (`pHash` 64-bit), `pyzbar`, Google Safe Browsing API v4 |
-| **Web Frontend** | Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, Cytoscape.js, Axios |
-| **Mobile Android** | Kotlin, Android SDK 26+ (Android 8.0+), Jetpack Compose, Retrofit, OkHttp, Firebase Cloud Messaging HTTP v1, ML Kit Barcode Scanning |
-| **CI/CD & Đóng gói** | GitHub Actions (`pytest` + `next build`), Docker Compose, Render Blueprint (`render.yaml`), Vercel |
+| **Cơ sở dữ liệu** | PostgreSQL 16 gồm 19 bảng chuẩn 3NF trên Supabase, Supabase Storage `evidence`, Neo4j 5 trên AuraDB |
+| **Xử lý AI & Thị giác** | Gemini Flash-Lite xoay vòng đa project, `imagehash` / Pillow, `pyzbar`, Google Safe Browsing API v4 |
+| **Web Frontend** | Next.js 14 App Router, React 18, TypeScript, Tailwind CSS, Cytoscape.js, Axios |
+| **Mobile Android** | Kotlin, Android 8.0+, Jetpack Compose, Retrofit, OkHttp, Firebase Cloud Messaging HTTP v1, ML Kit |
+| **CI/CD & Đóng gói** | GitHub Actions, Docker Compose, Render Blueprint, Vercel |
 
 ---
 
