@@ -16,6 +16,25 @@ data class VerifyEntityPayload(
     val channel: String = "ANDROID"
 )
 
+data class VietQrPayload(
+    val qr_payload: String
+)
+
+data class VietQrRiskDto(
+    val credit_score: Double,
+    val risk_level: String,
+    val trigger_sos: Boolean
+)
+
+data class VietQrDataDto(
+    val bank_bin: String?,
+    val bank_name: String?,
+    val account_number: String?,
+    val amount: Double?,
+    val purpose: String?,
+    val account_verification: VietQrRiskDto?
+)
+
 data class SosTriggerPayload(
     val user_id: String,
     val suspicious_entity: String,
@@ -57,6 +76,9 @@ interface SmartGuardApiService {
     @POST("verify/entity")
     suspend fun verifyEntity(@Body body: VerifyEntityPayload): ApiEnvelope<VerificationDto>
 
+    @POST("verify/vietqr")
+    suspend fun verifyVietQr(@Body body: VietQrPayload): ApiEnvelope<VietQrDataDto>
+
     @POST("sos/trigger")
     suspend fun triggerSos(@Body body: SosTriggerPayload): Map<String, Any>
 
@@ -71,7 +93,6 @@ interface SmartGuardApiService {
 }
 
 object SmartGuardNetwork {
-
     private val fastClient = OkHttpClient.Builder()
         .connectTimeout(1500, TimeUnit.MILLISECONDS)
         .readTimeout(2000, TimeUnit.MILLISECONDS)
@@ -87,7 +108,6 @@ object SmartGuardNetwork {
     }
 }
 
-
 object LocalOfflineBlacklist {
     private val KNOWN_CRITICAL_NUMBERS = emptySet<String>()
 
@@ -101,7 +121,7 @@ object LocalOfflineBlacklist {
                 risk_level = "CRITICAL",
                 trigger_sos = true,
                 graph_depth = 1,
-                message = "Cảnh báo từ danh sách đen cục bộ (chế độ ngoại tuyến)"
+                message = "Cảnh báo từ danh sách đen cục bộ"
             )
         } else {
             VerificationDto(

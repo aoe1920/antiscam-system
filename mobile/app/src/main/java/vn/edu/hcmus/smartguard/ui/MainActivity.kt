@@ -73,6 +73,32 @@ fun SmartGuardMobileScreen(activity: MainActivity) {
     var query by remember { mutableStateOf("") }
     var statusText by remember { mutableStateOf("Sẵn sàng bảo vệ cuộc gọi & thông báo thanh toán độc lập.") }
     var banner by remember { mutableStateOf(AlertOverlayState.latestBannerMessage) }
+    var showQrScanner by remember { mutableStateOf(false) }
+
+    if (showQrScanner) {
+        VietQrScannerDialog(
+            onQrDetected = { rawQr ->
+                showQrScanner = false
+                query = rawQr
+                scope.launch {
+                    runCatching {
+                        SmartGuardNetwork.api.verifyVietQr(VietQrPayload(qr_payload = rawQr))
+                    }.onSuccess { env ->
+                        val d = env.data
+                        val risk = d?.account_verification
+                        statusText = if (d != null) {
+                            "VietQR: ${d.bank_name ?: d.bank_bin} - STK ${d.account_number ?: "?"} | Điểm: ${risk?.credit_score ?: 100.0}/100 (${risk?.risk_level ?: "SAFE"})"
+                        } else {
+                            "Không giải mã được dữ liệu VietQR."
+                        }
+                    }.onFailure {
+                        statusText = "Mã QR không phải chuẩn VietQR Napas hoặc mất kết nối."
+                    }
+                }
+            },
+            onDismiss = { showQrScanner = false }
+        )
+    }
 
     Column(
         modifier = Modifier
@@ -150,6 +176,10 @@ fun SmartGuardMobileScreen(activity: MainActivity) {
                         }
                     }) {
                         Text("Tra cứu ngay")
+                    }
+
+                    Button(onClick = { showQrScanner = true }) {
+                        Text("Quét QR")
                     }
 
                     Button(

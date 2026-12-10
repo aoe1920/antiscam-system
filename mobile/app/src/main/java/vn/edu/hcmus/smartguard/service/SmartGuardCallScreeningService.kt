@@ -43,7 +43,8 @@ class SmartGuardCallScreeningService : CallScreeningService() {
 
             if (verdict.risk_level == "CRITICAL" || verdict.credit_score < 25.0 || verdict.trigger_sos) {
                 playEmergencyWarningTone()
-                AlertOverlayState.emitRedAlert(
+                RedAlertOverlayManager.show(
+                    context = this@SmartGuardCallScreeningService,
                     entity = phoneNumber,
                     creditScore = verdict.credit_score,
                     reason = verdict.message

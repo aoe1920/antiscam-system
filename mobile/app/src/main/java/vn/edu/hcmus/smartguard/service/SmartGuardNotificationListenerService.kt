@@ -63,7 +63,8 @@ class SmartGuardNotificationListenerService : NotificationListenerService() {
                     )
                     val verdict = res.data
                     if (verdict != null && (verdict.risk_level == "CRITICAL" || verdict.credit_score < 25.0)) {
-                        AlertOverlayState.emitRedAlert(
+                        RedAlertOverlayManager.show(
+                            context = this@SmartGuardNotificationListenerService,
                             entity = entityValue,
                             creditScore = verdict.credit_score,
                             reason = verdict.message
