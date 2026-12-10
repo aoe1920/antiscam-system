@@ -1,14 +1,14 @@
 # Web Frontend (Next.js 14)
 
-Giao diện người dùng và bảng điều khiển quản trị trên nền tảng Web (Module C) của hệ thống **SmartGuard**.
+Giao diện người dùng và bảng điều khiển quản trị trên nền tảng Web thuộc Module C của hệ thống **SmartGuard**.
 
 ---
 
 ## 1. Công nghệ sử dụng
-- **Framework:** Next.js 14 (App Router, React 18, TypeScript)
+- **Framework:** Next.js 14 App Router, React 18, TypeScript
 - **CSS:** Tailwind CSS
-- **Thư viện đồ thị:** Cytoscape.js (trực quan hóa mạng lưới liên kết thực thể tối đa 3 bước)
-- **Giao tiếp API:** Axios (`web/src/lib/api.ts`)
+- **Thư viện đồ thị:** Cytoscape.js trực quan hóa mạng lưới liên kết thực thể tối đa 3 bước
+- **Giao tiếp API:** Axios qua `web/src/lib/api.ts`
 
 ---
 
@@ -19,7 +19,7 @@ cd web
 npm install
 ```
 
-*(Tùy chọn)* Tạo tệp `web/.env.local` để trỏ về máy chủ cục bộ nếu không dùng server Cloud mặc định (`https://smartguard-hcmus-api.onrender.com/api/v1`):
+Tạo tệp `web/.env.local` để trỏ về máy chủ cục bộ nếu không dùng server Cloud mặc định tại `https://smartguard-hcmus-api.onrender.com/api/v1`:
 
 ```env
 NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1

@@ -1,12 +1,12 @@
 # Backend API (FastAPI)
 
-Thành phần máy chủ nghiệp vụ trung tâm (Module A & Module B) của hệ thống **SmartGuard**.
+Thành phần máy chủ nghiệp vụ trung tâm thuộc Module A và Module B của hệ thống **SmartGuard**.
 
 ---
 
 ## 1. Yêu cầu môi trường
 - Python 3.11+
-- Docker & Docker Compose *(tùy chọn khi chạy PostgreSQL 16 và Neo4j 5.18 cục bộ; mặc định hỗ trợ kết nối Supabase + Neo4j AuraDB hoặc fallback in-memory cho CI)*
+- Docker & Docker Compose — tùy chọn khi chạy PostgreSQL 16 và Neo4j 5.18 cục bộ; mặc định hỗ trợ kết nối Supabase và Neo4j AuraDB hoặc chế độ fallback in-memory cho CI
 
 ---
 
@@ -18,21 +18,21 @@ Chạy lệnh từ **thư mục gốc `antiscam-system`** để đảm bảo imp
 # 1. Cài đặt phụ thuộc
 pip install -r backend/requirements.txt
 
-# 2. (Tùy chọn) Khởi tạo 19 bảng PostgreSQL & nạp 1.150 nút đồ thị Neo4j
+# 2. Khởi tạo 19 bảng PostgreSQL & nạp chỉ mục đồ thị Neo4j
 python scripts/init_supabase.py
 python scripts/seed_data.py
 
-# 3. Khởi chạy FastAPI (Hot-Reload)
+# 3. Khởi chạy FastAPI ở chế độ Hot-Reload
 uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --reload
 
-# 4. Chạy bộ kiểm thử tự động (50 ca kiểm thử độc lập)
+# 4. Chạy bộ kiểm thử tự động gồm 49 ca kiểm thử độc lập
 python -m pytest backend/tests/ -v
 ```
 
-- **Swagger UI (OpenAPI):** `http://localhost:8000/docs`
+- **Swagger UI:** `http://localhost:8000/docs`
 - **Health / Keepalive:** `http://localhost:8000/health` và `http://localhost:8000/keepalive`
 
-### Chạy qua Docker Compose (PostgreSQL + Neo4j + Backend)
+### Chạy qua Docker Compose
 ```bash
 cp .env.example .env
 docker compose up -d --build
@@ -74,5 +74,5 @@ backend/
 │   └── main.py              # Khởi tạo FastAPI, CORS, Middleware đo X-Process-Time-Ms, /health, /keepalive
 ├── init-db/
 │   └── 01-init.sql          # DDL khởi tạo 19 bảng chuẩn 3NF trên PostgreSQL 16
-└── tests/                   # Bộ kiểm thử Pytest chạy độc lập (50 ca kiểm thử)
+└── tests/                   # Bộ kiểm thử Pytest chạy độc lập gồm 49 ca kiểm thử
 ```

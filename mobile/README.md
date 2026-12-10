@@ -1,17 +1,17 @@
 # Ứng dụng Di động Android (Kotlin)
 
-Ứng dụng di động chuyên biệt trên hệ điều hành Android (Module D) của hệ thống **SmartGuard**.
+Ứng dụng di động chuyên biệt trên hệ điều hành Android thuộc Module D của hệ thống **SmartGuard**.
 
 ---
 
 ## 1. Thông số kỹ thuật
-- **Ngôn ngữ & Giao diện:** Kotlin, Jetpack Compose (Material 3)
-- **Minimum SDK:** Android 8.0 (API Level 26) — yêu cầu tối thiểu cho `CallScreeningService` và `NotificationListenerService`
-- **Target SDK:** Android 14 (API Level 34)
+- **Ngôn ngữ & Giao diện:** Kotlin, Jetpack Compose Material 3
+- **Minimum SDK:** Android 8.0 API Level 26 — mức tối thiểu cho `CallScreeningService` và `NotificationListenerService`
+- **Target SDK:** Android 14 API Level 34
 - **Thư viện chính:**
   - Retrofit 2 + OkHttp 3: Giao tiếp REST API với máy chủ Backend FastAPI
-  - Firebase Cloud Messaging (`firebase-messaging-ktx`): Nhận thông báo đẩy khẩn cấp SOS và cảnh báo khu vực
-  - Google ML Kit Barcode Scanning (`17.2.0`): Giải mã mã thanh toán VietQR từ camera hoặc ảnh chụp
+  - Firebase Cloud Messaging: Nhận thông báo đẩy khẩn cấp SOS và cảnh báo khu vực
+  - Google ML Kit Barcode Scanning: Giải mã mã thanh toán VietQR từ camera hoặc ảnh chụp
 
 ---
 
@@ -53,8 +53,8 @@
 
 ## 3. Hướng dẫn mở và biên dịch bằng Android Studio
 
-1. Khởi động **Android Studio** (JDK 17, Android SDK 34).
+1. Khởi động **Android Studio** dùng JDK 17 và Android SDK 34.
 2. Chọn **Open** và trỏ đến thư mục `mobile/`.
-3. Đặt tệp `google-services.json` (từ Firebase Console, package `vn.edu.hcmus.smartguard`) vào đường dẫn `mobile/app/google-services.json` *(tệp này được chặn trong `.gitignore`, không đẩy lên GitHub)*.
-4. Chờ **Sync Project with Gradle Files** hoàn tất (kiểm tra `API_BASE_URL` trong `mobile/app/build.gradle.kts` đã trỏ tới `https://smartguard-hcmus-api.onrender.com/api/v1/`).
+3. Đặt tệp `google-services.json` tải từ Firebase Console cho package `vn.edu.hcmus.smartguard` vào đường dẫn `mobile/app/google-services.json`; tệp này đã được chặn trong `.gitignore`, không đẩy lên GitHub.
+4. Chờ **Sync Project with Gradle Files** hoàn tất và kiểm tra `API_BASE_URL` trong `mobile/app/build.gradle.kts` đã trỏ tới `https://smartguard-hcmus-api.onrender.com/api/v1/`.
 5. Cài đặt lên thiết bị Android 8.0+ thật và cấp 3 quyền bảo vệ nền ngay trên màn hình chính của ứng dụng.
