@@ -199,8 +199,8 @@ cd web && npm run build
 | MSSV | Họ và tên | Vai trò | Phụ trách chính |
 | :---: | :--- | :--- | :--- |
 | `24120149` | Đặng Quang Tiến | Nhóm trưởng / Backend & Core | Kiến trúc hệ thống, REST API, PostgreSQL, Neo4j và tích hợp dịch vụ lõi |
-| `24120334` | Hoàng Khang | Mobile Developer | Ứng dụng Android Kotlin (`CallScreeningService`, `NotificationListenerService`, SOS) |
-| `24120397` | Trương Bảo Nguyên | Frontend Developer | Ứng dụng Web Next.js 14, trực quan hóa đồ thị Cytoscape.js và trang quản trị |
+| `24120334` | Hoàng Khang | Frontend Developer | Ứng dụng Web Next.js 14, trực quan hóa đồ thị Cytoscape.js và trang quản trị |
+| `24120397` | Trương Bảo Nguyên | Mobile Developer | Ứng dụng Android Kotlin (`CallScreeningService`, `NotificationListenerService`, SOS) |
 | `24120425` | Sỉn Thăng Quyền | QA & Data / DevOps | Dữ liệu kiểm thử, kiểm thử tích hợp hệ thống và đóng gói tư liệu nghiệm thu |
 
 ---

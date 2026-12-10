@@ -1,6 +1,7 @@
 services:
   - type: web
     name: smartguard-backend-api
+    region: singapore
     runtime: docker
     dockerfilePath: ./backend/Dockerfile
     dockerContext: .

@@ -71,10 +71,10 @@ interface SmartGuardApiService {
 }
 
 object SmartGuardNetwork {
-    // NFR-1: Fast-Path call screening timeout < 450 ms để tổng thời gian phản hồi < 500 ms
+    // Fast-Path HTTPS timeout cho kết nối di động 4G/Wi-Fi thực tế tới Cloud Render
     private val fastClient = OkHttpClient.Builder()
-        .connectTimeout(300, TimeUnit.MILLISECONDS)
-        .readTimeout(450, TimeUnit.MILLISECONDS)
+        .connectTimeout(1500, TimeUnit.MILLISECONDS)
+        .readTimeout(2000, TimeUnit.MILLISECONDS)
         .build()
 
     val api: SmartGuardApiService by lazy {

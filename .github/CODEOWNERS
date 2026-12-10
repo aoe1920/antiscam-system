@@ -6,11 +6,11 @@
 # Backend & Quản trị API, Database Schema
 /backend/           @24120149
 
-# Ứng dụng Di động Android
-/mobile/            @24120334
+# Ứng dụng Di động Android (Trương Bảo Nguyên)
+/mobile/            @24120397
 
-# Giao diện Web Dashboard
-/web/               @24120397
+# Giao diện Web Dashboard (Hoàng Khang)
+/web/               @24120334
 
 # Cấu hình CI/CD và Docker
 /.github/           @24120425
