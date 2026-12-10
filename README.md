@@ -1,4 +1,4 @@
-# SmartGuard — Hệ thống kiểm chứng và cảnh báo lừa đảo trực tuyến bằng đồ thị liên kết thực thể
+# SmartGuard
 
 [![CI](https://github.com/aoe1920/antiscam-system/actions/workflows/ci.yml/badge.svg)](https://github.com/aoe1920/antiscam-system/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -9,8 +9,11 @@
 [![Neo4j](https://img.shields.io/badge/Neo4j-5-008CC1?logo=neo4j&logoColor=white)](https://neo4j.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Đồ án môn học **Nhập môn Công nghệ Phần mềm** (`24_31`) — Khoa Công nghệ Thông tin, Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM.  
-**Giảng viên hướng dẫn:** ThS. Ngô Ngọc Đăng Khoa • **Nhóm thực hiện:** Nhóm 03.
+- **Đề tài:** Hệ thống kiểm chứng và cảnh báo lừa đảo trực tuyến bằng đồ thị liên kết thực thể
+- **Môn học:** Nhập môn Công nghệ Phần mềm (`24_31`)
+- **Trường:** Khoa Công nghệ Thông tin, Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM
+- **Giảng viên hướng dẫn:** ThS. Ngô Ngọc Đăng Khoa
+- **Nhóm thực hiện:** Nhóm 03 (`24120149` Đặng Quang Tiến, `24120334` Hoàng Khang, `24120397` Trương Bảo Nguyên, `24120425` Sỉn Thăng Quyền)
 
 ---
 

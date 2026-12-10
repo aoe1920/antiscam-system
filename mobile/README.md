@@ -1,29 +1,29 @@
-# ỨNG DỤNG DI ĐỘNG BẢO VỆ GIA ĐÌNH (ANDROID APP)
+# Ứng dụng Di động Android (Kotlin)
 
-Ứng dụng di động chuyên biệt trên hệ điều hành Android.
+Ứng dụng di động chuyên biệt trên hệ điều hành Android (Module D) của hệ thống **SmartGuard**.
 
 ---
 
 ## 1. Thông số kỹ thuật
-* **Hệ điều hành:** Android Native (Kotlin)
-* **Minimum SDK:** Android 8.0 (API Level 26) – *Yêu cầu tối thiểu để hỗ trợ CallScreeningService và NotificationListenerService*
-* **Target SDK:** Android 14 (API Level 34)
-* **Kiến trúc ứng dụng:** MVVM (Model - View - ViewModel) với Jetpack Compose hoặc XML Views
-* **Thư viện chính:**
-  * Retrofit 2 + OkHttp 3: Giao tiếp RESTful API với Backend FastAPI.
-  * Firebase Cloud Messaging (FCM): Nhận thông báo đẩy khẩn cấp SOS và cảnh báo khu vực.
-  * ZXing / Google ML Kit Barcode Scanning: Giải mã mã thanh toán VietQR từ camera hoặc ảnh chụp.
+- **Ngôn ngữ & Giao diện:** Kotlin, Jetpack Compose (Material 3)
+- **Minimum SDK:** Android 8.0 (API Level 26) — yêu cầu tối thiểu cho `CallScreeningService` và `NotificationListenerService`
+- **Target SDK:** Android 14 (API Level 34)
+- **Thư viện chính:**
+  - Retrofit 2 + OkHttp 3: Giao tiếp REST API với máy chủ Backend FastAPI
+  - Firebase Cloud Messaging (`firebase-messaging-ktx`): Nhận thông báo đẩy khẩn cấp SOS và cảnh báo khu vực
+  - Google ML Kit Barcode Scanning (`17.2.0`): Giải mã mã thanh toán VietQR từ camera hoặc ảnh chụp
 
 ---
 
-## 2. Các dịch vụ hệ thống Android cốt lõi (Core Services)
+## 2. Các dịch vụ hệ thống Android cốt lõi (`AndroidManifest.xml`)
 
-### ① `CallScreeningService` (Lọc cuộc gọi số lạ)
-* **Mục đích:** Đón đầu các cuộc gọi đến ngoài danh bạ, tự động kiểm tra số điện thoại với API Backend và hiển thị biểu ngữ cảnh báo đè lên màn hình trước khi người dùng nghe máy.
-* **Khai báo Manifest bắt buộc:**
+### 2.1. `SmartGuardCallScreeningService` (Lọc cuộc gọi số lạ)
+- **Mục đích:** Đón đầu các cuộc gọi đến ngoài danh bạ, gửi tra cứu nhanh lên Backend (tự động chuyển sang danh sách đen cục bộ `LocalOfflineBlacklist` khi mất mạng) và hiển thị biểu ngữ cảnh báo đỏ trước khi người dùng quyết định nghe máy (không tự ý ngắt cuộc gọi).
+- **Khai báo Manifest:**
   ```xml
   <service
-      android:name=".services.AntiScamCallScreeningService"
+      android:name=".service.SmartGuardCallScreeningService"
+      android:exported="true"
       android:permission="android.permission.BIND_SCREENING_SERVICE">
       <intent-filter>
           <action android:name="android.telecom.CallScreeningService" />
@@ -31,13 +31,14 @@
   </service>
   ```
 
-### ② `NotificationListenerService` (Lắng nghe thụ động thông báo đa kênh)
-* **Mục đích:** Bắt chuỗi thông báo từ Zalo, Messenger, SMS, Email; dùng biểu thức chính quy (Regex) bóc tách số tài khoản ngân hàng và đường dẫn khả nghi.
-* **Cam kết bảo mật:** Chỉ bóc tách chuỗi khớp mẫu chuyển tiền, **tuyệt đối không can thiệp nội bộ hay lưu trữ tin nhắn cá nhân**, tuân thủ nghiêm ngặt Android Sandbox.
-* **Khai báo Manifest bắt buộc:**
+### 2.2. `SmartGuardNotificationListenerService` (Lắng nghe thông báo thụ động)
+- **Mục đích:** Đọc thông báo từ Zalo, Messenger, SMS, Email; chỉ trích xuất cục bộ các chuỗi khớp định dạng SĐT (10 chữ số), STK ngân hàng (8–16 chữ số) và URL.
+- **Bảo vệ quyền riêng tư (`NFR-3`):** Tuyệt đối không lưu trữ hay gửi nội dung tin nhắn trò chuyện cá nhân về máy chủ.
+- **Khai báo Manifest:**
   ```xml
   <service
-      android:name=".services.AntiScamNotificationListener"
+      android:name=".service.SmartGuardNotificationListenerService"
+      android:exported="true"
       android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
       <intent-filter>
           <action android:name="android.service.notification.NotificationListenerService" />
@@ -45,18 +46,15 @@
   </service>
   ```
 
-### ③ `FamilySOSManager` (Cơ chế SOS bảo vệ 2 thế hệ)
-* Khi phát hiện giao dịch nguy hiểm cao hoặc người lớn tuổi bị thúc ép chuyển tiền:
-  1. Phát âm thanh chuông lớn cảnh báo ngay cả khi máy để im lặng.
-  2. Bắn yêu cầu `POST /api/v1/sos/trigger` gửi cảnh báo khẩn cấp đến tài khoản người bảo hộ qua Firebase trong thời gian < 1 giây.
+### 2.3. `SmartGuardFcmService` & Cơ chế SOS Gia đình
+- Tự động đồng bộ `fcm_token` lên `POST /api/v1/sos/register-device`, nhận thông báo đẩy SOS khẩn cấp từ người thân bảo hộ và phát âm thanh cảnh báo (tôn trọng trạng thái im lặng của hệ điều hành theo `TC-07`).
 
 ---
 
-## 3. Hướng dẫn mở dự án bằng Android Studio
+## 3. Hướng dẫn mở và biên dịch bằng Android Studio
 
-1. Khởi động **Android Studio** (phiên bản Giraffe / Hedgehog hoặc mới hơn).
+1. Khởi động **Android Studio** (JDK 17, Android SDK 34).
 2. Chọn **Open** và trỏ đến thư mục `mobile/`.
-3. Chờ Gradle đồng bộ (Sync Project with Gradle Files).
-4. Thêm tệp cấu hình `google-services.json` vào thư mục `mobile/app/` để kích hoạt thông báo Firebase.
-5. Chạy thử trên máy ảo hoặc thiết bị Android thật (bật USB Debugging).
-
+3. Đặt tệp `google-services.json` (từ Firebase Console, package `vn.edu.hcmus.smartguard`) vào đường dẫn `mobile/app/google-services.json` *(tệp này được chặn trong `.gitignore`, không đẩy lên GitHub)*.
+4. Chờ **Sync Project with Gradle Files** hoàn tất (kiểm tra `API_BASE_URL` trong `mobile/app/build.gradle.kts` đã trỏ tới `https://smartguard-hcmus-api.onrender.com/api/v1/`).
+5. Cài đặt lên thiết bị Android 8.0+ thật và cấp 3 quyền bảo vệ nền ngay trên màn hình chính của ứng dụng.

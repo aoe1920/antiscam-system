@@ -2,6 +2,7 @@
 
 Tài liệu này xác lập hợp đồng dữ liệu giữa **Backend (Module A & B)** với **Web Frontend (Module C)** và **Android App (Module D)**. Tất cả các bên tuân thủ nghiêm ngặt định dạng dữ liệu bên dưới để triển khai độc lập mà không bị phụ thuộc tiến độ.
 
+* **Base URL Production (Render Singapore):** `https://smartguard-hcmus-api.onrender.com/api/v1`
 * **Base URL cục bộ:** `http://localhost:8000/api/v1`
 * **Content-Type:** `application/json` (trừ các endpoint tải tệp dùng `multipart/form-data`)
 * **Xác thực:** Bearer Token trong header `Authorization: Bearer <access_token>`
@@ -22,8 +23,7 @@ Tài liệu này xác lập hợp đồng dữ liệu giữa **Backend (Module A
 ### Phản hồi thất bại (HTTP 400, 401, 403, 404, 500)
 ```json
 {
-  "success": false,
-  "error": {
+  "detail": {
     "code": "MA_LOI_HE_THONG",
     "message": "Nội dung thông báo lỗi chi tiết"
   }
