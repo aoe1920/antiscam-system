@@ -1,8 +1,83 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import OrbNews from "@/components/overview/OrbNews";
+import StatCircles from "@/components/overview/StatCircles";
+import QuickDock from "@/components/overview/QuickDock";
+import DetailSheet from "@/components/overview/DetailSheet";
+import { smartGuardApi } from "@/lib/api";
+import { NEWS, formatDayLabel } from "@/lib/news";
+import { RISK, RISK_ORDER } from "@/lib/risk";
+import { summarizeHistory, type DaySummary } from "@/lib/stats";
+
+type Load = { state: "loading" } | { state: "ready"; summary: DaySummary } | { state: "error" };
+
 export default function OverviewPage() {
+  const [load, setLoad] = useState<Load>({ state: "loading" });
+  const [sheet, setSheet] = useState(false);
+  const [areaAlert, setAreaAlert] = useState(true);
+  const [now] = useState(() => new Date());
+
+  useEffect(() => {
+    let alive = true;
+    smartGuardApi
+      .fetchHistory(200)
+      .then((data: unknown) => alive && setLoad({ state: "ready", summary: summarizeHistory(data, new Date()) }))
+      .catch(() => alive && setLoad({ state: "error" }));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const openSheet = useCallback(() => setSheet(true), []);
+  const closeSheet = useCallback(() => setSheet(false), []);
+  const summary = load.state === "ready" ? load.summary : null;
+
   return (
-    <section className="py-16 text-center">
-      <h1 className="font-display text-4xl">Tổng quan</h1>
-      <p className="mt-3 text-[var(--ink2)]">Màn Tổng quan đang được dựng.</p>
-    </section>
+    <div className="ov-stage">
+      <h1 className="sr-only">Tổng quan</h1>
+      <OrbNews total={summary?.total ?? null} dayLabel={formatDayLabel(now)} news={NEWS} now={now} onOpenDetail={openSheet} />
+      <StatCircles
+        dangerous={summary?.dangerous ?? null}
+        safePercent={summary?.safePercent ?? null}
+        areaAlert={areaAlert}
+        onToggleArea={setAreaAlert}
+        onOpenDetail={openSheet}
+      />
+      <QuickDock />
+      {load.state === "error" && (
+        <p className="ov-note" role="status">
+          Chưa tải được số liệu hôm nay. Kiểm tra kết nối tới máy chủ rồi tải lại trang.
+        </p>
+      )}
+
+      <DetailSheet open={sheet} onClose={closeSheet} title="Kiểm chứng hôm nay" subtitle={formatDayLabel(now)}>
+        {summary && summary.total > 0 ? (
+          <ul className="grid gap-3" aria-label="Số lượt theo mức rủi ro">
+            {RISK_ORDER.map((lv) => {
+              const n = summary.counts[lv];
+              const pct = Math.round((n / summary.total) * 100);
+              return (
+                <li key={lv} className="grid gap-1.5">
+                  <div className="flex justify-between text-sm">
+                    <span>{RISK[lv].label}</span>
+                    <span>
+                      <b>{n}</b> <span className="text-[var(--ink3)]">· {pct}%</span>
+                    </span>
+                  </div>
+                  <div className="h-2 overflow-hidden rounded-full bg-white/10">
+                    <div className="h-full rounded-full" style={{ width: `${pct}%`, background: RISK[lv].color }} />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="text-[var(--ink2)]">
+            {load.state === "error" ? "Chưa tải được số liệu." : load.state === "loading" ? "Đang tải…" : "Hôm nay chưa có lượt kiểm chứng nào."}
+          </p>
+        )}
+      </DetailSheet>
+    </div>
   );
 }
