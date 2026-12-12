@@ -51,7 +51,8 @@ export default function TabDock({ items = NAV_ITEMS }: { items?: NavItem[] }) {
 
   return (
     <nav aria-label="Điều hướng chính">
-      <div ref={dockRef} className="dock glass" onKeyDown={onKeyDown}>
+      <div ref={dockRef} className="dock glass" data-trail="layer" onKeyDown={onKeyDown}>
+        <span className="trail-layer" aria-hidden="true" />
         {bubble && (
           <span
             key={stretch}

@@ -22,6 +22,10 @@ function Page() {
       <div data-trail data-testid="card">
         Thẻ
       </div>
+      <div data-trail="layer" data-testid="dock">
+        <span className="trail-layer" data-testid="layer" />
+        <a href="#x">Thẻ tab</a>
+      </div>
     </>
   );
 }
@@ -86,6 +90,16 @@ describe("WaterFx", () => {
     fireEvent.pointerMove(card, { clientX: 20, clientY: 10, pointerType: "mouse" });
     expect(card.querySelectorAll(".wfx-wake")).toHaveLength(1);
     expect(card.style.getPropertyValue("--mx")).not.toBe("");
+  });
+
+  it("phần tử cần cuộn: vệt nước vẽ vào lớp phủ riêng, kể cả khi rê trên con của nó", () => {
+    render(<Page />);
+    const dock = screen.getByTestId("dock");
+    const layer = screen.getByTestId("layer");
+    fireEvent.pointerMove(screen.getByText("Thẻ tab"), { clientX: 30, clientY: 12, pointerType: "mouse" });
+    expect(layer.querySelectorAll(".wfx-wake")).toHaveLength(1);
+    expect(dock.querySelectorAll(":scope > .wfx-wake")).toHaveLength(0);
+    expect(dock.style.getPropertyValue("--mx")).not.toBe("");
   });
 
   it("chạm trên màn cảm ứng không để lại vệt nước", () => {

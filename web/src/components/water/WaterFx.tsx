@@ -56,7 +56,9 @@ export function splashAt(host: HTMLElement, x: number, y: number) {
 /**
  * Gắn hiệu ứng nước cho toàn trang:
  * - phần tử có `data-drop`: giọt nước rơi khi bấm
- * - phần tử có `data-trail`: vệt nước và ánh sáng theo con trỏ khi rê chuột
+ * - phần tử có `data-trail`: vệt nước và ánh sáng theo con trỏ khi rê chuột.
+ *   Nếu phần tử cần cuộn (không thể overflow: hidden), đặt một con `.trail-layer`
+ *   để vệt nước vẽ vào lớp đó thay vì vào chính phần tử.
  */
 export default function WaterFx() {
   useEffect(() => {
@@ -90,8 +92,9 @@ export default function WaterFx() {
       host.style.setProperty("--my", my);
       if (prefersCalm()) return;
       const next = { x, y, t: performance.now() };
-      if (shouldSpawnWake(last.get(host), next, host.querySelectorAll(":scope > .wfx-wake").length)) {
-        spawn(host, "wfx-wake", x, y);
+      const target = host.querySelector<HTMLElement>(":scope > .trail-layer") ?? host;
+      if (shouldSpawnWake(last.get(host), next, target.querySelectorAll(":scope > .wfx-wake").length)) {
+        spawn(target, "wfx-wake", x, y);
         last.set(host, next);
       }
     };

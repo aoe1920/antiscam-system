@@ -1781,6 +1781,19 @@ body {
     position: relative;
     overflow: hidden;
   }
+  /* Thanh tab cần cuộn ngang trên màn hẹp: vệt nước vẽ vào lớp phủ riêng */
+  [data-trail="layer"] {
+    overflow: hidden;
+    overflow-x: auto;
+  }
+  .trail-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+  }
   .wfx-drop,
   .wfx-splash,
   .wfx-ring,

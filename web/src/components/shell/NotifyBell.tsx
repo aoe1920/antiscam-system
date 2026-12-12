@@ -78,6 +78,7 @@ export default function NotifyBell() {
         type="button"
         className="btn btn-icon glass tbar-btn"
         data-drop
+        data-trail
         aria-label="Thông báo"
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}

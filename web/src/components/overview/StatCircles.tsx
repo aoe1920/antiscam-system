@@ -17,7 +17,7 @@ export default function StatCircles({ dangerous, safePercent, areaAlert, onToggl
   const sText = safePercent === null ? "–" : `${safePercent}%`;
   return (
     <section className="ov-widgets" aria-label="Chỉ số hôm nay">
-      <button type="button" className="ov-circle" data-drop onClick={onOpenDetail}>
+      <button type="button" className="ov-circle" data-drop data-trail onClick={onOpenDetail}>
         <span className="ov-wlabel">Nguy hiểm</span>{" "}
         <span className="ov-wicon" aria-hidden="true">
           <AlertTriangle size={28} strokeWidth={1.5} />
@@ -26,14 +26,14 @@ export default function StatCircles({ dangerous, safePercent, areaAlert, onToggl
         <span className="sr-only"> hôm nay, mở chi tiết</span>
       </button>
 
-      <button type="button" className="ov-circle" data-drop onClick={onOpenDetail}>
+      <button type="button" className="ov-circle" data-drop data-trail onClick={onOpenDetail}>
         <TickRing percent={safePercent ?? 0} />
         <span className="ov-wlabel ov-wlabel-gap">An toàn</span>{" "}
         <span className="ov-wnum">{sText}</span>
         <span className="sr-only"> hôm nay, mở chi tiết</span>
       </button>
 
-      <div className={areaAlert ? "ov-circle ov-static" : "ov-circle ov-static ov-off"} role="group" aria-label="Cảnh báo khu vực">
+      <div className={areaAlert ? "ov-circle ov-static" : "ov-circle ov-static ov-off"} role="group" aria-label="Cảnh báo khu vực" data-trail>
         <span className="ov-wlabel">Cảnh báo 3 km</span>
         <span className="ov-wicon ov-pin" aria-hidden="true">
           <MapPin size={26} strokeWidth={1.5} />
