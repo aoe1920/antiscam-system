@@ -130,6 +130,24 @@ export const smartGuardApi = {
     const res = await apiClient.post("/disputes/submit", d);
     return res.data.data as { dispute_id: string; status: string; deadline_at: string };
   },
+  admin: {
+    reports: async (limit = 100) => (await apiClient.get("/reports", { params: { limit } })).data.data as unknown,
+    disputes: async (limit = 100) => (await apiClient.get("/disputes", { params: { limit } })).data.data as unknown,
+    configs: async () => (await apiClient.get("/admin/configs")).data.data as Record<string, unknown>,
+    auditLogs: async (limit = 50) => (await apiClient.get("/admin/audit-logs", { params: { limit } })).data.data as unknown,
+    moderate: async (reportId: string, decision: "APPROVED" | "REJECTED", note: string) =>
+      (await apiClient.post(`/admin/reports/${encodeURIComponent(reportId)}/moderate`, { decision, reviewer_note: note })).data.data as {
+        status: string;
+        sync_status: string;
+      },
+    resolve: async (disputeId: string, decision: "ACCEPTED" | "REJECTED", note: string) =>
+      (await apiClient.post(`/admin/disputes/${encodeURIComponent(disputeId)}/resolve`, { decision, resolution_note: note })).data.data as {
+        status: string;
+        sync_status: string;
+      },
+    saveConfigs: async (updates: Record<string, number>) => (await apiClient.put("/admin/configs", updates)).data.data as Record<string, unknown>,
+    retryOutbox: async () => (await apiClient.post("/admin/outbox/retry")).data.data as { retried_count: number },
+  },
   fetchNearbyAlerts: async (lat = 10.762622, lng = 106.682333, radius_km = 3) => {
     const res = await apiClient.get("/alerts/nearby", {
       params: { lat, lng, radius_km },

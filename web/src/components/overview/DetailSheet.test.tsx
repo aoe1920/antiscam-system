@@ -24,6 +24,19 @@ function Harness({ onClose = () => {} }: { onClose?: () => void }) {
 }
 
 describe("DetailSheet", () => {
+  it("gắn thẳng vào body, không nằm trong tấm kính đang mở nó", () => {
+    const { container } = render(
+      <div className="ad-panel">
+        <DetailSheet open title="X" onClose={() => {}}>
+          nội dung
+        </DetailSheet>
+      </div>,
+    );
+    const root = screen.getByRole("dialog").closest(".ov-sheet-root");
+    expect(root?.parentElement).toBe(document.body);
+    expect(container.querySelector(".ov-sheet-root")).toBeNull();
+  });
+
   it("đóng thì không hiện gì", () => {
     render(<DetailSheet open={false} title="X" onClose={() => {}}>nội dung</DetailSheet>);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();

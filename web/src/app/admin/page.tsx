@@ -1,193 +1,181 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { apiClient } from "@/lib/api";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { RefreshCw } from "lucide-react";
+import Segmented from "@/components/ui/Segmented";
+import ReportsTable from "@/components/admin/ReportsTable";
+import DisputesTable from "@/components/admin/DisputesTable";
+import ScoringForm from "@/components/admin/ScoringForm";
+import AuditTable from "@/components/admin/AuditTable";
+import { smartGuardApi } from "@/lib/api";
+import { apiErrorMessage } from "@/lib/apiError";
+import { isPendingDispute, isPendingReport, rowsOf, type AuditRow, type DisputeRow, type ReportRow } from "@/lib/admin";
 
-export default function AdminDashboardPage() {
-  const [reports, setReports] = useState<any[]>([]);
-  const [disputes, setDisputes] = useState<any[]>([]);
-  const [configs, setConfigs] = useState<any>(null);
-  const [logs, setLogs] = useState<any[]>([]);
-  const [notice, setNotice] = useState<string | null>(null);
+type Tab = "reports" | "disputes" | "scoring" | "audit";
+const TAB_IDS: Tab[] = ["reports", "disputes", "scoring", "audit"];
 
-  const refreshAll = async () => {
-    try {
-      const [r, d, c, l] = await Promise.all([
-        apiClient.get("/reports"),
-        apiClient.get("/disputes"),
-        apiClient.get("/admin/configs"),
-        apiClient.get("/admin/audit-logs"),
-      ]);
-      setReports(r.data.data || []);
-      setDisputes(d.data.data || []);
-      setConfigs(c.data.data || null);
-      setLogs(l.data.data || []);
-    } catch {
-      setNotice("Chưa kết nối được máy chủ FastAPI tại cổng 8000.");
-    }
-  };
+type Load<T> = { state: "loading" } | { state: "error" } | { state: "ready"; data: T };
 
-  useEffect(() => {
-    refreshAll();
+function AdminScreen() {
+  const params = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const raw = params.get("tab");
+  const tab: Tab = TAB_IDS.includes(raw as Tab) ? (raw as Tab) : "reports";
+
+  const [reports, setReports] = useState<Load<ReportRow[]>>({ state: "loading" });
+  const [disputes, setDisputes] = useState<Load<DisputeRow[]>>({ state: "loading" });
+  const [config, setConfig] = useState<Load<Record<string, unknown>>>({ state: "loading" });
+  const [audit, setAudit] = useState<Load<AuditRow[]>>({ state: "loading" });
+  const [notice, setNotice] = useState<{ text: string; bad?: boolean } | null>(null);
+  const [syncing, setSyncing] = useState(false);
+  const [now, setNow] = useState(() => new Date());
+
+  const loadAudit = useCallback(() => {
+    smartGuardApi.admin
+      .auditLogs(50)
+      .then((d) => setAudit({ state: "ready", data: rowsOf<AuditRow>(d, "id") }))
+      .catch(() => setAudit({ state: "error" }));
   }, []);
 
-  const moderate = async (reportId: string, decision: "APPROVED" | "REJECTED") => {
-    await apiClient.post(`/admin/reports/${reportId}/moderate`, {
-      decision,
-      reviewer_note: `Quản trị viên ${decision}`,
-    });
-    setNotice(`Đã cập nhật báo cáo ${reportId} -> ${decision} & đồng bộ Neo4j Outbox.`);
-    refreshAll();
+  const loadAll = useCallback(() => {
+    setNow(new Date());
+    smartGuardApi.admin
+      .reports()
+      .then((d) => setReports({ state: "ready", data: rowsOf<ReportRow>(d, "report_id") }))
+      .catch(() => setReports({ state: "error" }));
+    smartGuardApi.admin
+      .disputes()
+      .then((d) => setDisputes({ state: "ready", data: rowsOf<DisputeRow>(d, "dispute_id") }))
+      .catch(() => setDisputes({ state: "error" }));
+    smartGuardApi.admin
+      .configs()
+      .then((d) => setConfig(d && typeof d === "object" ? { state: "ready", data: d } : { state: "error" }))
+      .catch(() => setConfig({ state: "error" }));
+    loadAudit();
+  }, [loadAudit]);
+
+  useEffect(loadAll, [loadAll]);
+
+  // Hạn khiếu nại đếm theo giờ, cập nhật mỗi phút là đủ.
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 60_000);
+    return () => clearInterval(t);
+  }, []);
+
+  const patchReport = (id: string, status: string, message: string) => {
+    setReports((r) => (r.state === "ready" ? { state: "ready", data: r.data.map((x) => (x.report_id === id ? { ...x, status } : x)) } : r));
+    setNotice({ text: message });
+    loadAudit();
+  };
+  const patchDispute = (id: string, status: string, message: string) => {
+    setDisputes((r) => (r.state === "ready" ? { state: "ready", data: r.data.map((x) => (x.dispute_id === id ? { ...x, status } : x)) } : r));
+    setNotice({ text: message });
+    // Gỡ nhãn làm đổi trạng thái báo cáo gốc, nên tải lại danh sách báo cáo.
+    smartGuardApi.admin
+      .reports()
+      .then((d) => setReports({ state: "ready", data: rowsOf<ReportRow>(d, "report_id") }))
+      .catch(() => {});
+    loadAudit();
   };
 
-  const resolveDispute = async (disputeId: string, decision: "ACCEPTED" | "REJECTED") => {
-    await apiClient.post(`/admin/disputes/${disputeId}/resolve`, {
-      decision,
-      resolution_note: `Xử lý khiếu nại: ${decision}`,
-    });
-    setNotice(`Đã xử lý khiếu nại ${disputeId} -> ${decision}.`);
-    refreshAll();
-  };
-
-  const saveWeights = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const retrySync = async () => {
+    if (syncing) return;
+    setSyncing(true);
     try {
-      await apiClient.put("/admin/configs", {
-        w_graph: Number(configs.w_graph),
-        w_payment: Number(configs.w_payment),
-        w_script: Number(configs.w_script),
-        w_image: Number(configs.w_image),
-      });
-      setNotice("Đã lưu bộ trọng số (tổng = 1.00) và ghi nhật ký kiểm toán.");
-      refreshAll();
-    } catch (err: any) {
-      setNotice(err?.response?.data?.detail?.message || "Lỗi cập nhật trọng số.");
+      const r = await smartGuardApi.admin.retryOutbox();
+      setNotice({ text: r.retried_count > 0 ? `Đã đồng bộ lại ${r.retried_count} bản ghi sang đồ thị.` : "Không có bản ghi nào cần đồng bộ lại." });
+    } catch (err) {
+      setNotice({ text: apiErrorMessage(err, "Chưa đồng bộ lại được."), bad: true });
+    } finally {
+      setSyncing(false);
     }
   };
 
+  const pendingReports = reports.state === "ready" ? reports.data.filter(isPendingReport).length : null;
+  const pendingDisputes = disputes.state === "ready" ? disputes.data.filter(isPendingDispute).length : null;
+  const count = (n: number | null) => (n === null ? "" : ` (${n})`);
+
+  const tabs: { id: Tab; label: string }[] = [
+    { id: "reports", label: `Báo cáo${count(pendingReports)}` },
+    { id: "disputes", label: `Khiếu nại${count(pendingDisputes)}` },
+    { id: "scoring", label: "Trọng số" },
+    { id: "audit", label: "Nhật ký" },
+  ];
+
+  const failed = (what: string) => (
+    <section className="ad-panel">
+      <p className="ad-empty">
+        Chưa tải được {what}.{" "}
+        <button type="button" className="vf-link" onClick={loadAll}>
+          Thử lại
+        </button>
+      </p>
+    </section>
+  );
+  const loading = (
+    <section className="ad-panel">
+      <p className="ad-empty">Đang tải…</p>
+    </section>
+  );
+
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-slate-900">Bảng Điều Khiển Quản Trị Hệ Thống</h1>
-        <button
-          onClick={() => apiClient.post("/admin/outbox/retry").then(refreshAll)}
-          className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium hover:bg-slate-50"
-        >
-          Đồng bộ lại Outbox Neo4j
+    <div className="ad-stage">
+      <div className="ad-head">
+        <h1 className="ad-h1">Quản trị</h1>
+        <button type="button" className="ad-sync" onClick={retrySync} disabled={syncing} data-drop>
+          <RefreshCw size={16} aria-hidden="true" className={syncing ? "animate-spin" : undefined} />
+          {syncing ? "Đang đồng bộ…" : "Đồng bộ lại đồ thị"}
         </button>
       </div>
 
+      <Segmented
+        options={tabs}
+        value={tab}
+        onChange={(v) => router.replace(v === "reports" ? pathname : `${pathname}?tab=${v}`, { scroll: false })}
+        label="Mục quản trị"
+      />
+
       {notice && (
-        <p className="rounded border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800">
-          {notice}
+        <p className="ad-notice" role={notice.bad ? "alert" : "status"} data-bad={notice.bad || undefined}>
+          {notice.text}
         </p>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-lg border border-slate-200 bg-white p-5">
-          <h2 className="mb-3 text-sm font-semibold text-slate-900">Hàng đợi kiểm duyệt báo cáo (FR-5.2)</h2>
-          <ul className="space-y-2.5 text-xs">
-            {reports.map((r) => (
-              <li key={r.report_id} className="flex items-center justify-between rounded border border-slate-100 p-2.5">
-                <div>
-                  <p className="font-semibold text-slate-900">
-                    {r.report_id} — {r.entity_value} ({r.status})
-                  </p>
-                  <p className="text-slate-600">{r.description}</p>
-                </div>
-                <div className="flex gap-1.5">
-                  <button
-                    onClick={() => moderate(r.report_id, "APPROVED")}
-                    className="rounded bg-emerald-700 px-2.5 py-1 text-white"
-                  >
-                    Duyệt
-                  </button>
-                  <button
-                    onClick={() => moderate(r.report_id, "REJECTED")}
-                    className="rounded bg-slate-200 px-2.5 py-1 text-slate-800"
-                  >
-                    Từ chối
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="rounded-lg border border-slate-200 bg-white p-5">
-          <h2 className="mb-3 text-sm font-semibold text-slate-900">Hồ sơ khiếu nại chính chủ 48h (FR-5.3)</h2>
-          {disputes.length === 0 ? (
-            <p className="text-xs text-slate-500">Không có khiếu nại chờ xử lý.</p>
-          ) : (
-            <ul className="space-y-2.5 text-xs">
-              {disputes.map((d) => (
-                <li key={d.dispute_id} className="flex items-center justify-between rounded border border-slate-100 p-2.5">
-                  <div>
-                    <p className="font-semibold">
-                      {d.dispute_id} ({d.applicant_name}) — {d.status}
-                    </p>
-                    <p className="text-slate-600">{d.reason}</p>
-                  </div>
-                  <div className="flex gap-1.5">
-                    <button
-                      onClick={() => resolveDispute(d.dispute_id, "ACCEPTED")}
-                      className="rounded bg-slate-900 px-2.5 py-1 text-white"
-                    >
-                      Gỡ nhãn
-                    </button>
-                    <button
-                      onClick={() => resolveDispute(d.dispute_id, "REJECTED")}
-                      className="rounded bg-slate-200 px-2.5 py-1 text-slate-800"
-                    >
-                      Bác bỏ
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
-
-      {configs && (
-        <form onSubmit={saveWeights} className="rounded-lg border border-slate-200 bg-white p-5">
-          <h2 className="mb-3 text-sm font-semibold text-slate-900">
-            Cấu hình trọng số chấm điểm tín nhiệm (Tổng bắt buộc = 1.00 — FR-5.5)
-          </h2>
-          <div className="grid gap-3 sm:grid-cols-4 text-xs">
-            {(["w_graph", "w_payment", "w_script", "w_image"] as const).map((key) => (
-              <label key={key} className="space-y-1">
-                <span className="font-mono text-slate-600">{key}</span>
-                <input
-                  type="number"
-                  step="0.05"
-                  value={configs[key]}
-                  onChange={(e) => setConfigs({ ...configs, [key]: e.target.value })}
-                  className="w-full rounded border border-slate-300 px-2.5 py-1.5"
-                />
-              </label>
-            ))}
-          </div>
-          <button type="submit" className="mt-3 rounded bg-slate-900 px-4 py-1.5 text-xs font-medium text-white">
-            Lưu tham số
-          </button>
-        </form>
-      )}
-
-      <section className="rounded-lg border border-slate-200 bg-white p-5">
-        <h2 className="mb-3 text-sm font-semibold text-slate-900">Nhật ký kiểm toán quản trị (Audit Logs)</h2>
-        {logs.length === 0 ? (
-          <p className="text-xs text-slate-500">Chưa phát sinh thao tác quản trị.</p>
+      {tab === "reports" &&
+        (reports.state === "ready" ? <ReportsTable rows={reports.data} onChanged={patchReport} /> : reports.state === "error" ? failed("báo cáo") : loading)}
+      {tab === "disputes" &&
+        (disputes.state === "ready" ? (
+          <DisputesTable rows={disputes.data} now={now} onChanged={patchDispute} />
+        ) : disputes.state === "error" ? (
+          failed("khiếu nại")
         ) : (
-          <ul className="space-y-1.5 text-xs font-mono text-slate-700">
-            {logs.slice(0, 8).map((log) => (
-              <li key={log.id}>
-                [{log.created_at}] {log.action} on {log.target_table} ({log.target_id})
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+          loading
+        ))}
+      {tab === "scoring" &&
+        (config.state === "ready" ? (
+          <ScoringForm
+            config={config.data}
+            onSaved={(c) => {
+              setConfig({ state: "ready", data: c });
+              loadAudit();
+            }}
+          />
+        ) : config.state === "error" ? (
+          failed("cấu hình")
+        ) : (
+          loading
+        ))}
+      {tab === "audit" && (audit.state === "ready" ? <AuditTable rows={audit.data} /> : audit.state === "error" ? failed("nhật ký") : loading)}
     </div>
+  );
+}
+
+export default function AdminPage() {
+  return (
+    <Suspense fallback={null}>
+      <AdminScreen />
+    </Suspense>
   );
 }

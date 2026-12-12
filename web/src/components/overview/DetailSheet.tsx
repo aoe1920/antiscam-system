@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 interface Props {
@@ -50,7 +51,8 @@ export default function DetailSheet({ open, title, subtitle, onClose, children }
   }, [open, onClose]);
 
   if (!open) return null;
-  return (
+  // Gắn thẳng vào body: tổ tiên có backdrop-filter sẽ biến position: fixed thành tương đối với nó.
+  return createPortal(
     <div className="ov-sheet-root">
       <div className="ov-scrim" data-testid="sheet-scrim" onClick={onClose} />
       <div ref={ref} className="ov-sheet glass" role="dialog" aria-modal="true" aria-labelledby={titleId}>
@@ -65,6 +67,7 @@ export default function DetailSheet({ open, title, subtitle, onClose, children }
         </div>
         <div className="mt-5">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

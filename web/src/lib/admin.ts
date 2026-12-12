@@ -1,0 +1,180 @@
+export interface ReportRow {
+  report_id: string;
+  entity_type: string;
+  entity_value: string;
+  incident_type: string;
+  description: string;
+  status: string;
+  evidence_url?: string | null;
+  created_at?: string;
+}
+
+export interface DisputeRow {
+  dispute_id: string;
+  report_id: string;
+  applicant_name: string;
+  applicant_phone: string;
+  reason: string;
+  status: string;
+  deadline_at?: string;
+  created_at?: string;
+}
+
+export interface AuditRow {
+  id: string;
+  actor_id?: string;
+  action: string;
+  target_table: string;
+  target_id: string;
+  created_at?: string;
+}
+
+type Tone = "wait" | "ok" | "no" | "info";
+
+export const REPORT_STATUS: Record<string, { label: string; tone: Tone }> = {
+  PENDING_VERIFICATION: { label: "Chờ duyệt", tone: "wait" },
+  APPROVED: { label: "Đã duyệt", tone: "ok" },
+  VERIFIED: { label: "Đã xác minh", tone: "ok" },
+  REJECTED: { label: "Từ chối", tone: "no" },
+  DISPUTED: { label: "Đã gỡ nhãn", tone: "info" },
+};
+
+export const DISPUTE_STATUS: Record<string, { label: string; tone: Tone }> = {
+  PROCESSING: { label: "Đang xử lý", tone: "wait" },
+  ACCEPTED: { label: "Đã gỡ nhãn", tone: "ok" },
+  REJECTED: { label: "Bác bỏ", tone: "no" },
+};
+
+export const statusOf = (map: Record<string, { label: string; tone: Tone }>, s: string) =>
+  map[s] ?? { label: s || "Không rõ", tone: "info" as Tone };
+
+export const INCIDENT_LABEL: Record<string, string> = {
+  DEPOSIT_SCAM: "Lừa cọc",
+  TASK_SCAM: "Việc nhẹ lương cao",
+  AUTHORITY_IMPERSONATION: "Mạo danh cơ quan",
+  PHISHING: "Đường dẫn giả",
+};
+
+export const TARGET_LABEL: Record<string, string> = {
+  bank_account: "STK",
+  phone_number: "SĐT",
+  domain: "Website",
+  social_profile: "MXH",
+};
+
+export const ACTION_LABEL: Record<string, string> = {
+  MODERATE_REPORT: "Kiểm duyệt báo cáo",
+  RESOLVE_DISPUTE: "Xử lý khiếu nại",
+  UPDATE_SYSTEM_CONFIGS: "Đổi trọng số",
+  UPDATE_USER_STATUS: "Đổi trạng thái người dùng",
+  UPSERT_BANK: "Cập nhật ngân hàng",
+};
+
+export const isPendingReport = (r: ReportRow) => r.status === "PENDING_VERIFICATION";
+export const isPendingDispute = (d: DisputeRow) => d.status === "PROCESSING";
+
+const time = (iso?: string) => {
+  const t = iso ? new Date(iso).getTime() : NaN;
+  return Number.isNaN(t) ? null : t;
+};
+
+/** Hồ sơ chờ lên trước; trong cùng nhóm, mới nhất lên trước. */
+export function sortReports(rows: ReportRow[]): ReportRow[] {
+  return [...rows].sort((a, b) => {
+    const p = Number(isPendingReport(b)) - Number(isPendingReport(a));
+    if (p) return p;
+    return (time(b.created_at) ?? 0) - (time(a.created_at) ?? 0);
+  });
+}
+
+/** Khiếu nại đang xử lý lên trước, hạn gần nhất lên đầu; hạn không đọc được xếp cuối nhóm. */
+export function sortDisputes(rows: DisputeRow[]): DisputeRow[] {
+  return [...rows].sort((a, b) => {
+    const p = Number(isPendingDispute(b)) - Number(isPendingDispute(a));
+    if (p) return p;
+    const da = time(a.deadline_at) ?? Infinity;
+    const db = time(b.deadline_at) ?? Infinity;
+    return da === db ? 0 : da < db ? -1 : 1;
+  });
+}
+
+/** "Còn 5 giờ", "Còn 2 ngày 3 giờ", "Quá hạn 4 giờ". */
+export function deadlineText(iso: string | undefined, now: Date): { text: string; overdue: boolean; urgent: boolean } | null {
+  const t = time(iso);
+  if (t === null) return null;
+  const diffH = Math.floor(Math.abs(t - now.getTime()) / 3_600_000);
+  const overdue = t < now.getTime();
+  const span = diffH >= 24 ? `${Math.floor(diffH / 24)} ngày${diffH % 24 ? ` ${diffH % 24} giờ` : ""}` : diffH === 0 ? "dưới 1 giờ" : `${diffH} giờ`;
+  return { text: overdue ? `Quá hạn ${span}` : `Còn ${span}`, overdue, urgent: !overdue && t - now.getTime() < 12 * 3_600_000 };
+}
+
+export const WEIGHT_KEYS = ["w_graph", "w_payment", "w_script", "w_image"] as const;
+export type WeightKey = (typeof WEIGHT_KEYS)[number];
+export const WEIGHT_LABEL: Record<WeightKey, string> = {
+  w_graph: "Liên kết đồ thị",
+  w_payment: "Thanh toán",
+  w_script: "Kịch bản tâm lý",
+  w_image: "Ảnh trùng lặp",
+};
+
+export const THRESHOLD_KEYS = ["threshold_safe", "threshold_caution", "threshold_high_risk"] as const;
+export type ThresholdKey = (typeof THRESHOLD_KEYS)[number];
+export const THRESHOLD_LABEL: Record<ThresholdKey, string> = {
+  threshold_safe: "An toàn từ",
+  threshold_caution: "Thận trọng từ",
+  threshold_high_risk: "Nguy cơ cao từ",
+};
+
+export type ScoringForm = Record<WeightKey | ThresholdKey, string>;
+
+/** Đổi cấu hình backend (trọng số 0–1) sang form nhập phần trăm nguyên. */
+export function toForm(cfg: Record<string, unknown>): ScoringForm {
+  const f = {} as ScoringForm;
+  for (const k of WEIGHT_KEYS) f[k] = String(Math.round(Number(cfg[k]) * 100) || 0);
+  for (const k of THRESHOLD_KEYS) f[k] = String(Number(cfg[k]) || 0);
+  return f;
+}
+
+const intIn = (v: string, min: number, max: number) => /^\d{1,3}$/.test(v.trim()) && +v >= min && +v <= max;
+
+/**
+ * Kiểm tra form trọng số theo đúng luật của ConfigRepository:
+ * tổng 4 trọng số = 100%, không âm; 100 ≥ an toàn > thận trọng > nguy cơ cao > 0.
+ * Nhập phần trăm nguyên để tránh sai số số thực (0,1 + 0,2 ≠ 0,3).
+ */
+export function checkScoring(f: ScoringForm): { errors: Partial<Record<keyof ScoringForm | "sum" | "order", string>>; sum: number } {
+  const errors: Partial<Record<keyof ScoringForm | "sum" | "order", string>> = {};
+  let sum = 0;
+  for (const k of WEIGHT_KEYS) {
+    if (!intIn(f[k], 0, 100)) errors[k] = "Nhập số nguyên 0–100.";
+    else sum += +f[k];
+  }
+  if (!WEIGHT_KEYS.some((k) => errors[k]) && sum !== 100) errors.sum = `Tổng trọng số phải bằng 100%, hiện là ${sum}%.`;
+  for (const k of THRESHOLD_KEYS) if (!intIn(f[k], 1, 100)) errors[k] = "Nhập số nguyên 1–100.";
+  if (!THRESHOLD_KEYS.some((k) => errors[k])) {
+    const [s, c, h] = THRESHOLD_KEYS.map((k) => +f[k]);
+    if (!(s > c && c > h)) errors.order = "Ngưỡng phải giảm dần: An toàn > Thận trọng > Nguy cơ cao.";
+  }
+  return { errors, sum };
+}
+
+export function toPayload(f: ScoringForm): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const k of WEIGHT_KEYS) out[k] = +f[k] / 100;
+  for (const k of THRESHOLD_KEYS) out[k] = +f[k];
+  return out;
+}
+
+/** Danh sách từ API có thể là null hoặc lẫn bản ghi hỏng. */
+export function rowsOf<T>(data: unknown, key: keyof T): T[] {
+  if (!Array.isArray(data)) return [];
+  return data.filter((r): r is T => !!r && typeof r === "object" && typeof (r as T)[key] === "string");
+}
+
+const pad = (n: number) => String(n).padStart(2, "0");
+export function shortTime(iso?: string): string {
+  const t = time(iso);
+  if (t === null) return "—";
+  const d = new Date(t);
+  return `${pad(d.getHours())}:${pad(d.getMinutes())} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+}
