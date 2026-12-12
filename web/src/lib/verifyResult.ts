@@ -42,7 +42,12 @@ export interface ResultView {
   /** Thực thể dùng để vẽ đồ thị liên kết */
   graphKey: string | null;
   sos: boolean;
+  /** Liên kết sang form tố cáo, điền sẵn đối tượng. Chỉ có khi tra SĐT hoặc STK. */
+  reportHref: string | null;
 }
+
+const reportLink = (type: "phone_number" | "bank_account", value: string | null) =>
+  value ? `/report?${new URLSearchParams({ type, value }).toString()}` : null;
 
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v : null);
@@ -67,6 +72,7 @@ export function fromVerification(d: VerificationResponseData): ResultView {
     qr: null,
     graphKey: graphKey || (isEntity ? str(d.entity_value) : null),
     sos: d.trigger_sos === true,
+    reportHref: isEntity ? reportLink(d.entity_type as "phone_number" | "bank_account", str(d.entity_value)) : null,
   };
 }
 
@@ -94,5 +100,6 @@ export function fromVietQR(d: Record<string, unknown>): ResultView {
     },
     graphKey: account,
     sos: check?.trigger_sos === true,
+    reportHref: reportLink("bank_account", account),
   };
 }

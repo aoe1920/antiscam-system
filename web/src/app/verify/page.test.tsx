@@ -84,6 +84,7 @@ describe("Trang Kiểm tra", () => {
     expect(screen.getByText(/Nguy hiểm · 0–24/)).toBeInTheDocument();
     expect(screen.getByRole("alert")).toHaveTextContent("Dừng lại");
     expect(api.fetchEntityGraph).toHaveBeenCalledWith("0987654321", 3);
+    expect(screen.getByRole("link", { name: "Tố cáo số này" })).toHaveAttribute("href", "/report?type=phone_number&value=0987654321");
     expect(api.fetchHistory).toHaveBeenCalledTimes(2);
   });
 
@@ -97,6 +98,7 @@ describe("Trang Kiểm tra", () => {
     expect(api.verifyEntity).toHaveBeenCalledWith("bank_account", "1029384756");
     await screen.findByTestId("result-score");
     expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.queryByRole("link", { name: /Tố cáo/ })).toBeNull();
   });
 
   it("hiện đúng câu lỗi của backend và cho bấm lại", async () => {

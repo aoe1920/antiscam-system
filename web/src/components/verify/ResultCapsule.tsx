@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { OctagonAlert } from "lucide-react";
 import { formatScore } from "@/lib/risk";
 import type { ResultView } from "@/lib/verifyResult";
@@ -59,9 +60,16 @@ export default function ResultCapsule({ view, onOpenDetail }: Props) {
               ))}
             </ul>
           )}
-          <button type="button" className="vf-more" onClick={onOpenDetail}>
-            Xem chi tiết
-          </button>
+          <div className="vf-links">
+            <button type="button" className="vf-more" onClick={onOpenDetail}>
+              Xem chi tiết
+            </button>
+            {view.reportHref && risk.level !== "SAFE" && (
+              <Link href={view.reportHref} className="vf-more">
+                Tố cáo {view.qr ? "tài khoản" : "số"} này
+              </Link>
+            )}
+          </div>
         </div>
       </div>
     </section>

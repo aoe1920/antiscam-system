@@ -116,6 +116,20 @@ export const smartGuardApi = {
     });
     return { nodes, edges };
   },
+  submitReport: async (r: { entity_type: string; entity_value: string; incident_type: string; description: string; evidence: File }) => {
+    const form = new FormData();
+    form.append("entity_type", r.entity_type);
+    form.append("entity_value", r.entity_value);
+    form.append("incident_type", r.incident_type);
+    form.append("description", r.description);
+    form.append("evidence_image", r.evidence);
+    const res = await apiClient.post("/reports/submit", form);
+    return res.data.data as { report_id: string; status: string };
+  },
+  submitDispute: async (d: { report_id: string; applicant_name: string; applicant_phone: string; citizen_id: string; reason: string }) => {
+    const res = await apiClient.post("/disputes/submit", d);
+    return res.data.data as { dispute_id: string; status: string; deadline_at: string };
+  },
   fetchNearbyAlerts: async (lat = 10.762622, lng = 106.682333, radius_km = 3) => {
     const res = await apiClient.get("/alerts/nearby", {
       params: { lat, lng, radius_km },

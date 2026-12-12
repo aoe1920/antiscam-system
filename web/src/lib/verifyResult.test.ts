@@ -72,3 +72,14 @@ describe("fromVietQR", () => {
     expect(v.graphKey).toBeNull();
   });
 });
+
+describe("reportHref", () => {
+  it("tra SĐT/STK thì có liên kết tố cáo điền sẵn; bài đăng thì không", () => {
+    expect(fromVerification({ ...base, entity_type: "phone_number", entity_value: "0911222333" }).reportHref).toBe(
+      "/report?type=phone_number&value=0911222333",
+    );
+    expect(fromVerification(base).reportHref).toBeNull();
+    expect(fromVietQR({ account_number: "1029384756", account_verification: null }).reportHref).toBe("/report?type=bank_account&value=1029384756");
+    expect(fromVietQR({ account_number: null }).reportHref).toBeNull();
+  });
+});

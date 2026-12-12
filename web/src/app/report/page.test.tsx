@@ -1,0 +1,215 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+const h = vi.hoisted(() => ({
+  api: { submitReport: vi.fn(), submitDispute: vi.fn() },
+  search: { current: new URLSearchParams() },
+  replace: vi.fn(),
+}));
+const { api, replace } = h;
+vi.mock("@/lib/api", () => ({ smartGuardApi: h.api }));
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => h.search.current,
+  useRouter: () => ({ replace: h.replace }),
+  usePathname: () => "/report",
+}));
+
+import ReportPage from "./page";
+
+const receipt = () => new File(["png-bytes"], "bienlai.png", { type: "image/png" });
+const next = () => screen.getByRole("button", { name: "Tiếp tục" });
+const DESC = "Tôi chuyển cọc 2 triệu giữ phòng rồi bị chặn Zalo";
+
+async function fillToLastStep(user: ReturnType<typeof userEvent.setup>) {
+  await user.type(screen.getByLabelText("Số tài khoản đã nhận tiền"), "1029 3847 56");
+  await user.click(next());
+  await user.click(screen.getByLabelText(/Lừa cọc phòng trọ/));
+  await user.type(screen.getByLabelText("Diễn biến sự việc"), DESC);
+  await user.click(next());
+}
+
+describe("Trang Tố cáo", () => {
+  beforeEach(() => {
+    h.search.current = new URLSearchParams();
+    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
+      cb(0);
+      return 0;
+    });
+  });
+  afterEach(() => {
+    api.submitReport.mockReset();
+    api.submitDispute.mockReset();
+    replace.mockReset();
+    vi.unstubAllGlobals();
+  });
+
+  it("bước 1 bỏ trống thì không qua được, lỗi gắn vào ô và ô nhận tiêu điểm", async () => {
+    const user = userEvent.setup();
+    render(<ReportPage />);
+    await user.click(next());
+    const input = screen.getByLabelText("Số tài khoản đã nhận tiền");
+    expect(input).toHaveAttribute("aria-invalid", "true");
+    expect(input).toHaveAccessibleDescription(/Hãy nhập thông tin đối tượng/);
+    expect(input).toHaveFocus();
+    expect(screen.getByRole("heading", { name: /Bước 1\/3/ })).toBeInTheDocument();
+  });
+
+  it("đổi loại đối tượng thì kiểm theo loại mới", async () => {
+    const user = userEvent.setup();
+    render(<ReportPage />);
+    await user.type(screen.getByLabelText("Số tài khoản đã nhận tiền"), "1029384756");
+    await user.click(screen.getByRole("radio", { name: "Website" }));
+    await user.click(next());
+    expect(screen.getByText(/Tên miền chưa đúng/)).toBeInTheDocument();
+  });
+
+  it("bước 2 thiếu loại và mô tả ngắn thì báo cả hai", async () => {
+    const user = userEvent.setup();
+    render(<ReportPage />);
+    await user.type(screen.getByLabelText("Số tài khoản đã nhận tiền"), "1029384756");
+    await user.click(next());
+    expect(screen.getByRole("heading", { name: /Bước 2\/3: Sự việc/ })).toHaveFocus();
+    await user.type(screen.getByLabelText("Diễn biến sự việc"), "bị lừa");
+    await user.click(next());
+    expect(screen.getByText("Hãy chọn loại lừa đảo.")).toBeInTheDocument();
+    expect(screen.getByText(/ít nhất 20 ký tự/)).toBeInTheDocument();
+  });
+
+  it("quay lại không mất dữ liệu đã nhập", async () => {
+    const user = userEvent.setup();
+    render(<ReportPage />);
+    await fillToLastStep(user);
+    await user.click(screen.getByRole("button", { name: "Quay lại" }));
+    expect(screen.getByLabelText("Diễn biến sự việc")).toHaveValue(DESC);
+    expect(screen.getByLabelText(/Lừa cọc phòng trọ/)).toBeChecked();
+    await user.click(screen.getByRole("button", { name: "Quay lại" }));
+    expect(screen.getByLabelText("Số tài khoản đã nhận tiền")).toHaveValue("1029 3847 56");
+  });
+
+  it("bước 3 bắt buộc ảnh biên lai và cam kết, chưa đủ thì không gọi API", async () => {
+    const user = userEvent.setup();
+    render(<ReportPage />);
+    await fillToLastStep(user);
+    await user.click(screen.getByRole("button", { name: "Gửi tố cáo" }));
+    expect(screen.getByText(/Cần ảnh biên lai/)).toBeInTheDocument();
+    expect(screen.getByText(/Hãy xác nhận/)).toBeInTheDocument();
+    expect(api.submitReport).not.toHaveBeenCalled();
+  });
+
+  it("gửi đủ thì gọi API với dữ liệu đã chuẩn hóa và hiện mã hồ sơ", async () => {
+    api.submitReport.mockResolvedValue({ report_id: "rep_ab12cd34", status: "PENDING_VERIFICATION" });
+    const user = userEvent.setup();
+    render(<ReportPage />);
+    await fillToLastStep(user);
+    const file = receipt();
+    await user.upload(screen.getByLabelText(/Ảnh biên lai chuyển khoản/), file);
+    expect(within(screen.getByLabelText("Tóm tắt")).getByText("STK: 1029384756")).toBeInTheDocument();
+    await user.click(screen.getByRole("checkbox"));
+    await user.click(screen.getByRole("button", { name: "Gửi tố cáo" }));
+    expect(api.submitReport).toHaveBeenCalledWith({
+      entity_type: "bank_account",
+      entity_value: "1029384756",
+      incident_type: "DEPOSIT_SCAM",
+      description: DESC,
+      evidence: file,
+    });
+    expect(await screen.findByRole("heading", { name: "Đã nhận tố cáo" })).toHaveFocus();
+    expect(screen.getByText("rep_ab12cd34")).toBeInTheDocument();
+  });
+
+  it("gửi lỗi thì giữ nguyên dữ liệu, hiện câu lỗi backend, bấm đúp chỉ gửi một lần", async () => {
+    let reject!: (e: unknown) => void;
+    api.submitReport.mockReturnValue(new Promise((_, r) => (reject = r)));
+    const user = userEvent.setup();
+    render(<ReportPage />);
+    await fillToLastStep(user);
+    await user.upload(screen.getByLabelText(/Ảnh biên lai chuyển khoản/), receipt());
+    await user.click(screen.getByRole("checkbox"));
+    const send = screen.getByRole("button", { name: "Gửi tố cáo" });
+    await user.dblClick(send);
+    // Gửi form trực tiếp (như nhấn Enter) khi yêu cầu trước còn chờ cũng không gửi lần hai.
+    fireEvent.submit(send.closest("form")!);
+    expect(api.submitReport).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("button", { name: "Đang gửi…" })).toBeDisabled();
+    await act(async () => reject({ response: { status: 400, data: { detail: { code: "INVALID_IMAGE", message: "Không thể xử lý tệp ảnh bằng chứng" } } } }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Không thể xử lý tệp ảnh bằng chứng");
+    expect(screen.getByRole("checkbox")).toBeChecked();
+    expect(screen.getByRole("button", { name: "Gửi tố cáo" })).toBeEnabled();
+  });
+
+  it("đến từ màn Kiểm tra thì điền sẵn đối tượng", () => {
+    h.search.current = new URLSearchParams("type=phone_number&value=0911222333");
+    render(<ReportPage />);
+    expect(screen.getByRole("radio", { name: "SĐT" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByLabelText("Số điện thoại kẻ gian dùng")).toHaveValue("0911222333");
+  });
+
+  it("chuyển sang tab khiếu nại cập nhật địa chỉ", async () => {
+    const user = userEvent.setup();
+    render(<ReportPage />);
+    await user.click(screen.getByRole("radio", { name: "Khiếu nại gỡ nhãn" }));
+    expect(replace).toHaveBeenCalledWith("/report?tab=dispute", { scroll: false });
+  });
+});
+
+describe("Khiếu nại gỡ nhãn", () => {
+  beforeEach(() => {
+    h.search.current = new URLSearchParams("tab=dispute");
+  });
+  afterEach(() => api.submitDispute.mockReset());
+
+  it("sai thì báo từng ô, tiêu điểm về ô sai đầu tiên", async () => {
+    const user = userEvent.setup();
+    render(<ReportPage />);
+    await user.type(screen.getByLabelText("Mã báo cáo bị khiếu nại"), "rep_demo_001");
+    await user.type(screen.getByLabelText("Họ và tên chủ tài khoản"), "Nguyễn Văn A");
+    await user.type(screen.getByLabelText("Số điện thoại liên hệ"), "0987654321");
+    await user.type(screen.getByLabelText("Số CCCD"), "12345");
+    await user.click(screen.getByRole("button", { name: "Gửi khiếu nại" }));
+    expect(screen.getByLabelText("Số CCCD")).toHaveFocus();
+    expect(screen.getByLabelText("Số CCCD")).toHaveAccessibleDescription(/đúng 12 chữ số/);
+    expect(screen.getByLabelText("Lý do khiếu nại")).toHaveAttribute("aria-invalid", "true");
+    expect(api.submitDispute).not.toHaveBeenCalled();
+  });
+
+  it("gửi đúng thì chuẩn hóa SĐT, CCCD và hiện hạn xử lý", async () => {
+    api.submitDispute.mockResolvedValue({ dispute_id: "dsp_1a2b3c4d", status: "PROCESSING", deadline_at: new Date(2026, 11, 15, 17, 0).toISOString() });
+    const user = userEvent.setup();
+    render(<ReportPage />);
+    await user.type(screen.getByLabelText("Mã báo cáo bị khiếu nại"), "rep_demo_001");
+    await user.type(screen.getByLabelText("Họ và tên chủ tài khoản"), "Nguyễn Văn A");
+    await user.type(screen.getByLabelText("Số điện thoại liên hệ"), "+84 987 654 321");
+    await user.type(screen.getByLabelText("Số CCCD"), "0790 9900 1234");
+    await user.type(screen.getByLabelText("Lý do khiếu nại"), "Đây là tiền cọc hợp pháp của khách");
+    await user.click(screen.getByRole("button", { name: "Gửi khiếu nại" }));
+    expect(api.submitDispute).toHaveBeenCalledWith({
+      report_id: "rep_demo_001",
+      applicant_name: "Nguyễn Văn A",
+      applicant_phone: "0987654321",
+      citizen_id: "079099001234",
+      reason: "Đây là tiền cọc hợp pháp của khách",
+    });
+    const ok = await screen.findByRole("status");
+    expect(ok).toHaveTextContent("dsp_1a2b3c4d");
+    expect(ok).toHaveTextContent("17:00 Thứ Ba, 15/12");
+    // Gửi xong không để lại CCCD trên form.
+    await user.click(screen.getByRole("button", { name: "Gửi khiếu nại khác" }));
+    expect(screen.getByLabelText("Số CCCD")).toHaveValue("");
+    expect(screen.getByLabelText("Họ và tên chủ tài khoản")).toHaveValue("");
+  });
+
+  it("mã báo cáo không tồn tại thì hiện lỗi 404 của backend", async () => {
+    api.submitDispute.mockRejectedValue({ response: { status: 404, data: { detail: { code: "REPORT_NOT_FOUND", message: "Không tìm thấy mã báo cáo bị khiếu nại" } } } });
+    const user = userEvent.setup();
+    render(<ReportPage />);
+    await user.type(screen.getByLabelText("Mã báo cáo bị khiếu nại"), "rep_khongco");
+    await user.type(screen.getByLabelText("Họ và tên chủ tài khoản"), "Nguyễn Văn A");
+    await user.type(screen.getByLabelText("Số điện thoại liên hệ"), "0987654321");
+    await user.type(screen.getByLabelText("Số CCCD"), "079099001234");
+    await user.type(screen.getByLabelText("Lý do khiếu nại"), "Đây là tiền cọc hợp pháp");
+    await user.click(screen.getByRole("button", { name: "Gửi khiếu nại" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Không tìm thấy mã báo cáo bị khiếu nại");
+    expect(screen.getByLabelText("Số CCCD")).toHaveValue("079099001234");
+  });
+});
