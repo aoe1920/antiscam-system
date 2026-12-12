@@ -2,6 +2,398 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Liquid Water: token và vật liệu. Xem web/docs/DESIGN_SYSTEM_LIQUID_WATER.md */
+:root {
+  color-scheme: dark;
+  --ink: #fff;
+  --ink2: rgba(238, 248, 255, 0.82);
+  --ink3: rgba(238, 248, 255, 0.74);
+  --acc: #8eeaff;
+  --acc-ink: #05283b;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --swell: cubic-bezier(0.45, 0, 0.55, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  @apply bg-slate-50 text-slate-900 antialiased;
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  background: #6f97ad;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  /* ---------- Nền nước ---------- */
+  .sea {
+    position: fixed;
+    inset: -2%;
+    z-index: -1;
+    background: #6f97ad url("/images/bg-drop.jpg") 44% 45% / cover no-repeat;
+    animation: sea-drift 26s var(--swell) infinite alternate;
+  }
+  .sea::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(6, 30, 48, 0.18), rgba(6, 30, 48, 0.32));
+  }
+
+  .font-display {
+    font-family: var(--font-disp), Georgia, serif;
+    font-variation-settings: "SOFT" 100;
+    letter-spacing: -0.01em;
+  }
+
+  /* ---------- Kính nước: 5 lớp ---------- */
+  .glass {
+    position: relative;
+    isolation: isolate;
+    background: linear-gradient(170deg, rgba(46, 98, 130, 0.44), rgba(12, 46, 70, 0.56) 55%, rgba(8, 36, 56, 0.64));
+    -webkit-backdrop-filter: blur(26px) saturate(150%);
+    backdrop-filter: blur(26px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 -1px 0 rgba(0, 0, 0, 0.14), 0 18px 40px rgba(4, 24, 40, 0.24);
+  }
+  .glass::before,
+  .glass::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .glass::before {
+    background: radial-gradient(150% 80% at var(--mx, 18%) var(--my, 0%), rgba(255, 255, 255, 0.2), transparent 58%);
+  }
+  .glass::after {
+    background-image: url("/textures/noise.svg");
+    background-size: 160px;
+    opacity: 0.05;
+  }
+  .out {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1.5px solid rgba(255, 255, 255, 0.3);
+  }
+
+  /* ---------- Kính xám mờ: nút tròn, viên (theo ảnh mẫu) ---------- */
+  .gfab,
+  .gpill {
+    position: relative;
+    isolation: isolate;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    background: radial-gradient(120% 70% at 50% 0%, rgba(255, 255, 255, 0.3), transparent 60%),
+      linear-gradient(180deg, rgba(104, 116, 142, 0.66), rgba(68, 80, 106, 0.74));
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.55), inset 0 -14px 26px rgba(20, 28, 46, 0.3), 0 16px 34px rgba(20, 30, 50, 0.26);
+  }
+  .gfab {
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    text-align: center;
+  }
+  .gpill {
+    border-radius: 999px;
+  }
+
+  /* ---------- Vành sáng và mặt tròn số liệu ---------- */
+  .halo {
+    position: relative;
+    z-index: 2;
+    flex: none;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0.92) 65.5%, #fff 70%,
+      rgba(250, 252, 255, 0.9) 78%, rgba(232, 238, 246, 0.78) 92%, rgba(224, 230, 240, 0.7) 100%);
+    -webkit-backdrop-filter: blur(18px) saturate(130%);
+    backdrop-filter: blur(18px) saturate(130%);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7), 0 0 46px rgba(255, 255, 255, 0.75), 0 0 90px rgba(255, 255, 255, 0.35),
+      0 22px 44px rgba(30, 45, 70, 0.22);
+  }
+  .face {
+    position: absolute;
+    inset: 12.3%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 52% 40%, #2c3f80 0%, #1a275c 48%, #0d1640 100%);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.92), 0 0 18px rgba(120, 165, 255, 0.55), inset 7px -6px 14px rgba(90, 150, 255, 0.6),
+      inset 2px -2px 3px rgba(170, 205, 255, 0.55), inset -12px 16px 26px rgba(0, 0, 0, 0.5);
+    animation: breathe 4.5s var(--swell) infinite alternate;
+  }
+  .face::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(70% 40% at 35% 18%, rgba(255, 255, 255, 0.12), transparent 70%);
+  }
+
+  /* ---------- Tấm chữ nhật xám mờ sáng ---------- */
+  .frost {
+    position: relative;
+    isolation: isolate;
+    color: #232a3b;
+    background: linear-gradient(180deg, rgba(240, 243, 248, 0.74), rgba(214, 220, 231, 0.62));
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    backdrop-filter: blur(22px) saturate(140%);
+    border: 1.5px solid rgba(255, 255, 255, 0.8);
+    box-shadow: inset 0 1.5px 0 #fff, inset 0 -12px 26px rgba(140, 152, 178, 0.2), 0 0 30px rgba(255, 255, 255, 0.35),
+      0 18px 40px rgba(30, 45, 70, 0.2);
+  }
+
+  /* ---------- Nút ---------- */
+  .btn {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 22px;
+    border-radius: 999px;
+    border: 1.5px solid transparent;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: transform 0.24s var(--ease), filter 0.24s var(--ease), background-color 0.24s;
+  }
+  .btn-acc {
+    color: var(--acc-ink);
+    background: radial-gradient(120% 90% at 30% 0%, rgba(255, 255, 255, 0.75), transparent 46%), linear-gradient(180deg, #bdf5ff, #6fd9f7);
+    box-shadow: inset 0 1px 0 #fff, inset 0 -6px 12px rgba(0, 80, 110, 0.25), 0 8px 24px rgba(111, 217, 247, 0.35);
+  }
+  .btn-out {
+    color: #fff;
+    background-color: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.34);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  .btn-text {
+    background: none;
+    color: #fff;
+    padding: 0 10px;
+    font-weight: 500;
+    text-decoration: underline transparent;
+    text-underline-offset: 5px;
+  }
+  .btn-red {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.4);
+    background: radial-gradient(130% 90% at 28% 0%, rgba(255, 255, 255, 0.5), transparent 42%),
+      radial-gradient(circle at 50% 90%, #e0565c, #a3202b 60%, #5e0e17);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -8px 16px rgba(40, 0, 10, 0.35), 0 10px 24px rgba(163, 32, 43, 0.35);
+  }
+  .btn-icon {
+    width: 48px;
+    padding: 0;
+  }
+  .btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.07);
+  }
+  .btn-out:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+  }
+  .btn-text:hover {
+    transform: none;
+    text-decoration-color: currentColor;
+  }
+  .btn:active {
+    transform: scale(0.97);
+    filter: brightness(0.96);
+  }
+  .btn:disabled {
+    opacity: 0.42;
+    box-shadow: none;
+    cursor: not-allowed;
+    transform: none;
+    filter: none;
+  }
+  .btn:focus-visible,
+  .focus-ring:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+  }
+
+  /* ---------- Hiệu ứng nước ---------- */
+  [data-drop],
+  [data-trail] {
+    position: relative;
+    overflow: hidden;
+  }
+  .wfx-drop,
+  .wfx-splash,
+  .wfx-ring,
+  .wfx-wake {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 4;
+    translate: -50% -50%;
+  }
+  .wfx-drop {
+    width: 12px;
+    height: 12px;
+    background: radial-gradient(circle at 35% 30%, #fff, rgba(220, 245, 255, 0.85) 45%, rgba(140, 210, 240, 0.7));
+    box-shadow: 0 2px 6px rgba(0, 30, 50, 0.3);
+    animation: wfx-fall 0.2s cubic-bezier(0.55, 0, 1, 0.45) forwards;
+  }
+  .wfx-splash {
+    width: 44px;
+    height: 44px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 70%);
+    transform: scale(0.2);
+    animation: wfx-splash 0.45s var(--ease) forwards;
+  }
+  .wfx-ring {
+    border: 1.5px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.25), inset 0 0 8px rgba(255, 255, 255, 0.2);
+    transform: scale(0);
+    opacity: 0.85;
+    animation: wfx-ring 0.78s var(--ease) forwards;
+  }
+  .wfx-wake {
+    width: 26px;
+    height: 26px;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.12), transparent 70%);
+    transform: scale(0.3);
+    opacity: 0.55;
+    animation: wfx-wake 0.95s var(--ease) forwards;
+  }
+
+  /* ---------- Công tắc ---------- */
+  .switch {
+    position: relative;
+    width: 64px;
+    height: 36px;
+    flex: none;
+    padding: 0;
+    overflow: hidden;
+    cursor: pointer;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(0, 20, 36, 0.35);
+    box-shadow: inset 0 2px 6px rgba(0, 10, 20, 0.5), inset 0 -1px 0 rgba(255, 255, 255, 0.15);
+  }
+  .switch::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 0;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #5fd0f0, #bdf5ff);
+    transition: width 0.5s var(--ease) 0.08s;
+  }
+  .switch[aria-checked="true"]::before {
+    width: 100%;
+  }
+  .switch > i {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 28%, #fff, #eef6fb 55%, #cfe2ec);
+    box-shadow: inset 0 -2px 4px rgba(0, 30, 60, 0.2), 0 2px 6px rgba(0, 0, 0, 0.3);
+    transition: transform 0.46s var(--ease);
+  }
+  .switch[aria-checked="true"] > i {
+    transform: translateX(28px);
+  }
+}
+
+@keyframes sea-drift {
+  to {
+    transform: scale(1.035) translate(-0.6%, -0.4%);
+  }
+}
+@keyframes breathe {
+  to {
+    transform: scale(1.015);
+  }
+}
+@keyframes wfx-fall {
+  from {
+    transform: translateY(-26px) scale(1);
+    opacity: 0.2;
+  }
+  to {
+    transform: translateY(0) scale(0.35);
+    opacity: 1;
+  }
+}
+@keyframes wfx-splash {
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+@keyframes wfx-ring {
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+@keyframes wfx-wake {
+  to {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+
+/* Giảm trong suốt: kính chuyển sang nền đặc */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background: rgba(10, 40, 62, 0.94);
+  }
+  .gfab,
+  .gpill {
+    background: rgba(58, 70, 96, 0.96);
+  }
+  .frost {
+    background: rgba(236, 240, 246, 0.96);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .gfab,
+  .gpill,
+  .frost,
+  .halo {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .glass {
+    background: rgba(10, 40, 62, 0.94);
+  }
+  .gfab,
+  .gpill {
+    background: rgba(58, 70, 96, 0.96);
+  }
+  .frost {
+    background: rgba(236, 240, 246, 0.96);
+  }
+}
+
+/* Giảm chuyển động */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
 }

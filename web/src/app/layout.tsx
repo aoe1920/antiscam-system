@@ -1,7 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
+import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+
+const display = Fraunces({
+  subsets: ["latin", "vietnamese"],
+  axes: ["SOFT", "opsz"],
+  variable: "--font-disp",
+  display: "swap",
+});
+
+const sans = Plus_Jakarta_Sans({
+  subsets: ["latin", "vietnamese"],
+  variable: "--font-sans",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "SmartGuard — Kiểm chứng & Cảnh báo Lừa đảo Trực tuyến",
@@ -10,8 +24,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="vi">
+    <html lang="vi" className={`${display.variable} ${sans.variable}`}>
       <body className="min-h-screen flex flex-col">
+        <div className="sea" aria-hidden="true" />
         <header className="border-b border-slate-200 bg-white">
           <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5">
             <Link href="/" className="flex items-center gap-2 font-semibold text-slate-900">
