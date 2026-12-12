@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ShieldCheck } from "lucide-react";
 import TabDock from "./TabDock";
 import NotifyBell from "./NotifyBell";
 
@@ -9,7 +10,9 @@ export default function TopBar() {
         Bỏ qua tới nội dung chính
       </a>
       <Link href="/" className="glass logo focus-ring" data-trail aria-label="SmartGuard, về Tổng quan">
-        <span className="logo-orb" aria-hidden="true" />
+        <span className="logo-orb" aria-hidden="true">
+          <ShieldCheck size={18} strokeWidth={2} />
+        </span>
         SmartGuard
       </Link>
       <TabDock />

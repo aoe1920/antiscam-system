@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import {
   RING_STAGGER_MS,
   SPLASH_DELAY_MS,
+  TRAIL_BG,
   TrailPoint,
   pointerPercent,
   prefersCalm,
@@ -59,6 +60,8 @@ export function splashAt(host: HTMLElement, x: number, y: number) {
  * - phần tử có `data-trail`: vệt nước và ánh sáng theo con trỏ khi rê chuột
  */
 export default function WaterFx() {
+  const layer = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     const last = new WeakMap<HTMLElement, TrailPoint>();
 
@@ -81,7 +84,17 @@ export default function WaterFx() {
     const onMove = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
       const host = (e.target as Element | null)?.closest<HTMLElement>("[data-trail]");
-      if (!host) return;
+      if (!host) {
+        // Ngoài các khối kính: vân nước lan trên mặt hồ (lớp nằm dưới nội dung, trên ảnh nền).
+        const sea = layer.current;
+        if (!sea || prefersCalm()) return;
+        const p = { x: e.clientX, y: e.clientY, t: performance.now() };
+        if (shouldSpawnWake(last.get(sea), p, sea.childElementCount, TRAIL_BG)) {
+          spawn(sea, "wfx-ripple", p.x, p.y);
+          last.set(sea, p);
+        }
+        return;
+      }
       const r = host.getBoundingClientRect();
       const x = e.clientX - r.left;
       const y = e.clientY - r.top;
@@ -106,5 +119,5 @@ export default function WaterFx() {
     };
   }, []);
 
-  return null;
+  return <div ref={layer} className="sea-fx" aria-hidden="true" />;
 }

@@ -28,8 +28,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen flex flex-col">
         <div className="sea" aria-hidden="true" />
         <WaterFx />
-        <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 py-5 sm:px-6">
+        <div className="w-full px-4 pt-5 sm:px-6 lg:px-8">
           <TopBar />
+        </div>
+        <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pb-5 sm:px-6">
           <main id="main" tabIndex={-1} className="flex-1 py-6 focus:outline-none">
             {children}
           </main>
