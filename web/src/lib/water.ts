@@ -21,8 +21,6 @@ export function splashRingSizes(box: Box): number[] {
 }
 
 export const TRAIL = { minDist: 12, minGapMs: 45, maxLive: 16 } as const;
-/** Vân nước trên nền hồ: thưa và lớn hơn để giống sóng lan trên mặt nước. */
-export const TRAIL_BG = { minDist: 26, minGapMs: 70, maxLive: 14 } as const;
 
 /** Có nên sinh thêm một vòng vệt nước ở vị trí con trỏ mới không. */
 export function shouldSpawnWake(

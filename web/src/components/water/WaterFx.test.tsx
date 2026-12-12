@@ -22,7 +22,6 @@ function Page() {
       <div data-trail data-testid="card">
         Thẻ
       </div>
-      <p data-testid="bg">Nền</p>
     </>
   );
 }
@@ -87,45 +86,6 @@ describe("WaterFx", () => {
     fireEvent.pointerMove(card, { clientX: 20, clientY: 10, pointerType: "mouse" });
     expect(card.querySelectorAll(".wfx-wake")).toHaveLength(1);
     expect(card.style.getPropertyValue("--mx")).not.toBe("");
-  });
-
-  it("rê trên nền: vân nước lan ở lớp mặt hồ, không chen vào nội dung", () => {
-    const { container } = render(<Page />);
-    const bg = screen.getByTestId("bg");
-    const sea = container.querySelector<HTMLElement>(".sea-fx")!;
-    expect(sea).toHaveAttribute("aria-hidden", "true");
-    fireEvent.pointerMove(bg, { clientX: 120, clientY: 80, pointerType: "mouse" });
-    const ripple = sea.querySelector<HTMLElement>(".wfx-ripple");
-    expect(ripple).not.toBeNull();
-    expect(ripple!.style.left).toBe("120px");
-    expect(ripple!.style.top).toBe("80px");
-    expect(bg.querySelector("[class^='wfx-']")).toBeNull();
-  });
-
-  it("vân trên nền thưa hơn vệt trên kính: dịch chuyển ngắn không sinh thêm", () => {
-    const { container } = render(<Page />);
-    const bg = screen.getByTestId("bg");
-    const sea = container.querySelector<HTMLElement>(".sea-fx")!;
-    const now = vi.spyOn(performance, "now");
-    now.mockReturnValue(1000);
-    fireEvent.pointerMove(bg, { clientX: 100, clientY: 100, pointerType: "mouse" });
-    now.mockReturnValue(1200);
-    fireEvent.pointerMove(bg, { clientX: 115, clientY: 100, pointerType: "mouse" });
-    expect(sea.querySelectorAll(".wfx-ripple")).toHaveLength(1);
-    now.mockReturnValue(1400);
-    fireEvent.pointerMove(bg, { clientX: 160, clientY: 100, pointerType: "mouse" });
-    expect(sea.querySelectorAll(".wfx-ripple")).toHaveLength(2);
-    now.mockRestore();
-  });
-
-  it("giảm chuyển động hoặc màn cảm ứng: không có vân trên nền", () => {
-    const { container } = render(<Page />);
-    const bg = screen.getByTestId("bg");
-    const sea = container.querySelector<HTMLElement>(".sea-fx")!;
-    fireEvent.pointerMove(bg, { clientX: 10, clientY: 10, pointerType: "touch" });
-    setReducedMotion(true);
-    fireEvent.pointerMove(bg, { clientX: 90, clientY: 90, pointerType: "mouse" });
-    expect(sea.childElementCount).toBe(0);
   });
 
   it("chạm trên màn cảm ứng không để lại vệt nước", () => {
