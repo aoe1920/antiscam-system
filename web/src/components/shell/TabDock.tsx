@@ -1,0 +1,77 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { NAV_ITEMS, matchNav, type NavItem } from "@/lib/nav";
+
+type Bubble = { left: number; top: number; width: number; height: number } | null;
+
+export default function TabDock({ items = NAV_ITEMS }: { items?: NavItem[] }) {
+  const pathname = usePathname();
+  const active = matchNav(pathname, items);
+  const dockRef = useRef<HTMLDivElement>(null);
+  const [bubble, setBubble] = useState<Bubble>(null);
+  const [stretch, setStretch] = useState(0);
+  const first = useRef(true);
+
+  const place = useCallback(() => {
+    const el = dockRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!el) return setBubble(null);
+    setBubble({ left: el.offsetLeft, top: el.offsetTop, width: el.offsetWidth, height: el.offsetHeight });
+  }, []);
+
+  useLayoutEffect(() => {
+    place();
+    if (first.current) first.current = false;
+    else setStretch((n) => n + 1);
+  }, [active, place]);
+
+  useLayoutEffect(() => {
+    const dock = dockRef.current;
+    if (!dock || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => place());
+    ro.observe(dock);
+    return () => ro.disconnect();
+  }, [place]);
+
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const links = Array.from(dockRef.current?.querySelectorAll<HTMLAnchorElement>("a") ?? []);
+    const i = links.indexOf(document.activeElement as HTMLAnchorElement);
+    if (i < 0) return;
+    let next = -1;
+    if (e.key === "ArrowRight") next = (i + 1) % links.length;
+    else if (e.key === "ArrowLeft") next = (i - 1 + links.length) % links.length;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = links.length - 1;
+    if (next < 0) return;
+    e.preventDefault();
+    links[next].focus();
+  };
+
+  return (
+    <nav aria-label="Điều hướng chính">
+      <div ref={dockRef} className="dock glass" onKeyDown={onKeyDown}>
+        {bubble && (
+          <span
+            key={stretch}
+            className={stretch ? "bubble go" : "bubble"}
+            aria-hidden="true"
+            data-testid="dock-bubble"
+            style={bubble}
+          />
+        )}
+        {items.map((it) => (
+          <Link
+            key={it.href}
+            href={it.href}
+            className="tab focus-ring"
+            aria-current={it.href === active ? "page" : undefined}
+          >
+            {it.label}
+          </Link>
+        ))}
+      </div>
+    </nav>
+  );
+}

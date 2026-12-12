@@ -82,70 +82,114 @@ body {
     border: 1.5px solid rgba(255, 255, 255, 0.3);
   }
 
-  /* ---------- Kính xám mờ: nút tròn, viên (theo ảnh mẫu) ---------- */
-  .gfab,
-  .gpill {
+  /* ---------- Kính xám mờ: nút tròn và viên (thông số Millpond) ---------- */
+  .gfab {
     position: relative;
     isolation: isolate;
-    color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.42);
-    background: radial-gradient(120% 70% at 50% 0%, rgba(255, 255, 255, 0.3), transparent 60%),
-      linear-gradient(180deg, rgba(104, 116, 142, 0.66), rgba(68, 80, 106, 0.74));
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
-    backdrop-filter: blur(18px) saturate(140%);
-    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.55), inset 0 -14px 26px rgba(20, 28, 46, 0.3), 0 16px 34px rgba(20, 30, 50, 0.26);
-  }
-  .gfab {
-    border-radius: 50%;
     display: grid;
     place-items: center;
     text-align: center;
+    border-radius: 50%;
+    color: #f2f6ff;
+    background: rgba(66, 82, 107, 0.73);
+    -webkit-backdrop-filter: blur(14px) saturate(118%);
+    backdrop-filter: blur(14px) saturate(118%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 16px 36px rgba(14, 24, 44, 0.22), inset 0 1px 1.5px rgba(255, 255, 255, 0.18);
+    transition: transform 260ms var(--ease), background-color 260ms var(--ease), box-shadow 260ms var(--ease);
+  }
+  .gfab:hover {
+    transform: translateY(-2px);
+    background: rgba(71, 88, 114, 0.8);
+    box-shadow: 0 20px 42px rgba(14, 24, 44, 0.28), inset 0 1px 2px rgba(255, 255, 255, 0.24);
   }
   .gpill {
+    position: relative;
+    isolation: isolate;
     border-radius: 999px;
+    color: #eaf1fd;
+    background: rgba(34, 44, 62, 0.78);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow: 0 10px 26px rgba(10, 18, 34, 0.24);
+    transition: transform 260ms var(--ease), background-color 260ms var(--ease), border-color 260ms var(--ease);
+  }
+  .gpill:hover {
+    transform: translateY(-1px);
+    background: rgba(45, 58, 80, 0.88);
+  }
+  .gpill[aria-current="true"],
+  .gpill[aria-pressed="true"] {
+    border-color: rgba(190, 214, 255, 0.55);
+    background: rgba(48, 64, 92, 0.92);
+  }
+  .gpill-ico {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex: none;
+    border-radius: 50%;
+    background: rgba(20, 28, 42, 0.56);
+    color: rgba(232, 240, 255, 0.9);
   }
 
-  /* ---------- Vành sáng và mặt tròn số liệu ---------- */
+  /* ---------- Vành sáng và mặt tròn navy (thông số Millpond) ---------- */
   .halo {
     position: relative;
     z-index: 2;
     flex: none;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0.92) 65.5%, #fff 70%,
-      rgba(250, 252, 255, 0.9) 78%, rgba(232, 238, 246, 0.78) 92%, rgba(224, 230, 240, 0.7) 100%);
-    -webkit-backdrop-filter: blur(18px) saturate(130%);
-    backdrop-filter: blur(18px) saturate(130%);
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7), 0 0 46px rgba(255, 255, 255, 0.75), 0 0 90px rgba(255, 255, 255, 0.35),
-      0 22px 44px rgba(30, 45, 70, 0.22);
+    background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.96) 0%, rgba(243, 247, 255, 0.76) 72%,
+      rgba(226, 235, 248, 0.58) 100%);
+    box-shadow: 0 12px 30px rgba(24, 38, 68, 0.09), inset 0 2px 4px rgba(255, 255, 255, 0.95);
   }
   .face {
     position: absolute;
-    inset: 12.3%;
+    inset: 10%;
+    overflow: hidden;
     border-radius: 50%;
-    background: radial-gradient(circle at 52% 40%, #2c3f80 0%, #1a275c 48%, #0d1640 100%);
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.92), 0 0 18px rgba(120, 165, 255, 0.55), inset 7px -6px 14px rgba(90, 150, 255, 0.6),
-      inset 2px -2px 3px rgba(170, 205, 255, 0.55), inset -12px 16px 26px rgba(0, 0, 0, 0.5);
+    color: #f0f5ff;
+    background: radial-gradient(circle at 68% 72%, #091024 0%, #101d42 58%, #1d3573 94%);
+    box-shadow: inset 6px 4px 15px rgba(126, 168, 255, 0.78), inset 2px 1px 4px rgba(218, 234, 255, 0.92),
+      inset -8px -10px 20px rgba(4, 8, 20, 0.88), 0 6px 18px rgba(15, 26, 56, 0.22);
     animation: breathe 4.5s var(--swell) infinite alternate;
   }
-  .face::after {
+  .face::before {
     content: "";
     position: absolute;
-    inset: 0;
+    inset: 2px;
     border-radius: 50%;
-    background: radial-gradient(70% 40% at 35% 18%, rgba(255, 255, 255, 0.12), transparent 70%);
+    pointer-events: none;
+    background: radial-gradient(circle at 18% 26%, rgba(164, 198, 255, 0.42) 0%, rgba(92, 134, 236, 0.12) 28%, transparent 56%);
   }
 
-  /* ---------- Tấm chữ nhật xám mờ sáng ---------- */
+  /* ---------- Tấm chữ nhật xám mờ sáng (thông số Millpond) ---------- */
   .frost {
     position: relative;
     isolation: isolate;
-    color: #232a3b;
-    background: linear-gradient(180deg, rgba(240, 243, 248, 0.74), rgba(214, 220, 231, 0.62));
-    -webkit-backdrop-filter: blur(22px) saturate(140%);
-    backdrop-filter: blur(22px) saturate(140%);
-    border: 1.5px solid rgba(255, 255, 255, 0.8);
-    box-shadow: inset 0 1.5px 0 #fff, inset 0 -12px 26px rgba(140, 152, 178, 0.2), 0 0 30px rgba(255, 255, 255, 0.35),
-      0 18px 40px rgba(30, 45, 70, 0.2);
+    color: #1d2536;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(244, 248, 255, 0.62) 52%, rgba(227, 236, 249, 0.52) 100%);
+    -webkit-backdrop-filter: blur(28px) saturate(140%);
+    backdrop-filter: blur(28px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow: 0 26px 64px rgba(18, 30, 56, 0.18), 0 4px 14px rgba(18, 30, 56, 0.06), inset 0 2px 3px rgba(255, 255, 255, 0.92),
+      inset 0 -8px 22px rgba(176, 196, 226, 0.26);
+  }
+  /* Viên sáng nổi phía trên (logo, nút tim) */
+  .chip {
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(242, 246, 253, 0.72) 100%);
+    -webkit-backdrop-filter: blur(22px);
+    backdrop-filter: blur(22px);
+    box-shadow: 0 10px 28px rgba(24, 36, 62, 0.11), inset 0 1px 1px rgba(255, 255, 255, 0.95);
+    color: #1d2536;
+    transition: transform 260ms var(--ease), box-shadow 260ms var(--ease);
+  }
+  .chip:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 14px 32px rgba(24, 36, 62, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.95);
   }
 
   /* ---------- Nút ---------- */
@@ -226,6 +270,92 @@ body {
     outline-offset: 3px;
   }
 
+  /* ---------- Thanh trên cùng ---------- */
+  .tbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 0 20px 0 9px;
+    border-radius: 999px;
+    color: #fff;
+    text-decoration: none;
+    font-family: var(--font-disp), Georgia, serif;
+    font-variation-settings: "SOFT" 100;
+    font-size: 20px;
+  }
+  .logo-orb {
+    width: 32px;
+    height: 32px;
+    flex: none;
+    border-radius: 50%;
+    background: radial-gradient(circle at 68% 72%, #091024 0%, #101d42 58%, #1d3573 94%);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7), inset 2px 2px 5px rgba(126, 168, 255, 0.78);
+  }
+  .tbar-btn {
+    width: 52px;
+    min-height: 52px;
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.18);
+  }
+  .dock {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    max-width: 100%;
+    padding: 7px;
+    overflow-x: auto;
+    border-radius: 999px;
+    scrollbar-width: none;
+  }
+  .tab {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 20px;
+    border-radius: 999px;
+    white-space: nowrap;
+    color: var(--ink2);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 0.24s;
+  }
+  .tab:hover,
+  .tab[aria-current="page"] {
+    color: #fff;
+  }
+  .tab[aria-current="page"] {
+    font-weight: 600;
+  }
+  .bubble {
+    position: absolute;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.08));
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 4px 14px rgba(0, 20, 40, 0.2);
+    transition: left 0.46s var(--ease), top 0.46s var(--ease), width 0.46s var(--ease);
+  }
+  .bubble.go {
+    animation: stretch 0.46s var(--ease);
+  }
+  @media (max-width: 640px) {
+    .tab {
+      padding: 0 12px;
+    }
+  }
+
   /* ---------- Hiệu ứng nước ---------- */
   [data-drop],
   [data-trail] {
@@ -273,51 +403,46 @@ body {
     animation: wfx-wake 0.95s var(--ease) forwards;
   }
 
-  /* ---------- Công tắc ---------- */
+  /* ---------- Công tắc (thông số Millpond) ---------- */
   .switch {
     position: relative;
-    width: 64px;
-    height: 36px;
+    width: 52px;
+    height: 28px;
     flex: none;
-    padding: 0;
-    overflow: hidden;
+    padding: 3px;
     cursor: pointer;
     border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    background: rgba(0, 20, 36, 0.35);
-    box-shadow: inset 0 2px 6px rgba(0, 10, 20, 0.5), inset 0 -1px 0 rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(25, 35, 52, 0.72);
+    transition: background-color 240ms ease;
   }
-  .switch::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    width: 0;
-    border-radius: inherit;
-    background: linear-gradient(90deg, #5fd0f0, #bdf5ff);
-    transition: width 0.5s var(--ease) 0.08s;
-  }
-  .switch[aria-checked="true"]::before {
-    width: 100%;
+  .switch[aria-checked="true"] {
+    background: rgba(24, 35, 54, 0.86);
   }
   .switch > i {
-    position: absolute;
-    top: 3px;
-    left: 3px;
-    width: 28px;
-    height: 28px;
+    display: block;
+    width: 20px;
+    height: 20px;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 28%, #fff, #eef6fb 55%, #cfe2ec);
-    box-shadow: inset 0 -2px 4px rgba(0, 30, 60, 0.2), 0 2px 6px rgba(0, 0, 0, 0.3);
-    transition: transform 0.46s var(--ease);
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+    opacity: 0.65;
+    transition: transform 240ms var(--ease), opacity 240ms ease;
   }
   .switch[aria-checked="true"] > i {
-    transform: translateX(28px);
+    transform: translateX(24px);
+    opacity: 1;
   }
 }
 
 @keyframes sea-drift {
   to {
     transform: scale(1.035) translate(-0.6%, -0.4%);
+  }
+}
+@keyframes stretch {
+  40% {
+    transform: scaleX(1.1) scaleY(0.92);
   }
 }
 @keyframes breathe {
@@ -372,7 +497,7 @@ body {
   .gfab,
   .gpill,
   .frost,
-  .halo {
+  .chip {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }

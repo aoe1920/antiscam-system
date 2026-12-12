@@ -186,6 +186,22 @@ Tham chiếu là các vòng "Tomorrow / Charging / Wake" trong ảnh mẫu. Sáu
 - Kính dày hơn để đọc nhiều chữ: `linear-gradient(160deg, rgb(255 255 255/.68), rgb(255 255 255/.44))`, `blur(28px) saturate(170%)`.
 - Bên trong là các hàng `.row`: trắng 50%, viền trắng 80%, bo 24px.
 
+### 3.4b. Bộ vật liệu màn Tổng quan (theo bản mẫu đã duyệt, cập nhật 12/12)
+
+Thông số lấy đúng theo file mẫu giao diện người dùng cung cấp. Chỉ lấy vật liệu, không lấy bố cục hay nội dung của mẫu.
+
+| Lớp | Dùng cho | Thông số chính |
+|---|---|---|
+| `.halo` | Vành sáng dày quanh mặt tròn | nền `radial-gradient(circle at 35% 30%, rgba(255,255,255,.96), rgba(243,247,255,.76) 72%, rgba(226,235,248,.58))`, viền trong sáng `inset 0 2px 4px #fff` |
+| `.face` | Mặt tròn navy, cách mép halo 10% | `radial-gradient(circle at 68% 72%, #091024, #101d42 58%, #1d3573 94%)`; bóng trong xanh góc trên trái `inset 6px 4px 15px rgba(126,168,255,.78)`, tối góc dưới phải `inset -8px -10px 20px rgba(4,8,20,.88)`; `::before` là vệt sáng lưỡi liềm |
+| `.frost` | Tấm chữ nhật xám mờ gắn sau mặt tròn (bản tin) | `linear-gradient(135deg, rgba(255,255,255,.78), rgba(244,248,255,.62) 52%, rgba(227,236,249,.52))`, `blur(28px) saturate(140%)`, viền `rgba(255,255,255,.72)` |
+| `.chip` | Nút sáng nhỏ nổi trên frost (tim, viên ngữ cảnh) | nền trắng 86→72%, `blur(22px)` |
+| `.gfab` | Nút tròn chỉ số xám mờ | `rgba(66,82,107,.73)`, `blur(14px) saturate(118%)`, viền `rgba(255,255,255,.14)` |
+| `.gpill` + `.gpill-ico` | Viên thao tác nhanh, nút tròn nhỏ | `rgba(34,44,62,.78)`, `blur(16px)`; ô biểu tượng `rgba(20,28,42,.56)` |
+| `.switch` | Công tắc trong nút tròn | rãnh `rgba(25,35,52,.72)` 52×28, núm trắng 20px |
+
+Vòng vạch quanh nút tròn: 56 vạch SVG, vạch sáng `rgba(222,234,252,.92)`, vạch tắt `rgba(255,255,255,.08)`.
+
 ### 3.5. Giảm trong suốt (bắt buộc)
 
 - **Web:** khi trình duyệt bật `@media (prefers-reduced-transparency: reduce)`, hoặc không hỗ trợ `backdrop-filter` (kiểm tra bằng `@supports not (backdrop-filter: blur(1px))`), thì:
