@@ -73,7 +73,9 @@ describe("axe: không có vi phạm khả năng truy cập", () => {
       return 0;
     });
   });
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
 
   it("Tổng quan và chuông thông báo đang mở", async () => {
     const user = userEvent.setup();

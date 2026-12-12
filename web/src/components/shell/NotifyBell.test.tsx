@@ -8,7 +8,9 @@ vi.mock("@/lib/api", () => ({ smartGuardApi: { fetchNearbyAlerts: h.fetchNearbyA
 import NotifyBell from "./NotifyBell";
 
 describe("NotifyBell", () => {
-  afterEach(() => h.fetchNearbyAlerts.mockReset());
+  afterEach(() => {
+    h.fetchNearbyAlerts.mockReset();
+  });
 
   it("chỉ tải khi mở lần đầu, hiện khoảng cách, mở lại không tải lại", async () => {
     h.fetchNearbyAlerts.mockResolvedValue([
