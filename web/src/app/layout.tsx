@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
+import WaterFx from "@/components/water/WaterFx";
 import "./globals.css";
 
 const display = Fraunces({
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="vi" className={`${display.variable} ${sans.variable}`}>
       <body className="min-h-screen flex flex-col">
         <div className="sea" aria-hidden="true" />
+        <WaterFx />
         <header className="border-b border-slate-200 bg-white">
           <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5">
             <Link href="/" className="flex items-center gap-2 font-semibold text-slate-900">
