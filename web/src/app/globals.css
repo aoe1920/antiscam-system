@@ -274,14 +274,17 @@ body {
   }
 
   /* ---------- Thanh trên cùng ---------- */
+  /* Lưới 3 cột với hai cột bên bằng nhau để thanh tab luôn nằm đúng giữa trang */
   .tbar {
     position: relative;
     z-index: 30;
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
-    justify-content: space-between;
     gap: 12px;
+  }
+  .tbar > .logo {
+    justify-self: start;
   }
   .logo {
     display: inline-flex;
@@ -314,6 +317,7 @@ body {
     border-color: rgba(255, 255, 255, 0.18);
   }
   .tbar-end {
+    justify-self: end;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -408,9 +412,9 @@ body {
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
   }
-  @media (max-width: 640px) {
+  /* Màn hẹp: logo và nút bên phải ở hàng trên, thanh tab xuống hàng riêng */
+  @media (max-width: 900px) {
     .tbar {
-      display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
       gap: 10px;
     }
@@ -418,12 +422,13 @@ body {
       grid-column: 1 / -1;
       order: 3;
     }
+  }
+  @media (max-width: 640px) {
     .tbar > nav .dock {
       width: 100%;
       justify-content: space-between;
     }
     .logo {
-      justify-self: start;
       min-height: 46px;
     }
     .tbar-btn {
@@ -1836,6 +1841,11 @@ body {
     opacity: 0.65;
     animation: wfx-wake 0.95s var(--ease) forwards;
   }
+  /* Nút tròn nhỏ (chuông, QT): vòng nở vừa trong lòng nút thay vì bị cắt mất ở mép */
+  .tbar-btn > .wfx-wake {
+    animation-name: wfx-wake-sm;
+    opacity: 0.8;
+  }
 
   /* ---------- Công tắc (thông số Millpond) ---------- */
   .switch {
@@ -1931,6 +1941,12 @@ body {
 @keyframes wfx-wake {
   to {
     transform: scale(3.2);
+    opacity: 0;
+  }
+}
+@keyframes wfx-wake-sm {
+  to {
+    transform: scale(1.7);
     opacity: 0;
   }
 }
