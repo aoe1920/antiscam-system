@@ -16,7 +16,7 @@ Tài liệu này là **điều kiện trước khi code FE**. Mọi màn hình m
 
 Năm nguyên tắc:
 
-1. **Nền là thật, không bị che.** Ảnh giọt nước hiển thị nguyên vẹn. Mọi khối nội dung là kính, nhìn xuyên thấy nền. Không dùng khối màu đặc che nền, trừ các trường hợp ở mục 9.
+1. **Nền là thật, không bị che.** Ảnh hồ sáng (`/images/bg-lake.jpg`, lấy từ bản mẫu Millpond) hiển thị nguyên vẹn. Mọi khối nội dung là kính, nhìn xuyên thấy nền. Không dùng khối màu đặc che nền, trừ các trường hợp ở mục 9.
 2. **Không có hình phẳng tô màu.** Mỗi nút và mỗi tab phải có **ít nhất 3 lớp vật liệu**: lớp nền màu, lớp phản chiếu ánh sáng, và lớp viền hoặc bóng tạo độ nổi (xem mục 3).
 3. **Hiện điều cần thiết, chạm để xem chi tiết.** Màn hình chính chỉ có con số chính, nhãn và trạng thái. Danh sách, biểu đồ và giải thích nằm trong bảng chi tiết mở ra khi chạm.
 4. **Chuyển động như nước.** Chậm, êm, có quán tính, không giật, không nảy gắt. Mỗi chuyển động phải có lý do: phản hồi khi chạm, chỉ hướng, hoặc nhấn vào trạng thái.
@@ -33,7 +33,7 @@ Năm nguyên tắc:
 | Chữ | `ink-900` | `#0b2a3d` | Chữ chính trên kính sáng |
 | | `ink-700` | `#1d4258` | Chữ phụ, nhãn |
 | | `ink-on-dark` | `#ffffff` / `rgba(255,255,255,0.82)` | Chữ trên kính tối và giọt nước |
-| Nước | `water-300` | `#8ec6df` | Màu nền dự phòng khi ảnh chưa tải |
+| Nước | `water-300` | `#8ec6df` | Màu nước sáng (nền dự phòng khi ảnh chưa tải là `#7b8fa9`) |
 | | `water-600` | `#1c94c9` | Điểm sáng của giọt nước |
 | | `water-700` | `#0b5d84` | Màu nhấn chính: nút chính, công tắc bật, đường biểu đồ |
 | | `water-900` | `#073a5c` | Đáy giọt nước |
@@ -117,7 +117,7 @@ Theo ảnh mẫu tham khảo (thẻ kính tối mang ánh màu của nền ảnh
 ```
 
 - **Viên viền** (`.out`): nền trắng 7% và viền trắng 30% dày 1.5px. Dùng cho nhãn phụ ("ngày 12/12", "2 giờ trước"), giống các viên "day 87/95" trong ảnh mẫu.
-- **Nền ảnh:** phủ thêm một lớp tối rất nhẹ `rgba(6,30,48,.18→.32)` để chữ trắng ngoài thẻ vẫn đọc được.
+- **Nền ảnh:** phủ lớp chuyển màu nhẹ theo bản mẫu, `rgba(238,243,252,.14)` ở trên, `rgba(255,232,212,.08)` ở 38%, `rgba(104,126,160,.14)` ở 54% và `rgba(38,52,76,.24)` ở dưới, để chữ trắng ngoài thẻ vẫn đọc được.
 
 ### 3.1. Kính lỏng sáng (bản cũ, chỉ dùng cho chỗ cần nền sáng)
 

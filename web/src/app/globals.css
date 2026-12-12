@@ -23,7 +23,7 @@ body {
   min-height: 100vh;
   color: var(--ink);
   font-family: var(--font-sans), system-ui, sans-serif;
-  background: #6f97ad;
+  background: #7b8fa9;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
@@ -34,14 +34,16 @@ body {
     position: fixed;
     inset: -2%;
     z-index: -1;
-    background: #6f97ad url("/images/bg-drop.jpg") 44% 45% / cover no-repeat;
+    background: #7b8fa9 url("/images/bg-lake.jpg") center 48% / cover no-repeat;
     animation: sea-drift 26s var(--swell) infinite alternate;
   }
   .sea::after {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(6, 30, 48, 0.18), rgba(6, 30, 48, 0.32));
+    /* Lớp phủ sáng theo bản mẫu */
+    background: linear-gradient(180deg, rgba(238, 243, 252, 0.14) 0%, rgba(255, 232, 212, 0.08) 38%, rgba(104, 126, 160, 0.14) 54%,
+      rgba(38, 52, 76, 0.24) 100%);
   }
 
   .font-display {
