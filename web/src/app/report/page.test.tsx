@@ -157,7 +157,9 @@ describe("Khiếu nại gỡ nhãn", () => {
   beforeEach(() => {
     h.search.current = new URLSearchParams("tab=dispute");
   });
-  afterEach(() => api.submitDispute.mockReset());
+  afterEach(() => {
+    api.submitDispute.mockReset();
+  });
 
   it("sai thì báo từng ô, tiêu điểm về ô sai đầu tiên", async () => {
     const user = userEvent.setup();
