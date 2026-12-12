@@ -62,7 +62,7 @@ describe("OrbNews", () => {
   it("bấm mặt tròn mở chi tiết", () => {
     const onOpen = vi.fn();
     setup({ onOpenDetail: onOpen });
-    fireEvent.click(screen.getByRole("button", { name: /lượt kiểm chứng hôm nay/ }));
+    fireEvent.click(screen.getByRole("button", { name: /lượt kiểm chứng .*mở chi tiết/ }));
     expect(onOpen).toHaveBeenCalledOnce();
   });
 

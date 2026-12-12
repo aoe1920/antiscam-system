@@ -42,7 +42,7 @@ export default function DisputesTable({ rows, now, onChanged }: Props) {
       {shown.length === 0 ? (
         <p className="ad-empty">{filter === "pending" ? "Không có khiếu nại nào đang chờ." : "Chưa có khiếu nại nào."}</p>
       ) : (
-        <div className="ad-scroll" role="region" aria-labelledby="ad-disputes-title" tabIndex={0}>
+        <div className="ad-scroll" role="region" aria-label="Bảng khiếu nại, cuộn ngang được" tabIndex={0}>
           <table className="ad-table">
             <thead>
               <tr>

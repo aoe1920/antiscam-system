@@ -41,7 +41,7 @@ export default function ReportsTable({ rows, onChanged }: Props) {
       {shown.length === 0 ? (
         <p className="ad-empty">{filter === "pending" ? "Không còn báo cáo nào chờ duyệt." : "Chưa có báo cáo nào."}</p>
       ) : (
-        <div className="ad-scroll" role="region" aria-labelledby="ad-reports-title" tabIndex={0}>
+        <div className="ad-scroll" role="region" aria-label="Bảng báo cáo, cuộn ngang được" tabIndex={0}>
           <table className="ad-table">
             <thead>
               <tr>

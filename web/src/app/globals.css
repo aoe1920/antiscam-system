@@ -275,6 +275,8 @@ body {
 
   /* ---------- Thanh trên cùng ---------- */
   .tbar {
+    position: relative;
+    z-index: 30;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -307,6 +309,124 @@ body {
     min-height: 52px;
     color: #fff;
     border-color: rgba(255, 255, 255, 0.18);
+  }
+  .tbar-end {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .skip {
+    position: fixed;
+    left: 16px;
+    top: 12px;
+    transform: translateY(calc(-100% - 24px));
+    z-index: 60;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-weight: 600;
+    color: #05283b;
+    background: #fff;
+    box-shadow: 0 8px 20px rgba(10, 18, 34, 0.25);
+    transition: transform 0.2s var(--ease);
+  }
+  .skip:focus {
+    transform: none;
+    outline: 2px solid #05283b;
+    outline-offset: 2px;
+  }
+  .bell {
+    position: relative;
+  }
+  .bell-panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 10px);
+    z-index: 40;
+    width: min(340px, calc(100vw - 32px));
+    padding: 16px 18px;
+    border-radius: 26px;
+    color: #fff;
+    animation: ov-in 0.3s var(--ease);
+  }
+  .bell-title {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .bell-muted {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink2);
+  }
+  .bell-retry {
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    color: #fff;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .bell-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 10px;
+  }
+  .bell-list li {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 10px;
+    align-items: baseline;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .bell-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    transform: translateY(-1px);
+  }
+  .bell-dist {
+    font-variant-numeric: tabular-nums;
+    color: var(--ink2);
+    white-space: nowrap;
+  }
+  .site-foot {
+    display: inline-block;
+    margin: 0;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.92);
+    background: rgba(20, 28, 42, 0.5);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  @media (max-width: 640px) {
+    .tbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+    }
+    .tbar > nav {
+      grid-column: 1 / -1;
+      order: 3;
+    }
+    .tbar > nav .dock {
+      width: 100%;
+      justify-content: space-between;
+    }
+    .logo {
+      justify-self: start;
+      min-height: 46px;
+    }
+    .tbar-btn {
+      width: 46px;
+      min-height: 46px;
+    }
   }
   .dock {
     position: relative;
@@ -601,7 +721,7 @@ body {
   .ov-wlabel {
     font-size: 11.5px;
     letter-spacing: 0.01em;
-    color: rgba(228, 237, 252, 0.82);
+    color: #e6edf8;
     transition: opacity 0.24s;
   }
   .ov-wlabel-gap {

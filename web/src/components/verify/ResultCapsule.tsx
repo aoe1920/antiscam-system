@@ -35,13 +35,14 @@ export default function ResultCapsule({ view, onOpenDetail }: Props) {
             data-drop
             data-level={risk.level}
             onClick={onOpenDetail}
-            aria-label={`Điểm tín nhiệm ${scoreText} trên 100, mức ${risk.label}. Mở chi tiết`}
             style={{ background: `radial-gradient(circle at 68% 72%, ${low} 0%, ${mid} 58%, ${hi} 94%)`, boxShadow: `0 0 34px ${risk.glow}` }}
           >
+            <span className="sr-only">Điểm tín nhiệm </span>
             <span className="ov-digits" data-testid="result-score">
               {scoreText}
-            </span>
+            </span>{" "}
             <span className="ov-date">trên 100 điểm</span>
+            <span className="sr-only">, mức {risk.label}. Mở chi tiết</span>
           </button>
         </div>
         <div className="ov-panel vf-panel">

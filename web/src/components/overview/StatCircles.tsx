@@ -17,18 +17,20 @@ export default function StatCircles({ dangerous, safePercent, areaAlert, onToggl
   const sText = safePercent === null ? "–" : `${safePercent}%`;
   return (
     <section className="ov-widgets" aria-label="Chỉ số hôm nay">
-      <button type="button" className="ov-circle" data-drop onClick={onOpenDetail} aria-label={`Nguy hiểm hôm nay: ${dText}, mở chi tiết`}>
-        <span className="ov-wlabel">Nguy hiểm</span>
+      <button type="button" className="ov-circle" data-drop onClick={onOpenDetail}>
+        <span className="ov-wlabel">Nguy hiểm</span>{" "}
         <span className="ov-wicon" aria-hidden="true">
           <AlertTriangle size={28} strokeWidth={1.5} />
         </span>
         <span className="ov-wnum">{dText}</span>
+        <span className="sr-only"> hôm nay, mở chi tiết</span>
       </button>
 
-      <button type="button" className="ov-circle" data-drop onClick={onOpenDetail} aria-label={`An toàn hôm nay: ${sText}, mở chi tiết`}>
+      <button type="button" className="ov-circle" data-drop onClick={onOpenDetail}>
         <TickRing percent={safePercent ?? 0} />
-        <span className="ov-wlabel ov-wlabel-gap">An toàn</span>
+        <span className="ov-wlabel ov-wlabel-gap">An toàn</span>{" "}
         <span className="ov-wnum">{sText}</span>
+        <span className="sr-only"> hôm nay, mở chi tiết</span>
       </button>
 
       <div className={areaAlert ? "ov-circle ov-static" : "ov-circle ov-static ov-off"} role="group" aria-label="Cảnh báo khu vực">
@@ -41,7 +43,7 @@ export default function StatCircles({ dangerous, safePercent, areaAlert, onToggl
           className="switch"
           role="switch"
           aria-checked={areaAlert}
-          aria-label="Bật cảnh báo khu vực 3 km"
+          aria-label="Cảnh báo 3 km"
           onClick={() => onToggleArea(!areaAlert)}
         >
           <i />

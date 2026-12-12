@@ -27,8 +27,8 @@ describe("Trang Tổng quan", () => {
       { risk_level: "SAFE", created_at: today(4) },
     ]);
     render(<OverviewPage />);
-    expect(await screen.findByRole("button", { name: "Nguy hiểm hôm nay: 2, mở chi tiết" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "An toàn hôm nay: 50%, mở chi tiết" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Nguy hiểm 2 hôm nay, mở chi tiết" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "An toàn 50% hôm nay, mở chi tiết" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^4 lượt kiểm chứng/ })).toBeInTheDocument();
     expect(fetchHistory).toHaveBeenCalledWith(100);
   });
@@ -37,7 +37,7 @@ describe("Trang Tổng quan", () => {
     fetchHistory.mockRejectedValue(new Error("Network Error"));
     render(<OverviewPage />);
     expect(await screen.findByRole("status")).toHaveTextContent("Chưa tải được số liệu");
-    expect(screen.getByRole("button", { name: "Nguy hiểm hôm nay: –, mở chi tiết" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Nguy hiểm – hôm nay, mở chi tiết" })).toBeInTheDocument();
   });
 
   it("mở bảng chi tiết hiện số theo từng mức", async () => {
@@ -47,7 +47,7 @@ describe("Trang Tổng quan", () => {
       { risk_level: "CAUTION", created_at: today(2) },
     ]);
     render(<OverviewPage />);
-    await user.click(await screen.findByRole("button", { name: "An toàn hôm nay: 50%, mở chi tiết" }));
+    await user.click(await screen.findByRole("button", { name: "An toàn 50% hôm nay, mở chi tiết" }));
     const list = screen.getByRole("list", { name: "Số lượt theo mức rủi ro" });
     expect(list.querySelectorAll("li")).toHaveLength(4);
     expect(list).toHaveTextContent("An toàn1 · 50%");
@@ -57,7 +57,7 @@ describe("Trang Tổng quan", () => {
     const user = userEvent.setup();
     fetchHistory.mockResolvedValue([]);
     render(<OverviewPage />);
-    const sw = screen.getByRole("switch", { name: "Bật cảnh báo khu vực 3 km" });
+    const sw = screen.getByRole("switch", { name: "Cảnh báo 3 km" });
     expect(sw).toHaveAttribute("aria-checked", "true");
     await user.click(sw);
     expect(sw).toHaveAttribute("aria-checked", "false");

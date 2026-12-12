@@ -18,7 +18,7 @@ const sans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "SmartGuard — Kiểm chứng & Cảnh báo Lừa đảo Trực tuyến",
+  title: { default: "Tổng quan · SmartGuard", template: "%s · SmartGuard" },
   description: "Hệ thống kiểm chứng đa phương thức bằng đồ thị liên kết thực thể Neo4j",
 };
 
@@ -30,11 +30,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <WaterFx />
         <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 py-5 sm:px-6">
           <TopBar />
-          <main id="main" className="flex-1 py-6">
+          <main id="main" tabIndex={-1} className="flex-1 py-6 focus:outline-none">
             {children}
           </main>
-          <footer className="py-4 text-center text-xs text-[var(--ink3)]">
-            SmartGuard · Nhóm 03 (24_31) · Khoa CNTT, ĐH Khoa học Tự nhiên, ĐHQG-HCM
+          <footer className="py-4 text-center">
+            <p className="site-foot">SmartGuard · Nhóm 03 (24_31) · Khoa CNTT, ĐH Khoa học Tự nhiên, ĐHQG-HCM</p>
           </footer>
         </div>
       </body>

@@ -9,7 +9,7 @@ export default function AuditTable({ rows }: { rows: AuditRow[] }) {
       {rows.length === 0 ? (
         <p className="ad-empty">Chưa có thao tác quản trị nào.</p>
       ) : (
-        <div className="ad-scroll" role="region" aria-labelledby="ad-audit-title" tabIndex={0}>
+        <div className="ad-scroll" role="region" aria-label="Bảng nhật ký, cuộn ngang được" tabIndex={0}>
           <table className="ad-table">
             <thead>
               <tr>

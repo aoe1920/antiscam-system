@@ -32,10 +32,10 @@ export default function OrbNews({ total, dayLabel, news, now, onOpenDetail }: Pr
           className="ov-dial"
           data-drop
           onClick={onOpenDetail}
-          aria-label={`${totalText} lượt kiểm chứng hôm nay, mở chi tiết`}
         >
-          <span className="ov-digits">{totalText}</span>
+          <span className="ov-digits">{totalText}</span>{" "}
           <span className="ov-date">lượt kiểm chứng · {dayLabel}</span>
+          <span className="sr-only">, mở chi tiết</span>
         </button>
       </div>
 
