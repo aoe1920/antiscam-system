@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import WaterFx from "@/components/water/WaterFx";
+import WaterShimmer from "@/components/water/WaterShimmer";
 import TopBar from "@/components/shell/TopBar";
 import "./globals.css";
 
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="vi" className={`${display.variable} ${sans.variable}`}>
       <body className="min-h-screen flex flex-col">
         <div className="sea" aria-hidden="true" />
+        <WaterShimmer />
         <WaterFx />
         <div className="w-full px-4 pt-5 sm:px-6 lg:px-8">
           <TopBar />
