@@ -1,0 +1,91 @@
+"use client";
+
+import { formatScore, riskOf } from "@/lib/risk";
+
+export type HistoryState = { state: "loading" } | { state: "error" } | { state: "ready"; items: unknown[] };
+
+const TYPE_LABEL: Record<string, string> = {
+  phone_number: "SĐT",
+  bank_account: "STK",
+  qr_code: "QR",
+  content_text: "Nội dung",
+  post_content: "Nội dung",
+};
+
+interface Row {
+  id: string;
+  type: string;
+  value: string;
+  score: number | null;
+  level: string | null;
+  at: Date | null;
+}
+
+function toRows(items: unknown[]): Row[] {
+  const out: Row[] = [];
+  items.forEach((raw, i) => {
+    if (!raw || typeof raw !== "object") return;
+    const r = raw as Record<string, unknown>;
+    const at = typeof r.created_at === "string" ? new Date(r.created_at) : null;
+    out.push({
+      id: typeof r.id === "string" ? r.id : `row-${i}`,
+      type: typeof r.entity_type === "string" ? r.entity_type : "",
+      value: typeof r.entity_value === "string" ? r.entity_value : "",
+      score: typeof r.credit_score === "number" && Number.isFinite(r.credit_score) ? r.credit_score : null,
+      level: typeof r.risk_level === "string" ? r.risk_level : null,
+      at: at && !Number.isNaN(at.getTime()) ? at : null,
+    });
+  });
+  return out;
+}
+
+const pad = (n: number) => String(n).padStart(2, "0");
+const when = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+
+export default function HistoryList({ history, onRetry }: { history: HistoryState; onRetry: () => void }) {
+  return (
+    <section id="history" className="vf-hist frost" aria-labelledby="vf-hist-title">
+      <h2 id="vf-hist-title" className="vf-hist-title">
+        Lịch sử kiểm tra
+      </h2>
+      {history.state === "loading" && <p className="vf-muted">Đang tải…</p>}
+      {history.state === "error" && (
+        <p className="vf-muted">
+          Chưa tải được lịch sử.{" "}
+          <button type="button" className="vf-link" onClick={onRetry}>
+            Thử lại
+          </button>
+        </p>
+      )}
+      {history.state === "ready" &&
+        (() => {
+          const rows = toRows(history.items);
+          if (rows.length === 0) return <p className="vf-muted">Chưa có lượt kiểm tra nào.</p>;
+          return (
+            <ul className="vf-rows">
+              {rows.map((r) => {
+                const risk = riskOf(r.level, r.score ?? undefined);
+                return (
+                  <li key={r.id} className="vf-row">
+                    <span className="vf-dot" style={{ background: risk.drop[2] }} aria-hidden="true" />
+                    <span className="vf-type">{TYPE_LABEL[r.type] ?? (r.type || "Khác")}</span>
+                    <span className="vf-val" title={r.value}>
+                      {r.value || "—"}
+                    </span>
+                    <span className="vf-score">
+                      {r.score === null ? "–" : formatScore(r.score)}
+                      <span className="sr-only">
+                        {" "}
+                        điểm, {risk.label}
+                      </span>
+                    </span>
+                    {r.at && <time dateTime={r.at.toISOString()}>{when(r.at)}</time>}
+                  </li>
+                );
+              })}
+            </ul>
+          );
+        })()}
+    </section>
+  );
+}

@@ -5,7 +5,7 @@ import OrbNews from "@/components/overview/OrbNews";
 import StatCircles from "@/components/overview/StatCircles";
 import QuickDock from "@/components/overview/QuickDock";
 import DetailSheet from "@/components/overview/DetailSheet";
-import { smartGuardApi } from "@/lib/api";
+import { HISTORY_MAX, smartGuardApi } from "@/lib/api";
 import { NEWS, formatDayLabel } from "@/lib/news";
 import { RISK, RISK_ORDER } from "@/lib/risk";
 import { summarizeHistory, type DaySummary } from "@/lib/stats";
@@ -21,7 +21,7 @@ export default function OverviewPage() {
   useEffect(() => {
     let alive = true;
     smartGuardApi
-      .fetchHistory(200)
+      .fetchHistory(HISTORY_MAX)
       .then((data: unknown) => alive && setLoad({ state: "ready", summary: summarizeHistory(data, new Date()) }))
       .catch(() => alive && setLoad({ state: "error" }));
     return () => {

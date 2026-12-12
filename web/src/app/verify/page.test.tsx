@@ -1,0 +1,224 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+const h = vi.hoisted(() => ({
+  api: {
+    fetchHistory: vi.fn(),
+    verifyEntity: vi.fn(),
+    verifyPost: vi.fn(),
+    verifyVietQR: vi.fn(),
+    decodeQrImage: vi.fn(),
+    verifyImagePhash: vi.fn(),
+    fetchEntityGraph: vi.fn(),
+  },
+  search: { current: new URLSearchParams() },
+  replace: vi.fn(),
+}));
+const { api, replace } = h;
+vi.mock("@/lib/api", () => ({ smartGuardApi: h.api }));
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => h.search.current,
+  useRouter: () => ({ replace: h.replace }),
+  usePathname: () => "/verify",
+}));
+vi.mock("next/dynamic", () => ({
+  default: () => (p: { nodes: unknown[] }) => <div data-testid="graph">{p.nodes.length} nút</div>,
+}));
+
+import VerifyPage from "./page";
+
+const resp = (over: Record<string, unknown> = {}) => ({
+  entity_type: "phone_number",
+  entity_value: "0987654321",
+  credit_score: 85,
+  risk_level: "SAFE",
+  penalties: { graph_penalty: 40, psychology_penalty: 0, community_penalty: 10, image_penalty: 0 },
+  detected_patterns: [],
+  detected_tactics: [],
+  what_if_scenarios: [],
+  trigger_sos: false,
+  graph_depth: 0,
+  message: "Thẩm định hoàn tất",
+  ...over,
+});
+
+const deferred = <T,>() => {
+  let resolve!: (v: T) => void;
+  const promise = new Promise<T>((r) => (resolve = r));
+  return { promise, resolve };
+};
+
+describe("Trang Kiểm tra", () => {
+  beforeEach(() => {
+    h.search.current = new URLSearchParams();
+    api.fetchHistory.mockResolvedValue([]);
+    api.fetchEntityGraph.mockResolvedValue({ nodes: [], edges: [] });
+  });
+  afterEach(() => {
+    Object.values(api).forEach((f) => f.mockReset());
+    replace.mockReset();
+  });
+
+  it("?type=phone mở sẵn chế độ SĐT; số sai thì báo lỗi và không gọi API", async () => {
+    h.search.current = new URLSearchParams("type=phone");
+    const user = userEvent.setup();
+    render(<VerifyPage />);
+    expect(screen.getByRole("radio", { name: "SĐT" })).toHaveAttribute("aria-checked", "true");
+    await user.type(screen.getByLabelText(/Số điện thoại cần kiểm tra/), "12345");
+    await user.click(screen.getByRole("button", { name: "Kiểm tra" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("10 hoặc 11 chữ số");
+    expect(screen.getByLabelText(/Số điện thoại cần kiểm tra/)).toHaveAttribute("aria-invalid", "true");
+    expect(api.verifyEntity).not.toHaveBeenCalled();
+  });
+
+  it("chuẩn hóa số rồi gửi; mức backend thắng điểm và hiện cảnh báo dừng lại", async () => {
+    h.search.current = new URLSearchParams("type=phone");
+    api.verifyEntity.mockResolvedValue(resp({ credit_score: 85, risk_level: "CRITICAL" }));
+    const user = userEvent.setup();
+    render(<VerifyPage />);
+    await user.type(screen.getByLabelText(/Số điện thoại cần kiểm tra/), "+84 987 654 321");
+    await user.click(screen.getByRole("button", { name: "Kiểm tra" }));
+    expect(api.verifyEntity).toHaveBeenCalledWith("phone_number", "0987654321");
+    expect(await screen.findByTestId("result-score")).toHaveTextContent("85");
+    expect(screen.getByText(/Nguy hiểm · 0–24/)).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("Dừng lại");
+    expect(api.fetchEntityGraph).toHaveBeenCalledWith("0987654321", 3);
+    expect(api.fetchHistory).toHaveBeenCalledTimes(2);
+  });
+
+  it("kết quả an toàn thì không hiện cảnh báo dừng lại", async () => {
+    h.search.current = new URLSearchParams("type=bank");
+    api.verifyEntity.mockResolvedValue(resp({ entity_type: "bank_account", entity_value: "1029384756" }));
+    const user = userEvent.setup();
+    render(<VerifyPage />);
+    await user.type(screen.getByLabelText(/Số tài khoản/), "1029 3847 56");
+    await user.click(screen.getByRole("button", { name: "Kiểm tra" }));
+    expect(api.verifyEntity).toHaveBeenCalledWith("bank_account", "1029384756");
+    await screen.findByTestId("result-score");
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("hiện đúng câu lỗi của backend và cho bấm lại", async () => {
+    h.search.current = new URLSearchParams("type=qr");
+    api.verifyVietQR.mockRejectedValue({
+      response: { status: 400, data: { detail: { code: "INVALID_QR_PAYLOAD", message: "Chuỗi mã QR không đúng định dạng chuẩn VietQR/Napas" } } },
+    });
+    const user = userEvent.setup();
+    render(<VerifyPage />);
+    await user.type(screen.getByLabelText(/Dán chuỗi VietQR/), "000201xyz");
+    await user.click(screen.getByRole("button", { name: "Kiểm tra" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Chuỗi mã QR không đúng định dạng chuẩn VietQR/Napas");
+    expect(screen.getByRole("button", { name: "Kiểm tra" })).toBeEnabled();
+  });
+
+  it("mất mạng thì báo không kết nối được", async () => {
+    api.verifyPost.mockRejectedValue({ code: "ERR_NETWORK", message: "Network Error" });
+    const user = userEvent.setup();
+    render(<VerifyPage />);
+    await user.type(screen.getByLabelText(/Dán tin nhắn/), "Chuyển cọc giữ phòng ngay");
+    await user.click(screen.getByRole("button", { name: "Kiểm tra" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Không kết nối được máy chủ");
+  });
+
+  it("chỉ chọn ảnh QR thì giải mã ảnh trước rồi mới kiểm tra", async () => {
+    h.search.current = new URLSearchParams("type=qr");
+    api.decodeQrImage.mockResolvedValue("000201010212");
+    api.verifyVietQR.mockResolvedValue({
+      bank_name: "MBBank",
+      account_number: "1029384756",
+      account_verification: { credit_score: 12, risk_level: "CRITICAL", trigger_sos: true },
+    });
+    const user = userEvent.setup();
+    render(<VerifyPage />);
+    const file = new File(["png"], "qr.png", { type: "image/png" });
+    await user.upload(screen.getByLabelText("Chọn ảnh mã QR"), file);
+    await user.click(screen.getByRole("button", { name: "Kiểm tra" }));
+    expect(api.decodeQrImage).toHaveBeenCalledWith(file);
+    expect(api.verifyVietQR).toHaveBeenCalledWith("000201010212");
+    expect(await screen.findByTestId("result-score")).toHaveTextContent("12");
+  });
+
+  it("ảnh không có mã VietQR thì báo lỗi, không gọi kiểm tra", async () => {
+    h.search.current = new URLSearchParams("type=qr");
+    api.decodeQrImage.mockResolvedValue("https://example.com");
+    const user = userEvent.setup();
+    render(<VerifyPage />);
+    await user.upload(screen.getByLabelText("Chọn ảnh mã QR"), new File(["png"], "a.png", { type: "image/png" }));
+    await user.click(screen.getByRole("button", { name: "Kiểm tra" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Ảnh này không chứa mã VietQR");
+    expect(api.verifyVietQR).not.toHaveBeenCalled();
+  });
+
+  it("đổi chế độ khi đang chờ thì bỏ kết quả trả về muộn", async () => {
+    h.search.current = new URLSearchParams("type=phone");
+    const late = deferred<ReturnType<typeof resp>>();
+    api.verifyEntity.mockReturnValue(late.promise);
+    const user = userEvent.setup();
+    const { rerender } = render(<VerifyPage />);
+    await user.type(screen.getByLabelText(/Số điện thoại cần kiểm tra/), "0987654321");
+    await user.click(screen.getByRole("button", { name: "Kiểm tra" }));
+    expect(screen.getByRole("button", { name: "Đang kiểm tra…" })).toBeDisabled();
+
+    h.search.current = new URLSearchParams("type=bank");
+    rerender(<VerifyPage />);
+    await act(async () => late.resolve(resp({ risk_level: "CRITICAL", credit_score: 5 })));
+    expect(screen.queryByTestId("result-score")).toBeNull();
+    expect(screen.getByRole("button", { name: "Kiểm tra" })).toBeEnabled();
+  });
+
+  it("bấm chế độ khác thì cập nhật ?type trên địa chỉ", async () => {
+    const user = userEvent.setup();
+    render(<VerifyPage />);
+    await user.click(screen.getByRole("radio", { name: "STK" }));
+    expect(replace).toHaveBeenCalledWith("/verify?type=bank", { scroll: false });
+    screen.getByRole("radio", { name: "Nội dung" }).focus();
+    await user.keyboard("{ArrowLeft}");
+    expect(replace).toHaveBeenLastCalledWith("/verify?type=qr", { scroll: false });
+  });
+
+  it("mở chi tiết thấy điểm trừ theo nguồn và đồ thị", async () => {
+    h.search.current = new URLSearchParams("type=phone");
+    api.verifyEntity.mockResolvedValue(resp({ what_if_scenarios: ["Bị yêu cầu chuyển thêm phí"] }));
+    api.fetchEntityGraph.mockResolvedValue({ nodes: [{ id: "a" }, { id: "b" }], edges: [] });
+    const user = userEvent.setup();
+    render(<VerifyPage />);
+    await user.type(screen.getByLabelText(/Số điện thoại cần kiểm tra/), "0987654321");
+    await user.click(screen.getByRole("button", { name: "Kiểm tra" }));
+    await user.click(await screen.findByRole("button", { name: "Xem chi tiết" }));
+    const sheet = screen.getByRole("dialog");
+    expect(within(sheet).getByText("Liên kết đồ thị").closest("li")).toHaveTextContent("40");
+    expect(within(sheet).getByText("Bị yêu cầu chuyển thêm phí")).toBeInTheDocument();
+    expect(await within(sheet).findByTestId("graph")).toHaveTextContent("2 nút");
+  });
+
+  it("lịch sử: hiện các lượt, lỗi thì cho thử lại", async () => {
+    api.fetchHistory.mockRejectedValueOnce(new Error("down")).mockResolvedValueOnce([
+      { id: "1", entity_type: "bank_account", entity_value: "1029384756", credit_score: 12, risk_level: "CRITICAL", created_at: "2026-12-12T03:05:00Z" },
+      { id: "2", entity_type: "phone_number", entity_value: "0911222333", credit_score: 90, risk_level: "SAFE" },
+      null,
+    ]);
+    const user = userEvent.setup();
+    render(<VerifyPage />);
+    await user.click(await screen.findByRole("button", { name: "Thử lại" }));
+    const list = await screen.findByRole("list");
+    const rows = within(list).getAllByRole("listitem");
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveTextContent("STK");
+    expect(rows[0]).toHaveTextContent("Nguy hiểm");
+    expect(rows[1]).toHaveTextContent("SĐT");
+  });
+
+  it("đến từ #history thì cuộn tới khung lịch sử sau khi tải", async () => {
+    const targets: Element[] = [];
+    const spy = vi.fn(function (this: Element) {
+      targets.push(this);
+    });
+    Element.prototype.scrollIntoView = spy;
+    window.history.replaceState(null, "", "/verify#history");
+    render(<VerifyPage />);
+    await waitFor(() => expect(spy).toHaveBeenCalled());
+    expect(targets[0]).toBe(document.getElementById("history"));
+    window.history.replaceState(null, "", "/verify");
+  });
+});

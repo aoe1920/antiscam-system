@@ -3,8 +3,12 @@ import { act, renderHook } from "@testing-library/react";
 import { useCarousel } from "./useCarousel";
 
 describe("useCarousel", () => {
-  beforeEach(() => vi.useFakeTimers());
-  afterEach(() => vi.useRealTimers());
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
 
   it("tự chuyển theo chu kỳ và quay vòng", () => {
     const { result } = renderHook(() => useCarousel(3, { interval: 1000 }));

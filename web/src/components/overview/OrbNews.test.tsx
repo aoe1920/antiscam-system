@@ -14,7 +14,9 @@ const setup = (props: Partial<Parameters<typeof OrbNews>[0]> = {}) =>
   render(<OrbNews total={1284} dayLabel="Thứ Bảy 12" news={news} onOpenDetail={() => {}} {...props} />);
 
 describe("OrbNews", () => {
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+  });
 
   it("hiện số lượt kiểu Việt Nam và số chấm bằng số tin", () => {
     setup();

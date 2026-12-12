@@ -44,10 +44,11 @@ export function EntityGraphCanvas({ nodes, edges }: Props) {
             label: "data(label)",
             "text-wrap": "wrap",
             "font-size": "11px",
-            "text-valign": "bottom",
-            "text-margin-y": 6,
-            "background-color": "#0f172a",
-            color: "#0f172a",
+            "text-valign": "center",
+            "text-halign": "right",
+            "text-margin-x": 8,
+            "background-color": "#8eeaff",
+            color: "#eef8ff",
             width: 34,
             height: 34,
           },
@@ -55,22 +56,24 @@ export function EntityGraphCanvas({ nodes, edges }: Props) {
         {
           selector: 'node[violation = "yes"]',
           style: {
-            "background-color": "#b91c1c",
+            "background-color": "#ff7b7b",
             "border-width": 3,
-            "border-color": "#fecaca",
+            "border-color": "rgba(255,255,255,.7)",
           },
         },
         {
           selector: "edge",
           style: {
             width: 2,
-            "line-color": "#94a3b8",
-            "target-arrow-color": "#94a3b8",
+            "line-color": "rgba(238,248,255,.45)",
+            "target-arrow-color": "rgba(238,248,255,.45)",
             "target-arrow-shape": "triangle",
             "curve-style": "bezier",
             label: "data(label)",
             "font-size": "9px",
-            color: "#475569",
+            color: "rgba(238,248,255,.74)",
+            "text-rotation": "none",
+            "text-margin-x": -36,
           },
         },
       ],
@@ -78,6 +81,7 @@ export function EntityGraphCanvas({ nodes, edges }: Props) {
         name: "breadthfirst",
         directed: true,
         padding: 24,
+        spacingFactor: 1.6,
       },
     });
 
@@ -87,28 +91,28 @@ export function EntityGraphCanvas({ nodes, edges }: Props) {
   }, [nodes, edges]);
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-4">
-      <div className="mb-2 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-slate-900">
-          Đồ thị liên kết thực thể Neo4j (tối đa 3 bước)
-        </h3>
-        <div className="flex items-center gap-4 text-xs text-slate-600">
-          <span className="flex items-center gap-1.5">
-            <span className="inline-block h-2.5 w-2.5 rounded-full bg-red-700" />
-            Nút vi phạm
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="inline-block h-2.5 w-2.5 rounded-full bg-slate-900" />
-            Thực thể tra cứu
-          </span>
-        </div>
+    <div>
+      <div className="mb-2 flex items-center gap-4 text-xs text-[var(--ink3)]">
+        <span className="flex items-center gap-1.5">
+          <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#ff7b7b]" aria-hidden="true" />
+          Đã bị tố cáo
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#8eeaff]" aria-hidden="true" />
+          Thực thể liên quan
+        </span>
       </div>
       {nodes.length === 0 ? (
-        <div className="flex h-64 items-center justify-center rounded border border-dashed border-slate-200 text-sm text-slate-500">
-          Nhập số điện thoại, số tài khoản hoặc bài đăng để vẽ cây liên kết thực thể.
-        </div>
+        <p className="rounded-2xl border border-dashed border-white/25 px-4 py-6 text-center text-sm text-[var(--ink3)]">
+          Chưa thấy liên kết nào với thực thể khác.
+        </p>
       ) : (
-        <div ref={containerRef} className="h-72 w-full rounded bg-slate-50" />
+        <div
+          ref={containerRef}
+          className="h-64 w-full rounded-2xl bg-white/5"
+          role="img"
+          aria-label={`Đồ thị liên kết: ${nodes.length} thực thể, ${edges.length} liên kết`}
+        />
       )}
     </div>
   );

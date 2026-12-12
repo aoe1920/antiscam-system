@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 const fetchHistory = vi.fn();
-vi.mock("@/lib/api", () => ({ smartGuardApi: { fetchHistory: (...a: unknown[]) => fetchHistory(...a) } }));
+vi.mock("@/lib/api", () => ({ HISTORY_MAX: 100, smartGuardApi: { fetchHistory: (...a: unknown[]) => fetchHistory(...a) } }));
 vi.mock("next/link", () => ({ default: ({ children, ...p }: { children: React.ReactNode; href: string }) => <a {...p}>{children}</a> }));
 
 import OverviewPage from "./page";
@@ -15,7 +15,9 @@ const today = (h: number) => {
 };
 
 describe("Trang Tổng quan", () => {
-  afterEach(() => fetchHistory.mockReset());
+  afterEach(() => {
+    fetchHistory.mockReset();
+  });
 
   it("hiện số liệu hôm nay từ lịch sử", async () => {
     fetchHistory.mockResolvedValue([
@@ -28,7 +30,7 @@ describe("Trang Tổng quan", () => {
     expect(await screen.findByRole("button", { name: "Nguy hiểm hôm nay: 2, mở chi tiết" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "An toàn hôm nay: 50%, mở chi tiết" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^4 lượt kiểm chứng/ })).toBeInTheDocument();
-    expect(fetchHistory).toHaveBeenCalledWith(200);
+    expect(fetchHistory).toHaveBeenCalledWith(100);
   });
 
   it("lỗi mạng thì báo lỗi, không giả số 0", async () => {

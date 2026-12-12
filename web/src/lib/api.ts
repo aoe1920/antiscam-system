@@ -8,6 +8,9 @@ export const apiClient = axios.create({
   timeout: 10000,
 });
 
+/** Backend chặn `limit` trong khoảng 1–100 (trả 422 nếu vượt). */
+export const HISTORY_MAX = 100;
+
 export type RiskLevel = "SAFE" | "CAUTION" | "HIGH_RISK" | "CRITICAL";
 
 export interface PenaltyBreakdown {
@@ -68,6 +71,17 @@ export const smartGuardApi = {
     });
     return res.data.data as VerificationResponseData;
   },
+  verifyVietQR: async (qr_payload: string) => {
+    const res = await apiClient.post("/verify/vietqr", { qr_payload });
+    return res.data.data as Record<string, unknown>;
+  },
+  /** Giải mã ảnh QR, trả về chuỗi gốc để gửi tiếp sang /verify/vietqr. */
+  decodeQrImage: async (file: File) => {
+    const form = new FormData();
+    form.append("image", file);
+    const res = await apiClient.post("/verify/qr-image", form);
+    return (res.data?.data?.raw_payload ?? null) as string | null;
+  },
   verifyUrl: async (url: string) => {
     const res = await apiClient.post("/verify/url", { url });
     return res.data.data;
@@ -109,7 +123,8 @@ export const smartGuardApi = {
     return res.data.data;
   },
   fetchHistory: async (limit = 10) => {
-    const res = await apiClient.get("/verify/history", { params: { limit } });
+    const safe = Math.min(HISTORY_MAX, Math.max(1, Math.floor(Number.isFinite(limit) ? limit : 10)));
+    const res = await apiClient.get("/verify/history", { params: { limit: safe } });
     return res.data.data;
   },
 };
