@@ -20,9 +20,11 @@ function mockCanvas() {
     beginPath: vi.fn(),
     ellipse: vi.fn(),
     fill: vi.fn(),
+    drawImage: vi.fn(),
     createLinearGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
     filter: "none",
     fillStyle: "",
+    globalAlpha: 1,
   };
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(ctx as unknown as CanvasRenderingContext2D);
   return ctx;
@@ -56,12 +58,35 @@ describe("WaterShimmer", () => {
     expect(canvas.height).toBe(1600);
     expect(ctx.setTransform).toHaveBeenCalledWith(2, 0, 0, 2, 0, 0);
     expect(raf).toHaveBeenCalledTimes(1);
+    // Ảnh nhòe của 42 vệt dựng một lần lúc khởi tạo
+    expect(ctx.ellipse).toHaveBeenCalledTimes(42);
+    expect(ctx.drawImage).not.toHaveBeenCalled();
 
-    // Một khung hình vẽ đủ 42 vệt rồi hẹn khung tiếp theo
+    // Mỗi khung chỉ dán lại 42 ảnh, không vẽ nhòe lại, rồi hẹn khung tiếp theo
     const frame = raf.mock.calls[0][0] as FrameRequestCallback;
     frame(1000);
+    frame(1016);
+    expect(ctx.drawImage).toHaveBeenCalledTimes(84);
     expect(ctx.ellipse).toHaveBeenCalledTimes(42);
-    expect(raf).toHaveBeenCalledTimes(2);
+    expect(raf).toHaveBeenCalledTimes(3);
+  });
+
+  it("ảnh nhòe dựng sẵn cũng theo mật độ điểm ảnh để vệt không vỡ trên màn Retina", () => {
+    setReducedMotion(false);
+    mockCanvas();
+    const sizes: number[][] = [];
+    const getCtx = HTMLCanvasElement.prototype.getContext as unknown as ReturnType<typeof vi.fn>;
+    const impl = getCtx.getMockImplementation();
+    getCtx.mockImplementation(function (this: HTMLCanvasElement, ...args: unknown[]) {
+      sizes.push([this.width, this.height]);
+      return impl?.apply(this, args);
+    });
+    // Mọi số ngẫu nhiên là 0.5: vệt dài 94px, cao 2.3px, lề 10px
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+    render(<WaterShimmer />);
+    const spriteSizes = sizes.slice(1);
+    expect(spriteSizes).toHaveLength(42);
+    for (const size of spriteSizes) expect(size).toEqual([228, 52]);
   });
 
   it("giảm chuyển động thì chỉ vẽ một khung tĩnh, không chạy vòng", () => {
@@ -69,7 +94,7 @@ describe("WaterShimmer", () => {
     const ctx = mockCanvas();
     render(<WaterShimmer />);
     expect(raf).not.toHaveBeenCalled();
-    expect(ctx.ellipse).toHaveBeenCalledTimes(42);
+    expect(ctx.drawImage).toHaveBeenCalledTimes(42);
   });
 
   it("đổi kích thước cửa sổ thì vẽ lại theo kích thước mới", () => {

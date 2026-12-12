@@ -70,25 +70,54 @@ export function shimmerColor(p: Shimmer, alpha: number, cfg: ShimmerCfg = SHIMME
   return isWarm ? `rgba(255, 224, 194, ${alpha.toFixed(3)})` : `rgba(218, 234, 255, ${alpha.toFixed(3)})`;
 }
 
-/** Vẽ một khung hình, đúng như renderFxFrame của bản mẫu ở chế độ shimmer. */
-export function drawShimmer(ctx: CanvasRenderingContext2D, list: Shimmer[], cw: number, ch: number, t: number, move: boolean, cfg: ShimmerCfg = SHIMMER): void {
+/** Kích thước ảnh nhòe dựng sẵn cho một vệt (đơn vị CSS px), có lề để vệt nhòe không bị cắt. */
+export function spriteBox(p: Shimmer, cfg: ShimmerCfg = SHIMMER): { rx: number; ry: number; pad: number; width: number; height: number } {
+  const rx = (p.baseW * cfg.width) * 0.5;
+  const ry = p.baseH * (0.85 + cfg.softness * 0.08);
+  const pad = Math.ceil(cfg.softness * 3) + 1;
+  return { rx, ry, pad, width: Math.ceil(rx * 2 + pad * 2), height: Math.ceil(ry * 2 + pad * 2) };
+}
+
+/**
+ * Vẽ sẵn vệt với độ sáng tối đa và độ nhòe của bản mẫu vào một canvas nhỏ.
+ * Nhòe và độ trong suốt đều tuyến tính, nên dán ảnh này với globalAlpha = alpha
+ * cho đúng hình như vẽ lại có nhòe mỗi khung, mà rẻ hơn rất nhiều.
+ */
+export function paintSprite(ctx: CanvasRenderingContext2D, p: Shimmer, dpr: number, cfg: ShimmerCfg = SHIMMER): void {
+  const { rx, ry, pad } = spriteBox(p, cfg);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (cfg.softness > 0) ctx.filter = `blur(${cfg.softness}px)`;
+  const cx = pad + rx;
+  const cy = pad + ry;
+  const grad = ctx.createLinearGradient(cx - rx, cy, cx + rx, cy);
+  grad.addColorStop(0, "rgba(255,255,255,0)");
+  grad.addColorStop(0.5, shimmerColor(p, 1, cfg));
+  grad.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+/** Vẽ một khung hình: dán ảnh nhòe dựng sẵn của từng vệt theo vị trí và nhịp lấp lánh. */
+export function drawShimmer(
+  ctx: CanvasRenderingContext2D,
+  list: Shimmer[],
+  sprites: CanvasImageSource[],
+  cw: number,
+  ch: number,
+  t: number,
+  move: boolean,
+  cfg: ShimmerCfg = SHIMMER,
+): void {
   ctx.clearRect(0, 0, cw, ch);
   ctx.save();
-  if (cfg.softness > 0) ctx.filter = `blur(${cfg.softness}px)`;
-  for (const p of list) {
-    const w = p.baseW * cfg.width;
-    const h = p.baseH * (0.85 + cfg.softness * 0.08);
+  list.forEach((p, i) => {
     const y = shimmerY(p.depth, ch, cfg);
     if (move) advance(p, cw, cfg);
-    const col = shimmerColor(p, shimmerAlpha(p, t, cfg), cfg);
-    const grad = ctx.createLinearGradient(p.x - w * 0.5, y, p.x + w * 0.5, y);
-    grad.addColorStop(0, "rgba(255,255,255,0)");
-    grad.addColorStop(0.5, col);
-    grad.addColorStop(1, "rgba(255,255,255,0)");
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.ellipse(p.x, y, w * 0.5, h, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
+    const { rx, ry, pad, width, height } = spriteBox(p, cfg);
+    ctx.globalAlpha = shimmerAlpha(p, t, cfg);
+    ctx.drawImage(sprites[i], p.x - rx - pad, y - ry - pad, width, height);
+  });
   ctx.restore();
 }
