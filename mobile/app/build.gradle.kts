@@ -1,8 +1,17 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("com.google.gms.google-services")
 }
+
+val localProps = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+
+fun signingProp(name: String): String? = System.getenv(name) ?: localProps.getProperty(name)
 
 android {
     namespace = "vn.edu.hcmus.smartguard"
@@ -15,6 +24,27 @@ android {
         versionCode = 1
         versionName = "1.0.0"
         buildConfigField("String", "API_BASE_URL", "\"https://smartguard-hcmus-api.onrender.com/api/v1/\"")
+    }
+
+    signingConfigs {
+        create("release") {
+            val keystorePath = signingProp("SMARTGUARD_KEYSTORE")
+            if (keystorePath != null) {
+                storeFile = file(keystorePath)
+                storePassword = signingProp("SMARTGUARD_KEYSTORE_PASSWORD")
+                keyAlias = signingProp("SMARTGUARD_KEY_ALIAS")
+                keyPassword = signingProp("SMARTGUARD_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            if (signingProp("SMARTGUARD_KEYSTORE") != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+        }
     }
 
     buildFeatures {
