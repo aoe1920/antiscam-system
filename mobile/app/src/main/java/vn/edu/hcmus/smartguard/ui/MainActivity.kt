@@ -19,9 +19,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.google.firebase.messaging.FirebaseMessaging
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import vn.edu.hcmus.smartguard.data.*
 import vn.edu.hcmus.smartguard.service.AlertOverlayState
@@ -29,7 +26,7 @@ import vn.edu.hcmus.smartguard.service.AlertOverlayState
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        syncFcmToken("0912345678")
+        DeviceRegistrar.sync(this)
         setContent {
             MaterialTheme {
                 SmartGuardMobileScreen(activity = this)
@@ -46,29 +43,13 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
-
-    private fun syncFcmToken(userPhone: String) {
-        runCatching {
-            FirebaseMessaging.getInstance().token.addOnSuccessListener { token ->
-                if (!token.isNullOrBlank()) {
-                    CoroutineScope(Dispatchers.IO).launch {
-                        runCatching {
-                            SmartGuardNetwork.api.registerDevice(
-                                RegisterDevicePayload(user_phone = userPhone, fcm_token = token)
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
 }
 
 @Composable
 fun SmartGuardMobileScreen(activity: MainActivity) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var userPhone by remember { mutableStateOf("") }
+    var userPhone by remember { mutableStateOf(UserPrefs.getUserPhone(context).orEmpty()) }
     var guardianPhone by remember { mutableStateOf("") }
     var query by remember { mutableStateOf("") }
     var statusText by remember { mutableStateOf("Sẵn sàng bảo vệ cuộc gọi & thông báo thanh toán độc lập.") }
@@ -185,18 +166,26 @@ fun SmartGuardMobileScreen(activity: MainActivity) {
                     Button(
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB91C1C)),
                         onClick = {
-                            scope.launch {
-                                runCatching {
-                                    SmartGuardNetwork.api.triggerSos(
-                                        SosTriggerPayload(
-                                            user_id = userPhone,
-                                            suspicious_entity = query,
-                                            credit_score = 10.0,
-                                            incident_type = "MANUAL_BUTTON"
+                            val savedPhone = UserPrefs.getUserPhone(context)
+                            if (savedPhone == null) {
+                                statusText = "Hãy nhập và lưu SĐT của bạn ở mục 3 trước khi phát SOS."
+                            } else {
+                                scope.launch {
+                                    runCatching {
+                                        SmartGuardNetwork.api.triggerSos(
+                                            SosTriggerPayload(
+                                                user_id = savedPhone,
+                                                suspicious_entity = query,
+                                                credit_score = 10.0,
+                                                incident_type = "MANUAL_BUTTON"
+                                            )
                                         )
-                                    )
+                                    }.onSuccess {
+                                        statusText = "Đã phát tín hiệu SOS khẩn cấp tới người bảo hộ qua FCM!"
+                                    }.onFailure {
+                                        statusText = "Phát SOS thất bại. Kiểm tra kết nối mạng và thử lại."
+                                    }
                                 }
-                                statusText = "Đã phát tín hiệu SOS khẩn cấp tới người bảo hộ qua FCM!"
                             }
                         }
                     ) {
@@ -222,18 +211,35 @@ fun SmartGuardMobileScreen(activity: MainActivity) {
                     label = { Text("SĐT người thân bảo hộ") },
                     modifier = Modifier.fillMaxWidth()
                 )
+                OutlinedButton(onClick = {
+                    if (!PhoneValidator.isValid(userPhone)) {
+                        statusText = "SĐT không hợp lệ. Nhập số di động Việt Nam gồm 10 chữ số."
+                    } else {
+                        UserPrefs.setUserPhone(context, userPhone)
+                        DeviceRegistrar.sync(context)
+                        statusText = "Đã lưu SĐT của bạn."
+                    }
+                }) {
+                    Text("Lưu SĐT của tôi")
+                }
                 Button(onClick = {
-                    scope.launch {
-                        val ok = runCatching {
-                            SmartGuardNetwork.api.linkGuardian(
-                                LinkGuardianPayload(
-                                    user_phone = userPhone,
-                                    guardian_phone = guardianPhone,
-                                    relationship = "Người thân gia đình"
+                    if (!PhoneValidator.isValid(userPhone) || !PhoneValidator.isValid(guardianPhone)) {
+                        statusText = "SĐT không hợp lệ. Nhập số di động Việt Nam gồm 10 chữ số."
+                    } else {
+                        UserPrefs.setUserPhone(context, userPhone)
+                        DeviceRegistrar.sync(context)
+                        scope.launch {
+                            val ok = runCatching {
+                                SmartGuardNetwork.api.linkGuardian(
+                                    LinkGuardianPayload(
+                                        user_phone = PhoneValidator.normalize(userPhone),
+                                        guardian_phone = PhoneValidator.normalize(guardianPhone),
+                                        relationship = "Người thân gia đình"
+                                    )
                                 )
-                            )
-                        }.isSuccess
-                        statusText = if (ok) "Đã gửi liên kết bảo hộ tới $guardianPhone!" else "Liên kết thất bại hoặc đã tồn tại."
+                            }.isSuccess
+                            statusText = if (ok) "Đã gửi liên kết bảo hộ tới $guardianPhone!" else "Liên kết thất bại hoặc đã tồn tại."
+                        }
                     }
                 }) {
                     Text("Liên kết bảo hộ")

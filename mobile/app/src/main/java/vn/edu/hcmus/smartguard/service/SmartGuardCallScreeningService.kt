@@ -13,6 +13,7 @@ import kotlinx.coroutines.launch
 import vn.edu.hcmus.smartguard.data.LocalOfflineBlacklist
 import vn.edu.hcmus.smartguard.data.SmartGuardNetwork
 import vn.edu.hcmus.smartguard.data.SosTriggerPayload
+import vn.edu.hcmus.smartguard.data.UserPrefs
 import vn.edu.hcmus.smartguard.data.VerifyEntityPayload
 
 
@@ -49,14 +50,17 @@ class SmartGuardCallScreeningService : CallScreeningService() {
                     creditScore = verdict.credit_score,
                     reason = verdict.message
                 )
-                runCatching {
-                    SmartGuardNetwork.api.triggerSos(
-                        SosTriggerPayload(
-                            user_id = "0912345678",
-                            suspicious_entity = phoneNumber,
-                            credit_score = verdict.credit_score
+                val ownerPhone = UserPrefs.getUserPhone(this@SmartGuardCallScreeningService)
+                if (ownerPhone != null) {
+                    runCatching {
+                        SmartGuardNetwork.api.triggerSos(
+                            SosTriggerPayload(
+                                user_id = ownerPhone,
+                                suspicious_entity = phoneNumber,
+                                credit_score = verdict.credit_score
+                            )
                         )
-                    )
+                    }
                 }
             }
 
