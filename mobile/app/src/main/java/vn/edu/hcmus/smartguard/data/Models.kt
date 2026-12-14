@@ -1,0 +1,68 @@
+package vn.edu.hcmus.smartguard.data
+
+data class VerifyEntityPayload(
+    val entity_type: String,
+    val value: String,
+    val channel: String = "ANDROID"
+)
+
+data class VietQrPayload(
+    val qr_payload: String
+)
+
+data class VietQrRiskDto(
+    val credit_score: Double,
+    val risk_level: String,
+    val trigger_sos: Boolean
+)
+
+data class VietQrDataDto(
+    val bank_bin: String?,
+    val bank_name: String?,
+    val account_number: String?,
+    val amount: Double?,
+    val purpose: String?,
+    val account_verification: VietQrRiskDto?
+)
+
+data class SosTriggerPayload(
+    val user_id: String,
+    val suspicious_entity: String,
+    val credit_score: Double,
+    val incident_type: String = "HIGH_RISK_CALL_OR_TRANSFER",
+    val lat: Double? = null,
+    val lng: Double? = null
+)
+
+data class RegisterDevicePayload(
+    val user_phone: String,
+    val fcm_token: String,
+    val device_state: String = "ONLINE"
+)
+
+data class LinkGuardianPayload(
+    val user_phone: String,
+    val guardian_phone: String,
+    val relationship: String
+)
+
+data class ConfirmGuardianPayload(
+    val user_phone: String,
+    val guardian_phone: String
+)
+
+data class VerificationDto(
+    val entity_type: String,
+    val entity_value: String,
+    val credit_score: Double,
+    val risk_level: String,
+    val trigger_sos: Boolean,
+    val graph_depth: Int,
+    val message: String
+)
+
+data class ApiEnvelope<T>(
+    val success: Boolean,
+    val data: T?,
+    val message: String?
+)

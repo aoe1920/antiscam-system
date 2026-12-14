@@ -1,0 +1,17 @@
+package vn.edu.hcmus.smartguard
+
+import android.app.Application
+import com.google.gson.Gson
+import vn.edu.hcmus.smartguard.data.LocalOfflineBlacklist
+
+class SmartGuardApp : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        runCatching {
+            assets.open("offline_blacklist.json").bufferedReader().use { reader ->
+                val list = Gson().fromJson(reader, Array<String>::class.java)
+                LocalOfflineBlacklist.setNumbers(list?.toList().orEmpty())
+            }
+        }
+    }
+}

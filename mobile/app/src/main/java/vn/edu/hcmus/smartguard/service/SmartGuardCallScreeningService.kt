@@ -31,7 +31,7 @@ class SmartGuardCallScreeningService : CallScreeningService() {
 
         scope.launch {
             val verdict = try {
-                val res = SmartGuardNetwork.api.verifyEntity(
+                val res = SmartGuardNetwork.fastApi.verifyEntity(
                     VerifyEntityPayload(entity_type = "phone_number", value = phoneNumber)
                 )
                 res.data ?: LocalOfflineBlacklist.checkOffline(phoneNumber)
