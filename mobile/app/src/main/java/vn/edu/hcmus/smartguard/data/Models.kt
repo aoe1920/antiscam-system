@@ -3,7 +3,8 @@ package vn.edu.hcmus.smartguard.data
 data class VerifyEntityPayload(
     val entity_type: String,
     val value: String,
-    val channel: String = "ANDROID"
+    val channel: String = "ANDROID",
+    val user_id: String? = null
 )
 
 data class VietQrPayload(
