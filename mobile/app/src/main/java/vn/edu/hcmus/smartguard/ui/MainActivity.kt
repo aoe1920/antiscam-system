@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -24,6 +25,8 @@ import vn.edu.hcmus.smartguard.data.*
 import vn.edu.hcmus.smartguard.service.AlertOverlayState
 
 class MainActivity : ComponentActivity() {
+    private val roleLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         DeviceRegistrar.sync(this)
@@ -39,7 +42,7 @@ class MainActivity : ComponentActivity() {
             val roleManager = getSystemService(RoleManager::class.java)
             if (roleManager != null && !roleManager.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)) {
                 val intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING)
-                startActivityForResult(intent, 1001)
+                roleLauncher.launch(intent)
             }
         }
     }
