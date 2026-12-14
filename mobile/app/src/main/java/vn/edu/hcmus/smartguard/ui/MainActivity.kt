@@ -84,8 +84,17 @@ fun SmartGuardMobileScreen(activity: MainActivity) {
                     }.onSuccess { env ->
                         val d = env.data
                         val risk = d?.account_verification
+                        if (risk?.trigger_sos == true || risk?.risk_level == "CRITICAL") {
+                            RedAlertOverlayManager.show(
+                                context,
+                                d?.account_number ?: rawQr,
+                                risk.credit_score,
+                                "Tài khoản nhận tiền có mức rủi ro ${risk.risk_level}"
+                            )
+                            banner = AlertOverlayState.latestBannerMessage
+                        }
                         statusText = if (d != null) {
-                            "VietQR: ${d.bank_name ?: d.bank_bin} - STK ${d.account_number ?: "?"} | Điểm: ${risk?.credit_score ?: 100.0}/100 (${risk?.risk_level ?: "SAFE"})"
+                            "VietQR: ${d.bank_name ?: d.bank_bin} - STK ${d.account_number ?: "?"}${d.amount?.let { " - ${it.toLong()}đ" } ?: ""} | Điểm: ${risk?.credit_score ?: 100.0}/100 (${risk?.risk_level ?: "SAFE"})"
                         } else {
                             "Không giải mã được dữ liệu VietQR."
                         }
