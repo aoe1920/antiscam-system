@@ -91,7 +91,7 @@ def _ping_neo4j() -> str:
         return "error"
 
 
-@app.get("/keepalive", tags=["Health"])
+@app.api_route("/keepalive", methods=["GET", "HEAD"], tags=["Health"])
 async def keepalive(db: bool = False):
     payload = {"status": "awake", "service": settings.PROJECT_NAME}
     if db:

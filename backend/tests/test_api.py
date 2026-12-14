@@ -16,6 +16,10 @@ def test_keepalive_endpoint():
     assert response.status_code == 200
     assert response.json()["status"] == "awake"
 
+    head_response = client.head("/keepalive")
+    assert head_response.status_code == 200
+    assert head_response.content == b""
+
 
 
 def test_verify_entity_api_fast_path():

@@ -13,6 +13,14 @@ def test_vietqr_emvco_tlv_parsing():
     assert data.is_valid is True
     assert data.amount == 100000.0
 
+def test_vietqr_emvco_tlv_full_napas_parsing():
+    raw_payload = "00020138420010A00000072701240006970422011010293847565406100000"
+    data = VisionService.parse_vietqr_tlv(raw_payload)
+    assert data.is_valid is True
+    assert data.bank_bin == "970422"
+    assert data.account_number == "1029384756"
+    assert data.amount == 100000.0
+
 def test_hamming_distance_identical():
     h1 = "a1b2c3d4e5f60718"
     h2 = "a1b2c3d4e5f60718"
