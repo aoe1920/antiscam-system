@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import vn.edu.hcmus.smartguard.data.*
 import vn.edu.hcmus.smartguard.service.AlertOverlayState
+import vn.edu.hcmus.smartguard.service.RedAlertOverlayManager
 
 class MainActivity : ComponentActivity() {
     private val roleLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { }
@@ -30,11 +31,24 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         DeviceRegistrar.sync(this)
+        handleAlertIntent(intent)
         setContent {
             MaterialTheme {
                 SmartGuardMobileScreen(activity = this)
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleAlertIntent(intent)
+    }
+
+    private fun handleAlertIntent(intent: Intent?) {
+        val entity = intent?.getStringExtra("suspicious_entity") ?: return
+        val score = intent.getStringExtra("credit_score")?.toDoubleOrNull() ?: 0.0
+        RedAlertOverlayManager.show(this, entity, score, "Người thân đang tiếp xúc thực thể lừa đảo mức CRITICAL!")
     }
 
     fun requestCallScreeningRole() {
@@ -173,6 +187,7 @@ fun SmartGuardMobileScreen(activity: MainActivity) {
                             if (savedPhone == null) {
                                 statusText = "Hãy nhập và lưu SĐT của bạn ở mục 3 trước khi phát SOS."
                             } else {
+                                val location = LocationHelper.lastKnown(context)
                                 scope.launch {
                                     runCatching {
                                         SmartGuardNetwork.api.triggerSos(
@@ -180,7 +195,9 @@ fun SmartGuardMobileScreen(activity: MainActivity) {
                                                 user_id = savedPhone,
                                                 suspicious_entity = query,
                                                 credit_score = 10.0,
-                                                incident_type = "MANUAL_BUTTON"
+                                                incident_type = "MANUAL_BUTTON",
+                                                lat = location?.first,
+                                                lng = location?.second
                                             )
                                         )
                                     }.onSuccess {

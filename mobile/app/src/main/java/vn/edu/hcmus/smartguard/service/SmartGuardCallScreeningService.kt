@@ -3,8 +3,6 @@ package vn.edu.hcmus.smartguard.service
 import android.Manifest
 import android.content.pm.PackageManager
 import android.database.Cursor
-import android.media.AudioManager
-import android.media.ToneGenerator
 import android.net.Uri
 import android.provider.ContactsContract
 import android.telecom.Call
@@ -17,6 +15,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import vn.edu.hcmus.smartguard.data.LocalOfflineBlacklist
+import vn.edu.hcmus.smartguard.data.LocationHelper
 import vn.edu.hcmus.smartguard.data.PhoneValidator
 import vn.edu.hcmus.smartguard.data.SmartGuardNetwork
 import vn.edu.hcmus.smartguard.data.SosTriggerPayload
@@ -43,7 +42,7 @@ class SmartGuardCallScreeningService : CallScreeningService() {
             respondToCall(callDetails, allowCall)
 
             if (isDangerous(verdict)) {
-                playEmergencyWarningTone()
+                AlertSound.play(this@SmartGuardCallScreeningService)
                 RedAlertOverlayManager.show(
                     context = this@SmartGuardCallScreeningService,
                     entity = phoneNumber,
@@ -52,12 +51,15 @@ class SmartGuardCallScreeningService : CallScreeningService() {
                 )
                 val ownerPhone = UserPrefs.getUserPhone(this@SmartGuardCallScreeningService)
                 if (ownerPhone != null) {
+                    val location = LocationHelper.lastKnown(this@SmartGuardCallScreeningService)
                     runCatching {
                         SmartGuardNetwork.api.triggerSos(
                             SosTriggerPayload(
                                 user_id = ownerPhone,
                                 suspicious_entity = phoneNumber,
-                                credit_score = verdict.credit_score
+                                credit_score = verdict.credit_score,
+                                lat = location?.first,
+                                lng = location?.second
                             )
                         )
                     }
@@ -101,15 +103,6 @@ class SmartGuardCallScreeningService : CallScreeningService() {
             false
         } finally {
             cursor?.close()
-        }
-    }
-
-    private fun playEmergencyWarningTone() {
-        runCatching {
-            val audioManager = getSystemService(AUDIO_SERVICE) as? AudioManager
-            if (audioManager?.ringerMode != AudioManager.RINGER_MODE_SILENT) {
-                ToneGenerator(AudioManager.STREAM_ALARM, 90).startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 600)
-            }
         }
     }
 
