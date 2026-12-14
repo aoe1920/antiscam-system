@@ -9,6 +9,14 @@ Tài liệu chia 2 đầu việc `MB-1` và `MB-2` trong `docs/SPRINT_GUIDE.md` 
 
 ---
 
+## Trạng thái mã nguồn
+
+Phần mã của M0–M9 đã được viết sẵn, mỗi module một commit. Chưa module nào được biên dịch hay chạy trên thiết bị, vì môi trường viết mã không có Android SDK. Chỉ phần Kotlin thuần (`PhoneValidator`, `LocalOfflineBlacklist`, `EntityExtractor`, `EntityTypeGuesser`, 15 ca kiểm thử) đã chạy đạt trên JVM.
+
+Việc của Nguyên với mỗi module: mở bằng Android Studio, build, sửa lỗi biên dịch nếu có, rồi thử trên máy thật theo mục "Xong khi". Các việc không thể làm bằng mã: chép `google-services.json` (M0), tạo keystore và quay clip (M9, xem `RELEASE.md`).
+
+---
+
 ## Tổng quan
 
 | Module | Tên | Thuộc | Chờ | Hạn |
