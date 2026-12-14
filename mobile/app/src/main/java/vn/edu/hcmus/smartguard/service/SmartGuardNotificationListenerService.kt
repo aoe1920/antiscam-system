@@ -5,14 +5,17 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import vn.edu.hcmus.smartguard.data.SmartGuardNetwork
 import vn.edu.hcmus.smartguard.data.VerifyEntityPayload
-
+import java.util.concurrent.ConcurrentHashMap
 
 class SmartGuardNotificationListenerService : NotificationListenerService() {
 
-    private val scope = CoroutineScope(Dispatchers.IO)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val recentlyChecked = ConcurrentHashMap<String, Long>()
 
     private val monitoredPackages = setOf(
         "com.zing.zalo",
@@ -22,25 +25,10 @@ class SmartGuardNotificationListenerService : NotificationListenerService() {
     )
 
     companion object {
-        private val PHONE_REGEX = Regex("\\b(?:0|\\+84)(?:3|5|7|8|9)\\d{8}\\b")
-        private val BANK_ACCOUNT_REGEX = Regex("\\b\\d{8,16}\\b")
-        private val URL_REGEX = Regex("https?://[^\\s<>\"')]+")
+        private const val DEDUP_WINDOW_MS = 5 * 60 * 1000L
 
-
-        fun extractIdentifiersOnly(rawText: String): List<Pair<String, String>> {
-            val phones = PHONE_REGEX.findAll(rawText).map { it.value.replace("+84", "0") }.toSet()
-            val accounts = BANK_ACCOUNT_REGEX.findAll(rawText)
-                .map { it.value }
-                .filter { it !in phones }
-                .toSet()
-            val urls = URL_REGEX.findAll(rawText).map { it.value }.toSet()
-
-            val entities = mutableListOf<Pair<String, String>>()
-            phones.forEach { entities.add("phone_number" to it) }
-            accounts.forEach { entities.add("bank_account" to it) }
-            urls.forEach { entities.add("domain" to it) }
-            return entities
-        }
+        fun extractIdentifiersOnly(rawText: String): List<Pair<String, String>> =
+            EntityExtractor.extractIdentifiersOnly(rawText)
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
@@ -48,11 +36,11 @@ class SmartGuardNotificationListenerService : NotificationListenerService() {
         if (pkg !in monitoredPackages) return
 
         val extras = sbn.notification?.extras ?: return
-        val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
+        val text = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()
+            ?: extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
         if (text.isBlank()) return
 
-        val extracted = extractIdentifiersOnly(text)
-
+        val extracted = extractIdentifiersOnly(text).filter { shouldCheck(it.second) }
         if (extracted.isEmpty()) return
 
         scope.launch {
@@ -73,5 +61,16 @@ class SmartGuardNotificationListenerService : NotificationListenerService() {
                 }
             }
         }
+    }
+
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
+    }
+
+    private fun shouldCheck(entityValue: String): Boolean {
+        val now = System.currentTimeMillis()
+        recentlyChecked.entries.removeIf { now - it.value > DEDUP_WINDOW_MS }
+        return recentlyChecked.putIfAbsent(entityValue, now) == null
     }
 }
