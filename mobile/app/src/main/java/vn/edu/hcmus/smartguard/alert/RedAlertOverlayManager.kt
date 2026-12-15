@@ -1,6 +1,7 @@
 package vn.edu.hcmus.smartguard.alert
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -22,8 +23,10 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import vn.edu.hcmus.smartguard.R
 import vn.edu.hcmus.smartguard.ui.MainActivity
 
+@SuppressLint("StaticFieldLeak")
 object RedAlertOverlayManager {
     private const val CHANNEL_ID = "smartguard_critical_alerts"
     private const val AUTO_DISMISS_MS = 30_000L
@@ -55,18 +58,11 @@ object RedAlertOverlayManager {
         val density = context.resources.displayMetrics.density
         fun dp(value: Int): Int = (value * density).toInt()
 
-        val layoutFlag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-        } else {
-            @Suppress("DEPRECATION")
-            WindowManager.LayoutParams.TYPE_PHONE
-        }
-
         @Suppress("DEPRECATION")
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
-            layoutFlag,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED,
             PixelFormat.TRANSLUCENT
         ).apply {
@@ -81,21 +77,21 @@ object RedAlertOverlayManager {
         }
 
         val titleView = TextView(context).apply {
-            text = "CẢNH BÁO NGUY HIỂM — SMARTGUARD"
+            text = context.getString(R.string.alert_overlay_title)
             setTextColor(Color.WHITE)
             textSize = 16f
             setTypeface(null, Typeface.BOLD)
         }
 
         val bodyView = TextView(context).apply {
-            text = "Thực thể: $entity | Điểm tín nhiệm: $creditScore/100\n$reason"
+            text = context.getString(R.string.alert_overlay_body, entity, creditScore.toString(), reason)
             setTextColor(Color.WHITE)
             textSize = 14f
             setPadding(0, dp(6), 0, dp(8))
         }
 
         val closeButton = Button(context).apply {
-            text = "Đóng cảnh báo"
+            text = context.getString(R.string.alert_overlay_close)
             setOnClickListener { removeOverlay(context) }
         }
 
@@ -131,14 +127,12 @@ object RedAlertOverlayManager {
             return
         }
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                CHANNEL_ID,
-                "Cảnh báo khẩn cấp SmartGuard",
-                NotificationManager.IMPORTANCE_HIGH
-            )
-            manager.createNotificationChannel(channel)
-        }
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            context.getString(R.string.alert_channel_name),
+            NotificationManager.IMPORTANCE_HIGH
+        )
+        manager.createNotificationChannel(channel)
         val openApp = PendingIntent.getActivity(
             context,
             0,
@@ -147,7 +141,7 @@ object RedAlertOverlayManager {
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_warning)
-            .setContentTitle("Cảnh báo đỏ: $entity ($creditScore/100)")
+            .setContentTitle(context.getString(R.string.alert_notification_title, entity, creditScore.toString()))
             .setContentText(reason)
             .setStyle(NotificationCompat.BigTextStyle().bigText(reason))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
