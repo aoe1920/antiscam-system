@@ -1,8 +1,10 @@
-package vn.edu.hcmus.smartguard.service
+package vn.edu.hcmus.smartguard.service.fcm
 
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
-import vn.edu.hcmus.smartguard.data.DeviceRegistrar
+import vn.edu.hcmus.smartguard.alert.AlertSound
+import vn.edu.hcmus.smartguard.alert.RedAlertOverlayManager
+import vn.edu.hcmus.smartguard.data.device.DeviceRegistrar
 
 class SmartGuardFcmService : FirebaseMessagingService() {
 

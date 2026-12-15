@@ -1,4 +1,7 @@
-package vn.edu.hcmus.smartguard.data
+package vn.edu.hcmus.smartguard.data.local
+
+import vn.edu.hcmus.smartguard.data.remote.VerificationDto
+import vn.edu.hcmus.smartguard.domain.PhoneValidator
 
 object LocalOfflineBlacklist {
     @Volatile

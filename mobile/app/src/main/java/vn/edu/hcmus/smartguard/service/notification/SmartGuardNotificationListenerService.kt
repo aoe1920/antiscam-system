@@ -1,16 +1,18 @@
-package vn.edu.hcmus.smartguard.service
+package vn.edu.hcmus.smartguard.service.notification
 
 import android.app.Notification
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import vn.edu.hcmus.smartguard.data.SmartGuardNetwork
-import vn.edu.hcmus.smartguard.data.VerifyEntityPayload
-import java.util.concurrent.ConcurrentHashMap
+import vn.edu.hcmus.smartguard.alert.RedAlertOverlayManager
+import vn.edu.hcmus.smartguard.data.remote.SmartGuardNetwork
+import vn.edu.hcmus.smartguard.data.remote.VerifyEntityPayload
+import vn.edu.hcmus.smartguard.domain.EntityExtractor
 
 class SmartGuardNotificationListenerService : NotificationListenerService() {
 

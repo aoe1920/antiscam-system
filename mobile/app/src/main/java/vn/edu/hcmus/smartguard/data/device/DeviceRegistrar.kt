@@ -1,10 +1,13 @@
-package vn.edu.hcmus.smartguard.data
+package vn.edu.hcmus.smartguard.data.device
 
 import android.content.Context
 import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import vn.edu.hcmus.smartguard.data.local.UserPrefs
+import vn.edu.hcmus.smartguard.data.remote.RegisterDevicePayload
+import vn.edu.hcmus.smartguard.data.remote.SmartGuardNetwork
 
 object DeviceRegistrar {
     fun sync(context: Context) {

@@ -22,7 +22,7 @@
 - **Khai báo Manifest:**
   ```xml
   <service
-      android:name=".service.SmartGuardCallScreeningService"
+      android:name=".service.call.SmartGuardCallScreeningService"
       android:exported="true"
       android:permission="android.permission.BIND_SCREENING_SERVICE">
       <intent-filter>
@@ -37,7 +37,7 @@
 - **Khai báo Manifest:**
   ```xml
   <service
-      android:name=".service.SmartGuardNotificationListenerService"
+      android:name=".service.notification.SmartGuardNotificationListenerService"
       android:exported="true"
       android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
       <intent-filter>
@@ -51,10 +51,81 @@
 
 ---
 
-## 3. Hướng dẫn mở và biên dịch bằng Android Studio
+## 3. Cấu trúc thư mục
 
-1. Khởi động **Android Studio** dùng JDK 17 và Android SDK 34.
-2. Chọn **Open** và trỏ đến thư mục `mobile/`.
-3. Đặt tệp `google-services.json` tải từ Firebase Console cho package `vn.edu.hcmus.smartguard` vào đường dẫn `mobile/app/google-services.json`; tệp này đã được chặn trong `.gitignore`, không đẩy lên GitHub.
-4. Chờ **Sync Project with Gradle Files** hoàn tất và kiểm tra `API_BASE_URL` trong `mobile/app/build.gradle.kts` đã trỏ tới `https://smartguard-hcmus-api.onrender.com/api/v1/`.
-5. Cài đặt lên thiết bị Android 8.0+ thật và cấp 3 quyền bảo vệ nền ngay trên màn hình chính của ứng dụng.
+```text
+mobile/
+├── build.gradle.kts            # Khai báo plugin cấp project
+├── settings.gradle.kts         # Kho Maven và module :app
+├── gradle.properties           # Cờ AndroidX, bộ nhớ Gradle
+├── gradle/
+│   ├── libs.versions.toml      # Phiên bản mọi thư viện (sửa phiên bản ở đây)
+│   └── wrapper/                # Gradle Wrapper 8.5
+├── gradlew, gradlew.bat
+├── MODULES.md                  # Lộ trình M0–M9
+├── RELEASE.md                  # Ký APK và quay clip demo
+└── app/
+    ├── build.gradle.kts        # Cấu hình app, API_BASE_URL, ký release
+    ├── google-services.json    # Tự chép vào, KHÔNG commit
+    └── src/
+        ├── main/
+        │   ├── AndroidManifest.xml
+        │   ├── assets/offline_blacklist.json
+        │   ├── res/            # values/ (strings, colors, themes), drawable/, mipmap-anydpi-v26/
+        │   └── java/vn/edu/hcmus/smartguard/
+        │       ├── SmartGuardApp.kt          # Application: nạp danh sách đen ngoại tuyến
+        │       ├── domain/                   # Logic thuần Kotlin, có kiểm thử đơn vị
+        │       │   ├── PhoneValidator.kt
+        │       │   ├── EntityExtractor.kt
+        │       │   └── EntityTypeGuesser.kt
+        │       ├── data/
+        │       │   ├── remote/               # Retrofit: SmartGuardApi.kt, Models.kt (DTO)
+        │       │   ├── local/                # UserPrefs.kt, LocalOfflineBlacklist.kt
+        │       │   └── device/               # DeviceRegistrar.kt (FCM token), LocationHelper.kt
+        │       ├── alert/                    # RedAlertOverlayManager.kt, AlertOverlayState.kt, AlertSound.kt
+        │       ├── service/
+        │       │   ├── call/                 # SmartGuardCallScreeningService.kt
+        │       │   ├── notification/         # SmartGuardNotificationListenerService.kt
+        │       │   └── fcm/                  # SmartGuardFcmService.kt
+        │       └── ui/
+        │           ├── MainActivity.kt       # Activity duy nhất, nhận intent từ thông báo
+        │           ├── home/                 # HomeScreen.kt, PermissionStatus.kt
+        │           ├── qr/                   # VietQrScannerDialog.kt
+        │           └── theme/                # Theme.kt (màu, SmartGuardTheme)
+        └── test/java/vn/edu/hcmus/smartguard/  # Kiểm thử JUnit, cùng cấu trúc package với main
+```
+
+Quy tắc đặt tệp mới:
+- Gọi API mới: thêm DTO vào `data/remote/Models.kt` và hàm vào `SmartGuardApiService`.
+- Logic không cần Android (regex, chuẩn hóa, tính điểm): đặt ở `domain/` và viết test trong `src/test/.../domain/`.
+- Màn hình mới: tạo thư mục con trong `ui/` (ví dụ `ui/history/`), dùng màu từ `ui/theme/Theme.kt`.
+- Dịch vụ nền mới: thư mục con trong `service/`, nhớ khai báo trong `AndroidManifest.xml`.
+- Thêm thư viện: khai báo phiên bản trong `gradle/libs.versions.toml`, rồi `implementation(libs.xxx)` trong `app/build.gradle.kts`.
+
+---
+
+## 4. Cài đặt máy tính và chạy lần đầu
+
+1. Cài **Android Studio** bản mới (đi kèm JDK 17) và trong SDK Manager cài **Android SDK Platform 34**.
+2. Clone repo và mở **đúng thư mục `mobile/`** (không mở thư mục gốc repo):
+   ```bash
+   git clone https://github.com/ZzIsSs/antiscam-system-mobile
+   ```
+   Android Studio → **Open** → chọn `antiscam-system-mobile/mobile`.
+3. Chép `google-services.json` (Firebase Console, package `vn.edu.hcmus.smartguard`) vào `mobile/app/google-services.json`. Thiếu tệp này thì build lỗi ở task `processDebugGoogleServices`.
+4. Đợi **Sync Project with Gradle Files** xong. Android Studio tự tạo `local.properties` trỏ tới SDK.
+5. Cắm điện thoại Android 8.0+ (bật **Tùy chọn nhà phát triển → Gỡ lỗi USB**), chọn thiết bị và bấm **Run**.
+6. Trên app, cấp đủ quyền ở mục 1 của màn hình chính và lưu SĐT ở mục 3.
+
+Lệnh dòng lệnh tương đương (chạy trong `mobile/`):
+
+```bash
+./gradlew testDebugUnitTest   # kiểm thử đơn vị
+./gradlew lintDebug           # kiểm tra Lint, báo cáo ở app/build/reports/
+./gradlew assembleDebug       # APK ở app/build/outputs/apk/debug/
+./gradlew installDebug        # cài thẳng lên máy đang cắm
+```
+
+**CI:** mỗi lần push thay đổi trong `mobile/`, GitHub Actions (`.github/workflows/mobile.yml`) chạy test, lint và build; APK tải ở tab **Actions → Artifacts**. Đặt nội dung `google-services.json` thật vào secret `GOOGLE_SERVICES_JSON` (Settings → Secrets and variables → Actions) để APK từ CI dùng được FCM.
+
+**Quy trình làm một module:** `git checkout main && git pull` → `git checkout -b feature/mobile-<module>` → code, chạy trên máy thật → `./gradlew testDebugUnitTest lintDebug` → push và mở Pull Request vào `main`.

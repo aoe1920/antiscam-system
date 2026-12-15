@@ -2,7 +2,7 @@ package vn.edu.hcmus.smartguard
 
 import android.app.Application
 import com.google.gson.Gson
-import vn.edu.hcmus.smartguard.data.LocalOfflineBlacklist
+import vn.edu.hcmus.smartguard.data.local.LocalOfflineBlacklist
 
 class SmartGuardApp : Application() {
     override fun onCreate() {

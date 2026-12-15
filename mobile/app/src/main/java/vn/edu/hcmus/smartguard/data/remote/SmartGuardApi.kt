@@ -1,5 +1,6 @@
-package vn.edu.hcmus.smartguard.data
+package vn.edu.hcmus.smartguard.data.remote
 
+import java.util.concurrent.TimeUnit
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -9,7 +10,6 @@ import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Query
 import vn.edu.hcmus.smartguard.BuildConfig
-import java.util.concurrent.TimeUnit
 
 interface SmartGuardApiService {
     @POST("verify/entity")

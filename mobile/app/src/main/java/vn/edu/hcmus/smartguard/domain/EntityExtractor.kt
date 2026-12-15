@@ -1,4 +1,4 @@
-package vn.edu.hcmus.smartguard.service
+package vn.edu.hcmus.smartguard.domain
 
 object EntityExtractor {
     private val PHONE_REGEX = Regex("(?<![\\d])(?:0|\\+84)(?:3|5|7|8|9)\\d{8}(?![\\d])")

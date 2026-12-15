@@ -1,4 +1,4 @@
-package vn.edu.hcmus.smartguard.data
+package vn.edu.hcmus.smartguard.data.remote
 
 data class VerifyEntityPayload(
     val entity_type: String,

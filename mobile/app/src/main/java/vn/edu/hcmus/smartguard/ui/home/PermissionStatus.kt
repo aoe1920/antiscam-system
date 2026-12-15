@@ -1,4 +1,4 @@
-package vn.edu.hcmus.smartguard.ui
+package vn.edu.hcmus.smartguard.ui.home
 
 import android.Manifest
 import android.app.role.RoleManager

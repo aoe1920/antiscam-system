@@ -1,4 +1,4 @@
-package vn.edu.hcmus.smartguard.service
+package vn.edu.hcmus.smartguard.alert
 
 import android.content.Context
 import android.media.AudioManager

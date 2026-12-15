@@ -1,6 +1,7 @@
-package vn.edu.hcmus.smartguard.data
+package vn.edu.hcmus.smartguard.data.local
 
 import android.content.Context
+import vn.edu.hcmus.smartguard.domain.PhoneValidator
 
 object UserPrefs {
     private const val FILE = "smartguard_prefs"

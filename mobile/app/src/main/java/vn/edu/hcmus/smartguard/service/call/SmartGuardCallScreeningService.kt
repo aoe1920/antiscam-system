@@ -1,4 +1,4 @@
-package vn.edu.hcmus.smartguard.service
+package vn.edu.hcmus.smartguard.service.call
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -14,14 +14,16 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
-import vn.edu.hcmus.smartguard.data.LocalOfflineBlacklist
-import vn.edu.hcmus.smartguard.data.LocationHelper
-import vn.edu.hcmus.smartguard.data.PhoneValidator
-import vn.edu.hcmus.smartguard.data.SmartGuardNetwork
-import vn.edu.hcmus.smartguard.data.SosTriggerPayload
-import vn.edu.hcmus.smartguard.data.UserPrefs
-import vn.edu.hcmus.smartguard.data.VerificationDto
-import vn.edu.hcmus.smartguard.data.VerifyEntityPayload
+import vn.edu.hcmus.smartguard.alert.AlertSound
+import vn.edu.hcmus.smartguard.alert.RedAlertOverlayManager
+import vn.edu.hcmus.smartguard.data.device.LocationHelper
+import vn.edu.hcmus.smartguard.data.local.LocalOfflineBlacklist
+import vn.edu.hcmus.smartguard.data.local.UserPrefs
+import vn.edu.hcmus.smartguard.data.remote.SmartGuardNetwork
+import vn.edu.hcmus.smartguard.data.remote.SosTriggerPayload
+import vn.edu.hcmus.smartguard.data.remote.VerificationDto
+import vn.edu.hcmus.smartguard.data.remote.VerifyEntityPayload
+import vn.edu.hcmus.smartguard.domain.PhoneValidator
 
 class SmartGuardCallScreeningService : CallScreeningService() {
 

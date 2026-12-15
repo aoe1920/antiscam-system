@@ -1,4 +1,4 @@
-package vn.edu.hcmus.smartguard.data
+package vn.edu.hcmus.smartguard.domain
 
 object PhoneValidator {
     private val VN_MOBILE = Regex("^0(3|5|7|8|9)\\d{8}$")

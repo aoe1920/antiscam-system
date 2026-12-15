@@ -1,4 +1,4 @@
-package vn.edu.hcmus.smartguard.service
+package vn.edu.hcmus.smartguard.alert
 
 import android.Manifest
 import android.app.NotificationChannel

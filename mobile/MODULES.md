@@ -1,5 +1,7 @@
 # Lộ trình Mobile theo module — dành cho Trương Bảo Nguyên
 
+Đường dẫn tệp bên dưới tính từ `app/src/main/java/vn/edu/hcmus/smartguard/`. Cách cài đặt máy và cấu trúc thư mục: xem `README.md`.
+
 Tài liệu chia 2 đầu việc `MB-1` và `MB-2` trong `docs/SPRINT_GUIDE.md` thành 10 module nhỏ. Mỗi module làm xong trong 0,5–1 ngày, có tiêu chí hoàn thành đo được và nên là một Pull Request riêng vào `main` từ nhánh `feature/mobile-<tên-module>`.
 
 - **Hạn chót:** `MB-1` trước `16/12`, `MB-2` trước `23/12`.
@@ -55,10 +57,10 @@ M0 bắt buộc làm trước. M1 và M2 làm song song; M3–M7 độc lập nh
 
 ## M1. Định danh người dùng (bỏ SĐT cứng)
 
-- **Tệp:** `ui/MainActivity.kt`, `service/SmartGuardCallScreeningService.kt`.
+- **Tệp:** `data/local/UserPrefs.kt`, `data/device/DeviceRegistrar.kt`, `domain/PhoneValidator.kt`, `ui/home/HomeScreen.kt`.
 - **Vấn đề hiện tại:** SĐT `0912345678` đang ghi cứng ở `MainActivity.onCreate` (`syncFcmToken`) và ở lời gọi `triggerSos` trong `SmartGuardCallScreeningService`. Ô "SĐT của bạn" ở màn hình chính chỉ nằm trong state, tắt app là mất.
 - **Việc:**
-  1. Tạo `data/UserPrefs.kt` lưu `userPhone` bằng `SharedPreferences` hoặc DataStore.
+  1. Tạo `data/local/UserPrefs.kt` lưu `userPhone` bằng `SharedPreferences` hoặc DataStore.
   2. `MainActivity` đọc/ghi qua `UserPrefs`; khi đổi SĐT thì gọi lại `registerDevice`.
   3. `CallScreeningService` và các service khác lấy SĐT từ `UserPrefs`; nếu chưa có thì bỏ qua bước phát SOS, không dùng số giả.
   4. Kiểm tra định dạng SĐT Việt Nam (10 chữ số, bắt đầu bằng 0) trước khi lưu.
@@ -66,7 +68,7 @@ M0 bắt buộc làm trước. M1 và M2 làm song song; M3–M7 độc lập nh
 
 ## M2. Lớp mạng & chế độ ngoại tuyến
 
-- **Tệp:** `data/SmartGuardApi.kt`, `AndroidManifest.xml`, `app/build.gradle.kts`.
+- **Tệp:** `data/remote/SmartGuardApi.kt`, `data/remote/Models.kt`, `data/local/LocalOfflineBlacklist.kt`, `AndroidManifest.xml`.
 - **Vấn đề hiện tại:**
   - `SmartGuardNetwork` dùng `connectTimeout` 1,5 giây và `readTimeout` 2 giây cho mọi lời gọi. Render gói miễn phí có thể mất hàng chục giây để thức dậy, nên tra cứu trên màn hình chính dễ báo lỗi oan.
   - `android:usesCleartextTraffic="true"` trong manifest trong khi API đã dùng HTTPS.
@@ -80,7 +82,7 @@ M0 bắt buộc làm trước. M1 và M2 làm song song; M3–M7 độc lập nh
 
 ## M3. Lọc cuộc gọi (`SmartGuardCallScreeningService`)
 
-- **Tệp:** `service/SmartGuardCallScreeningService.kt`.
+- **Tệp:** `service/call/SmartGuardCallScreeningService.kt`.
 - **Chờ:** M1, M2.
 - **Việc:**
   1. Kiểm tra màn hình chính xin được vai trò `ROLE_CALL_SCREENING` (`MainActivity.requestCallScreeningRole`); xử lý kết quả trả về thay cho `startActivityForResult` đã lỗi thời (dùng `ActivityResultContracts.StartActivityForResult`).
@@ -91,7 +93,7 @@ M0 bắt buộc làm trước. M1 và M2 làm song song; M3–M7 độc lập nh
 
 ## M4. Lắng nghe thông báo (`SmartGuardNotificationListenerService`)
 
-- **Tệp:** `service/SmartGuardNotificationListenerService.kt`.
+- **Tệp:** `service/notification/SmartGuardNotificationListenerService.kt`, `domain/EntityExtractor.kt`.
 - **Việc:**
   1. `BANK_ACCOUNT_REGEX` (`\b\d{8,16}\b`) bắt mọi dãy 8–16 chữ số, kể cả mã đơn hàng, mã OTP dài, thời gian. Siết lại: chỉ gửi dãy số khi có từ khóa lân cận như "STK", "số tài khoản", "chuyển khoản", hoặc tên ngân hàng.
   2. Loại trùng: cùng một thực thể trong 5 phút chỉ tra cứu một lần (cache trong bộ nhớ).
@@ -102,7 +104,7 @@ M0 bắt buộc làm trước. M1 và M2 làm song song; M3–M7 độc lập nh
 
 ## M5. Cảnh báo đỏ đè màn hình (`RedAlertOverlayManager`)
 
-- **Tệp:** `service/RedAlertOverlayManager.kt`.
+- **Tệp:** `alert/RedAlertOverlayManager.kt`, `alert/AlertOverlayState.kt`, `alert/AlertSound.kt`.
 - **Việc:**
   1. Chuẩn bị phương án khi chưa cấp quyền `SYSTEM_ALERT_WINDOW`: hiện tại hàm thoát âm thầm sau khi đăng thông báo. Thông báo `IMPORTANCE_HIGH` là đủ, nhưng phải cho thấy hướng dẫn cấp quyền ở M8.
   2. Android 13 trở lên cần quyền `POST_NOTIFICATIONS` lúc chạy (manifest đã khai báo, chưa xin lúc chạy), nếu không thông báo không hiện.
@@ -113,7 +115,7 @@ M0 bắt buộc làm trước. M1 và M2 làm song song; M3–M7 độc lập nh
 
 ## M6. FCM, SOS và liên kết bảo hộ
 
-- **Tệp:** `service/SmartGuardFcmService.kt`, `data/SmartGuardApi.kt`, `ui/MainActivity.kt`.
+- **Tệp:** `service/fcm/SmartGuardFcmService.kt`, `data/device/LocationHelper.kt`, `ui/MainActivity.kt`.
 - **Vấn đề hiện tại:**
   - `onNewToken` đang để trống, nên khi token đổi thì máy chủ giữ token cũ và SOS không tới.
   - `onMessageReceived` chỉ cập nhật `AlertOverlayState`, chưa gọi `RedAlertOverlayManager.show`, nên người bảo hộ không thấy gì khi app chạy nền.
@@ -127,7 +129,7 @@ M0 bắt buộc làm trước. M1 và M2 làm song song; M3–M7 độc lập nh
 
 ## M7. Quét VietQR
 
-- **Tệp:** `ui/VietQrScannerDialog.kt`, `ui/MainActivity.kt`.
+- **Tệp:** `ui/qr/VietQrScannerDialog.kt`, `ui/home/HomeScreen.kt`.
 - **Việc:**
   1. Kiểm tra luồng xin quyền `CAMERA` (đã có) khi từ chối vĩnh viễn: hiện nút mở cài đặt ứng dụng.
   2. Khi quét được, đóng camera ngay và chống gọi API nhiều lần cho cùng một khung hình.
@@ -137,7 +139,7 @@ M0 bắt buộc làm trước. M1 và M2 làm song song; M3–M7 độc lập nh
 
 ## M8. Màn hình chính & hướng dẫn cấp quyền
 
-- **Tệp:** `ui/MainActivity.kt` (tách các thẻ thành các hàm `@Composable` riêng hoặc tệp riêng trong `ui/`).
+- **Tệp:** `ui/home/HomeScreen.kt`, `ui/home/PermissionStatus.kt`, `ui/theme/Theme.kt`, `res/`.
 - **Chờ:** M3–M7 để ghép.
 - **Việc:**
   1. Thẻ "Quyền bảo vệ nền": hiện trạng thái đã cấp/chưa cấp cho từng quyền (lọc cuộc gọi, đọc thông báo, đè màn hình, thông báo, vị trí, danh bạ) thay vì chỉ có nút mở cài đặt.

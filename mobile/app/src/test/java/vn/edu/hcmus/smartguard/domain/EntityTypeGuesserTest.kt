@@ -1,4 +1,4 @@
-package vn.edu.hcmus.smartguard.data
+package vn.edu.hcmus.smartguard.domain
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

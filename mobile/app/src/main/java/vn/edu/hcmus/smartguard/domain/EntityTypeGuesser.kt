@@ -1,4 +1,4 @@
-package vn.edu.hcmus.smartguard.data
+package vn.edu.hcmus.smartguard.domain
 
 object EntityTypeGuesser {
     private val ACCOUNT = Regex("^\\d{8,16}$")
