@@ -42,6 +42,33 @@ class EntityExtractorTest {
     }
 
     @Test
+    fun extractsPhoneWrittenWithSpacesDotsOrDashes() {
+        val result = extract("Gọi 0912 345 678, hoặc 0987.654.321 hay +84 332-123-456 nhé").toSet()
+        assertTrue(("phone_number" to "0912345678") in result)
+        assertTrue(("phone_number" to "0987654321") in result)
+        assertTrue(("phone_number" to "0332123456") in result)
+    }
+
+    @Test
+    fun doesNotGluePhoneOntoLongerDigitRuns() {
+        assertTrue(extract("Mã giao dịch 0912 345 6789 đã xong").none { it.first == "phone_number" })
+    }
+
+    @Test
+    fun stripsTrailingPunctuationFromUrl() {
+        val result = extract("Bấm https://vcb-xacminh.top/login. Hoặc https://abc.xyz/a?b=1, gấp!")
+        assertTrue(("domain" to "https://vcb-xacminh.top/login") in result)
+        assertTrue(("domain" to "https://abc.xyz/a?b=1") in result)
+    }
+
+    @Test
+    fun readsSenderNumberFromTitlePlusBody() {
+        val result = extract("+84 912 345 678\nTài khoản của bạn bị khóa, xem https://vcb.top!")
+        assertTrue(("phone_number" to "0912345678") in result)
+        assertTrue(("domain" to "https://vcb.top") in result)
+    }
+
+    @Test
     fun emptyForNormalChat() {
         assertTrue(extract("Chiều nay đi cà phê nhé").isEmpty())
     }

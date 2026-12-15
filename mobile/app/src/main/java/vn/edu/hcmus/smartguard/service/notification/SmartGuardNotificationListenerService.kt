@@ -1,6 +1,7 @@
 package vn.edu.hcmus.smartguard.service.notification
 
 import android.app.Notification
+import android.os.Bundle
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import java.util.concurrent.ConcurrentHashMap
@@ -10,36 +11,56 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import vn.edu.hcmus.smartguard.alert.RedAlertOverlayManager
-import vn.edu.hcmus.smartguard.data.remote.SmartGuardNetwork
-import vn.edu.hcmus.smartguard.data.remote.VerifyEntityPayload
+import vn.edu.hcmus.smartguard.data.remote.EntityVerifier
 import vn.edu.hcmus.smartguard.domain.EntityExtractor
+import vn.edu.hcmus.smartguard.domain.RiskPolicy
 
 class SmartGuardNotificationListenerService : NotificationListenerService() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val recentlyChecked = ConcurrentHashMap<String, Long>()
 
-    private val monitoredPackages = setOf(
-        "com.zing.zalo",
-        "com.facebook.orca",
-        "com.google.android.apps.messaging",
-        "com.google.android.gm"
-    )
-
     companion object {
         private const val DEDUP_WINDOW_MS = 5 * 60 * 1000L
 
+        val MONITORED_PACKAGES = setOf(
+            // Tin nhắn SMS mặc định của các hãng phổ biến
+            "com.google.android.apps.messaging",
+            "com.samsung.android.messaging",
+            "com.android.mms",
+            "com.oplus.mms",
+            // OTT và email
+            "com.zing.zalo",
+            "com.facebook.orca",
+            "org.telegram.messenger",
+            "com.viber.voip",
+            "com.whatsapp",
+            "com.google.android.gm"
+        )
+
         fun extractIdentifiersOnly(rawText: String): List<Pair<String, String>> =
             EntityExtractor.extractIdentifiersOnly(rawText)
+
+        /** Gộp tiêu đề (thường là SĐT người gửi SMS lạ), nội dung, nội dung dài và các dòng hộp thư. */
+        fun collectText(extras: Bundle): String {
+            val parts = mutableListOf<String>()
+            extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.let(parts::add)
+            extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()?.let(parts::add)
+            extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()?.let(parts::add)
+            extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)?.forEach { line ->
+                line?.toString()?.let(parts::add)
+            }
+            return parts.map { it.trim() }.filter { it.isNotEmpty() }.distinct().joinToString("\n")
+        }
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         val pkg = sbn?.packageName ?: return
-        if (pkg !in monitoredPackages) return
+        if (pkg !in MONITORED_PACKAGES) return
+        val notification = sbn.notification ?: return
+        if (notification.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
 
-        val extras = sbn.notification?.extras ?: return
-        val text = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()
-            ?: extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
+        val text = collectText(notification.extras ?: return)
         if (text.isBlank()) return
 
         val extracted = extractIdentifiersOnly(text).filter { shouldCheck(it.second) }
@@ -47,19 +68,15 @@ class SmartGuardNotificationListenerService : NotificationListenerService() {
 
         scope.launch {
             for ((entityType, entityValue) in extracted) {
-                runCatching {
-                    val res = SmartGuardNetwork.api.verifyEntity(
-                        VerifyEntityPayload(entity_type = entityType, value = entityValue)
+                // Mất mạng thì EntityVerifier rơi về danh sách đen cục bộ (offline_blacklist.json).
+                val verdict = EntityVerifier.verify(entityType, entityValue)
+                if (RiskPolicy.isDangerous(verdict.risk_level, verdict.credit_score, verdict.trigger_sos)) {
+                    RedAlertOverlayManager.show(
+                        context = this@SmartGuardNotificationListenerService,
+                        entity = entityValue,
+                        creditScore = verdict.credit_score,
+                        reason = verdict.message
                     )
-                    val verdict = res.data
-                    if (verdict != null && (verdict.risk_level == "CRITICAL" || verdict.credit_score < 25.0)) {
-                        RedAlertOverlayManager.show(
-                            context = this@SmartGuardNotificationListenerService,
-                            entity = entityValue,
-                            creditScore = verdict.credit_score,
-                            reason = verdict.message
-                        )
-                    }
                 }
             }
         }

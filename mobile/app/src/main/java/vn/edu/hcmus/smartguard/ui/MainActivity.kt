@@ -7,7 +7,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
-import kotlinx.coroutines.launch
 import vn.edu.hcmus.smartguard.alert.RedAlertOverlayManager
 import vn.edu.hcmus.smartguard.data.device.DeviceRegistrar
 import vn.edu.hcmus.smartguard.ui.home.HomeScreen
@@ -19,7 +18,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         DeviceRegistrar.sync(this)
-        handleAlertIntent(intent)
+        // Chỉ xử lý intent mở từ thông báo FCM lần đầu, không bật lại cảnh báo khi xoay màn hình.
+        if (savedInstanceState == null) handleAlertIntent(intent)
         setContent {
             SmartGuardTheme {
                 HomeScreen(activity = this)
@@ -33,10 +33,22 @@ class MainActivity : ComponentActivity() {
         handleAlertIntent(intent)
     }
 
+    /**
+     * Khi app ở nền, FCM tự hiện thông báo; người dùng chạm vào thì các trường data của tin
+     * (suspicious_entity, credit_score, user_id...) được gắn vào intent mở MainActivity.
+     */
     private fun handleAlertIntent(intent: Intent?) {
-        val entity = intent?.getStringExtra("suspicious_entity") ?: return
-        val score = intent.getStringExtra("credit_score")?.toDoubleOrNull() ?: 0.0
-        RedAlertOverlayManager.show(this, entity, score, "Người thân đang tiếp xúc thực thể lừa đảo mức CRITICAL!")
+        val entity = intent?.getStringExtra(EXTRA_ENTITY) ?: return
+        val score = intent.getStringExtra(EXTRA_SCORE)?.toDoubleOrNull() ?: 0.0
+        val who = intent.getStringExtra(EXTRA_USER_ID)
+        val reason = if (who.isNullOrBlank()) {
+            "Người thân đang tiếp xúc thực thể lừa đảo mức CRITICAL!"
+        } else {
+            "Người thân ($who) đang tiếp xúc thực thể lừa đảo mức CRITICAL!"
+        }
+        intent.removeExtra(EXTRA_ENTITY)
+        // show() tự phát âm thanh cảnh báo.
+        RedAlertOverlayManager.show(this, entity, score, reason)
     }
 
     fun requestCallScreeningRole() {
@@ -46,5 +58,11 @@ class MainActivity : ComponentActivity() {
                 roleLauncher.launch(roleManager.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING))
             }
         }
+    }
+
+    private companion object {
+        const val EXTRA_ENTITY = "suspicious_entity"
+        const val EXTRA_SCORE = "credit_score"
+        const val EXTRA_USER_ID = "user_id"
     }
 }

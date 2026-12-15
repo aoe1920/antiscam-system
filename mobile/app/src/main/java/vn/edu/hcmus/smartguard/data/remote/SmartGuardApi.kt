@@ -15,6 +15,9 @@ interface SmartGuardApiService {
     @POST("verify/entity")
     suspend fun verifyEntity(@Body body: VerifyEntityPayload): ApiEnvelope<VerificationDto>
 
+    @POST("verify/url")
+    suspend fun verifyUrl(@Body body: UrlInspectPayload): ApiEnvelope<UrlInspectDto>
+
     @POST("verify/vietqr")
     suspend fun verifyVietQr(@Body body: VietQrPayload): ApiEnvelope<VietQrDataDto>
 

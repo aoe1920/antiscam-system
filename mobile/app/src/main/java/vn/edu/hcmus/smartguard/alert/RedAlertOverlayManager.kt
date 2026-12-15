@@ -28,7 +28,7 @@ import vn.edu.hcmus.smartguard.ui.MainActivity
 
 @SuppressLint("StaticFieldLeak")
 object RedAlertOverlayManager {
-    private const val CHANNEL_ID = "smartguard_critical_alerts"
+    const val CHANNEL_ID = "smartguard_critical_alerts"
     private const val AUTO_DISMISS_MS = 30_000L
 
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -38,6 +38,7 @@ object RedAlertOverlayManager {
     fun show(context: Context, entity: String, creditScore: Double, reason: String) {
         val app = context.applicationContext
         AlertOverlayState.emitRedAlert(entity, creditScore, reason)
+        AlertSound.play(app)
         showHighPriorityNotification(app, entity, creditScore, reason)
 
         if (!Settings.canDrawOverlays(app)) {
@@ -119,6 +120,20 @@ object RedAlertOverlayManager {
         currentOverlayView = null
     }
 
+    /**
+     * Tạo sẵn kênh IMPORTANCE_HIGH. Gọi từ Application.onCreate để FCM (khi app ở nền)
+     * hiển thị thông báo SOS trên kênh này qua meta-data default_notification_channel_id.
+     */
+    fun ensureChannel(context: Context) {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            context.getString(R.string.alert_channel_name),
+            NotificationManager.IMPORTANCE_HIGH
+        )
+        manager.createNotificationChannel(channel)
+    }
+
     private fun showHighPriorityNotification(context: Context, entity: String, creditScore: Double, reason: String) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
@@ -127,12 +142,7 @@ object RedAlertOverlayManager {
             return
         }
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
-        val channel = NotificationChannel(
-            CHANNEL_ID,
-            context.getString(R.string.alert_channel_name),
-            NotificationManager.IMPORTANCE_HIGH
-        )
-        manager.createNotificationChannel(channel)
+        ensureChannel(context)
         val openApp = PendingIntent.getActivity(
             context,
             0,

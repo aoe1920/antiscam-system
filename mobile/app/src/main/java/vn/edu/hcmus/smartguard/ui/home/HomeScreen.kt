@@ -37,6 +37,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.app.ActivityCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import kotlinx.coroutines.launch
@@ -44,16 +45,17 @@ import vn.edu.hcmus.smartguard.alert.AlertOverlayState
 import vn.edu.hcmus.smartguard.alert.RedAlertOverlayManager
 import vn.edu.hcmus.smartguard.data.device.DeviceRegistrar
 import vn.edu.hcmus.smartguard.data.device.LocationHelper
-import vn.edu.hcmus.smartguard.data.local.LocalOfflineBlacklist
 import vn.edu.hcmus.smartguard.data.local.UserPrefs
 import vn.edu.hcmus.smartguard.data.remote.ConfirmGuardianPayload
+import vn.edu.hcmus.smartguard.data.remote.EntityVerifier
 import vn.edu.hcmus.smartguard.data.remote.LinkGuardianPayload
 import vn.edu.hcmus.smartguard.data.remote.SmartGuardNetwork
 import vn.edu.hcmus.smartguard.data.remote.SosTriggerPayload
-import vn.edu.hcmus.smartguard.data.remote.VerifyEntityPayload
 import vn.edu.hcmus.smartguard.data.remote.VietQrPayload
 import vn.edu.hcmus.smartguard.domain.EntityTypeGuesser
 import vn.edu.hcmus.smartguard.domain.PhoneValidator
+import vn.edu.hcmus.smartguard.domain.RiskPolicy
+import vn.edu.hcmus.smartguard.domain.VietQrDetector
 import vn.edu.hcmus.smartguard.ui.MainActivity
 import vn.edu.hcmus.smartguard.ui.qr.VietQrScannerDialog
 import vn.edu.hcmus.smartguard.ui.theme.AlertRed
@@ -77,6 +79,7 @@ fun HomeScreen(activity: MainActivity) {
     var loading by remember { mutableStateOf(false) }
     var showQrScanner by remember { mutableStateOf(false) }
     var history by remember { mutableStateOf<List<Map<String, Any>>>(emptyList()) }
+    var runtimePermanentlyDenied by remember { mutableStateOf(false) }
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -91,41 +94,51 @@ fun HomeScreen(activity: MainActivity) {
 
     val runtimePermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) { permState = PermissionChecker.read(context) }
+    ) {
+        permState = PermissionChecker.read(context)
+        // Sau khi đã hỏi mà hệ thống không cho hỏi lại nữa ("Không hỏi lại"/từ chối 2 lần) thì chỉ còn mở Cài đặt.
+        val stillMissing = PermissionChecker.missingRuntimePermissions(context)
+        runtimePermanentlyDenied = stillMissing.isNotEmpty() &&
+            stillMissing.none { ActivityCompat.shouldShowRequestPermissionRationale(activity, it) }
+    }
+
+    val verifyVietQr: (String) -> Unit = { rawQr ->
+        loading = true
+        scope.launch {
+            runCatching {
+                SmartGuardNetwork.api.verifyVietQr(VietQrPayload(qr_payload = rawQr))
+            }.onSuccess { env ->
+                val d = env.data
+                val risk = d?.account_verification
+                if (risk != null && RiskPolicy.isDangerous(risk.risk_level, risk.credit_score, risk.trigger_sos)) {
+                    RedAlertOverlayManager.show(
+                        context,
+                        d.account_number ?: rawQr,
+                        risk.credit_score,
+                        "Tài khoản nhận tiền có mức rủi ro ${risk.risk_level}"
+                    )
+                    banner = AlertOverlayState.latestBannerMessage
+                }
+                statusText = if (d != null) {
+                    val amount = d.amount?.let { " - ${it.toLong()}đ" } ?: ""
+                    "VietQR: ${d.bank_name ?: d.bank_bin} - STK ${d.account_number ?: "?"}$amount | " +
+                        "Điểm: ${risk?.credit_score ?: 100.0}/100 (${risk?.risk_level ?: "SAFE"})"
+                } else {
+                    "Không giải mã được dữ liệu VietQR."
+                }
+            }.onFailure {
+                statusText = "Mã QR không phải chuẩn VietQR Napas hoặc mất kết nối."
+            }
+            loading = false
+        }
+    }
 
     if (showQrScanner) {
         VietQrScannerDialog(
             onQrDetected = { rawQr ->
                 showQrScanner = false
                 query = rawQr
-                loading = true
-                scope.launch {
-                    runCatching {
-                        SmartGuardNetwork.api.verifyVietQr(VietQrPayload(qr_payload = rawQr))
-                    }.onSuccess { env ->
-                        val d = env.data
-                        val risk = d?.account_verification
-                        if (risk != null && (risk.trigger_sos || risk.risk_level == "CRITICAL")) {
-                            RedAlertOverlayManager.show(
-                                context,
-                                d.account_number ?: rawQr,
-                                risk.credit_score,
-                                "Tài khoản nhận tiền có mức rủi ro ${risk.risk_level}"
-                            )
-                            banner = AlertOverlayState.latestBannerMessage
-                        }
-                        statusText = if (d != null) {
-                            val amount = d.amount?.let { " - ${it.toLong()}đ" } ?: ""
-                            "VietQR: ${d.bank_name ?: d.bank_bin} - STK ${d.account_number ?: "?"}$amount | " +
-                                "Điểm: ${risk?.credit_score ?: 100.0}/100 (${risk?.risk_level ?: "SAFE"})"
-                        } else {
-                            "Không giải mã được dữ liệu VietQR."
-                        }
-                    }.onFailure {
-                        statusText = "Mã QR không phải chuẩn VietQR Napas hoặc mất kết nối."
-                    }
-                    loading = false
-                }
+                verifyVietQr(rawQr)
             },
             onDismiss = { showQrScanner = false }
         )
@@ -158,7 +171,14 @@ fun HomeScreen(activity: MainActivity) {
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("1. Quyền bảo vệ nền", fontWeight = FontWeight.SemiBold)
-                PermissionRow("Lọc cuộc gọi lạ", permState.callScreening, "Cấp") { activity.requestCallScreeningRole() }
+                if (permState.callScreeningSupported) {
+                    PermissionRow("Lọc cuộc gọi lạ", permState.callScreening, "Cấp") { activity.requestCallScreeningRole() }
+                } else {
+                    Text(
+                        "– Lọc cuộc gọi lạ: cần Android 10 trở lên",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 PermissionRow("Đọc thông báo tin nhắn", permState.notificationListener, "Mở") {
                     context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                 }
@@ -168,9 +188,22 @@ fun HomeScreen(activity: MainActivity) {
                     )
                 }
                 val runtimeGranted = permState.notifications && permState.location && permState.contacts
-                PermissionRow("Thông báo, vị trí SOS, danh bạ", runtimeGranted, "Cấp") {
+                PermissionRow(
+                    "Thông báo, vị trí SOS, danh bạ",
+                    runtimeGranted,
+                    if (runtimePermanentlyDenied) "Cài đặt" else "Cấp"
+                ) {
                     val missing = PermissionChecker.missingRuntimePermissions(context)
-                    if (missing.isNotEmpty()) runtimePermissionLauncher.launch(missing)
+                    if (runtimePermanentlyDenied) {
+                        context.startActivity(
+                            Intent(
+                                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                Uri.parse("package:${context.packageName}")
+                            )
+                        )
+                    } else if (missing.isNotEmpty()) {
+                        runtimePermissionLauncher.launch(missing)
+                    }
                 }
             }
         }
@@ -186,26 +219,24 @@ fun HomeScreen(activity: MainActivity) {
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(enabled = !loading && query.isNotBlank(), onClick = {
-                        loading = true
-                        scope.launch {
-                            val value = query.trim()
-                            val verdict = try {
-                                SmartGuardNetwork.api.verifyEntity(
-                                    VerifyEntityPayload(
-                                        entity_type = EntityTypeGuesser.guess(value),
-                                        value = value,
-                                        user_id = UserPrefs.getUserPhone(context)
-                                    )
-                                ).data ?: LocalOfflineBlacklist.checkOffline(value)
-                            } catch (_: Exception) {
-                                LocalOfflineBlacklist.checkOffline(value)
+                        val value = query.trim()
+                        if (VietQrDetector.looksLikeVietQr(value)) {
+                            verifyVietQr(value)
+                        } else {
+                            loading = true
+                            scope.launch {
+                                val verdict = EntityVerifier.verify(
+                                    entityType = EntityTypeGuesser.guess(value),
+                                    rawValue = value,
+                                    userId = UserPrefs.getUserPhone(context)
+                                )
+                                statusText = "Điểm tín nhiệm: ${verdict.credit_score}/100 (${verdict.risk_level}) — ${verdict.message}"
+                                if (RiskPolicy.isDangerous(verdict.risk_level, verdict.credit_score, verdict.trigger_sos)) {
+                                    RedAlertOverlayManager.show(context, verdict.entity_value, verdict.credit_score, verdict.message)
+                                    banner = AlertOverlayState.latestBannerMessage
+                                }
+                                loading = false
                             }
-                            statusText = "Điểm tín nhiệm: ${verdict.credit_score}/100 (${verdict.risk_level}) — ${verdict.message}"
-                            if (verdict.risk_level == "CRITICAL") {
-                                RedAlertOverlayManager.show(context, value, verdict.credit_score, verdict.message)
-                                banner = AlertOverlayState.latestBannerMessage
-                            }
-                            loading = false
                         }
                     }) {
                         Text("Tra cứu")
@@ -265,7 +296,7 @@ fun HomeScreen(activity: MainActivity) {
                     label = { Text("SĐT của bạn") },
                     modifier = Modifier.fillMaxWidth()
                 )
-                OutlinedButton(onClick = {
+                OutlinedButton(enabled = !loading, onClick = {
                     if (!PhoneValidator.isValid(userPhone)) {
                         statusText = INVALID_PHONE_MESSAGE
                     } else {
@@ -283,12 +314,13 @@ fun HomeScreen(activity: MainActivity) {
                     label = { Text("SĐT người thân bảo hộ") },
                     modifier = Modifier.fillMaxWidth()
                 )
-                Button(onClick = {
+                Button(enabled = !loading, onClick = {
                     if (!PhoneValidator.isValid(userPhone) || !PhoneValidator.isValid(guardianPhone)) {
                         statusText = INVALID_PHONE_MESSAGE
                     } else {
                         UserPrefs.setUserPhone(context, userPhone)
                         DeviceRegistrar.sync(context)
+                        loading = true
                         scope.launch {
                             val ok = runCatching {
                                 SmartGuardNetwork.api.linkGuardian(
@@ -300,6 +332,7 @@ fun HomeScreen(activity: MainActivity) {
                                 )
                             }.isSuccess
                             statusText = if (ok) "Đã gửi liên kết bảo hộ tới $guardianPhone!" else "Liên kết thất bại hoặc đã tồn tại."
+                            loading = false
                         }
                     }
                 }) {
@@ -312,11 +345,12 @@ fun HomeScreen(activity: MainActivity) {
                     label = { Text("SĐT người nhờ bạn bảo hộ") },
                     modifier = Modifier.fillMaxWidth()
                 )
-                OutlinedButton(onClick = {
+                OutlinedButton(enabled = !loading, onClick = {
                     val myPhone = UserPrefs.getUserPhone(context)
                     if (myPhone == null || !PhoneValidator.isValid(protectedPhone)) {
                         statusText = "Hãy lưu SĐT của bạn và nhập đúng SĐT người nhờ bảo hộ."
                     } else {
+                        loading = true
                         scope.launch {
                             val ok = runCatching {
                                 SmartGuardNetwork.api.confirmGuardian(
@@ -327,6 +361,7 @@ fun HomeScreen(activity: MainActivity) {
                                 )
                             }.isSuccess
                             statusText = if (ok) "Đã xác nhận bảo hộ cho $protectedPhone." else "Không tìm thấy lời mời bảo hộ từ số này."
+                            loading = false
                         }
                     }
                 }) {

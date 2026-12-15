@@ -40,6 +40,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
@@ -71,9 +73,26 @@ fun VietQrScannerDialog(
         )
     }
     val cameraProviderHolder = remember { arrayOfNulls<ProcessCameraProvider>(1) }
+    // Đánh dấu dialog đã đóng để listener camera đến muộn không bind camera nữa.
+    val disposed = remember { AtomicBoolean(false) }
+
+    // Quay lại từ Cài đặt ứng dụng sau khi bật quyền Camera thì hiện ngay khung quét.
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
+                    PackageManager.PERMISSION_GRANTED
+                hasCameraPermission = granted
+                if (granted) permissionDenied = false
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     DisposableEffect(Unit) {
         onDispose {
+            disposed.set(true)
             runCatching { cameraProviderHolder[0]?.unbindAll() }
             executor.shutdown()
             scanner.close()
@@ -97,6 +116,7 @@ fun VietQrScannerDialog(
                         scanner.process(image)
                             .addOnSuccessListener { barcodes ->
                                 val raw = barcodes.firstOrNull()?.rawValue
+                                if (disposed.get()) return@addOnSuccessListener
                                 if (!raw.isNullOrBlank() && scanned.compareAndSet(false, true)) {
                                     onQrDetected(raw)
                                 } else if (raw.isNullOrBlank()) {
@@ -159,7 +179,9 @@ fun VietQrScannerDialog(
                             val cameraProviderFuture = ProcessCameraProvider.getInstance(ctx)
 
                             cameraProviderFuture.addListener({
-                                val provider = cameraProviderFuture.get()
+                                if (disposed.get()) return@addListener
+                                val provider = runCatching { cameraProviderFuture.get() }.getOrNull()
+                                    ?: return@addListener
                                 cameraProviderHolder[0] = provider
                                 val preview = Preview.Builder().build().also {
                                     it.setSurfaceProvider(previewView.surfaceProvider)
@@ -178,7 +200,9 @@ fun VietQrScannerDialog(
                                         scanner.process(inputImage)
                                             .addOnSuccessListener { barcodes ->
                                                 val raw = barcodes.firstOrNull()?.rawValue
-                                                if (!raw.isNullOrBlank() && scanned.compareAndSet(false, true)) {
+                                                if (!disposed.get() && !raw.isNullOrBlank() &&
+                                                    scanned.compareAndSet(false, true)
+                                                ) {
                                                     runCatching { provider.unbindAll() }
                                                     onQrDetected(raw)
                                                 }

@@ -4,7 +4,23 @@ data class VerifyEntityPayload(
     val entity_type: String,
     val value: String,
     val channel: String = "ANDROID",
-    val user_id: String? = null
+    val user_id: String? = null,
+    val content_text: String? = null
+)
+
+data class UrlInspectPayload(
+    val url: String
+)
+
+data class UrlInspectDto(
+    val normalized_url: String?,
+    val domain: String?,
+    val is_malicious: Boolean?,
+    val threat_type: String?,
+    val target_brand: String?,
+    val url_penalty: Double?,
+    val is_partial_result: Boolean?,
+    val note: String?
 )
 
 data class VietQrPayload(
