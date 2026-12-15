@@ -181,6 +181,9 @@ class BankRepository:
 
     @classmethod
     def list_banks(cls, include_inactive: bool = False) -> List[Dict[str, Any]]:
+        pg_banks = SupabasePgStore.list_banks(include_inactive=include_inactive)
+        if pg_banks:
+            return pg_banks
         banks = list(cls.BANKS.values())
         if not include_inactive:
             banks = [b for b in banks if b.get("is_active", True)]
@@ -202,6 +205,7 @@ class BankRepository:
             "is_active": bool(payload.get("is_active", True)),
         }
         cls.BANKS[bank_bin] = record
+        SupabasePgStore.upsert_bank(record)
         AuditRepository.record(
             action="UPSERT_BANK",
             target_table="banks",

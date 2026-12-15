@@ -70,7 +70,7 @@ class VerificationService:
             qr_data = VisionService.parse_vietqr_tlv(qr)
             if qr_data.is_valid and qr_data.account_number:
                 all_bank_accounts.append(qr_data.account_number)
-                bank_name = VisionService.KNOWN_BANKS.get(qr_data.bank_bin or "", "Napas")
+                bank_name = VisionService.resolve_bank_name(qr_data.bank_bin, "Napas")
                 detected_patterns.append(f"Mã VietQR thụ hưởng: {bank_name} - {qr_data.account_number}")
 
         from backend.app.services.url_service import UrlService

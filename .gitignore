@@ -1,4 +1,3 @@
-# Environment
 .env
 .env.local
 .env.*.local
@@ -10,7 +9,6 @@ google-services.json
 *firebase-service-account*.json
 *firebase-adminsdk*.json
 
-# Python
 __pycache__/
 *.py[cod]
 *$py.class
@@ -29,14 +27,12 @@ htmlcov/
 .mypy_cache/
 .ruff_cache/
 
-# Node
 node_modules/
 .next/
 out/
 web/build/
 *.log
 
-# Android
 mobile/.gradle/
 mobile/build/
 mobile/*/build/
@@ -47,20 +43,17 @@ mobile/.idea/
 mobile/*.iml
 mobile/.cxx/
 
-# Docker data
 data/postgres/
 data/neo4j/
 data/redis/
 neo4j/data/
 neo4j/logs/
 
-# OS and Editor
 .DS_Store
 Thumbs.db
 .idea/
 .vscode/
 !.vscode/settings.json
 
-# Tooling & Local Notes
 graphify-out/
 docs/PROJECT_CHECKLIST.md

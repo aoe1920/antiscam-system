@@ -115,6 +115,43 @@ def test_tc15_tc16_url_inspection_and_safe_browsing_fallback():
     assert data["is_partial_result"] is True
 
 
+def test_url_whitelist_prevents_false_positives_and_blocks_spoofed_subdomains():
+    clean_urls = [
+        "https://vietcombank.com.vn",
+        "https://vcbdigibank.vietcombank.com.vn/login",
+        "https://img.vietqr.io/image/970422-1029384756-compact2.png",
+        "https://dichvucong.gov.vn/p/home/dvc-trang-chu.html",
+        "https://vneid.gov.vn",
+        "https://shopee.vn/flash_sale",
+        "https://portal.hcmus.edu.vn",
+        "https://www.facebook.com",
+        "https://macbook-store-review.com",
+    ]
+    for clean_url in clean_urls:
+        res = client.post("/api/v1/verify/url", json={"url": clean_url})
+        assert res.status_code == 200
+        body = res.json()["data"]
+        assert body["is_malicious"] is False, clean_url
+        assert body["url_penalty"] == 0.0, clean_url
+
+    spoofed_urls = [
+        ("https://vietcombank.com.vn.verify-auth.xyz/login", "FAKE_BANK"),
+        ("https://vietcombank-com-vn.com/otp", "FAKE_BANK"),
+        ("https://acb-ibanking-otp.net", "FAKE_BANK"),
+        ("https://vcb-digibank-check.com", "FAKE_BANK"),
+        ("https://shopee.vn-nhanqua.top", "SCAM_ECOMMERCE"),
+        ("https://vneid-capnhat-cccd.com", "PHISHING"),
+        ("https://dichvucong-hoanthue.org", "PHISHING"),
+    ]
+    for spoofed_url, expected_threat in spoofed_urls:
+        res = client.post("/api/v1/verify/url", json={"url": spoofed_url})
+        assert res.status_code == 200
+        body = res.json()["data"]
+        assert body["is_malicious"] is True, spoofed_url
+        assert body["threat_type"] == expected_threat, spoofed_url
+        assert body["url_penalty"] >= 95.0, spoofed_url
+
+
 def test_tc17_phash_exact_boundary_10_vs_11_bits():
     base_hash = "0000000000000000"
     hash_d10 = f"{(1 << 10) - 1:016x}"

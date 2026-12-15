@@ -15,17 +15,13 @@ Thành phần máy chủ nghiệp vụ trung tâm thuộc Module A và Module B 
 Chạy lệnh từ **thư mục gốc `antiscam-system`** để đảm bảo import chuẩn gói `backend.*`:
 
 ```bash
-# 1. Cài đặt phụ thuộc
 pip install -r backend/requirements.txt
 
-# 2. Khởi tạo 19 bảng PostgreSQL & nạp chỉ mục đồ thị Neo4j
-python scripts/init_supabase.py
-python scripts/seed_data.py
+python scripts/init_postgres.py
+python scripts/init_neo4j.py
 
-# 3. Khởi chạy FastAPI ở chế độ Hot-Reload
 uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --reload
 
-# 4. Chạy bộ kiểm thử tự động gồm 49 ca kiểm thử độc lập
 python -m pytest backend/tests/ -v
 ```
 

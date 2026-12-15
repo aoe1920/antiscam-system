@@ -223,3 +223,72 @@ class SupabasePgStore:
                     return [row[0].strip() for row in cur.fetchall()]
         except Exception:
             return []
+
+    @classmethod
+    def list_banks(cls, include_inactive: bool = False) -> List[Dict[str, Any]]:
+        dsn = cls.dsn()
+        if not dsn:
+            return []
+        try:
+            query = (
+                "SELECT bin, code, short_name, name, account_no_regex, logo_url, is_napas_supported, is_active "
+                "FROM banks "
+            )
+            if not include_inactive:
+                query += "WHERE is_active = TRUE "
+            query += "ORDER BY short_name ASC;"
+            with psycopg.connect(dsn, row_factory=dict_row) as conn:
+                with conn.cursor() as cur:
+                    cur.execute(query)
+                    return list(cur.fetchall())
+        except Exception:
+            return []
+
+    @classmethod
+    def find_bank_by_bin(cls, bank_bin: str) -> Optional[Dict[str, Any]]:
+        dsn = cls.dsn()
+        if not dsn or not bank_bin:
+            return None
+        try:
+            with psycopg.connect(dsn, row_factory=dict_row) as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        "SELECT bin, code, short_name, name FROM banks WHERE bin = %s AND is_active = TRUE LIMIT 1;",
+                        (bank_bin.strip(),),
+                    )
+                    return cur.fetchone()
+        except Exception:
+            return None
+
+    @classmethod
+    def upsert_bank(cls, record: Dict[str, Any]) -> None:
+        dsn = cls.dsn()
+        if not dsn:
+            return
+        try:
+            with psycopg.connect(dsn, autocommit=True) as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        INSERT INTO banks (bin, code, short_name, name, account_no_regex, is_napas_supported, is_active)
+                        VALUES (%s, %s, %s, %s, %s, %s, %s)
+                        ON CONFLICT (bin) DO UPDATE SET
+                            code = EXCLUDED.code,
+                            short_name = EXCLUDED.short_name,
+                            name = EXCLUDED.name,
+                            account_no_regex = EXCLUDED.account_no_regex,
+                            is_napas_supported = EXCLUDED.is_napas_supported,
+                            is_active = EXCLUDED.is_active;
+                        """,
+                        (
+                            record["bin"],
+                            record["code"],
+                            record["short_name"],
+                            record["name"],
+                            record.get("account_no_regex", r"^[0-9]{6,19}$"),
+                            bool(record.get("is_napas_supported", True)),
+                            bool(record.get("is_active", True)),
+                        ),
+                    )
+        except Exception:
+            pass

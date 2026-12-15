@@ -1,8 +1,9 @@
 import json
 import os
+import re
 import urllib.parse
 import urllib.request
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, Tuple
 
 from backend.app.core.pg_store import SupabasePgStore
 
@@ -53,17 +54,96 @@ class GoogleSafeBrowsingAdapter:
 
 class UrlService:
 
-    SUSPICIOUS_TLDS = (".xyz", ".top", ".click", ".buzz", ".loan", ".work")
-    PROTECTED_BRANDS = ("vietcombank", "vietinbank", "mbbank", "techcombank", "bidv", "dichvucong", "vneid")
-    OFFICIAL_DOMAINS = (
+    SUSPICIOUS_TLDS = (".xyz", ".top", ".click", ".buzz", ".loan", ".work", ".icu", ".shop")
+    OFFICIAL_DOMAINS: Tuple[str, ...] = (
         "vietcombank.com.vn",
         "vietinbank.vn",
+        "bidv.com.vn",
+        "agribank.com.vn",
         "mbbank.com.vn",
         "techcombank.com",
-        "bidv.com.vn",
+        "techcombank.com.vn",
+        "tpb.vn",
+        "vpbank.com.vn",
+        "sacombank.com.vn",
+        "acb.com.vn",
+        "vib.com.vn",
+        "ocb.com.vn",
+        "hdbank.com.vn",
+        "shb.com.vn",
+        "msb.com.vn",
+        "lpbank.com.vn",
+        "seabank.com.vn",
+        "eximbank.com.vn",
+        "vietqr.io",
+        "vietqr.net",
+        "napas.com.vn",
+        "momo.vn",
+        "zalopay.vn",
+        "vnpay.vn",
+        "chinhphu.vn",
         "dichvucong.gov.vn",
         "vneid.gov.vn",
+        "mps.gov.vn",
+        "tinnhiemmang.vn",
+        "khonggianmang.vn",
+        "ncsc.gov.vn",
+        "chongluadao.vn",
+        "shopee.vn",
+        "lazada.vn",
+        "tiki.vn",
+        "sendo.vn",
+        "hcmus.edu.vn",
+        "vnuhcm.edu.vn",
+        "google.com",
+        "google.com.vn",
+        "youtube.com",
+        "facebook.com",
+        "zalo.me",
+        "github.com",
+        "microsoft.com",
+        "apple.com",
+        "wikipedia.org",
+        "vnexpress.net",
+        "tuoitre.vn",
+        "thanhnien.vn",
     )
+    PROTECTED_BRANDS: Dict[str, Tuple[str, str]] = {
+        "vietcombank": ("FAKE_BANK", "VIETCOMBANK"),
+        "vcb": ("FAKE_BANK", "VIETCOMBANK"),
+        "vietinbank": ("FAKE_BANK", "VIETINBANK"),
+        "mbbank": ("FAKE_BANK", "MBBANK"),
+        "techcombank": ("FAKE_BANK", "TECHCOMBANK"),
+        "bidv": ("FAKE_BANK", "BIDV"),
+        "agribank": ("FAKE_BANK", "AGRIBANK"),
+        "tpbank": ("FAKE_BANK", "TPBANK"),
+        "vpbank": ("FAKE_BANK", "VPBANK"),
+        "sacombank": ("FAKE_BANK", "SACOMBANK"),
+        "acb": ("FAKE_BANK", "ACB"),
+        "vietqr": ("FAKE_BANK", "VIETQR"),
+        "napas": ("FAKE_BANK", "NAPAS"),
+        "zalopay": ("FAKE_BANK", "ZALOPAY"),
+        "vnpay": ("FAKE_BANK", "VNPAY"),
+        "dichvucong": ("PHISHING", "DICHVUCONG"),
+        "vneid": ("PHISHING", "VNEID"),
+        "shopee": ("SCAM_ECOMMERCE", "SHOPEE"),
+        "lazada": ("SCAM_ECOMMERCE", "LAZADA"),
+    }
+
+    @classmethod
+    def is_whitelisted_domain(cls, domain: str) -> bool:
+        host = (domain or "").strip().lower().rstrip(".")
+        if host.startswith("www."):
+            host = host[4:]
+        if not host:
+            return False
+        return any(host == safe or host.endswith(f".{safe}") for safe in cls.OFFICIAL_DOMAINS)
+
+    @classmethod
+    def _brand_matches_domain(cls, brand_token: str, domain: str) -> bool:
+        if len(brand_token) <= 3:
+            return re.search(rf"(?<![a-z0-9]){re.escape(brand_token)}(?![a-z0-9])", domain) is not None
+        return brand_token in domain
 
     @classmethod
     def normalize_url(cls, raw_url: str) -> Dict[str, str]:
@@ -92,6 +172,18 @@ class UrlService:
         if not domain or "." not in domain:
             raise ValueError("Đường dẫn URL không hợp lệ")
 
+        if cls.is_whitelisted_domain(domain):
+            return {
+                "normalized_url": normalized_url,
+                "domain": domain,
+                "is_malicious": False,
+                "threat_type": None,
+                "target_brand": None,
+                "url_penalty": 0.0,
+                "is_partial_result": False,
+                "note": "Tên miền chính thống nằm trong danh sách an toàn đã xác thực",
+            }
+
         is_malicious = False
         threat_type: Optional[str] = None
         target_brand: Optional[str] = None
@@ -104,11 +196,11 @@ class UrlService:
             target_brand = recorded["target_brand"]
             penalty = 100.0
         else:
-            for brand in cls.PROTECTED_BRANDS:
-                if brand in domain and not any(domain == off or domain.endswith("." + off) for off in cls.OFFICIAL_DOMAINS):
+            for brand_token, (b_threat, b_label) in cls.PROTECTED_BRANDS.items():
+                if cls._brand_matches_domain(brand_token, domain):
                     is_malicious = True
-                    threat_type = "FAKE_BANK" if brand not in ("dichvucong", "vneid") else "PHISHING"
-                    target_brand = brand.upper()
+                    threat_type = b_threat
+                    target_brand = b_label
                     penalty = 95.0
                     break
             if not is_malicious and domain.endswith(cls.SUSPICIOUS_TLDS):

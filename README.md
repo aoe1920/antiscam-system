@@ -111,8 +111,8 @@ antiscam-system/
 │   ├── app/src/main/AndroidManifest.xml
 │   └── build.gradle.kts          # Cấu hình Gradle cho dự án Android Kotlin
 ├── scripts/
-│   ├── init_supabase.py          # Khởi tạo tự động 19 bảng và dữ liệu danh mục lên Supabase
-│   └── seed_data.py              # Nạp tập đồ thị mẫu 1.150 nút lên Neo4j và đo độ trễ 3 bước
+│   ├── init_postgres.py          # Khởi tạo 19 bảng và danh mục cơ sở lên PostgreSQL / Supabase
+│   └── init_neo4j.py             # Khởi tạo ràng buộc duy nhất và chỉ mục đồ thị Neo4j
 ├── docs/                         # Hồ sơ PA01–PA04, hợp đồng API và kế hoạch phân công
 ├── docker-compose.yml            # Môi trường phát triển cục bộ (FastAPI + PostgreSQL 16 + Neo4j 5.18)
 └── render.yaml                   # Cấu hình triển khai dịch vụ máy chủ trên Render
@@ -139,11 +139,9 @@ Nếu sử dụng Firebase cho tính năng SOS đẩy thông báo thật, đặt
 ```bash
 pip install -r backend/requirements.txt
 
-# (Tùy chọn) Khởi tạo 19 bảng trên PostgreSQL/Supabase và nạp 1.150 nút lên Neo4j
-python scripts/init_supabase.py
-python scripts/seed_data.py
+python scripts/init_postgres.py
+python scripts/init_neo4j.py
 
-# Khởi động máy chủ phát triển tại http://localhost:8000 (Swagger UI: /docs)
 uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
@@ -151,7 +149,7 @@ uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --reload
 
 ```bash
 docker compose up -d --build
-docker compose exec backend python scripts/seed_data.py
+docker compose exec backend python scripts/init_neo4j.py
 ```
 
 ### 6.3. Khởi chạy Web Frontend (`web/`)

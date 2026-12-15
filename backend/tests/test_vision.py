@@ -1,4 +1,11 @@
+import base64
+from fastapi.testclient import TestClient
+from backend.app.main import app
 from backend.app.services.vision_service import VisionService
+
+VIETQR_PNG_B64 = (
+    "iVBORw0KGgoAAAANSUhEUgAAASwAAAEsAQMAAABDsxw2AAAABlBMVEX///8AAABVwtN+AAAACXBIWXMAAA7EAAAOxAGVKw4bAAABUklEQVRoge2YyY3FIBBEIYIJwaE6VUJwBL8HegOPrC/fhpKqxAGZ51PRC13KO50Sukr5kf5FWhX5lFLzRBqxPbDLXetY/zA2flT7qaoSg8PM92l99/1Q61tNnhgo5tZnOBPDxzyuexR/vyHEtsdmirY1sK+ZnNjmmIQmVn2liEFhzxrh/ELEtsTO9D02np+tobJFDA0bXbE2xrHJVupmPTEkrHg3ZZirZVB72SUGg0Ur5YCX3WAO0WtADAkrOV8SiRFiicx8i2ti/46d4sU0jVMr831KDBDTlGuvmJl4RZZoJQaJzWXz3vSdGChWlmL6R63eZoPEELBVEpU3KvLDo4bY/tiZLmeWbjnvtRn++I0YErbM8C2olwF+ZmliYFj6LtEkK2CaZZcYJGZt1aHns9oSw8b0AsyumBgoZkrr1yjWuZMQA8MkdOV758l6YjjYO/0CASDwwdk9dU0AAAAASUVORK5CYII="
+)
 
 def test_vietqr_url_parsing():
     url = "https://img.vietqr.io/image/970422-1029384756-compact2.png"
@@ -46,3 +53,19 @@ def test_evaluate_image_similarity_safe():
     assert dist == 64
     assert penalty == 0.0
     assert matched is None
+
+
+def test_qr_image_endpoint_decodes_real_vietqr_png():
+    png_bytes = base64.b64decode(VIETQR_PNG_B64)
+    client = TestClient(app)
+    res = client.post(
+        "/api/v1/verify/qr-image",
+        files={"image": ("vietqr.png", png_bytes, "image/png")},
+    )
+    assert res.status_code == 200
+    body = res.json()["data"]
+    assert body["is_valid"] is True
+    assert body["bank_bin"] == "970422"
+    assert body["bank_name"] == "MBBank"
+    assert body["account_number"] == "1029384756"
+    assert body["amount"] == 100000.0

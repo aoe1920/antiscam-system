@@ -99,7 +99,7 @@ async def verify_vietqr(
             detail={"code": "INVALID_QR_PAYLOAD", "message": "Chuỗi mã QR không đúng định dạng chuẩn VietQR/Napas"},
         )
 
-    bank_name = VisionService.KNOWN_BANKS.get(data.bank_bin or "", "Ngân hàng liên kết Napas")
+    bank_name = VisionService.resolve_bank_name(data.bank_bin, "Ngân hàng liên kết Napas")
     account_risk = None
     if data.account_number:
         verify_res = service.verify_single_entity(
@@ -144,17 +144,7 @@ async def verify_qr_image(image: UploadFile = File(...)):
             detail={"code": "INVALID_QR_IMAGE", "message": "Tệp tải lên không phải ảnh hợp lệ hoặc đã bị hỏng"},
         )
 
-    decoded_payload: Optional[str] = None
-    try:
-        from PIL import Image
-        from pyzbar.pyzbar import decode as zbar_decode
-        with Image.open(BytesIO(raw_bytes)) as pil_img:
-            results = zbar_decode(pil_img)
-            if results:
-                decoded_payload = results[0].data.decode("utf-8", errors="replace")
-    except ImportError:
-        decoded_payload = None
-
+    decoded_payload = VisionService.decode_qr_image(raw_bytes)
     if not decoded_payload:
         raise HTTPException(
             status_code=400,
@@ -162,9 +152,11 @@ async def verify_qr_image(image: UploadFile = File(...)):
         )
 
     qr_data = VisionService.parse_vietqr_tlv(decoded_payload)
+    response_data = qr_data.model_dump()
+    response_data["bank_name"] = VisionService.resolve_bank_name(qr_data.bank_bin, "Ngân hàng liên kết Napas")
     return {
         "success": True,
-        "data": qr_data.model_dump(),
+        "data": response_data,
         "message": "Giải mã ảnh QR thành công",
     }
 

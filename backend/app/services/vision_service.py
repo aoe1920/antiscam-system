@@ -15,22 +15,95 @@ except ImportError:
 
 class VisionService:
     KNOWN_BANKS = {
-        "970436": "Vietcombank",
-        "970415": "VietinBank",
-        "970418": "BIDV",
-        "970405": "Agribank",
-        "970422": "MBBank",
-        "970407": "Techcombank",
-        "970423": "TPBank",
-        "970432": "VPBank",
-        "970416": "ACB",
-        "970441": "VIB",
-        "970448": "OCB",
+        "168999": "CUBHCM",
+        "422589": "CIMB",
+        "458761": "HSBC",
+        "533948": "Citibank",
+        "546034": "CAKE",
+        "546035": "Ubank",
+        "555666": "BIDC",
+        "668888": "KBank",
+        "796500": "DBSBank",
+        "801011": "Nonghyup",
+        "963326": "TNEX",
+        "963388": "Timo",
+        "963666": "BNP HCM",
+        "963668": "BNP HN",
+        "963669": "ICBC",
+        "963686": "ESUN",
+        "963688": "BOCHK",
+        "970400": "SaigonBank",
         "970403": "Sacombank",
-        "970454": "VietCapitalBank",
+        "970405": "Agribank",
+        "970406": "Vikki",
+        "970407": "Techcombank",
+        "970408": "GPBank",
+        "970409": "BacABank",
+        "970410": "StandardChartered",
+        "970412": "PVcomBank",
+        "970414": "MBV",
+        "970415": "VietinBank",
+        "970416": "ACB",
+        "970418": "BIDV",
+        "970419": "NCB",
+        "970421": "VRB",
+        "970422": "MBBank",
+        "970423": "TPBank",
+        "970424": "ShinhanBank",
+        "970425": "ABBANK",
+        "970426": "MSB",
+        "970427": "VietABank",
         "970428": "NamABank",
-        "970452": "Kienlongbank"
+        "970429": "SCB",
+        "970430": "PGBank",
+        "970431": "Eximbank",
+        "970432": "VPBank",
+        "970433": "VietBank",
+        "970434": "IndovinaBank",
+        "970436": "Vietcombank",
+        "970437": "HDBank",
+        "970438": "BaoVietBank",
+        "970439": "PublicBank",
+        "970440": "SeABank",
+        "970441": "VIB",
+        "970442": "HongLeong",
+        "970443": "SHB",
+        "970444": "CBBank",
+        "970446": "COOPBANK",
+        "970448": "OCB",
+        "970449": "LPBank",
+        "970452": "KienLongBank",
+        "970454": "VietCapitalBank",
+        "970455": "IBKHN",
+        "970456": "IBKHCM",
+        "970457": "Woori",
+        "970458": "UnitedOverseas",
+        "970462": "KookminHN",
+        "970463": "KookminHCM",
+        "970465": "BSP",
+        "970466": "KEBHanaHCM",
+        "970467": "KEBHANAHN",
+        "971005": "ViettelMoney",
+        "971011": "VNPTMoney",
+        "971022": "BaoKim",
+        "971025": "MoMo",
+        "971032": "MVAS",
+        "971101": "ZaloPay",
+        "971133": "PVcomBank Pay",
+        "977777": "MAFC",
+        "999888": "VBSP",
     }
+
+    @classmethod
+    def resolve_bank_name(cls, bank_bin: Optional[str], default: str = "Ngân hàng liên kết Napas") -> str:
+        if not bank_bin:
+            return default
+        cleaned = bank_bin.strip()
+        from backend.app.core.pg_store import SupabasePgStore
+        row = SupabasePgStore.find_bank_by_bin(cleaned)
+        if row and row.get("short_name"):
+            return str(row["short_name"])
+        return cls.KNOWN_BANKS.get(cleaned, default)
 
     @classmethod
     def parse_vietqr_tlv(cls, payload: str) -> VietQRData:
@@ -158,6 +231,43 @@ class VisionService:
             return penalty, min_dist, matched_hash
 
         return 0.0, min_dist, None
+
+    @classmethod
+    def decode_qr_image(cls, image_bytes: bytes) -> Optional[str]:
+        if not image_bytes:
+            return None
+
+        if Image is not None:
+            try:
+                from pyzbar.pyzbar import decode as zbar_decode
+                with Image.open(BytesIO(image_bytes)) as pil_img:
+                    results = zbar_decode(pil_img)
+                    if results:
+                        decoded = results[0].data.decode("utf-8", errors="replace").strip()
+                        if decoded:
+                            return decoded
+            except Exception:
+                pass
+
+        try:
+            import cv2
+            import numpy as np
+            buf = np.frombuffer(image_bytes, dtype=np.uint8)
+            mat = cv2.imdecode(buf, cv2.IMREAD_GRAYSCALE)
+            if mat is None:
+                return None
+            detector = cv2.QRCodeDetector()
+            decoded, _, _ = detector.detectAndDecode(mat)
+            if decoded and decoded.strip():
+                return decoded.strip()
+            enlarged = cv2.resize(mat, None, fx=2.0, fy=2.0, interpolation=cv2.INTER_NEAREST)
+            decoded_up, _, _ = detector.detectAndDecode(enlarged)
+            if decoded_up and decoded_up.strip():
+                return decoded_up.strip()
+        except Exception:
+            pass
+
+        return None
 
     @classmethod
     def compute_phash(cls, image_bytes: bytes) -> str:
