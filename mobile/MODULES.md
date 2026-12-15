@@ -11,9 +11,15 @@ Tài liệu chia 2 đầu việc `MB-1` và `MB-2` trong `docs/SPRINT_GUIDE.md` 
 
 ## Trạng thái mã nguồn
 
-Phần mã của M0–M9 đã được viết sẵn, mỗi module một commit. Chưa module nào được biên dịch hay chạy trên thiết bị, vì môi trường viết mã không có Android SDK. Chỉ phần Kotlin thuần (`PhoneValidator`, `LocalOfflineBlacklist`, `EntityExtractor`, `EntityTypeGuesser`, 15 ca kiểm thử) đã chạy đạt trên JVM.
+Phần mã của M0–M9 đã được viết, mỗi module một commit, và đã build thật với Android SDK 34:
 
-Việc của Nguyên với mỗi module: mở bằng Android Studio, build, sửa lỗi biên dịch nếu có, rồi thử trên máy thật theo mục "Xong khi". Các việc không thể làm bằng mã: chép `google-services.json` (M0), tạo keystore và quay clip (M9, xem `RELEASE.md`).
+- `./gradlew assembleDebug assembleRelease` thành công, ra `app-debug.apk` và `app-release-unsigned.apk`.
+- `./gradlew testDebugUnitTest`: 15/15 ca kiểm thử đạt.
+- `./gradlew lintDebug`: 0 lỗi; còn 23 cảnh báo (phiên bản thư viện mới hơn, chuỗi chưa đưa vào `strings.xml`), không chặn build.
+
+Lần build này dùng `google-services.json` giả, chưa chạy trên máy thật. Việc của Nguyên với mỗi module: cài APK lên máy thật và thử theo mục "Xong khi". Các việc không làm bằng mã được: lấy `google-services.json` thật (M0), tạo keystore và quay clip (M9, xem `RELEASE.md`).
+
+**CI:** `.github/workflows/mobile.yml` tự chạy test, lint và build `app-debug.apk` mỗi lần push vào `mobile/`; tải APK ở tab Actions, mục Artifacts. Đặt nội dung `google-services.json` thật vào secret `GOOGLE_SERVICES_JSON` của repo để APK từ CI dùng được FCM/SOS; chưa đặt thì CI dùng tệp giả.
 
 ---
 
