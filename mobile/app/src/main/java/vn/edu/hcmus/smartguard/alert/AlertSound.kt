@@ -12,9 +12,12 @@ object AlertSound {
 
     private val mainHandler = Handler(Looper.getMainLooper())
 
-    fun play(context: Context) {
-        val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
-        if (audioManager.ringerMode != AudioManager.RINGER_MODE_NORMAL) return
+    /**
+     * Chỉ được gọi cho cảnh báo đỏ (CRITICAL / SOS), nên kêu cả khi máy để Rung hoặc Im lặng
+     * (PA02 U003, chốt hướng A ngày 16/12). Dùng luồng STREAM_ALARM như đồng hồ báo thức:
+     * âm lượng theo mức "Báo thức" của máy, không theo nút gạt chuông.
+     */
+    fun play(@Suppress("UNUSED_PARAMETER") context: Context) {
         // ToneGenerator giữ tài nguyên native: phải release() sau khi phát, nếu không sẽ rò rỉ
         // và đến lúc hết slot AudioTrack thì constructor ném RuntimeException.
         val tone = runCatching { ToneGenerator(AudioManager.STREAM_ALARM, 90) }.getOrNull() ?: return
