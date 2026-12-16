@@ -5,6 +5,7 @@ from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
+from backend.app.core.pg_store import SupabasePgStore
 from backend.app.services.fcm_service import FcmAdapter
 
 router = APIRouter(tags=["SOS & Alerts"])
@@ -51,34 +52,55 @@ def _haversine_meters(lat1: float, lng1: float, lat2: float, lng2: float) -> int
     return int(round(2 * r * math.atan2(math.sqrt(a), math.sqrt(1 - a))))
 
 
+def _resolve_guardians(user_phone: str) -> List[Dict[str, Any]]:
+    phone = user_phone.strip()
+    pg_links = SupabasePgStore.list_family_guardians(phone)
+    if pg_links:
+        GUARDIAN_LINKS[phone] = [dict(item) for item in pg_links]
+        return GUARDIAN_LINKS[phone]
+    return GUARDIAN_LINKS.get(phone, [])
+
+
 @router.post("/sos/link-guardian", summary="Liên kết tài khoản với người bảo hộ gia đình")
 async def link_guardian(payload: LinkGuardianRequest):
-    if payload.user_phone.strip() == payload.guardian_phone.strip():
+    u_phone = payload.user_phone.strip()
+    g_phone = payload.guardian_phone.strip()
+    rel = payload.relationship.strip()
+    if u_phone == g_phone:
         raise HTTPException(
             status_code=400,
             detail={"code": "SELF_GUARDIAN_NOT_ALLOWED", "message": "Không thể tự liên kết bảo hộ với chính mình"},
         )
 
-    links = GUARDIAN_LINKS.setdefault(payload.user_phone.strip(), [])
-    if any(item["guardian_phone"] == payload.guardian_phone.strip() for item in links):
+    existing = _resolve_guardians(u_phone)
+    if any(item["guardian_phone"] == g_phone for item in existing):
+        raise HTTPException(
+            status_code=400,
+            detail={"code": "DUPLICATE_GUARDIAN_LINK", "message": "Cặp liên kết bảo hộ này đã tồn tại"},
+        )
+
+    pg_inserted = SupabasePgStore.insert_family_guardian(u_phone, g_phone, rel)
+    if pg_inserted is False:
         raise HTTPException(
             status_code=400,
             detail={"code": "DUPLICATE_GUARDIAN_LINK", "message": "Cặp liên kết bảo hộ này đã tồn tại"},
         )
 
     link_entry = {
-        "guardian_phone": payload.guardian_phone.strip(),
-        "relationship": payload.relationship.strip(),
+        "guardian_phone": g_phone,
+        "relationship": rel,
         "is_confirmed": False,
         "can_receive_sos": True,
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
-    links.append(link_entry)
+    links = GUARDIAN_LINKS.setdefault(u_phone, list(existing))
+    if not any(item["guardian_phone"] == g_phone for item in links):
+        links.append(link_entry)
     return {
         "success": True,
         "data": {
-            "user_phone": payload.user_phone.strip(),
-            "guardian_phone": payload.guardian_phone.strip(),
+            "user_phone": u_phone,
+            "guardian_phone": g_phone,
             "is_confirmed": False,
             "guardians_count": len(links),
         },
@@ -88,15 +110,26 @@ async def link_guardian(payload: LinkGuardianRequest):
 
 @router.post("/sos/confirm-guardian", summary="Người bảo hộ xác nhận chấp nhận liên kết hai chiều")
 async def confirm_guardian(payload: ConfirmGuardianRequest):
-    links = GUARDIAN_LINKS.get(payload.user_phone.strip(), [])
+    u_phone = payload.user_phone.strip()
+    g_phone = payload.guardian_phone.strip()
+    pg_updated = SupabasePgStore.confirm_family_guardian(u_phone, g_phone)
+    links = GUARDIAN_LINKS.get(u_phone, [])
     for item in links:
-        if item["guardian_phone"] == payload.guardian_phone.strip():
+        if item["guardian_phone"] == g_phone:
             item["is_confirmed"] = True
             return {
                 "success": True,
                 "data": item,
                 "message": "Đã xác nhận liên kết bảo hộ gia đình hai chiều",
             }
+    if pg_updated is not None:
+        refreshed = _resolve_guardians(u_phone)
+        matched = next((i for i in refreshed if i["guardian_phone"] == g_phone), dict(pg_updated))
+        return {
+            "success": True,
+            "data": matched,
+            "message": "Đã xác nhận liên kết bảo hộ gia đình hai chiều",
+        }
     raise HTTPException(
         status_code=404,
         detail={"code": "GUARDIAN_LINK_NOT_FOUND", "message": "Không tìm thấy yêu cầu liên kết bảo hộ"},
@@ -118,7 +151,7 @@ async def trigger_sos(payload: SosTriggerRequest):
     now_iso = datetime.now(timezone.utc).isoformat()
     alert_id = f"sos_{uuid.uuid4().hex[:8]}"
     effective_score = payload.credit_score if payload.credit_score is not None else (payload.risk_score or 0.0)
-    guardians = GUARDIAN_LINKS.get(payload.user_id, [])
+    guardians = _resolve_guardians(payload.user_id)
     deliveries = FcmAdapter.dispatch_sos(
         alert_id=alert_id,
         guardians=guardians,
@@ -129,6 +162,15 @@ async def trigger_sos(payload: SosTriggerRequest):
             "lat": payload.lat,
             "lng": payload.lng,
         },
+    )
+    SupabasePgStore.insert_sos_alert(
+        user_phone=payload.user_id,
+        suspicious_entity=payload.suspicious_entity,
+        risk_score=effective_score,
+        incident_type=payload.incident_type,
+        lat=payload.lat,
+        lng=payload.lng,
+        deliveries=deliveries,
     )
     event_record = {
         "alert_id": alert_id,

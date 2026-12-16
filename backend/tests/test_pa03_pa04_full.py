@@ -115,6 +115,72 @@ def test_fcm_dispatch_uses_data_only_high_priority_android_payload(monkeypatch):
     assert sent_msg.data["suspicious_entity"] == "0987654321"
 
 
+def test_sos_recovers_guardians_and_devices_from_pg_store_after_ram_wipe(monkeypatch):
+    from backend.app.api.v1.endpoints.sos import GUARDIAN_LINKS
+    from backend.app.core.pg_store import SupabasePgStore
+    from backend.app.services.fcm_service import FcmAdapter
+
+    GUARDIAN_LINKS.clear()
+    FcmAdapter.DEVICE_REGISTRY.clear()
+
+    saved_alerts = []
+    monkeypatch.setattr(
+        SupabasePgStore,
+        "list_family_guardians",
+        classmethod(
+            lambda cls, phone: [
+                {
+                    "guardian_phone": "0966111222",
+                    "relationship": "Con trai",
+                    "is_confirmed": True,
+                    "can_receive_sos": True,
+                    "created_at": "2026-12-17T00:00:00+00:00",
+                }
+            ]
+            if phone == "0955000111"
+            else []
+        ),
+    )
+    monkeypatch.setattr(
+        SupabasePgStore,
+        "list_user_devices",
+        classmethod(
+            lambda cls, phone: [
+                {
+                    "user_phone": "0966111222",
+                    "fcm_token": "fcm_persisted_offline_tok",
+                    "device_state": "OFFLINE",
+                    "updated_at": "2026-12-17T00:00:00+00:00",
+                }
+            ]
+            if phone == "0966111222"
+            else []
+        ),
+    )
+    monkeypatch.setattr(
+        SupabasePgStore,
+        "insert_sos_alert",
+        classmethod(lambda cls, **kwargs: saved_alerts.append(kwargs)),
+    )
+
+    dup = client.post(
+        "/api/v1/sos/link-guardian",
+        json={"user_phone": "0955000111", "guardian_phone": "0966111222", "relationship": "Con trai"},
+    )
+    assert dup.status_code == 400
+
+    res = client.post(
+        "/api/v1/sos/trigger",
+        json={"user_id": "0955000111", "suspicious_entity": "0987654321", "credit_score": 8.0},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert len(body["deliveries"]) == 1
+    assert body["deliveries"][0]["guardian_phone"] == "0966111222"
+    assert body["deliveries"][0]["delivery_status"] == "PENDING"
+    assert len(saved_alerts) == 1
+
+
 def test_tc14_qr_image_rejects_non_qr_and_corrupted_upload():
     bad_bytes = client.post(
         "/api/v1/verify/qr-image",

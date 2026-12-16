@@ -5,6 +5,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from backend.app.core.pg_store import SupabasePgStore
+
 try:
     import firebase_admin
     from firebase_admin import credentials, messaging
@@ -55,14 +57,29 @@ class FcmAdapter:
         fcm_token: str,
         device_state: str = "ONLINE",
     ) -> Dict[str, Any]:
+        phone = user_phone.strip()
+        token = fcm_token.strip()
+        state = (device_state or "ONLINE").strip().upper()
         record = {
-            "user_phone": user_phone,
-            "fcm_token": fcm_token,
-            "device_state": device_state,
+            "user_phone": phone,
+            "fcm_token": token,
+            "device_state": state,
             "updated_at": datetime.now(timezone.utc).isoformat(),
         }
-        cls.DEVICE_REGISTRY[user_phone] = [record]
+        cls.DEVICE_REGISTRY[phone] = [record]
+        SupabasePgStore.upsert_user_device(phone, token, state)
         return record
+
+    @classmethod
+    def get_registered_devices(cls, user_phone: str) -> List[Dict[str, Any]]:
+        phone = user_phone.strip()
+        pg_devices = SupabasePgStore.list_user_devices(phone)
+        if pg_devices:
+            cls.DEVICE_REGISTRY[phone] = pg_devices
+            return pg_devices
+        if phone in cls.DEVICE_REGISTRY:
+            return cls.DEVICE_REGISTRY[phone]
+        return [{"fcm_token": f"fcm_default_{phone}", "device_state": "ONLINE"}]
 
     @classmethod
     def dispatch_sos(
@@ -79,10 +96,7 @@ class FcmAdapter:
             if not guardian.get("can_receive_sos", True):
                 continue
             g_phone = guardian["guardian_phone"]
-            devices = cls.DEVICE_REGISTRY.get(
-                g_phone,
-                [{"fcm_token": f"fcm_default_{g_phone}", "device_state": "ONLINE"}],
-            )
+            devices = cls.get_registered_devices(g_phone)
             for dev in devices:
                 state = dev.get("device_state", "ONLINE")
                 token = dev.get("fcm_token", "")

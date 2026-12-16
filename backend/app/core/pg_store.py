@@ -42,7 +42,10 @@ class SupabasePgStore:
                         INSERT INTO users (full_name, phone, email, hashed_password, role, status)
                         VALUES (%s, %s, %s, %s, %s, %s)
                         ON CONFLICT (phone) DO UPDATE
-                        SET status = EXCLUDED.status,
+                        SET full_name = EXCLUDED.full_name,
+                            email = COALESCE(EXCLUDED.email, users.email),
+                            hashed_password = EXCLUDED.hashed_password,
+                            status = EXCLUDED.status,
                             role = EXCLUDED.role,
                             updated_at = CURRENT_TIMESTAMP;
                         """,
@@ -290,5 +293,233 @@ class SupabasePgStore:
                             bool(record.get("is_active", True)),
                         ),
                     )
+        except Exception:
+            pass
+
+    @classmethod
+    def _ensure_user_id(cls, cur: Any, phone: str) -> str:
+        cleaned = phone.strip()[:20]
+        cur.execute("SELECT id::text FROM users WHERE phone = %s LIMIT 1;", (cleaned,))
+        found = cur.fetchone()
+        if found:
+            return found["id"] if isinstance(found, dict) else found[0]
+        cur.execute(
+            """
+            INSERT INTO users (full_name, phone, hashed_password, role, status)
+            VALUES (%s, %s, 'unclaimed_mobile_account', 'user', 'active')
+            ON CONFLICT (phone) DO UPDATE SET updated_at = CURRENT_TIMESTAMP
+            RETURNING id::text;
+            """,
+            (f"SmartGuard {cleaned[-4:]}", cleaned),
+        )
+        created = cur.fetchone()
+        return created["id"] if isinstance(created, dict) else created[0]
+
+    @classmethod
+    def upsert_user_device(cls, user_phone: str, fcm_token: str, device_state: str = "ONLINE") -> None:
+        dsn = cls.dsn()
+        if not dsn:
+            return
+        state = (device_state or "ONLINE").strip().upper()[:50]
+        is_active = state != "EXPIRED"
+        token = fcm_token.strip()
+        phone = user_phone.strip()[:20]
+        try:
+            with psycopg.connect(dsn, autocommit=True) as conn:
+                with conn.cursor() as cur:
+                    uid = cls._ensure_user_id(cur, phone)
+                    cur.execute(
+                        "DELETE FROM user_devices WHERE user_id = %s::uuid AND fcm_token <> %s;",
+                        (uid, token),
+                    )
+                    cur.execute(
+                        """
+                        INSERT INTO user_devices (user_id, device_uuid, fcm_token, device_model, os_name, is_active, last_active_at)
+                        VALUES (%s::uuid, %s, %s, %s, 'android', %s, CURRENT_TIMESTAMP)
+                        ON CONFLICT (fcm_token) DO UPDATE SET
+                            user_id = EXCLUDED.user_id,
+                            device_uuid = EXCLUDED.device_uuid,
+                            device_model = EXCLUDED.device_model,
+                            is_active = EXCLUDED.is_active,
+                            last_active_at = CURRENT_TIMESTAMP;
+                        """,
+                        (uid, f"android_{phone}", token, state, is_active),
+                    )
+        except Exception:
+            pass
+
+    @classmethod
+    def list_user_devices(cls, user_phone: str) -> List[Dict[str, Any]]:
+        dsn = cls.dsn()
+        if not dsn:
+            return []
+        phone = user_phone.strip()[:20]
+        try:
+            with psycopg.connect(dsn, row_factory=dict_row) as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        SELECT ud.fcm_token,
+                               COALESCE(ud.device_model, 'ONLINE') AS device_state,
+                               ud.is_active,
+                               COALESCE(ud.last_active_at, ud.created_at)::text AS updated_at
+                        FROM user_devices ud
+                        JOIN users u ON u.id = ud.user_id
+                        WHERE u.phone = %s
+                        ORDER BY ud.last_active_at DESC NULLS LAST, ud.created_at DESC;
+                        """,
+                        (phone,),
+                    )
+                    rows = cur.fetchall()
+                    return [
+                        {
+                            "user_phone": phone,
+                            "fcm_token": r["fcm_token"],
+                            "device_state": "EXPIRED" if not r["is_active"] else r["device_state"],
+                            "updated_at": r["updated_at"],
+                        }
+                        for r in rows
+                    ]
+        except Exception:
+            return []
+
+    @classmethod
+    def list_family_guardians(cls, user_phone: str) -> List[Dict[str, Any]]:
+        dsn = cls.dsn()
+        if not dsn:
+            return []
+        phone = user_phone.strip()[:20]
+        try:
+            with psycopg.connect(dsn, row_factory=dict_row) as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        SELECT g.phone AS guardian_phone,
+                               fg.relationship,
+                               fg.is_confirmed,
+                               fg.can_receive_sos,
+                               fg.created_at::text AS created_at
+                        FROM family_guardians fg
+                        JOIN users u ON u.id = fg.user_id
+                        JOIN users g ON g.id = fg.guardian_id
+                        WHERE u.phone = %s
+                        ORDER BY fg.created_at ASC;
+                        """,
+                        (phone,),
+                    )
+                    return list(cur.fetchall())
+        except Exception:
+            return []
+
+    @classmethod
+    def insert_family_guardian(cls, user_phone: str, guardian_phone: str, relationship: str) -> Optional[bool]:
+        dsn = cls.dsn()
+        if not dsn:
+            return None
+        u_phone = user_phone.strip()[:20]
+        g_phone = guardian_phone.strip()[:20]
+        rel = relationship.strip()[:50]
+        try:
+            with psycopg.connect(dsn, autocommit=True) as conn:
+                with conn.cursor() as cur:
+                    uid = cls._ensure_user_id(cur, u_phone)
+                    gid = cls._ensure_user_id(cur, g_phone)
+                    cur.execute(
+                        """
+                        INSERT INTO family_guardians (user_id, guardian_id, relationship, is_confirmed, can_receive_sos)
+                        VALUES (%s::uuid, %s::uuid, %s, FALSE, TRUE)
+                        ON CONFLICT (user_id, guardian_id) DO NOTHING
+                        RETURNING id::text;
+                        """,
+                        (uid, gid, rel),
+                    )
+                    return cur.fetchone() is not None
+        except Exception:
+            return None
+
+    @classmethod
+    def confirm_family_guardian(cls, user_phone: str, guardian_phone: str) -> Optional[Dict[str, Any]]:
+        dsn = cls.dsn()
+        if not dsn:
+            return None
+        u_phone = user_phone.strip()[:20]
+        g_phone = guardian_phone.strip()[:20]
+        try:
+            with psycopg.connect(dsn, row_factory=dict_row, autocommit=True) as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        UPDATE family_guardians fg
+                        SET is_confirmed = TRUE
+                        FROM users u, users g
+                        WHERE fg.user_id = u.id
+                          AND fg.guardian_id = g.id
+                          AND u.phone = %s
+                          AND g.phone = %s
+                        RETURNING g.phone AS guardian_phone,
+                                  fg.relationship,
+                                  fg.is_confirmed,
+                                  fg.can_receive_sos,
+                                  fg.created_at::text AS created_at;
+                        """,
+                        (u_phone, g_phone),
+                    )
+                    return cur.fetchone()
+        except Exception:
+            return None
+
+    @classmethod
+    def insert_sos_alert(
+        cls,
+        user_phone: str,
+        suspicious_entity: str,
+        risk_score: float,
+        incident_type: str,
+        lat: float,
+        lng: float,
+        deliveries: List[Dict[str, Any]],
+    ) -> None:
+        dsn = cls.dsn()
+        if not dsn:
+            return
+        inc = (incident_type or "").upper()
+        if "MANUAL" in inc:
+            trigger_source = "MANUAL_BUTTON"
+        elif ("TRANSFER" in inc or "QR" in inc) and "CALL" not in inc:
+            trigger_source = "RISKY_TRANSACTION"
+        else:
+            trigger_source = "CALL_SCREENER"
+        try:
+            with psycopg.connect(dsn, autocommit=True) as conn:
+                with conn.cursor() as cur:
+                    uid = cls._ensure_user_id(cur, user_phone.strip()[:20])
+                    cur.execute(
+                        """
+                        INSERT INTO sos_alerts (user_id, trigger_source, suspicious_value, risk_score, lat, lng, status)
+                        VALUES (%s::uuid, %s, %s, %s, %s, %s, 'ACTIVE')
+                        RETURNING id::text;
+                        """,
+                        (uid, trigger_source, suspicious_entity[:100], float(risk_score), float(lat), float(lng)),
+                    )
+                    alert_row = cur.fetchone()
+                    if not alert_row:
+                        return
+                    db_alert_id = alert_row[0]
+                    for d in deliveries:
+                        g_phone = str(d.get("guardian_phone") or "").strip()[:20]
+                        if not g_phone:
+                            continue
+                        gid = cls._ensure_user_id(cur, g_phone)
+                        status_val = str(d.get("delivery_status") or "PENDING").upper()
+                        if status_val not in ("PENDING", "SENT", "DELIVERED", "FAILED"):
+                            status_val = "PENDING"
+                        msg_id = str(d["fcm_message_id"])[:100] if d.get("fcm_message_id") else None
+                        cur.execute(
+                            """
+                            INSERT INTO sos_alert_recipients (alert_id, guardian_id, fcm_message_id, delivery_status, delivered_at)
+                            VALUES (%s::uuid, %s::uuid, %s, %s, %s);
+                            """,
+                            (db_alert_id, gid, msg_id, status_val, d.get("delivered_at")),
+                        )
         except Exception:
             pass
