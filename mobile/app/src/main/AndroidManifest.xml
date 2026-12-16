@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -7,25 +11,39 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <application
+        android:name=".SmartGuardApp"
         android:allowBackup="false"
-        android:label="SmartGuard"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="false"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:theme="@style/Theme.SmartGuard"
+        android:label="@string/app_name"
         android:supportsRtl="true"
-        android:usesCleartextTraffic="true">
+        android:usesCleartextTraffic="false"
+        tools:targetApi="31">
+
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="smartguard_critical_alerts" />
 
         <activity
             android:name=".ui.MainActivity"
-            android:exported="true">
+            android:exported="true"
+            android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 
-        <!-- FR-1.1: Giám sát cuộc gọi số lạ ngoài danh bạ (< 500 ms) -->
+
         <service
-            android:name=".service.SmartGuardCallScreeningService"
+            android:name=".service.call.SmartGuardCallScreeningService"
             android:exported="true"
             android:permission="android.permission.BIND_SCREENING_SERVICE">
             <intent-filter>
@@ -33,9 +51,9 @@
             </intent-filter>
         </service>
 
-        <!-- FR-1.2 & NFR-3: Chỉ bóc tách định danh thanh toán từ thông báo, không gửi hội thoại -->
+
         <service
-            android:name=".service.SmartGuardNotificationListenerService"
+            android:name=".service.notification.SmartGuardNotificationListenerService"
             android:exported="true"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
@@ -43,9 +61,9 @@
             </intent-filter>
         </service>
 
-        <!-- FR-4.2: Nhận cảnh báo SOS bảo hộ gia đình & cảnh báo khu vực 3 km -->
+
         <service
-            android:name=".service.SmartGuardFcmService"
+            android:name=".service.fcm.SmartGuardFcmService"
             android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />

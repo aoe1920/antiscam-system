@@ -6,44 +6,111 @@ from backend.app.schemas.verification import VietQRData
 try:
     from PIL import Image
 except ImportError:
-    Image = None  # type: ignore
+    Image = None
 
 try:
     import imagehash
 except ImportError:
-    imagehash = None  # type: ignore
+    imagehash = None
 
 class VisionService:
-    # Danh mục BIN ngân hàng phổ biến tại Việt Nam (Napas)
     KNOWN_BANKS = {
-        "970436": "Vietcombank",
-        "970415": "VietinBank",
-        "970418": "BIDV",
-        "970405": "Agribank",
-        "970422": "MBBank",
-        "970407": "Techcombank",
-        "970423": "TPBank",
-        "970432": "VPBank",
-        "970416": "ACB",
-        "970441": "VIB",
-        "970448": "OCB",
+        "168999": "CUBHCM",
+        "422589": "CIMB",
+        "458761": "HSBC",
+        "533948": "Citibank",
+        "546034": "CAKE",
+        "546035": "Ubank",
+        "555666": "BIDC",
+        "668888": "KBank",
+        "796500": "DBSBank",
+        "801011": "Nonghyup",
+        "963326": "TNEX",
+        "963388": "Timo",
+        "963666": "BNP HCM",
+        "963668": "BNP HN",
+        "963669": "ICBC",
+        "963686": "ESUN",
+        "963688": "BOCHK",
+        "970400": "SaigonBank",
         "970403": "Sacombank",
-        "970454": "VietCapitalBank",
+        "970405": "Agribank",
+        "970406": "Vikki",
+        "970407": "Techcombank",
+        "970408": "GPBank",
+        "970409": "BacABank",
+        "970410": "StandardChartered",
+        "970412": "PVcomBank",
+        "970414": "MBV",
+        "970415": "VietinBank",
+        "970416": "ACB",
+        "970418": "BIDV",
+        "970419": "NCB",
+        "970421": "VRB",
+        "970422": "MBBank",
+        "970423": "TPBank",
+        "970424": "ShinhanBank",
+        "970425": "ABBANK",
+        "970426": "MSB",
+        "970427": "VietABank",
         "970428": "NamABank",
-        "970452": "Kienlongbank"
+        "970429": "SCB",
+        "970430": "PGBank",
+        "970431": "Eximbank",
+        "970432": "VPBank",
+        "970433": "VietBank",
+        "970434": "IndovinaBank",
+        "970436": "Vietcombank",
+        "970437": "HDBank",
+        "970438": "BaoVietBank",
+        "970439": "PublicBank",
+        "970440": "SeABank",
+        "970441": "VIB",
+        "970442": "HongLeong",
+        "970443": "SHB",
+        "970444": "CBBank",
+        "970446": "COOPBANK",
+        "970448": "OCB",
+        "970449": "LPBank",
+        "970452": "KienLongBank",
+        "970454": "VietCapitalBank",
+        "970455": "IBKHN",
+        "970456": "IBKHCM",
+        "970457": "Woori",
+        "970458": "UnitedOverseas",
+        "970462": "KookminHN",
+        "970463": "KookminHCM",
+        "970465": "BSP",
+        "970466": "KEBHanaHCM",
+        "970467": "KEBHANAHN",
+        "971005": "ViettelMoney",
+        "971011": "VNPTMoney",
+        "971022": "BaoKim",
+        "971025": "MoMo",
+        "971032": "MVAS",
+        "971101": "ZaloPay",
+        "971133": "PVcomBank Pay",
+        "977777": "MAFC",
+        "999888": "VBSP",
     }
 
     @classmethod
+    def resolve_bank_name(cls, bank_bin: Optional[str], default: str = "Ngân hàng liên kết Napas") -> str:
+        if not bank_bin:
+            return default
+        cleaned = bank_bin.strip()
+        from backend.app.core.pg_store import SupabasePgStore
+        row = SupabasePgStore.find_bank_by_bin(cleaned)
+        if row and row.get("short_name"):
+            return str(row["short_name"])
+        return cls.KNOWN_BANKS.get(cleaned, default)
+
+    @classmethod
     def parse_vietqr_tlv(cls, payload: str) -> VietQRData:
-        """
-        Bóc tách chuỗi mã VietQR theo chuẩn EMVCo Napas (Tag-Length-Value).
-        Bắt đầu bằng Tag 00 độ dài 02 giá trị '01'.
-        """
         if not payload or not isinstance(payload, str):
             return VietQRData(is_valid=False)
 
         payload = payload.strip()
-        # Kiểm tra nếu là URL VietQR rút gọn
         url_match = re.search(r"vietqr\.io/image/(\d+)-([A-Za-z0-9]+)", payload, re.IGNORECASE)
         if url_match:
             bank_bin = url_match.group(1)
@@ -72,16 +139,13 @@ class VisionService:
                 val = payload[idx:idx+length]
                 idx += length
 
-                # Tag 38: Thông tin tài khoản thụ hưởng Napas
                 if tag == "38":
                     cls._parse_merchant_account_info(val, result)
-                # Tag 54: Số tiền giao dịch
                 elif tag == "54":
                     try:
                         result.amount = float(val)
                     except ValueError:
                         pass
-                # Tag 62: Thông tin bổ sung (Nội dung chuyển khoản)
                 elif tag == "62":
                     cls._parse_additional_data(val, result)
 
@@ -102,10 +166,9 @@ class VisionService:
             val = sub_payload[idx:idx+length]
             idx += length
 
-            if tag == "00":  # GUID Napas / AID
+            if tag == "00":
                 pass
-            elif tag == "01":  # Dịch vụ thụ hưởng: gồm BIN ngân hàng + Số tài khoản
-                # Sub-TLV bên trong 01
+            elif tag == "01":
                 s_idx = 0
                 s_n = len(val)
                 while s_idx + 4 <= s_n:
@@ -121,8 +184,6 @@ class VisionService:
                         result.bank_bin = s_val
                     elif s_tag == "01":
                         result.account_number = s_val
-            elif tag == "02":
-                result.account_number = val
 
     @classmethod
     def _parse_additional_data(cls, sub_payload: str, result: VietQRData) -> None:
@@ -136,29 +197,21 @@ class VisionService:
                 break
             val = sub_payload[idx:idx+length]
             idx += length
-            if tag == "08":  # Purpose of transaction
+            if tag == "08":
                 result.purpose = val
 
     @classmethod
     def hamming_distance(cls, hash1: str, hash2: str) -> int:
-        """
-        Tính khoảng cách Hamming giữa 2 mã băm tri giác 64-bit (16 ký tự hex).
-        """
         try:
             val1 = int(hash1.strip(), 16)
             val2 = int(hash2.strip(), 16)
             xor_val = val1 ^ val2
             return bin(xor_val).count("1")
         except (ValueError, TypeError):
-            return 64  # Khoảng cách tối đa nếu lỗi định dạng
+            return 64
 
     @classmethod
     def evaluate_image_similarity(cls, target_hash: str, scam_image_hashes: List[str]) -> Tuple[float, int, Optional[str]]:
-        """
-        So khớp mã băm target với kho ảnh gian lận đã xác minh.
-        Ngưỡng phát hiện tương đồng cao: Hamming distance <= 10.
-        Trả về (penalty 0-100, min_distance, matched_hash).
-        """
         if not target_hash or not scam_image_hashes:
             return 0.0, 64, None
 
@@ -171,28 +224,57 @@ class VisionService:
                 min_dist = dist
                 matched_hash = known_hash
 
-        # Ngưỡng chấp nhận trùng khớp biến thể: <= 10 bits khác biệt
         if min_dist <= 10:
-            # min_dist = 0 -> penalty = 100
-            # min_dist = 10 -> penalty = 50
             penalty = round(100.0 - (min_dist * 5.0), 1)
             return penalty, min_dist, matched_hash
 
         return 0.0, min_dist, None
 
     @classmethod
+    def decode_qr_image(cls, image_bytes: bytes) -> Optional[str]:
+        if not image_bytes:
+            return None
+
+        if Image is not None:
+            try:
+                from pyzbar.pyzbar import decode as zbar_decode
+                with Image.open(BytesIO(image_bytes)) as pil_img:
+                    results = zbar_decode(pil_img)
+                    if results:
+                        decoded = results[0].data.decode("utf-8", errors="replace").strip()
+                        if decoded:
+                            return decoded
+            except Exception:
+                pass
+
+        try:
+            import cv2
+            import numpy as np
+            buf = np.frombuffer(image_bytes, dtype=np.uint8)
+            mat = cv2.imdecode(buf, cv2.IMREAD_GRAYSCALE)
+            if mat is None:
+                return None
+            detector = cv2.QRCodeDetector()
+            decoded, _, _ = detector.detectAndDecode(mat)
+            if decoded and decoded.strip():
+                return decoded.strip()
+            enlarged = cv2.resize(mat, None, fx=2.0, fy=2.0, interpolation=cv2.INTER_NEAREST)
+            decoded_up, _, _ = detector.detectAndDecode(enlarged)
+            if decoded_up and decoded_up.strip():
+                return decoded_up.strip()
+        except Exception:
+            pass
+
+        return None
+
+    @classmethod
     def compute_phash(cls, image_bytes: bytes) -> str:
-        """
-        Tính mã băm tri giác 64-bit (16 ký tự hex) từ bytes ảnh JPEG/PNG.
-        Dùng thư viện imagehash nếu có, fallback sang thuật toán dHash 64-bit bằng Pillow.
-        """
         if not image_bytes or Image is None:
             raise ValueError("Invalid image bytes or Pillow unavailable")
 
         with Image.open(BytesIO(image_bytes)) as img:
             if imagehash is not None:
                 return str(imagehash.phash(img))
-            # shortcut: 64-bit dHash via Pillow when imagehash isn't installed locally
             gray = img.convert("L").resize((9, 8), Image.Resampling.LANCZOS)
             pixels = list(gray.getdata())
             bits = 0

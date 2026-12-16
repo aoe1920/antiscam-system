@@ -8,19 +8,13 @@ from typing import Any, Dict, List, Optional
 try:
     import firebase_admin
     from firebase_admin import credentials, messaging
-except ImportError:  # pragma: no cover
-    firebase_admin = None  # type: ignore
-    credentials = None  # type: ignore
-    messaging = None  # type: ignore
+except ImportError:
+    firebase_admin = None
+    credentials = None
+    messaging = None
 
 
 class FcmAdapter:
-    """
-    Adapter chuyển phát thông báo đẩy Firebase Cloud Messaging HTTP v1
-    (PA03 Bảng 9 & Bảng 12, FR-4.2, TC-10, TC-11).
-    Tự động nạp khóa từ FIREBASE_SERVICE_ACCOUNT_JSON (biến môi trường trên Render)
-    hoặc tệp FIREBASE_CREDENTIALS_PATH cục bộ.
-    """
 
     DEVICE_REGISTRY: Dict[str, List[Dict[str, Any]]] = {}
     _firebase_app: Optional[Any] = None
@@ -64,7 +58,7 @@ class FcmAdapter:
         record = {
             "user_phone": user_phone,
             "fcm_token": fcm_token,
-            "device_state": device_state,  # ONLINE | OFFLINE | EXPIRED
+            "device_state": device_state,
             "updated_at": datetime.now(timezone.utc).isoformat(),
         }
         cls.DEVICE_REGISTRY[user_phone] = [record]
@@ -116,13 +110,16 @@ class FcmAdapter:
                     )
                 elif fb_app is not None and messaging is not None and not token.startswith("fcm_default_"):
                     try:
+                        data_payload = {k: str(v) for k, v in payload.items()}
+                        data_payload.setdefault(
+                            "message",
+                            f"Người thân ({payload.get('user_id')}) tiếp xúc thực thể nguy hiểm: {payload.get('suspicious_entity')}",
+                        )
+                        data_payload.setdefault("title", "CẢNH BÁO SOS KHẨN CẤP — SMARTGUARD")
                         msg = messaging.Message(
                             token=token,
-                            notification=messaging.Notification(
-                                title="CẢNH BÁO SOS KHẨN CẤP — SMARTGUARD",
-                                body=f"Người thân ({payload.get('user_id')}) tiếp xúc thực thể nguy hiểm: {payload.get('suspicious_entity')}",
-                            ),
-                            data={k: str(v) for k, v in payload.items()},
+                            data=data_payload,
+                            android=messaging.AndroidConfig(priority="high"),
                         )
                         msg_id = messaging.send(msg, app=fb_app)
                         deliveries.append(

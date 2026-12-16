@@ -4,12 +4,11 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="allow")
 
-    PROJECT_NAME: str = "SmartGuard AntiScam API"
+    PROJECT_NAME: str = "SmartGuard"
     VERSION: str = "1.0.0"
     APP_ENV: str = "development"
     API_V1_STR: str = "/api/v1"
 
-    # PostgreSQL / Supabase
     DATABASE_URL: str = ""
     POSTGRES_USER: str = "antiscam_admin"
     POSTGRES_PASSWORD: str = "antiscam_secret_pass"
@@ -26,7 +25,7 @@ class Settings(BaseSettings):
             f"@{self.POSTGRES_SERVER}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
         )
         try:
-            import asyncpg  # noqa: F401
+            import asyncpg
             driver = "postgresql+asyncpg://"
         except ImportError:
             driver = "postgresql+psycopg://"
@@ -35,7 +34,6 @@ class Settings(BaseSettings):
                 return driver + raw[len(prefix):]
         return raw
 
-    # Neo4j Graph DB
     NEO4J_URI: str = "bolt://localhost:7687"
     NEO4J_USER: str = "neo4j"
     NEO4J_USERNAME: str = ""
@@ -46,12 +44,10 @@ class Settings(BaseSettings):
     def EFFECTIVE_NEO4J_USER(self) -> str:
         return self.NEO4J_USERNAME or self.NEO4J_USER
 
-    # Security & JWT
     SECRET_KEY: str = "super_secret_temporary_key_replace_in_prod_123456789"
     ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24  # 1 ngày
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24
 
-    # AI Services (Supports single GEMINI_API_KEY or comma-separated GEMINI_API_KEYS rotation)
     GEMINI_MODEL: str = "gemini-3.1-flash-lite-preview"
     GEMINI_API_KEY: str = ""
     GEMINI_API_KEYS: str = ""
@@ -64,7 +60,6 @@ class Settings(BaseSettings):
             pool.insert(0, self.GEMINI_API_KEY.strip())
         return pool
 
-    # Latency Budgets (ms)
     FAST_PATH_BUDGET_MS: int = 100
     MOBILE_SCREENING_BUDGET_MS: int = 500
 

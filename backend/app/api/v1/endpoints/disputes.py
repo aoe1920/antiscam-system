@@ -5,12 +5,12 @@ from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, Field
 
-from backend.app.api.v1.endpoints.reports import MOCK_REPORTS_STORE
+from backend.app.api.v1.endpoints.reports import REPORT_STORE
 from backend.app.services.repositories import ConfigRepository
 
 router = APIRouter(prefix="/disputes", tags=["Disputes"])
 
-MOCK_DISPUTES_STORE: List[Dict[str, Any]] = []
+DISPUTE_STORE: List[Dict[str, Any]] = []
 
 
 class DisputeSubmitRequest(BaseModel):
@@ -25,19 +25,18 @@ class DisputeSubmitRequest(BaseModel):
 
 
 def _compute_working_hours_deadline(start: datetime, working_hours: int = 48) -> datetime:
-    """Tính thời hạn xử lý theo giờ làm việc (bỏ qua Thứ Bảy, Chủ Nhật - FR-5.3, TC-30)."""
     current = start
     remaining = working_hours
     while remaining > 0:
         current += timedelta(hours=1)
-        if current.weekday() < 5:  # Monday=0 .. Friday=4
+        if current.weekday() < 5:
             remaining -= 1
     return current
 
 
 @router.post("/submit", status_code=status.HTTP_201_CREATED, summary="Gửi khiếu nại chính chủ gỡ nhãn cảnh báo (FR-5.3, TC-30)")
 async def submit_dispute(payload: DisputeSubmitRequest):
-    report = next((r for r in MOCK_REPORTS_STORE if r["report_id"] == payload.report_id), None)
+    report = next((r for r in REPORT_STORE if r["report_id"] == payload.report_id), None)
     if report is None:
         raise HTTPException(
             status_code=404,
@@ -65,7 +64,7 @@ async def submit_dispute(payload: DisputeSubmitRequest):
         "deadline_at": deadline_dt.isoformat(),
         "created_at": now_utc.isoformat(),
     }
-    MOCK_DISPUTES_STORE.insert(0, record)
+    DISPUTE_STORE.insert(0, record)
 
     return {
         "success": True,
@@ -78,6 +77,6 @@ async def submit_dispute(payload: DisputeSubmitRequest):
 async def list_disputes(limit: int = 20):
     return {
         "success": True,
-        "data": MOCK_DISPUTES_STORE[: max(1, min(limit, 100))],
+        "data": DISPUTE_STORE[: max(1, min(limit, 100))],
         "message": "Lấy danh sách khiếu nại thành công",
     }

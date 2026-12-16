@@ -1,5 +1,3 @@
-"""Lược đồ 19 thực thể PostgreSQL 3NF theo thiết kế PA03_DESIGN.md."""
-
 from backend.app.models.entities import (
     ALL_TABLES,
     AreaAlert,

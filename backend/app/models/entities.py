@@ -21,10 +21,10 @@ try:
     class Base(DeclarativeBase):
         pass
 
-except ImportError:  # pragma: no cover - fallback when sqlalchemy is not installed locally
+except ImportError:
     SQLALCHEMY_AVAILABLE = False
 
-    class Base:  # type: ignore[no-redef]
+    class Base:
         pass
 
 

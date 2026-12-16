@@ -3,7 +3,6 @@ import re
 from typing import List, Dict, Any, Tuple
 
 class NLPService:
-    # Từ điển dấu hiệu thao túng tâm lý và lừa đảo theo 4 nhóm kịch bản chính
     SCAM_PATTERNS = {
         "RENTAL_DEPOSIT": {
             "name": "Lừa cọc phòng trọ / Căn hộ ma",
@@ -81,10 +80,6 @@ class NLPService:
 
     @classmethod
     def analyze_text_manipulation(cls, text: str) -> Tuple[float, List[str], List[str]]:
-        """
-        Phân tích văn bản tiếng Việt để trích xuất ý đồ thao túng tâm lý và sinh kịch bản What-If.
-        Trả về (penalty 0-100, detected_patterns, what_if_scenarios).
-        """
         if not text or not isinstance(text, str):
             return 0.0, [], []
 
@@ -101,14 +96,12 @@ class NLPService:
 
             if matched_keywords:
                 detected_patterns.append(f"{config['name']} ({len(matched_keywords)} dấu hiệu)")
-                # Tăng điểm phạt theo mức độ khớp
                 total_penalty += config["penalty_weight"] + (len(matched_keywords) - 1) * 5.0
                 if not what_if_scenarios:
                     what_if_scenarios = config["scenarios"]
 
         total_penalty = min(100.0, total_penalty)
 
-        # Nếu không có mẫu What-If nào khớp nhưng có văn bản
         if not what_if_scenarios and detected_patterns:
             what_if_scenarios = [
                 "Cảnh báo: Nội dung chứa các dấu hiệu thúc giục giao dịch bất thường.",
@@ -131,16 +124,11 @@ class NLPService:
             return []
         start = cls._key_cursor % len(pool)
         cls._key_cursor = (cls._key_cursor + 1) % len(pool)
-        # Thử tối đa 4 key liên tiếp (tương ứng 4 GCP project độc lập) nếu gặp 429/lỗi mạng
         ordered = pool[start:] + pool[:start]
         return ordered[:4]
 
     @classmethod
     def analyze_deep_with_gemini_fallback(cls, text: str, api_key: str = "") -> Tuple[float, List[str], List[str]]:
-        """
-        Deep-Path analyzer: runs deterministic Regex first, and calls Gemini Flash-Lite
-        with 4-project key rotation when regex finds no clear pattern or needs 3-step What-If.
-        """
         penalty, patterns, scenarios = cls.analyze_text_manipulation(text)
         candidate_keys = cls._next_gemini_keys(api_key)
         if patterns or not candidate_keys or not text.strip():
@@ -188,7 +176,6 @@ class NLPService:
 
         return penalty, patterns, scenarios
 
-    # Bộ nhãn đòn tâm lý chuẩn hóa theo PA03/PA04 (LinearTacticClassifier fallback)
     TACTIC_RULES = {
         "URGENCY": (
             r"gấp|ngay lập tức|trong \d+ phút|chỉ còn hôm nay|khóa tài khoản|nhiều người (đang|hỏi|xem)",
@@ -210,9 +197,6 @@ class NLPService:
 
     @classmethod
     def classify_tactics(cls, text: str, combo_bonus: int = 8) -> Tuple[List[str], float]:
-        """
-        Phân loại 4 nhãn đòn tâm lý (URGENCY, DEPOSIT, COMMISSION, AUTHORITY) và tính S_s.
-        """
         if not text or not isinstance(text, str):
             return [], 0.0
         text_lower = text.lower()
@@ -229,10 +213,6 @@ class NLPService:
 
     @classmethod
     def extract_vietnamese_entities(cls, text: str) -> Dict[str, List[str]]:
-        """
-        Trích xuất thực thể định danh tiếng Việt (SĐT, STK ngân hàng, URL, mạng xã hội)
-        từ bài đăng / clipboard (FR-2.1, FR-2.3, NFR-2, TC-12).
-        """
         if not text:
             return {"phone_numbers": [], "bank_accounts": [], "urls": [], "social_profiles": []}
 
@@ -253,14 +233,12 @@ class NLPService:
 
 
 class TacticClassifier:
-    """Giao diện chiến lược phân loại đòn tâm lý đa nhãn (PA03 Bảng 8 & Bảng 12)."""
 
     def classify(self, text: str, combo_bonus: int = 8) -> Tuple[List[str], float, str]:
         raise NotImplementedError
 
 
 class LinearTacticClassifier(TacticClassifier):
-    """Chiến lược dự phòng tuyến tính / biểu thức chính quy cục bộ (TC-19)."""
 
     def classify(self, text: str, combo_bonus: int = 8) -> Tuple[List[str], float, str]:
         labels, score = NLPService.classify_tactics(text, combo_bonus=combo_bonus)
@@ -268,7 +246,6 @@ class LinearTacticClassifier(TacticClassifier):
 
 
 class TransformerTacticClassifier(TacticClassifier):
-    """Chiến lược chính PhoBERT/ViSoBERT, tự chuyển sang LinearTacticClassifier khi lỗi/timeout (TC-19)."""
 
     def __init__(self, simulate_failure: bool = False):
         self.simulate_failure = simulate_failure
@@ -282,14 +259,12 @@ class TransformerTacticClassifier(TacticClassifier):
 
 
 class WhatIfGenerator:
-    """Giao diện chiến lược sinh kịch bản giả định What-If tối thiểu 3 bước (PA03 Bảng 8 & 12)."""
 
     def generate(self, text: str, tactics: List[str]) -> Tuple[List[str], str]:
         raise NotImplementedError
 
 
 class TemplateWhatIf(WhatIfGenerator):
-    """Chiến lược sinh kịch bản What-If theo mẫu quy tắc cục bộ >= 3 bước (TC-19)."""
 
     DEFAULT_STEPS = [
         "Bước 1: Đối tượng tạo tình huống khẩn cấp hoặc lợi ích hấp dẫn để thúc ép ra quyết định nhanh.",
@@ -305,7 +280,6 @@ class TemplateWhatIf(WhatIfGenerator):
 
 
 class GeminiWhatIf(WhatIfGenerator):
-    """Adapter gọi Gemini 2.5 Flash sinh kịch bản What-If >= 3 bước, lỗi tự động chuyển sang TemplateWhatIf."""
 
     def __init__(self, api_key: str = "", simulate_failure: bool = False):
         self.api_key = api_key

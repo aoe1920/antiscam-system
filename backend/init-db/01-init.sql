@@ -1,6 +1,5 @@
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
--- 1. Users
 CREATE TABLE IF NOT EXISTS users (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     full_name VARCHAR(100) NOT NULL,
@@ -18,7 +17,6 @@ CREATE TABLE IF NOT EXISTS users (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- 2. User Devices
 CREATE TABLE IF NOT EXISTS user_devices (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -32,7 +30,6 @@ CREATE TABLE IF NOT EXISTS user_devices (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- 3. Family Guardians
 CREATE TABLE IF NOT EXISTS family_guardians (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -45,7 +42,6 @@ CREATE TABLE IF NOT EXISTS family_guardians (
     CONSTRAINT unique_user_guardian UNIQUE(user_id, guardian_id)
 );
 
--- 4. SOS Alerts
 CREATE TABLE IF NOT EXISTS sos_alerts (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -60,7 +56,6 @@ CREATE TABLE IF NOT EXISTS sos_alerts (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- 5. SOS Alert Recipients
 CREATE TABLE IF NOT EXISTS sos_alert_recipients (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     alert_id UUID NOT NULL REFERENCES sos_alerts(id) ON DELETE CASCADE,
@@ -71,7 +66,6 @@ CREATE TABLE IF NOT EXISTS sos_alert_recipients (
     read_at TIMESTAMP WITH TIME ZONE
 );
 
--- 6. Banks
 CREATE TABLE IF NOT EXISTS banks (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     bin VARCHAR(10) UNIQUE NOT NULL,
@@ -85,7 +79,6 @@ CREATE TABLE IF NOT EXISTS banks (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- 7. Bank Accounts
 CREATE TABLE IF NOT EXISTS bank_accounts (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     bank_id UUID NOT NULL REFERENCES banks(id) ON DELETE RESTRICT,
@@ -100,7 +93,6 @@ CREATE TABLE IF NOT EXISTS bank_accounts (
     CONSTRAINT unique_bank_account UNIQUE(bank_id, account_number)
 );
 
--- 8. Phone Numbers
 CREATE TABLE IF NOT EXISTS phone_numbers (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     phone_number VARCHAR(20) UNIQUE NOT NULL,
@@ -114,7 +106,6 @@ CREATE TABLE IF NOT EXISTS phone_numbers (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- 9. Malicious Domains
 CREATE TABLE IF NOT EXISTS malicious_domains (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     domain VARCHAR(255) UNIQUE NOT NULL,
@@ -126,7 +117,6 @@ CREATE TABLE IF NOT EXISTS malicious_domains (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- 10. Incident Categories
 CREATE TABLE IF NOT EXISTS incident_categories (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     code VARCHAR(50) UNIQUE NOT NULL,
@@ -137,7 +127,6 @@ CREATE TABLE IF NOT EXISTS incident_categories (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- 11. Scam Reports
 CREATE TABLE IF NOT EXISTS scam_reports (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     reporter_id UUID REFERENCES users(id) ON DELETE SET NULL,
@@ -161,7 +150,6 @@ CREATE TABLE IF NOT EXISTS scam_reports (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- 12. Evidence Attachments
 CREATE TABLE IF NOT EXISTS evidence_attachments (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     report_id UUID NOT NULL REFERENCES scam_reports(id) ON DELETE CASCADE,
@@ -172,7 +160,6 @@ CREATE TABLE IF NOT EXISTS evidence_attachments (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- 13. Image Hashes
 CREATE TABLE IF NOT EXISTS image_hashes (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     report_id UUID NOT NULL REFERENCES scam_reports(id) ON DELETE CASCADE,
@@ -182,7 +169,6 @@ CREATE TABLE IF NOT EXISTS image_hashes (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- 14. Lookup History
 CREATE TABLE IF NOT EXISTS lookup_history (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     user_id UUID REFERENCES users(id) ON DELETE SET NULL,
@@ -199,7 +185,6 @@ CREATE TABLE IF NOT EXISTS lookup_history (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- 15. Disputes
 CREATE TABLE IF NOT EXISTS disputes (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     report_id UUID NOT NULL REFERENCES scam_reports(id) ON DELETE CASCADE,
@@ -220,7 +205,6 @@ CREATE TABLE IF NOT EXISTS disputes (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- 16. Audit Logs
 CREATE TABLE IF NOT EXISTS audit_logs (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     actor_id UUID REFERENCES users(id) ON DELETE SET NULL,
@@ -234,7 +218,6 @@ CREATE TABLE IF NOT EXISTS audit_logs (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- 17. System Configs
 CREATE TABLE IF NOT EXISTS system_configs (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     config_key VARCHAR(100) UNIQUE NOT NULL,
@@ -245,7 +228,6 @@ CREATE TABLE IF NOT EXISTS system_configs (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- 18. Social Profiles (PA03 4.2.2.9)
 CREATE TABLE IF NOT EXISTS social_profiles (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     platform VARCHAR(20) NOT NULL CHECK (platform IN ('FACEBOOK', 'ZALO', 'TIKTOK', 'TELEGRAM', 'OTHER')),
@@ -259,7 +241,6 @@ CREATE TABLE IF NOT EXISTS social_profiles (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- 19. Area Alerts (PA03 4.2.2.16)
 CREATE TABLE IF NOT EXISTS area_alerts (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     report_id UUID NOT NULL REFERENCES scam_reports(id) ON DELETE CASCADE,
@@ -272,7 +253,6 @@ CREATE TABLE IF NOT EXISTS area_alerts (
     sent_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- Default System Configs (PA03 Table 34)
 INSERT INTO system_configs (config_key, config_value, value_type, description) VALUES
     ('w_graph', '0.40', 'FLOAT', 'Trọng số điểm phạt đồ thị liên kết S_g'),
     ('w_payment', '0.25', 'FLOAT', 'Trọng số điểm phạt bất thường thanh toán S_p'),
@@ -290,7 +270,6 @@ INSERT INTO system_configs (config_key, config_value, value_type, description) V
     ('dispute_deadline_hours', '48', 'INT', 'Hạn xử lý khiếu nại tính theo giờ làm việc')
 ON CONFLICT (config_key) DO NOTHING;
 
--- Indexes (Business lookups & Foreign Key Join performance)
 CREATE INDEX IF NOT EXISTS idx_users_phone ON users(phone);
 CREATE INDEX IF NOT EXISTS idx_user_devices_user ON user_devices(user_id);
 CREATE INDEX IF NOT EXISTS idx_user_devices_token ON user_devices(fcm_token);

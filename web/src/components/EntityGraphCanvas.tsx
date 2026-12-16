@@ -9,9 +9,7 @@ interface Props {
   edges: GraphEdgeItem[];
 }
 
-/**
- * Khung trực quan hóa mạng lưới liên kết thực thể tối đa 3 bước bằng Cytoscape.js (FR-3.4, TC-34).
- */
+
 export function EntityGraphCanvas({ nodes, edges }: Props) {
   const containerRef = useRef<HTMLDivElement | null>(null);
 

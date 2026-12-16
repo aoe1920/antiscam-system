@@ -1,14 +1,13 @@
 import axios from "axios";
 
 export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
+  process.env.NEXT_PUBLIC_API_URL || "https://smartguard-hcmus-api.onrender.com/api/v1";
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
   timeout: 10000,
 });
 
-/** Backend chặn `limit` trong khoảng 1–100 (trả 422 nếu vượt). */
 export const HISTORY_MAX = 100;
 
 export type RiskLevel = "SAFE" | "CAUTION" | "HIGH_RISK" | "CRITICAL";
@@ -75,7 +74,6 @@ export const smartGuardApi = {
     const res = await apiClient.post("/verify/vietqr", { qr_payload });
     return res.data.data as Record<string, unknown>;
   },
-  /** Giải mã ảnh QR, trả về chuỗi gốc để gửi tiếp sang /verify/vietqr. */
   decodeQrImage: async (file: File) => {
     const form = new FormData();
     form.append("image", file);

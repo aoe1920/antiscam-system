@@ -5,33 +5,7 @@ from backend.app.services.graph_service import GraphService
 
 router = APIRouter(prefix="/graph", tags=["Graph"])
 
-# shortcut: Seeded subgraph edges for offline/CI Cytoscape rendering when Neo4j is not running
-MOCK_SUBGRAPHS: Dict[str, Dict[str, List[Dict[str, Any]]]] = {
-    "1029384756": {
-        "nodes": [
-            {"data": {"id": "acc_1029384756", "label": "STK: 1029384756 (VietinBank)", "type": "BankAccount", "is_violation": True}},
-            {"data": {"id": "phone_0987654321", "label": "SĐT: 0987654321", "type": "PhoneNumber", "is_violation": True}},
-            {"data": {"id": "phone_0909112233", "label": "SIM rác: 0909112233", "type": "PhoneNumber", "is_violation": False}},
-            {"data": {"id": "report_001", "label": "Báo cáo #001: Lừa cọc phòng trọ Q.10", "type": "ScamReport", "is_violation": True}},
-        ],
-        "edges": [
-            {"data": {"id": "e1", "source": "phone_0987654321", "target": "acc_1029384756", "label": "USED_TO_RECEIVE"}},
-            {"data": {"id": "e2", "source": "phone_0909112233", "target": "phone_0987654321", "label": "SHARED_DEVICE"}},
-            {"data": {"id": "e3", "source": "report_001", "target": "acc_1029384756", "label": "REPORTED_AGAINST"}},
-        ],
-    },
-    "0987654321": {
-        "nodes": [
-            {"data": {"id": "phone_0987654321", "label": "SĐT: 0987654321", "type": "PhoneNumber", "is_violation": True}},
-            {"data": {"id": "acc_1029384756", "label": "STK: 1029384756 (VietinBank)", "type": "BankAccount", "is_violation": True}},
-            {"data": {"id": "report_001", "label": "Báo cáo #001: Lừa cọc phòng trọ", "type": "ScamReport", "is_violation": True}},
-        ],
-        "edges": [
-            {"data": {"id": "e1", "source": "phone_0987654321", "target": "acc_1029384756", "label": "USED_TO_RECEIVE"}},
-            {"data": {"id": "e2", "source": "report_001", "target": "phone_0987654321", "label": "REPORTED_AGAINST"}},
-        ],
-    },
-}
+SUBGRAPH_CACHE: Dict[str, Dict[str, List[Dict[str, Any]]]] = {}
 
 
 @router.get("/entity-tree", summary="Lấy cây đồ thị liên kết Cytoscape.js cho thực thể")
@@ -104,15 +78,15 @@ async def get_entity_tree(
         except Exception:
             pass
 
-    if val in MOCK_SUBGRAPHS:
+    if val in SUBGRAPH_CACHE:
         return {
             "success": True,
-            "data": {"elements": MOCK_SUBGRAPHS[val]},
+            "data": {"elements": SUBGRAPH_CACHE[val]},
             "message": "Truy vấn đồ thị thành công",
         }
 
     entity_type = "PhoneNumber" if val.startswith("0") and len(val) in (10, 11) else "BankAccount"
-    is_bad = val in GraphService.IN_MEMORY_SCAM_ENTITIES
+    is_bad = val in GraphService.OFFLINE_REGISTRY
     fallback_elements = {
         "nodes": [{"data": {"id": f"node_{val}", "label": f"{entity_type}: {val}", "type": entity_type, "is_violation": is_bad}}],
         "edges": [],

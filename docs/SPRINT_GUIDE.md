@@ -1,246 +1,173 @@
-# SMARTGUARD — KẾ HOẠCH TRIỂN KHAI CHI TIẾT 2 TUẦN (07/12 – 21/12/2026)
+# Phân công công việc chi tiết
 
-> **Dự án:** SmartGuard — Hệ thống kiểm chứng & cảnh báo lừa đảo trực tuyến  
-> **Nhóm thực hiện:** Nhóm 03 — Lớp 24_31 (FIT, HCMUS)  
-> **Kiến trúc:** FastAPI (Backend) • Android Kotlin (Mobile) • Next.js 14 (Web) • Neo4j & PostgreSQL (DB)  
-> **Mốc nền tảng hiện tại (`07/12/2026`):** Nhánh `main` đã hợp nhất đầy đủ Spec (`docs/`), CI/CD (`.github/`), Database DDL (`01-init.sql`), toàn bộ cụm Backend API (`auth`, `verify`, `graph`, `reports`, `sos` — **35/35 Unit Tests PASSED**). `web/` mới có `package.json`, `mobile/` mới có `README.md`.
+- **API Production:** `https://smartguard-hcmus-api.onrender.com/api/v1`
+- **Swagger UI:** `https://smartguard-hcmus-api.onrender.com/docs`
 
 ---
 
-## 0. Ma trận sở hữu & Quy tắc chống xung đột (Zero-Conflict Rules)
+## 1. Đồ án hiện tại
 
-Để 4 thành viên code song song không bị ghi đè code hay xung đột Git (Merge Conflict), **bắt buộc tuân thủ ranh giới thư mục**:
+### Đang có và hoạt động
+- **Backend API:** Triển khai trên Render Singapore với 7 nhóm endpoint gồm `auth`, `verify`, `graph`, `reports`, `disputes`, `sos` và `admin`; vượt qua 49 ca kiểm thử tự động `pytest`.
+- **Cơ sở dữ liệu & Lưu trữ:** Supabase PostgreSQL 16 đã khởi tạo đủ 19 bảng chuẩn 3NF, bật RLS, có sẵn danh mục tham chiếu gồm 5 ngân hàng Napas, 4 loại vụ việc, 14 tham số hệ thống và bucket Storage `evidence`. Neo4j AuraDB đã tạo đủ `CONSTRAINT` và `INDEX`.
+- **Dịch vụ ngoài:** Đã kết nối Gemini Flash-Lite xoay vòng 12 khóa qua 4 project, Google Safe Browsing API v4 và Firebase Cloud Messaging HTTP v1.
+- **Web Frontend:** Mã nguồn Next.js 14 tại `web/` đã có trang kiểm chứng đa phương thức, đồ thị Cytoscape.js, biểu mẫu tố cáo/khiếu nại và bảng quản trị; đã vượt qua `npm run build`.
+- **Mobile Android:** Mã nguồn Kotlin tại `mobile/` đã viết sẵn trọn bộ `SmartGuardCallScreeningService`, `SmartGuardNotificationListenerService`, `SmartGuardFcmService`, cửa sổ nổi cảnh báo đỏ `RedAlertOverlayManager` và màn hình quét VietQR CameraX ML Kit `VietQrScannerDialog`.
 
-| Thành viên | MSSV | Vai trò | Thư mục sở hữu độc quyền | Nhánh Git làm việc |
-| :--- | :--- | :--- | :--- | :--- |
-| **Đặng Quang Tiến** | `24120149` | Lead Backend Engineer | `backend/app/` | `feature/backend-*` |
-| **Trương Bảo Nguyên** | `24120397` | Frontend Web Engineer | `web/` | `feature/web-*` |
-| **Hoàng Khang** | `24120334` | Mobile Android Engineer | `mobile/` | `feature/mobile-*` |
-| **Sỉn Thăng Quyền** | `24120425` | DevOps & QA Engineer | `scripts/`, `backend/tests/`, `.github/`, `docker-compose.yml` | `feature/qa-*` |
+### Điểm còn thiếu sót cần hoàn thiện
+- **Dữ liệu thật:** Toàn bộ dữ liệu giả đã bị xóa sạch; Neo4j AuraDB và bảng `malicious_domains` hiện đang trống, đồng thời chưa có tài khoản người dùng/quản trị viên thật trên Supabase.
+- **Web Frontend:** Thiếu trang `/login` xử lý JWT và phân quyền menu quản trị, thiếu bản đồ cảnh báo bán kính 3 km bằng Leaflet, thiếu giao diện quản lý danh mục ngân hàng và khóa tài khoản trên `/admin`, và chưa triển khai lên Vercel.
+- **Mobile Android:** Thiếu `gradlew` binary và tệp `google-services.json` cục bộ, chưa biên dịch `.apk` trên Android Studio và chưa kiểm thử thực tế trên hai máy Android thật.
+- **Kiểm thử & Bàn giao:** Chưa có bộ dữ liệu mẫu tiếng Việt từ nguồn uy tín, chưa chạy kiểm thử nghiệm thu toàn trình trên Web Vercel và APK thật, chưa có slide bảo vệ và video demo.
+
+---
+
+## 2. Ma trận quy tắc làm việc
+
+| Thành viên | MSSV | Phân hệ đảm nhận | Thư mục sở hữu | Nhánh Git |
+| :--- | :---: | :--- | :--- | :--- |
+| Đặng Quang Tiến | `24120149` | Backend & Cloud | `backend/`, `scripts/`, `render.yaml`, `docs/` | `feature/backend-*` |
+| Hoàng Khang | `24120334` | Web Frontend | `web/` | `feature/web-*` |
+| Trương Bảo Nguyên | `24120397` | Mobile Android | `mobile/` | `feature/mobile-*` |
+| Sỉn Thăng Quyền | `24120425` | QA & Data | `scripts/demo_samples/`, tài liệu kiểm thử | `feature/qa-*` |
 
 **Quy tắc bắt buộc:**
-1. **Không sửa chéo thư mục của người khác.** Nếu cần chỉnh dữ liệu đầu vào/ra của API, báo lên nhóm và chỉ `24120149` cập nhật `docs/API_CONTRACT.md` trước khi code.
-2. **Không push thẳng lên `main`.** Luôn `git checkout main && git pull origin main`, tách nhánh `feature/...`, mở Pull Request (PR) và đợi CI `test-and-lint` xanh + 1 người duyệt mới merge.
-3. **Chạy kiểm thử trước khi đẩy code:** Backend/QA chạy `python -m pytest backend/tests/ -v`; Web chạy `npm run build`; Mobile build không lỗi Gradle.
+1. Không sửa chéo thư mục của thành viên khác; khi cần đổi định dạng JSON của API, báo trước để cập nhật `docs/API_CONTRACT.md`.
+2. Tuyệt đối không đưa khóa bí mật, mật khẩu hoặc tệp `google-services.json` lên Git; Web và Mobile gọi trực tiếp máy chủ Render công khai, không cần tệp `.env` của Backend.
+3. Không push trực tiếp lên `main`; luôn tách nhánh `feature/...` từ `main` mới nhất, chạy kiểm thử cục bộ đạt rồi mở Pull Request và đợi CI `test-and-lint` xanh trước khi gộp.
+4. Dù có mốc hạn chót, mỗi thành viên chủ động bắt tay làm ngay khi hết điều kiện chờ để rút ngắn tiến độ chung của nhóm.
 
 ---
 
-## GIAI ĐOẠN 1: KHỞI TẠO HẠ TẦNG, KHUNG DỰ ÁN & CHỐT CỔNG KẾT NỐI (`07/12 – 09/12`)
+## 3. Luồng phụ thuộc công việc
 
-*Mục tiêu giai đoạn: Dựng xong môi trường DB Docker, khởi tạo xong khung code Web (`web/`) và Mobile (`mobile/`), vá lỗi lệch contract ở Backend và công bố link API/Swagger để 2 đầu Frontend làm việc độc lập.*
-
-### 1.1. Đặng Quang Tiến (`24120149`) — Lead Backend Engineer
-
-#### Việc 1.1.1: Chuẩn hóa API `POST /verify/image-phash` theo `API_CONTRACT.md` ✅ `[ĐÃ XONG]`
-* **Deadline:** **`08/12`**
-* **Nội dung công việc:** Hiện tại `backend/app/api/v1/endpoints/verification.py` đang nhận JSON `{"phash": "..."}` trong khi `docs/API_CONTRACT.md` quy định nhận file ảnh (`multipart/form-data`). Cần cập nhật `VisionService` để tính mã băm pHash 64-bit trực tiếp từ bytes ảnh tải lên bằng `Pillow` + `imagehash`, đồng thời giữ tương thích ngược cho unit test cũ (hoặc hỗ trợ cả upload file ảnh `image: UploadFile = File(...)`).
-* **Đầu vào (Input):**
-  * File `backend/app/services/vision_service.py`, `backend/app/api/v1/endpoints/verification.py`.
-  * Mục `POST /verify/image-phash` trong `docs/API_CONTRACT.md`.
-* **Đầu ra (Output):**
-  * Hàm tính pHash từ `bytes` ảnh trong `VisionService`.
-  * Endpoint `POST /api/v1/verify/image-phash` nhận file JPEG/PNG qua `multipart/form-data`, trả JSON đúng format contract (`calculated_phash`, `is_duplicate_scam_image`, `min_hamming_distance`, `matched_report_id`, `matched_image_url`).
-* **Yêu cầu kỹ thuật:** Không làm hỏng các test `test_vision.py` và `test_api.py`; từ chối file không phải ảnh hoặc file rỗng với HTTP 400.
-
-#### Việc 1.1.2: Dựng lớp kết nối DB thật (PostgreSQL Async + Neo4j Driver) & Public Dev Server 🟡 `[ĐÃ XONG CODE — CÒN PUBLIC LINK CHO TEAM]`
-* **Deadline:** **`09/12`**
-* **Nội dung công việc:** Tạo `backend/app/core/database.py` quản lý `AsyncSession` (SQLAlchemy + `asyncpg`) và `GraphDatabase.driver` (Neo4j). Truyền `neo4j_driver` vào `GraphService` trong `verification.py`. Đóng gói chạy thử FastAPI và mở URL công khai (Render/Railway hoặc Ngrok/Local tunnel kèm hướng dẫn chạy local) cho Web và Mobile trỏ tới.
-* **Đầu vào (Input):**
-  * Cấu hình biến môi trường trong `backend/app/core/config.py` và `.env.example`.
-  * Lược đồ 19 bảng trong `backend/init-db/01-init.sql` (khớp `PA03_DESIGN.md`).
-* **Đầu ra (Output):**
-  * File `backend/app/core/database.py`.
-  * Link Swagger `/docs` hoạt động được (kèm file/tin nhắn thông báo `BASE_URL` cho Nguyên và Khang).
-* **Yêu cầu kỹ thuật:** Nếu Neo4j hoặc Postgres chưa bật (như khi chạy CI GitHub Actions), `GraphService` và `auth` phải **tự động fallback về In-Memory Mock**, tuyệt đối không được văng lỗi sập server hay làm fail pytest.
+```text
+[BE-1: Dữ liệu nguồn & Keepalive] ──┐
+[FE-1, FE-2: Web /login, Map, Admin] ──► [FE-3: Deploy Vercel] ──┐
+[MB-1: Build APK] ──► [MB-2: Test 2 máy & Release APK] ──────────┼──► [QA-2: UAT Toàn trình] ──► [BE-2: Release v1.0.0]
+[QA-1: Thu thập & Nạp Data thật] ────────────────────────────────┘                                        │
+                                                                                                          ▼
+                                                                                             [QA-3: Slide & Video Demo]
+```
 
 ---
 
-### 1.2. Trương Bảo Nguyên (`24120397`) — Frontend Web Engineer
+## 4. Phân công chi tiết
 
-#### Việc 1.2.1: Khởi tạo cấu trúc Next.js 14 App Router, Tailwind CSS & Layout chính
-* **Deadline:** **`08/12`**
-* **Nội dung công việc:** Cài đặt các package có sẵn trong `web/package.json` (`next`, `react`, `axios`, `cytoscape`, `lucide-react`, `tailwindcss`). Dựng cấu trúc thư mục `web/src/app/`, cấu hình Tailwind (`tailwind.config.ts`), thanh điều hướng (Navbar/Sidebar) chuyển qua lại giữa 3 trang: Trang chủ/Thẩm định (`/verify`), Đồ thị mạng lưới (`/graph`), Tố cáo (`/reports`), và Đăng nhập (`/login`).
-* **Đầu vào (Input):**
-  * File `web/package.json`.
-  * Thiết kế giao diện tham khảo `docs/img/wf_web.png` và `docs/img/wf_admin.png`.
-* **Đầu ra (Output):**
-  * Thư mục `web/src/` chạy được lệnh `npm run dev` trên `http://localhost:3000` và `npm run build` không lỗi TypeScript.
-* **Yêu cầu kỹ thuật:** Giao diện responsive cơ bản (Desktop + Tablet), có biến môi trường `NEXT_PUBLIC_API_URL` trong `web/.env.local.example`.
+### 4.1. Đặng Quang Tiến (`24120149`) — Backend & Cloud
 
-#### Việc 1.2.2: Tạo tầng API Client & Bộ Mock JSON chuẩn `API_CONTRACT.md`
-* **Deadline:** **`09/12`**
-* **Nội dung công việc:** Tạo `web/src/lib/api.ts` (Axios instance tự động gắn `Authorization: Bearer <token>` từ `localStorage`) và `web/src/lib/mockData.ts` chứa dữ liệu mẫu cho Login, Verify Post, Graph Tree để tự làm giao diện ở Giai đoạn 2 mà không phải chờ Backend xong hết API.
-* **Đầu vào (Input):** Toàn bộ cấu trúc JSON Request/Response trong `docs/API_CONTRACT.md`.
-* **Đầu ra (Output):** `web/src/lib/api.ts`, `web/src/types/api.ts`, `web/src/lib/mockData.ts`.
-* **Yêu cầu kỹ thuật:** Tên field TypeScript (`credit_score`, `risk_level`, `penalty_breakdown`, `what_if_scenarios`, `elements.nodes`, `elements.edges`) phải khớp chính xác 100% với `docs/API_CONTRACT.md`.
+#### Việc BE-1: Duy trì vận hành Cloud & Nạp dữ liệu nguồn uy tín
+- **Chờ:** Không
+- **Deadline:** `14/12`
+- **Input:** Render Singapore, Supabase, Neo4j AuraDB, nguồn `tinnhiemmang.vn`, OpenPhish, URLhaus.
+- **Công việc:**
+  1. Thiết lập cronjob gọi `/keepalive` mỗi 10 phút và `/keepalive?db=true` mỗi 24 giờ để giữ Render, Supabase và Neo4j AuraDB không tự ngủ.
+  2. Xây dựng script trích xuất tên miền lừa đảo thật từ OpenPhish / URLhaus / NCSC nạp vào bảng `malicious_domains` trên Supabase và nút `Domain` trên Neo4j AuraDB.
+  3. Gửi riêng tệp `google-services.json` cho Trương Bảo Nguyên; rà soát và gộp Pull Request của các thành viên.
+- **Output:** Máy chủ chạy 24/7 và dữ liệu tên miền độc hại thật trong DB.
 
----
-
-### 1.3. Hoàng Khang (`24120334`) — Mobile Android Engineer
-
-#### Việc 1.3.1: Khởi tạo Project Android Studio (Kotlin + Jetpack Compose)
-* **Deadline:** **`08/12`**
-* **Nội dung công việc:** Tạo dự án Android Native trong thư mục `mobile/` sử dụng Kotlin, Jetpack Compose, Material 3, Gradle Kotlin DSL. Cấu hình `MinSDK = 26`, `TargetSDK = 34`. Khai báo các thư viện mạng (`Retrofit 2`, `OkHttp`, `Gson/Kotlinx Serialization`) và Navigation Compose.
-* **Đầu vào (Input):**
-  * Yêu cầu kiến trúc trong `mobile/README.md`.
-  * Thiết kế giao diện tham khảo `docs/img/wf_mobile.png`.
-* **Đầu ra (Output):**
-  * Bộ khung project Android hoàn chỉnh trong `mobile/` (có `build.gradle.kts`, `AndroidManifest.xml`, `MainActivity.kt`), mở được trong Android Studio và biên dịch thành APK debug không lỗi.
-* **Yêu cầu kỹ thuật:** Nếu dùng `http://10.0.2.2:8000` (trên Emulator gọi về localhost máy tính), phải cấu hình `android:usesCleartextTraffic="true"` trong `AndroidManifest.xml` để không bị Android chặn HTTP.
-
-#### Việc 1.3.2: Dựng tầng Network Retrofit & Data Models khớp `API_CONTRACT.md`
-* **Deadline:** **`09/12`**
-* **Nội dung công việc:** Viết các data class (`VerifyEntityRequest`, `VerifyResponse`, `LoginRequest`, `SosTriggerRequest`) và interface `SmartGuardApiService` bằng Retrofit. Tạo sẵn một `MockRepository` để test màn hình ngay trên máy ảo trước khi ghép Backend thật.
-* **Đầu vào (Input):** `docs/API_CONTRACT.md` (mục 2.1, 2.2, 2.4).
-* **Đầu ra (Output):** Package `data/remote/` và `data/model/` trong `mobile/app/src/main/java/...`.
-* **Yêu cầu kỹ thuật:** Thiết lập timeout cho cuộc gọi Fast-Path (`CallScreeningService`) ngắn (Read/Connect Timeout `<= 1500ms`) để tránh treo giao diện cuộc gọi đến.
+#### Việc BE-2: Hỗ trợ tích hợp & Đóng gói phát hành `v1.0.0`
+- **Chờ:** `MB-2`, `QA-2`
+- **Deadline:** `26/12`
+- **Input:** Phản hồi lỗi tích hợp từ Web/Mobile và tệp `SmartGuard-release.apk` từ Nguyên.
+- **Công việc:** Xử lý các lỗi phát sinh khi Web Vercel và Android gọi API thật, đăng tải tệp APK lên GitHub Releases và gắn nhãn phiên bản `v1.0.0`.
+- **Output:** Bản phát hành `v1.0.0` trên GitHub.
 
 ---
 
-### 1.4. Sỉn Thăng Quyền (`24120425`) — DevOps & QA Engineer
+### 4.2. Hoàng Khang (`24120334`) — Web Frontend
 
-#### Việc 1.4.1: Kiểm thử thực tế Docker Compose & Vá lỗi khởi động Container
-* **Deadline:** **`08/12`**
-* **Nội dung công việc:** Chạy thử `docker compose up -d` trên máy thật. Kiểm tra PostgreSQL đã chạy thành công toàn bộ 17 bảng trong `backend/init-db/01-init.sql` chưa, Neo4j APOC plugin có lên không, và sửa lỗi `command: uvicorn app.main:app` trong `docker-compose.yml` (kiểm tra đường dẫn module Python trong container Docker có khớp `backend/Dockerfile` không). Bổ sung service `redis` nếu cần.
-* **Đầu vào (Input):** `docker-compose.yml`, `backend/Dockerfile`, `backend/init-db/01-init.sql`.
-* **Đầu ra (Output):** File `docker-compose.yml` chạy thông suốt cả 3 container (`antiscam_postgres`, `antiscam_neo4j`, `antiscam_backend`) ở trạng thái `healthy` / `Up`.
-* **Yêu cầu kỹ thuật:** Tài khoản đăng nhập Postgres (`localhost:5432`) và Neo4j Browser (`http://localhost:7474`) hoạt động bình thường với thông tin mặc định trong `.env.example`.
+#### Việc FE-1: Trang `/login`, Lưu JWT & Phân quyền giao diện
+- **Chờ:** Không
+- **Deadline:** `16/12`
+- **Input:** API `/auth/register`, `/auth/login`, `/auth/me` trong `docs/API_CONTRACT.md`; `web/src/lib/api.ts`, `web/src/app/layout.tsx`.
+- **Công việc:**
+  1. Tạo `web/src/app/login/page.tsx` gồm hai chế độ Đăng nhập và Đăng ký để tạo tài khoản thật trên Supabase.
+  2. Lưu `access_token` và thông tin người dùng vào `localStorage`; gắn `Authorization: Bearer <access_token>` vào `apiClient` cho mọi request.
+  3. Cập nhật thanh điều hướng ở `web/src/app/layout.tsx`: chỉ hiển thị liên kết `/admin` khi tài khoản có vai trò `admin`, đồng thời truyền `user_id` khi gọi kiểm chứng.
+- **Output:** Luồng đăng ký, đăng nhập và ẩn/hiện menu quản trị hoạt động với Supabase.
 
-#### Việc 1.4.2: Mở rộng Bộ dữ liệu mẫu (`scripts/seed_data.py`)
-* **Deadline:** **`09/12`**
-* **Nội dung công việc:** Viết bổ sung vào `scripts/seed_data.py` để nạp đủ dữ liệu giả lập (không phải đi cào mạng) phục vụ demo: ít nhất **20 SĐT lừa đảo**, **20 STK ngân hàng**, **5 tài khoản MXH ảo**, **10 vụ báo cáo (`ScamReport`)** chia thành **3 cụm đường dây rõ ràng** (cọc phòng trọ, tuyển CTV, giả công an) và **5 mã băm pHash mẫu**. Ngoài Neo4j, nạp luôn 2 tài khoản User/Guardian mẫu vào PostgreSQL.
-* **Đầu vào (Input):** `scripts/seed_data.py`, cấu trúc bảng `backend/init-db/01-init.sql`.
-* **Đầu ra (Output):** Script `scripts/seed_data.py` chạy lại nhiều lần không lỗi trùng khóa (Idempotent - dùng `MERGE` trong Neo4j và `ON CONFLICT DO NOTHING` trong Postgres).
-* **Yêu cầu kỹ thuật:** Phải có sẵn ít nhất 1 chuỗi liên kết 2–3 bước (SĐT A -> dùng chung thiết bị/liên hệ -> SĐT B -> STK C -> ScamReport) để Web vẽ ra đồ thị Cytoscape đẹp mắt.
+#### Việc FE-2: Bản đồ cảnh báo 3 km & Bổ sung chức năng `/admin`
+- **Chờ:** Không
+- **Deadline:** `20/12`
+- **Input:** API `/alerts/nearby`, `/admin/banks`, `/admin/users/{phone}/status`; `web/src/app/page.tsx`, `web/src/app/admin/page.tsx`.
+- **Công việc:**
+  1. Cài đặt thư viện `leaflet` nền OpenStreetMap, nhúng bản đồ vẽ vòng tròn bán kính 3 km và ghim đỏ vị trí cảnh báo tại `web/src/app/page.tsx`.
+  2. Bổ sung vào `web/src/app/admin/page.tsx` phần quản lý danh mục ngân hàng Napas và thao tác khóa/mở khóa tài khoản người dùng.
+  3. Hoàn thiện bố cục hiển thị trên màn hình máy tính và điện thoại.
+- **Output:** Giao diện Web đủ chức năng và chạy `npm run build` không lỗi.
 
----
-
-## GIAI ĐOẠN 2: PHÁT TRIỂN TÍNH NĂNG SONG SONG (`10/12 – 14/12`)
-
-*Mục tiêu giai đoạn: Backend hoàn tất toàn bộ 100% API theo hợp đồng; Web và Mobile hoàn thiện xong giao diện + luồng nghiệp vụ chạy mượt với dữ liệu mẫu/API cục bộ.*
-
-### 2.1. Đặng Quang Tiến (`24120149`) — Lead Backend Engineer
-
-#### Việc 2.1.1: Hiện thực cụm API Đồ thị & Báo cáo (`/graph/entity-tree`, `/reports/submit`) ✅ `[ĐÃ XONG]`
-* **Deadline:** **`12/12`**
-* **Nội dung công việc:**
-  1. Tạo `backend/app/api/v1/endpoints/graph.py`: API `GET /api/v1/graph/entity-tree?entity_value=...&max_depth=3`. Truy vấn Neo4j (hoặc trả cấu trúc đồ thị mẫu fallback khi không có Neo4j) về đúng format `elements: { nodes: [...], edges: [...] }` cho Cytoscape.js.
-  2. Tạo `backend/app/api/v1/endpoints/reports.py`: API `POST /api/v1/reports/submit` nhận `multipart/form-data` (gồm `entity_type`, `entity_value`, `incident_type`, `description`, `evidence_image`), tính pHash ảnh biên lai và lưu báo cáo trạng thái `PENDING_VERIFICATION` vào PostgreSQL (hoặc in-memory store).
-* **Đầu vào (Input):** `docs/API_CONTRACT.md` (mục 2.3 và 2.5), `GraphService`.
-* **Đầu ra (Output):** 2 file router mới đăng ký vào `backend/app/main.py`, xuất hiện đầy đủ trên `/docs`.
-* **Yêu cầu kỹ thuật:** API `/graph/entity-tree` phải gán màu/thuộc tính `type` (`BankAccount`, `PhoneNumber`, `ScamReport`) và `is_violation` đúng để Web tô màu node.
-
-#### Việc 2.1.2: Hiện thực cụm API SOS & Cảnh báo khu vực (`/sos/*`, `/alerts/nearby`) + Nâng cấp AI NLP ✅ `[ĐÃ XONG]`
-* **Deadline:** **`14/12`**
-* **Nội dung công việc:**
-  1. Tạo `backend/app/api/v1/endpoints/sos.py`: Hiện thực `POST /api/v1/sos/link-guardian`, `POST /api/v1/sos/trigger` (lưu lịch sử SOS và ghi log/gửi FCM nếu có cấu hình Firebase), và `GET /api/v1/alerts/nearby?lat=...&lng=...&radius_km=3`.
-  2. Mở rộng `NLPService`: Bổ sung tùy chọn gọi Gemini API (`GEMINI_API_KEY` trong `config.py`) để phân tích các câu lừa đảo biến thể khó (như giả danh shipper, người thân), tự động fallback về Regex nếu không có key hoặc timeout > 2s.
-* **Đầu vào (Input):** `docs/API_CONTRACT.md` (mục 2.4), `backend/app/services/nlp_service.py`.
-* **Đầu ra (Output):** File `backend/app/api/v1/endpoints/sos.py`, `NLPService` có chế độ hybrid (Regex + Gemini fallback).
-* **Yêu cầu kỹ thuật:** Thời gian phản hồi của `POST /verify/entity` (Fast-Path) bắt buộc `< 100ms` (không được gọi Gemini API ở Fast-Path).
+#### Việc FE-3: Triển khai Web lên Vercel
+- **Chờ:** `FE-1`, `FE-2`
+- **Deadline:** `23/12`
+- **Input:** Nhánh `main` đã hợp nhất `FE-1` và `FE-2`.
+- **Công việc:** Kết nối thư mục `web` lên Vercel, cấu hình biến `NEXT_PUBLIC_API_URL=https://smartguard-hcmus-api.onrender.com/api/v1` và triển khai.
+- **Output:** Đường dẫn Web HTTPS công khai gửi nhóm kiểm thử.
 
 ---
 
-### 2.2. Trương Bảo Nguyên (`24120397`) — Frontend Web Engineer
+### 4.3. Trương Bảo Nguyên (`24120397`) — Mobile Android
 
-#### Việc 2.2.1: Xây dựng Trang Đăng nhập (`/login`) & Trang Thẩm định đa kênh (`/verify`)
-* **Deadline:** **`12/12`**
-* **Nội dung công việc:**
-  * `/login` & `/register`: Form đăng nhập bằng SĐT + Mật khẩu, lưu JWT token.
-  * `/verify`: Giao diện 2 cột gồm Form nhập liệu (dán văn bản tin nhắn/bài đăng, nhập SĐT/STK, nhập hoặc upload chuỗi VietQR, upload ảnh phòng trọ) và Bảng kết quả hiển thị: **Đồng hồ Điểm tín nhiệm (0–100)** đổi màu theo `risk_level` (`SAFE` xanh, `CAUTION` vàng, `HIGH_RISK` cam, `CRITICAL` đỏ), **Biểu đồ phân rã 4 điểm phạt** (`graph`, `payment`, `psychology`, `image`), và **Danh sách Kịch bản What-If** cảnh báo từng bước.
-* **Đầu vào (Input):** `docs/img/wf_web.png`, `web/src/lib/mockData.ts`.
-* **Đầu ra (Output):** Các trang `web/src/app/login/page.tsx` và `web/src/app/verify/page.tsx` chạy hoàn chỉnh với mock data.
-* **Yêu cầu kỹ thuật:** Có nút "Nạp kịch bản mẫu" (1 click điền sẵn tin nhắn lừa cọc phòng trọ) để phục vụ trình diễn demo nhanh.
+#### Việc MB-1: Đồng bộ Android Studio, Sinh `gradlew` & Build `app-debug.apk`
+- **Chờ:** Nhận `google-services.json` từ Tiến
+- **Deadline:** `16/12`
+- **Input:** Thư mục `mobile/` và tệp `google-services.json`.
+- **Công việc:**
+  1. Chép `google-services.json` vào `mobile/app/google-services.json`, mở `mobile/` trong Android Studio và đồng bộ Gradle.
+  2. Sinh tệp `gradlew` / `gradlew.bat` và `gradle-wrapper.jar` đưa lên nhánh `feature/mobile-*`.
+  3. Biên dịch `app-debug.apk`, cài lên điện thoại Android 8.0+ thật, cấp 3 quyền bảo vệ nền và kiểm tra các nút tra cứu, quét QR, liên kết bảo hộ và phát SOS kết nối tới máy chủ Render.
+- **Output:** PR bổ sung Gradle Wrapper và tệp `app-debug.apk` chạy được trên thiết bị thật.
 
-#### Việc 2.2.2: Xây dựng Canvas Đồ thị Tri thức (`/graph`) & Trang Tố cáo (`/reports`)
-* **Deadline:** **`14/12`**
-* **Nội dung công việc:**
-  * `/graph`: Tích hợp `cytoscape` vẽ mạng lưới thực thể từ JSON `elements.nodes` & `elements.edges`. Tô màu node theo `type` (SĐT: Xanh dương, STK: Vàng/Cam, Báo cáo lừa đảo: Đỏ). Bắt sự kiện click vào từng node để mở panel bên phải xem thông tin chi tiết & khoảng cách hop. Có ô tìm kiếm theo SĐT/STK.
-  * `/reports`: Form gửi tố cáo (`POST /reports/submit`) kèm upload ảnh biên lai chuyển khoản và danh sách cảnh báo khu vực (`/alerts/nearby`).
-* **Đầu vào (Input):** Thư viện `cytoscape`, `docs/API_CONTRACT.md` (mục 2.3, 2.5).
-* **Đầu ra (Output):** `web/src/app/graph/page.tsx` và `web/src/app/reports/page.tsx`.
-* **Yêu cầu kỹ thuật:** Đồ thị tự động căn giữa (`fit`), có nút phóng to/thu nhỏ và hiển thị rõ nhãn quan hệ (`USED_TO_RECEIVE`, `REPORTED_AGAINST`) trên cạnh nối.
-
----
-
-### 2.3. Hoàng Khang (`24120334`) — Mobile Android Engineer
-
-#### Việc 2.3.1: Xây dựng Màn hình Đăng nhập, Tra cứu nhanh & Quét/Kiểm tra QR
-* **Deadline:** **`12/12`**
-* **Nội dung công việc:**
-  * Màn hình `LoginScreen` + lưu token vào `SharedPreferences`/`DataStore`.
-  * Màn hình `HomeScreen`: Thanh tìm kiếm tra cứu nhanh SĐT / STK ngân hàng (`POST /verify/entity`), hiển thị thẻ kết quả màu sắc trực quan (An toàn / Nguy hiểm kèm điểm tín nhiệm và lý do).
-  * Màn hình/Tính năng `VietQRCheckScreen`: Nhập hoặc quét chuỗi mã QR (`POST /verify/vietqr`) để kiểm tra tên ngân hàng, STK, số tiền và cảnh báo nếu STK nằm trong danh sách đen.
-* **Đầu vào (Input):** `docs/img/wf_mobile.png`, `SmartGuardApiService`.
-* **Đầu ra (Output):** Các màn hình Compose hoạt động mượt mà trên máy ảo Android/điện thoại thật.
-* **Yêu cầu kỹ thuật:** UI chữ to, tương phản cao (hướng đến đối tượng sinh viên & người cao tuổi).
-
-#### Việc 2.3.2: Hiện thực `CallScreeningService`, `NotificationListenerService` & Kích hoạt SOS
-* **Deadline:** **`14/12`**
-* **Nội dung công việc:**
-  * Hiện thực `SmartGuardCallScreeningService` kế thừa `CallScreeningService`: khi có cuộc gọi đến từ số ngoài danh bạ, trích xuất số điện thoại gọi `POST /verify/entity`. Nếu `risk_level == "CRITICAL"`, chặn cuộc gọi hoặc hiện thông báo cảnh báo khẩn cấp ngay lập tức.
-  * Hiện thực nút **"Phát tín hiệu SOS cho người thân"** (và form liên kết SĐT người bảo hộ) gọi `POST /sos/link-guardian` và `POST /sos/trigger`.
-  * *(Nếu kịp thời gian)*: Thêm `NotificationListenerService` dùng Regex trích xuất SĐT (`0\d{9}`) hoặc STK (`\d{9,16}`) từ thông báo Zalo/SMS đến để hiện pop-up cảnh báo nhỏ (không lưu nội dung tin nhắn).
-* **Đầu vào (Input):** Quyền `BIND_SCREENING_SERVICE` trong `AndroidManifest.xml`, các API mục 2.2 & 2.4 trong `API_CONTRACT.md`.
-* **Đầu ra (Output):** Service chạy ngầm ổn định, test giả lập cuộc gọi đến trên Android Emulator (Extended Controls -> Phone) kích hoạt được cảnh báo.
-* **Yêu cầu kỹ thuật:** Xử lý xin quyền Runtime Permissions rõ ràng trên giao diện (có nút hướng dẫn người dùng bật Default Caller ID & Spam App).
+#### Việc MB-2: Đóng gói `SmartGuard-release.apk` & Quay clip 2 máy thật
+- **Chờ:** `MB-1`, `BE-1` hoặc `QA-1`
+- **Deadline:** `23/12`
+- **Input:** Hai điện thoại Android thật đã cài ứng dụng và liên kết bảo hộ gia đình.
+- **Công việc:**
+  1. Tinh chỉnh giao diện nếu phát sinh lỗi hiển thị trên máy thật và ký số xuất tệp `SmartGuard-release.apk` gửi Tiến phát hành GitHub Releases và gửi Quyền test `QA-2`.
+  2. Thực hiện cuộc gọi hoặc tin nhắn từ thực thể vi phạm thật đã nạp vào hệ thống, quay video cảnh máy nhận bật `RedAlertOverlayManager` đỏ đè màn hình và máy người bảo hộ nhận thông báo đẩy FCM SOS.
+- **Output:** Tệp `SmartGuard-release.apk` và video gốc luồng Mobile + SOS.
 
 ---
 
-### 2.4. Sỉn Thăng Quyền (`24120425`) — DevOps & QA Engineer
+### 4.4. Sỉn Thăng Quyền (`24120425`) — QA & Data
 
-#### Việc 2.4.1: Viết bộ Kiểm thử tự động cho toàn bộ API mới (`backend/tests/`)
-* **Deadline:** **`13/12`**
-* **Nội dung công việc:** Viết mới các file test pytest: `test_graph_api.py` (test `GET /graph/entity-tree`), `test_reports_api.py` (test upload file ảnh biên lai lên `POST /reports/submit` và `POST /verify/image-phash`), `test_sos_api.py` (test link guardian, trigger SOS, nearby alerts).
-* **Đầu vào (Input):** Các router do `24120149` đẩy lên ở việc 2.1.1 và 2.1.2.
-* **Đầu ra (Output):** Các file test trong `backend/tests/`, đảm bảo tổng bộ test tăng từ 29 lên **40+ tests PASS 100%**.
-* **Yêu cầu kỹ thuật:** Test phải chạy độc lập trên GitHub Actions CI mà không cần bật Docker Neo4j/Postgres bên ngoài.
+#### Việc QA-1: Thu thập dữ liệu thật, Nạp hồ sơ mẫu & Đo độ chính xác `NFR-2`
+- **Chờ:** Không
+- **Deadline:** `18/12`
+- **Input:** Nguồn `tinnhiemmang.vn`, `chongluadao.vn`, Bộ Công An; Swagger UI trên Render.
+- **Công việc:**
+  1. Thu thập tối thiểu 20 mẫu kịch bản văn bản lừa đảo và tin nhắn sạch đối chứng, 10 mã thanh toán VietQR kiểm thử và 5 ảnh chứng từ mẫu lưu vào `scripts/demo_samples/`.
+  2. Đăng ký tài khoản trên hệ thống thật, gửi báo cáo qua `/reports/submit` và phối hợp duyệt `APPROVED` để hình thành đồ thị liên kết thật trên Neo4j AuraDB phục vụ kiểm thử Web và Mobile.
+  3. Đối chiếu kết quả trích xuất thực thể và giải mã QR qua `/verify/post` và `/verify/vietqr`, lập bảng tỷ lệ chính xác theo tiêu chí `>= 90%` của `PA04`.
+- **Output:** Bộ dữ liệu `scripts/demo_samples/`, đồ thị dữ liệu thật và bảng đo `NFR-2`.
 
-#### Việc 2.4.2: Chuẩn bị Bộ dữ liệu Demo chuẩn (Golden Test Assets) & Test pHash
-* **Deadline:** **`14/12`**
-* **Nội dung công việc:** Tạo thư mục `scripts/demo_assets/` (hoặc lưu mẫu ảnh nhẹ) gồm: 3 ảnh phòng trọ mẫu (trong đó có 1 ảnh gốc và 1 ảnh bị cắt/nén lại để chứng minh pHash vẫn bắt được Hamming distance <= 10), 2 ảnh biên lai chuyển khoản giả lập, và 2 chuỗi payload VietQR chuẩn (1 an toàn, 1 trỏ về STK lừa đảo `1029384756`).
-* **Đầu vào (Input):** Mã STK/SĐT lừa đảo đã seed trong `scripts/seed_data.py`.
-* **Đầu ra (Output):** Bộ test assets + bảng kịch bản nhập liệu (Input -> Expected Output) gửi cho Web & Mobile dùng chung.
-* **Yêu cầu kỹ thuật:** Đảm bảo ảnh phòng trọ bị resize/crop nhẹ khi upload lên `/verify/image-phash` phải khớp được với mã pHash đã seed trong kho.
+#### Việc QA-2: Kiểm thử nghiệm thu toàn trình trên Web Vercel & APK
+- **Chờ:** `FE-3`, `MB-2`, `QA-1`
+- **Deadline:** `25/12`
+- **Input:** Link Web Vercel, tệp `SmartGuard-release.apk` và 34 ca kiểm thử trong `docs/PA04_TEST_REPORT.md`.
+- **Công việc:** Thực thi kiểm thử đầu-cuối toàn bộ các luồng đăng nhập, thẩm định đa phương thức, đồ thị Cytoscape.js, bản đồ 3 km, tố cáo, duyệt báo cáo, khiếu nại 48 giờ làm việc và SOS trên Android; báo lỗi để nhóm xử lý dứt điểm trước `23:59 25/12` và chụp bộ ảnh màn hình thực tế.
+- **Output:** Bảng ghi nhận lỗi đã đóng hết và bộ ảnh chụp màn hình sản phẩm.
 
----
-
-## GIAI ĐOẠN 3: GHÉP NỐI END-TO-END, ĐÓNG BĂNG & DIỄN TẬP DEMO (`15/12 – 21/12`)
-
-*Mục tiêu giai đoạn: Cắt bỏ hoàn toàn dữ liệu giả (mock) ở Web & Mobile, kết nối chạy thật xuyên suốt toàn hệ thống và chuẩn bị bàn giao đồ án.*
-
-### 3.1. Cột mốc Ghép nối API thật (`15/12 – 17/12`)
-* **Nguyên (`24120397`) & Khang (`24120334`) — Deadline `16/12`:**
-  * **Công việc:** Đổi `BASE_URL` sang server Backend thật của Tiến (`http://<IP>:8000/api/v1` hoặc URL deploy), tắt chế độ mock data. Kiểm tra luồng Đăng nhập -> lưu JWT -> gọi các API có `Bearer Token`.
-  * **Đầu ra:** Web (`/verify`, `/graph`, `/reports`) và Mobile (Tra cứu, VietQR, SOS) hiển thị dữ liệu lấy trực tiếp từ Neo4j/Postgres.
-* **Tiến (`24120149`) — Deadline `17/12`:**
-  * **Công việc:** Trực xử lý các lỗi CORS, lỗi lệch tên trường JSON, lỗi `422 Unprocessable Entity` hoặc lỗi chuẩn response `detail` vs `error` khi Web và Mobile gọi thật.
-  * **Đầu ra:** Log Backend sạch lỗi `500 Internal Server Error` trong suốt quá trình Web/Mobile thao tác.
-
-### 3.2. Kiểm thử chéo toàn hệ thống & Đóng băng tính năng (`18/12 – 19/12`)
-* **Quyền (`24120425`) chủ trì — Deadline `19/12`:**
-  * **Công việc:** Chạy kiểm thử toàn trình (End-to-End Test) theo 3 kịch bản thực tế:
-    1. *Kịch bản 1 (Mobile Fast-Path):* Giả lập cuộc gọi đến từ số `0987654321` -> Android chặn/báo đỏ -> bấm SOS gửi cảnh báo.
-    2. *Kịch bản 2 (Web Deep-Path):* Dán bài đăng cho thuê trọ + ảnh phòng trọ bị chỉnh sửa + mã QR STK `1029384756` -> Web chấm điểm `< 25` (`CRITICAL`), hiện kịch bản What-If và vẽ đồ thị Cytoscape.
-    3. *Kịch bản 3 (Báo cáo cộng đồng):* Gửi tố cáo kèm ảnh biên lai qua `POST /reports/submit` -> Kiểm tra dữ liệu ghi nhận thành công.
-  * **Đầu ra:** Bảng báo cáo bug cuối cùng (nếu còn) được cả nhóm fix xong trước `23:59 ngày 19/12` (**Feature Freeze** — không thêm code tính năng mới sau mốc này).
-
-### 3.3. Hoàn thiện Tài liệu nộp & Diễn tập Bảo vệ (`20/12 – 21/12`)
-* **Cả nhóm cùng thực hiện — Deadline `21/12`:**
-  * **Tiến (`24120149`):** Cập nhật ảnh chụp màn hình thật & kết quả test mới nhất vào `README.md` (nếu cần), rà soát nhánh `main` sạch sẽ, tag phiên bản `v1.0.0`.
-  * **Quyền (`24120425`):** Đảm bảo CI pipeline trên GitHub xanh 100%, quay sẵn **1 video demo dự phòng** chạy trọn vẹn 3 kịch bản phòng trường hợp mất mạng/lỗi máy khi báo cáo.
-  * **Nguyên (`24120397`) & Khang (`24120334`):** Chạy thử demo trực tiếp trên máy thuyết trình (Laptop + Điện thoại/Emulator nối cùng mạng Wi-Fi/URL public), chuẩn bị slide báo cáo cuối kỳ.
+#### Việc QA-3: Slide thuyết trình & Video Demo 1080p
+- **Chờ:** `QA-1`, `QA-2`, `MB-2`
+- **Deadline:** `27/12`
+- **Input:** Kết quả đo `QA-1`, bộ ảnh `QA-2` và clip Android `MB-2`.
+- **Công việc:** Hoàn thiện slide báo cáo cuối kỳ và dựng video demo dài 3 đến 5 phút độ phân giải 1080p bao gồm cả luồng Web và luồng 2 máy Android thật.
+- **Output:** Tệp Slide và Video Demo MP4 sẵn sàng bảo vệ.
 
 ---
 
-## TÓM TẮT MỐC DEADLINE QUAN TRỌNG (MILESTONES)
+## 5. Tóm tắt thứ tự ưu tiên & Hạn chót tối đa
 
-| Ngày (`dd/mm`) | Cột mốc kiểm tra chung (Checkpoint) | Người chịu trách nhiệm chính |
-| :---: | :--- | :--- |
-| **`08/12`** | Docker DB chạy xanh; Web & Mobile khởi tạo xong project; Backend sửa xong `/verify/image-phash`. | Cả 4 thành viên |
-| **`09/12`** | Seed xong dữ liệu mẫu Neo4j/Postgres; Backend mở xong Swagger; Web & Mobile có Mock Client. | Tiến, Quyền |
-| **`12/12`** | Backend xong `/graph` & `/reports`; Web xong `/login` & `/verify`; Mobile xong tra cứu & QR. | Tiến, Nguyên, Khang |
-| **`14/12`** | Xong toàn bộ API SOS/Alerts, Cytoscape Graph, `CallScreeningService`, 40+ Pytest & Demo Assets. | Cả 4 thành viên |
-| **`17/12`** | Ghép nối 100% API thật giữa Web/Mobile và Backend (hết dùng Mock). | Nguyên, Khang, Tiến |
-| **`19/12`** | Đóng băng tính năng (Feature Freeze), pass 100% 3 kịch bản End-to-End. | Quyền + Cả nhóm |
-| **`21/12`** | Hoàn tất Video dự phòng, Tag `v1.0.0`, sẵn sàng báo cáo/nộp đồ án. | Cả 4 thành viên |
+| Deadline | Đầu việc | Chờ | Phụ trách |
+| :---: | :--- | :--- | :--- |
+| `14/12` | `BE-1`: Cronjob 24/7 & nạp tên miền độc hại thật | Không | Đặng Quang Tiến |
+| `16/12` | `FE-1`: Trang `/login` & phân quyền JWT | Không | Hoàng Khang |
+| `16/12` | `MB-1`: Đồng bộ Gradle & build `app-debug.apk` | `google-services.json` | Trương Bảo Nguyên |
+| `18/12` | `QA-1`: Thu thập mẫu thật, nạp DB & đo `NFR-2` | Không | Sỉn Thăng Quyền |
+| `20/12` | `FE-2`: Bản đồ 3 km & bổ sung trang `/admin` | Không | Hoàng Khang |
+| `23/12` | `FE-3`: Triển khai Web lên Vercel HTTPS | `FE-1`, `FE-2` | Hoàng Khang |
+| `23/12` | `MB-2`: Xuất `SmartGuard-release.apk` & quay clip 2 máy | `MB-1`, `QA-1`/`BE-1` | Trương Bảo Nguyên |
+| `25/12` | `QA-2`: Kiểm thử toàn trình Web + APK & đóng lỗi | `FE-3`, `MB-2`, `QA-1` | Sỉn Thăng Quyền |
+| `26/12` | `BE-2`: Phát hành GitHub Release `v1.0.0` kèm APK | `MB-2`, `QA-2` | Đặng Quang Tiến |
+| `27/12` | `QA-3`: Slide bảo vệ & Video Demo 1080p | `QA-1`, `QA-2`, `MB-2` | Sỉn Thăng Quyền |

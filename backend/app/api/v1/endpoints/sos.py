@@ -12,24 +12,7 @@ router = APIRouter(tags=["SOS & Alerts"])
 GUARDIAN_LINKS: Dict[str, List[Dict[str, Any]]] = {}
 SOS_EVENTS_LOG: List[Dict[str, Any]] = []
 
-SEEDED_REGIONAL_ALERTS: List[Dict[str, Any]] = [
-    {
-        "id": "rep_102",
-        "title": "Lừa cọc phòng trọ hẻm 227 Nguyễn Văn Cừ, Q.5",
-        "lat": 10.762622,
-        "lng": 106.682333,
-        "reported_at": "2026-11-05T14:20:00Z",
-        "risk_level": "CRITICAL",
-    },
-    {
-        "id": "rep_105",
-        "title": "Tuyển CTV Shopee giả mạo gần ĐH KHTN cơ sở Linh Trung",
-        "lat": 10.875800,
-        "lng": 106.799000,
-        "reported_at": "2026-11-12T09:10:00Z",
-        "risk_level": "HIGH_RISK",
-    },
-]
+REGIONAL_ALERTS: List[Dict[str, Any]] = []
 
 
 class LinkGuardianRequest(BaseModel):
@@ -177,7 +160,7 @@ async def get_nearby_alerts(
 ):
     max_meters = radius_km * 1000.0
     results = []
-    for alert in SEEDED_REGIONAL_ALERTS:
+    for alert in REGIONAL_ALERTS:
         dist = _haversine_meters(lat, lng, alert["lat"], alert["lng"])
         if dist <= max_meters:
             results.append(
