@@ -1,0 +1,231 @@
+"use client";
+
+import { Suspense, useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { ArrowRight } from "lucide-react";
+import ModeTabs from "@/components/verify/ModeTabs";
+import ResultCapsule from "@/components/verify/ResultCapsule";
+import ResultDetail, { type GraphState } from "@/components/verify/ResultDetail";
+import HistoryList, { type HistoryState } from "@/components/verify/HistoryList";
+import DetailSheet from "@/components/overview/DetailSheet";
+import { smartGuardApi } from "@/lib/api";
+import { apiErrorMessage } from "@/lib/apiError";
+import { MODES, POST_MAX, checkInput, parseMode, type VerifyMode } from "@/lib/verifyInput";
+import { fromVerification, fromVietQR, type ResultView } from "@/lib/verifyResult";
+
+const PLACEHOLDER: Record<VerifyMode, string> = {
+  post: "Ví dụ: Cho thuê phòng Q10 giá rẻ, chuyển cọc giữ phòng ngay vào STK…",
+  phone: "0987 654 321",
+  bank: "1029 3847 56",
+  qr: "00020101021238…",
+};
+
+const EMPTY_DRAFTS: Record<VerifyMode, string> = { post: "", phone: "", bank: "", qr: "" };
+
+function VerifyScreen() {
+  const params = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const mode = parseMode(params.get("type"));
+
+  const [drafts, setDrafts] = useState(EMPTY_DRAFTS);
+  const [file, setFile] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const [result, setResult] = useState<ResultView | null>(null);
+  const [graph, setGraph] = useState<GraphState>({ state: "none" });
+  const [sheet, setSheet] = useState(false);
+  const [history, setHistory] = useState<HistoryState>({ state: "loading" });
+
+  const req = useRef(0);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const inputId = useId();
+  const errId = useId();
+
+  const loadHistory = useCallback(() => {
+    smartGuardApi
+      .fetchHistory(10)
+      .then((items: unknown) => setHistory({ state: "ready", items: Array.isArray(items) ? items : [] }))
+      .catch(() => setHistory({ state: "error" }));
+  }, []);
+
+  useEffect(loadHistory, [loadHistory]);
+
+  // Đến từ liên kết "/verify#history": cuộn tới khi lịch sử đã có nội dung.
+  useEffect(() => {
+    if (history.state !== "loading" && window.location.hash === "#history") {
+      document.getElementById("history")?.scrollIntoView?.({ block: "start" });
+    }
+  }, [history.state]);
+
+  // Đổi chế độ thì bỏ kết quả cũ và mọi yêu cầu đang chờ.
+  useEffect(() => {
+    req.current += 1;
+    setBusy(false);
+    setError(null);
+    setNote(null);
+    setResult(null);
+    setGraph({ state: "none" });
+    setFile(null);
+    if (fileRef.current) fileRef.current.value = "";
+  }, [mode]);
+
+  const changeMode = (m: VerifyMode) => {
+    if (m === mode) return;
+    router.replace(m === "post" ? pathname : `${pathname}?type=${m}`, { scroll: false });
+  };
+
+  const loadGraph = async (key: string, id: number) => {
+    setGraph({ state: "loading" });
+    try {
+      const g = await smartGuardApi.fetchEntityGraph(key, 3);
+      if (id === req.current) setGraph({ state: "ready", ...g });
+    } catch {
+      if (id === req.current) setGraph({ state: "error" });
+    }
+  };
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (busy) return;
+    const id = ++req.current;
+    setError(null);
+    setNote(null);
+
+    let raw = drafts[mode];
+    const useQrImage = mode === "qr" && !raw.trim() && file;
+    if (!useQrImage) {
+      const checked = checkInput(mode, raw);
+      if (!checked.ok) {
+        setError(checked.error);
+        return;
+      }
+    }
+
+    setBusy(true);
+    try {
+      let view: ResultView;
+      if (mode === "qr") {
+        if (useQrImage) {
+          const decoded = await smartGuardApi.decodeQrImage(file);
+          if (id !== req.current) return;
+          raw = decoded ?? "";
+        }
+        const checked = checkInput("qr", raw);
+        if (!checked.ok) {
+          setError(useQrImage ? "Ảnh này không chứa mã VietQR." : checked.error);
+          return;
+        }
+        view = fromVietQR(await smartGuardApi.verifyVietQR(checked.value));
+      } else if (mode === "post") {
+        const hashes: string[] = [];
+        if (file) {
+          try {
+            const r = await smartGuardApi.verifyImagePhash(file);
+            if (r?.calculated_phash) hashes.push(r.calculated_phash);
+          } catch {
+            if (id === req.current) setNote("Không đọc được ảnh nên chỉ kiểm tra phần chữ.");
+          }
+        }
+        view = fromVerification(await smartGuardApi.verifyPost({ content: raw.trim(), image_hashes: hashes }));
+      } else {
+        const checked = checkInput(mode, raw);
+        if (!checked.ok) return;
+        view = fromVerification(await smartGuardApi.verifyEntity(mode === "phone" ? "phone_number" : "bank_account", checked.value));
+      }
+      if (id !== req.current) return;
+      setResult(view);
+      loadHistory();
+      if (view.graphKey) loadGraph(view.graphKey, id);
+      else setGraph({ state: "none" });
+    } catch (err) {
+      if (id === req.current) setError(apiErrorMessage(err));
+    } finally {
+      if (id === req.current) setBusy(false);
+    }
+  };
+
+  const info = MODES.find((m) => m.id === mode)!;
+  const value = drafts[mode];
+  const setValue = (v: string) => {
+    setDrafts((d) => ({ ...d, [mode]: v }));
+    if (error) setError(null);
+  };
+  const fieldProps = {
+    id: inputId,
+    value,
+    onChange: (e: { target: { value: string } }) => setValue(e.target.value),
+    placeholder: PLACEHOLDER[mode],
+    className: "vf-field",
+    "aria-invalid": error ? true : undefined,
+    "aria-describedby": error ? errId : undefined,
+    autoComplete: "off",
+  } as const;
+
+  return (
+    <div className="vf-stage">
+      <h1 className="sr-only">Kiểm tra lừa đảo</h1>
+      <ModeTabs mode={mode} onChange={changeMode} />
+
+      <form className="vf-form frost" onSubmit={submit} noValidate aria-busy={busy}>
+        <label htmlFor={inputId} className="vf-label">
+          {info.hint}
+        </label>
+        {mode === "post" || mode === "qr" ? (
+          <textarea {...fieldProps} rows={mode === "post" ? 5 : 3} maxLength={mode === "post" ? POST_MAX + 1 : undefined} />
+        ) : (
+          <input {...fieldProps} type="text" inputMode={mode === "phone" ? "tel" : "numeric"} />
+        )}
+
+        <div className="vf-actions">
+          {(mode === "post" || mode === "qr") && (
+            <label className="vf-file">
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/png,image/jpeg"
+                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                aria-label={mode === "qr" ? "Chọn ảnh mã QR" : "Chọn ảnh trong bài đăng (không bắt buộc)"}
+              />
+              <span>{file ? file.name : mode === "qr" ? "Hoặc chọn ảnh QR" : "Thêm ảnh (không bắt buộc)"}</span>
+            </label>
+          )}
+          <button type="submit" className="vf-go" disabled={busy} data-drop>
+            {busy ? "Đang kiểm tra…" : "Kiểm tra"}
+            {!busy && <ArrowRight size={18} aria-hidden="true" />}
+          </button>
+        </div>
+
+        {error && (
+          <p id={errId} className="vf-err" role="alert">
+            {error}
+          </p>
+        )}
+        {note && (
+          <p className="vf-muted" role="status">
+            {note}
+          </p>
+        )}
+      </form>
+
+      {result && <ResultCapsule view={result} onOpenDetail={() => setSheet(true)} />}
+
+      <HistoryList history={history} onRetry={loadHistory} />
+
+      {result && (
+        <DetailSheet open={sheet} onClose={() => setSheet(false)} title={result.risk.label} subtitle={result.subject || undefined}>
+          <ResultDetail view={result} graph={graph} />
+        </DetailSheet>
+      )}
+    </div>
+  );
+}
+
+export default function VerifyPage() {
+  return (
+    <Suspense fallback={null}>
+      <VerifyScreen />
+    </Suspense>
+  );
+}

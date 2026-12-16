@@ -1,0 +1,197 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+const h = vi.hoisted(() => ({
+  admin: {
+    reports: vi.fn(),
+    disputes: vi.fn(),
+    configs: vi.fn(),
+    auditLogs: vi.fn(),
+    moderate: vi.fn(),
+    resolve: vi.fn(),
+    saveConfigs: vi.fn(),
+    retryOutbox: vi.fn(),
+  },
+  search: { current: new URLSearchParams() },
+  replace: vi.fn(),
+}));
+const { admin, replace } = h;
+vi.mock("@/lib/api", () => ({ smartGuardApi: { admin: h.admin } }));
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => h.search.current,
+  useRouter: () => ({ replace: h.replace }),
+  usePathname: () => "/admin",
+}));
+
+import AdminPage from "./page";
+
+const REPORTS = [
+  { report_id: "rep_old", entity_type: "bank_account", entity_value: "1029384756", incident_type: "DEPOSIT_SCAM", description: "Đã xác minh", status: "VERIFIED", created_at: "2026-11-05T14:20:00Z" },
+  { report_id: "rep_new", entity_type: "phone_number", entity_value: "0911222333", incident_type: "TASK_SCAM", description: "Bị dụ nạp tiền làm nhiệm vụ", status: "PENDING_VERIFICATION", created_at: "2026-12-12T01:00:00Z" },
+];
+const CFG = { w_graph: 0.4, w_payment: 0.25, w_script: 0.2, w_image: 0.15, threshold_safe: 80, threshold_caution: 50, threshold_high_risk: 25 };
+const inHours = (h: number) => new Date(Date.now() + h * 3_600_000).toISOString();
+
+describe("Trang Quản trị", () => {
+  beforeEach(() => {
+    h.search.current = new URLSearchParams();
+    admin.reports.mockResolvedValue(REPORTS.map((r) => ({ ...r })));
+    admin.disputes.mockResolvedValue([]);
+    admin.configs.mockResolvedValue({ ...CFG });
+    admin.auditLogs.mockResolvedValue([]);
+  });
+  afterEach(() => {
+    Object.values(admin).forEach((f) => f.mockReset());
+    replace.mockReset();
+  });
+
+  it("mặc định chỉ hiện báo cáo chờ duyệt, số chờ hiện trên tab", async () => {
+    render(<AdminPage />);
+    const table = await screen.findByRole("table");
+    const rows = within(table).getAllByRole("row").slice(1);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toHaveTextContent("rep_new");
+    expect(rows[0]).toHaveTextContent("Chờ duyệt");
+    expect(screen.getByRole("radio", { name: "Báo cáo (1)" })).toBeInTheDocument();
+    await userEvent.setup().click(screen.getByRole("radio", { name: "Tất cả (2)" }));
+    expect(within(screen.getByRole("table")).getAllByRole("row")).toHaveLength(3);
+  });
+
+  it("duyệt báo cáo: gửi ghi chú, cập nhật dòng, tải lại nhật ký", async () => {
+    admin.moderate.mockResolvedValue({ status: "APPROVED", sync_status: "SYNCED" });
+    const user = userEvent.setup();
+    render(<AdminPage />);
+    await user.click(await screen.findByRole("button", { name: /rep_new/ }));
+    const sheet = screen.getByRole("dialog");
+    expect(within(sheet).getByText("Bị dụ nạp tiền làm nhiệm vụ")).toBeInTheDocument();
+    expect(within(sheet).getByText(/bán kính 3 km/)).toBeInTheDocument();
+    await user.type(within(sheet).getByLabelText(/Ghi chú/), "  Biên lai khớp  ");
+    await user.click(within(sheet).getByRole("button", { name: "Duyệt, gắn nhãn" }));
+    expect(admin.moderate).toHaveBeenCalledWith("rep_new", "APPROVED", "Biên lai khớp");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByRole("status")).toHaveTextContent("rep_new: đã duyệt.");
+    expect(screen.getByText("Không còn báo cáo nào chờ duyệt.")).toBeInTheDocument();
+    expect(admin.auditLogs).toHaveBeenCalledTimes(2);
+  });
+
+  it("đồng bộ đồ thị lỗi thì nhắc bấm đồng bộ lại", async () => {
+    admin.moderate.mockResolvedValue({ status: "APPROVED", sync_status: "FAILED" });
+    const user = userEvent.setup();
+    render(<AdminPage />);
+    await user.click(await screen.findByRole("button", { name: /rep_new/ }));
+    await user.click(screen.getByRole("button", { name: "Duyệt, gắn nhãn" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Đồng bộ đồ thị lỗi");
+  });
+
+  it("duyệt lỗi thì giữ bảng mở, báo lỗi, không đổi trạng thái; bấm đúp chỉ gửi một lần", async () => {
+    let reject!: (e: unknown) => void;
+    admin.moderate.mockReturnValue(new Promise((_, r) => (reject = r)));
+    const user = userEvent.setup();
+    render(<AdminPage />);
+    await user.click(await screen.findByRole("button", { name: /rep_new/ }));
+    const approve = screen.getByRole("button", { name: "Duyệt, gắn nhãn" });
+    await user.dblClick(approve);
+    expect(admin.moderate).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("button", { name: "Từ chối" })).toBeDisabled();
+    await act(async () => reject({ response: { status: 404, data: { detail: { message: "Không tìm thấy báo cáo cần duyệt" } } } }));
+    const sheet = screen.getByRole("dialog");
+    expect(within(sheet).getByRole("alert")).toHaveTextContent("Không tìm thấy báo cáo cần duyệt");
+    expect(within(sheet).getByRole("button", { name: "Duyệt, gắn nhãn" })).toBeEnabled();
+    await user.keyboard("{Escape}");
+    expect(within(screen.getByRole("table")).getByText("Chờ duyệt")).toBeInTheDocument();
+  });
+
+  it("hồ sơ đã quyết thì chỉ xem, không có nút quyết định", async () => {
+    const user = userEvent.setup();
+    render(<AdminPage />);
+    await user.click(await screen.findByRole("radio", { name: "Tất cả (2)" }));
+    await user.click(screen.getByRole("button", { name: /rep_old/ }));
+    const sheet = screen.getByRole("dialog");
+    expect(within(sheet).queryByRole("button", { name: /Duyệt/ })).toBeNull();
+    expect(within(sheet).queryByLabelText(/Ghi chú/)).toBeNull();
+  });
+
+  it("khiếu nại: hạn gần lên đầu, quá hạn được đánh dấu; gỡ nhãn thì tải lại báo cáo", async () => {
+    h.search.current = new URLSearchParams("tab=disputes");
+    admin.disputes.mockResolvedValue([
+      { dispute_id: "dsp_late", report_id: "rep_old", applicant_name: "B", applicant_phone: "0911", reason: "r", status: "PROCESSING", deadline_at: inHours(30) },
+      { dispute_id: "dsp_over", report_id: "rep_old", applicant_name: "A", applicant_phone: "0987", reason: "Tiền cọc hợp pháp", status: "PROCESSING", deadline_at: inHours(-3) },
+    ]);
+    admin.resolve.mockResolvedValue({ status: "ACCEPTED", sync_status: "SYNCED" });
+    const user = userEvent.setup();
+    render(<AdminPage />);
+    const table = await screen.findByRole("table");
+    const rows = within(table).getAllByRole("row").slice(1);
+    expect(rows[0]).toHaveTextContent("dsp_over");
+    expect(within(rows[0]).getByText(/Quá hạn/)).toHaveAttribute("data-state", "over");
+    expect(admin.reports).toHaveBeenCalledTimes(1);
+    await user.click(within(rows[0]).getByRole("button"));
+    await user.click(screen.getByRole("button", { name: "Chấp nhận, gỡ nhãn" }));
+    expect(admin.resolve).toHaveBeenCalledWith("dsp_over", "ACCEPTED", "");
+    expect(admin.reports).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole("radio", { name: "Khiếu nại (1)" })).toBeInTheDocument();
+  });
+
+  it("trọng số: tổng khác 100% thì không gửi; sửa đúng thì gửi số thập phân", async () => {
+    h.search.current = new URLSearchParams("tab=scoring");
+    admin.saveConfigs.mockImplementation(async (u: Record<string, number>) => ({ ...CFG, ...u }));
+    const user = userEvent.setup();
+    render(<AdminPage />);
+    const graph = await screen.findByLabelText("Liên kết đồ thị");
+    expect(graph).toHaveValue("40");
+    expect(screen.getByRole("button", { name: "Lưu cấu hình" })).toBeDisabled();
+    await user.clear(graph);
+    await user.type(graph, "45");
+    expect(screen.getByText("Tổng: 105%")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Lưu cấu hình" }));
+    expect(screen.getByText(/phải bằng 100%, hiện là 105%/)).toBeInTheDocument();
+    expect(admin.saveConfigs).not.toHaveBeenCalled();
+    const image = screen.getByLabelText("Ảnh trùng lặp");
+    await user.clear(image);
+    await user.type(image, "10");
+    await user.click(screen.getByRole("button", { name: "Lưu cấu hình" }));
+    expect(admin.saveConfigs).toHaveBeenCalledWith({
+      w_graph: 0.45,
+      w_payment: 0.25,
+      w_script: 0.2,
+      w_image: 0.1,
+      threshold_safe: 80,
+      threshold_caution: 50,
+      threshold_high_risk: 25,
+    });
+    expect(await screen.findByText(/Đã lưu/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Lưu cấu hình" })).toBeDisabled();
+  });
+
+  it("trọng số: backend từ chối thì hiện lý do, giữ số đang nhập", async () => {
+    h.search.current = new URLSearchParams("tab=scoring");
+    admin.saveConfigs.mockRejectedValue({ response: { status: 400, data: { detail: { message: "Tổng 4 trọng số phải bằng 1.00 (hiện tại: 1.0100)." } } } });
+    const user = userEvent.setup();
+    render(<AdminPage />);
+    const thr = await screen.findByLabelText("An toàn từ");
+    await user.clear(thr);
+    await user.type(thr, "85");
+    await user.click(screen.getByRole("button", { name: "Lưu cấu hình" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Tổng 4 trọng số phải bằng 1.00");
+    expect(screen.getByLabelText("An toàn từ")).toHaveValue("85");
+  });
+
+  it("tải lỗi thì có nút thử lại; đồng bộ lại báo số bản ghi", async () => {
+    admin.reports.mockRejectedValueOnce(new Error("down"));
+    admin.retryOutbox.mockResolvedValue({ retried_count: 2 });
+    const user = userEvent.setup();
+    render(<AdminPage />);
+    await user.click(await screen.findByRole("button", { name: "Thử lại" }));
+    expect(await screen.findByRole("table")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Đồng bộ lại đồ thị" }));
+    expect(await screen.findByRole("status")).toHaveTextContent("Đã đồng bộ lại 2 bản ghi");
+  });
+
+  it("đổi tab cập nhật địa chỉ", async () => {
+    const user = userEvent.setup();
+    render(<AdminPage />);
+    await user.click(screen.getByRole("radio", { name: "Nhật ký" }));
+    expect(replace).toHaveBeenCalledWith("/admin?tab=audit", { scroll: false });
+  });
+});

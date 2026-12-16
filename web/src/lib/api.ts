@@ -8,6 +8,8 @@ export const apiClient = axios.create({
   timeout: 10000,
 });
 
+export const HISTORY_MAX = 100;
+
 export type RiskLevel = "SAFE" | "CAUTION" | "HIGH_RISK" | "CRITICAL";
 
 export interface PenaltyBreakdown {
@@ -68,6 +70,16 @@ export const smartGuardApi = {
     });
     return res.data.data as VerificationResponseData;
   },
+  verifyVietQR: async (qr_payload: string) => {
+    const res = await apiClient.post("/verify/vietqr", { qr_payload });
+    return res.data.data as Record<string, unknown>;
+  },
+  decodeQrImage: async (file: File) => {
+    const form = new FormData();
+    form.append("image", file);
+    const res = await apiClient.post("/verify/qr-image", form);
+    return (res.data?.data?.raw_payload ?? null) as string | null;
+  },
   verifyUrl: async (url: string) => {
     const res = await apiClient.post("/verify/url", { url });
     return res.data.data;
@@ -102,6 +114,38 @@ export const smartGuardApi = {
     });
     return { nodes, edges };
   },
+  submitReport: async (r: { entity_type: string; entity_value: string; incident_type: string; description: string; evidence: File }) => {
+    const form = new FormData();
+    form.append("entity_type", r.entity_type);
+    form.append("entity_value", r.entity_value);
+    form.append("incident_type", r.incident_type);
+    form.append("description", r.description);
+    form.append("evidence_image", r.evidence);
+    const res = await apiClient.post("/reports/submit", form);
+    return res.data.data as { report_id: string; status: string };
+  },
+  submitDispute: async (d: { report_id: string; applicant_name: string; applicant_phone: string; citizen_id: string; reason: string }) => {
+    const res = await apiClient.post("/disputes/submit", d);
+    return res.data.data as { dispute_id: string; status: string; deadline_at: string };
+  },
+  admin: {
+    reports: async (limit = 100) => (await apiClient.get("/reports", { params: { limit } })).data.data as unknown,
+    disputes: async (limit = 100) => (await apiClient.get("/disputes", { params: { limit } })).data.data as unknown,
+    configs: async () => (await apiClient.get("/admin/configs")).data.data as Record<string, unknown>,
+    auditLogs: async (limit = 50) => (await apiClient.get("/admin/audit-logs", { params: { limit } })).data.data as unknown,
+    moderate: async (reportId: string, decision: "APPROVED" | "REJECTED", note: string) =>
+      (await apiClient.post(`/admin/reports/${encodeURIComponent(reportId)}/moderate`, { decision, reviewer_note: note })).data.data as {
+        status: string;
+        sync_status: string;
+      },
+    resolve: async (disputeId: string, decision: "ACCEPTED" | "REJECTED", note: string) =>
+      (await apiClient.post(`/admin/disputes/${encodeURIComponent(disputeId)}/resolve`, { decision, resolution_note: note })).data.data as {
+        status: string;
+        sync_status: string;
+      },
+    saveConfigs: async (updates: Record<string, number>) => (await apiClient.put("/admin/configs", updates)).data.data as Record<string, unknown>,
+    retryOutbox: async () => (await apiClient.post("/admin/outbox/retry")).data.data as { retried_count: number },
+  },
   fetchNearbyAlerts: async (lat = 10.762622, lng = 106.682333, radius_km = 3) => {
     const res = await apiClient.get("/alerts/nearby", {
       params: { lat, lng, radius_km },
@@ -109,7 +153,8 @@ export const smartGuardApi = {
     return res.data.data;
   },
   fetchHistory: async (limit = 10) => {
-    const res = await apiClient.get("/verify/history", { params: { limit } });
+    const safe = Math.min(HISTORY_MAX, Math.max(1, Math.floor(Number.isFinite(limit) ? limit : 10)));
+    const res = await apiClient.get("/verify/history", { params: { limit: safe } });
     return res.data.data;
   },
 };
