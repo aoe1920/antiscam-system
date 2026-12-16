@@ -1,0 +1,17 @@
+# Gradle / Android Studio
+.gradle/
+build/
+/captures
+.externalNativeBuild/
+.cxx/
+*.iml
+.idea/
+.DS_Store
+
+# Máy cục bộ và bí mật: không đưa lên Git
+local.properties
+app/google-services.json
+*.jks
+*.keystore
+*.apk
+*.aab
