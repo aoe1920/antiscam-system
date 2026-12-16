@@ -46,7 +46,7 @@ object EntityVerifier {
                 entity_type = entityType,
                 entity_value = value,
                 credit_score = 50.0,
-                risk_level = "UNVERIFIED_OFFLINE",
+                risk_level = RiskPolicy.LEVEL_UNVERIFIED,
                 trigger_sos = false,
                 graph_depth = 0,
                 message = "Chưa xác thực được do mất kết nối hoặc dữ liệu không hợp lệ"

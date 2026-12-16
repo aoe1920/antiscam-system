@@ -182,6 +182,12 @@ fun HomeScreen(activity: MainActivity) {
                 PermissionRow("Đọc thông báo tin nhắn", permState.notificationListener, "Mở") {
                     context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                 }
+                Text(
+                    "Chỉ đọc SMS, Zalo, Messenger, Gmail. SmartGuard chỉ trích SĐT lạ, số tài khoản và đường dẫn " +
+                        "để kiểm tra; không gửi nội dung tin nhắn và bỏ qua số có trong danh bạ.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 PermissionRow("Hiện cảnh báo đè màn hình", permState.overlay, "Mở") {
                     context.startActivity(
                         Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))
@@ -230,7 +236,12 @@ fun HomeScreen(activity: MainActivity) {
                                     rawValue = value,
                                     userId = UserPrefs.getUserPhone(context)
                                 )
-                                statusText = "Điểm tín nhiệm: ${verdict.credit_score}/100 (${verdict.risk_level}) — ${verdict.message}"
+                                statusText = if (RiskPolicy.isUnverified(verdict.risk_level)) {
+                                    // Không có kết quả thật: không hiện điểm 50 để tránh hiểu nhầm là điểm đánh giá.
+                                    "Chưa xác thực được (mất kết nối hoặc máy chủ đang khởi động). Thử lại sau ít phút."
+                                } else {
+                                    "Điểm tín nhiệm: ${verdict.credit_score}/100 (${verdict.risk_level}) — ${verdict.message}"
+                                }
                                 if (RiskPolicy.isDangerous(verdict.risk_level, verdict.credit_score, verdict.trigger_sos)) {
                                     RedAlertOverlayManager.show(context, verdict.entity_value, verdict.credit_score, verdict.message)
                                     banner = AlertOverlayState.latestBannerMessage

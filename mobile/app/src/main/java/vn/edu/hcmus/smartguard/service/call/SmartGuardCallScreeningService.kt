@@ -1,14 +1,8 @@
 package vn.edu.hcmus.smartguard.service.call
 
-import android.Manifest
-import android.content.pm.PackageManager
-import android.database.Cursor
-import android.net.Uri
 import android.os.Build
-import android.provider.ContactsContract
 import android.telecom.Call
 import android.telecom.CallScreeningService
-import androidx.core.content.ContextCompat
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -17,6 +11,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import vn.edu.hcmus.smartguard.alert.RedAlertOverlayManager
+import vn.edu.hcmus.smartguard.data.device.ContactsHelper
 import vn.edu.hcmus.smartguard.data.device.LocationHelper
 import vn.edu.hcmus.smartguard.data.local.LocalOfflineBlacklist
 import vn.edu.hcmus.smartguard.data.local.UserPrefs
@@ -57,7 +52,7 @@ class SmartGuardCallScreeningService : CallScreeningService() {
 
         scope.launch {
             try {
-                if (isNumberInContacts(phoneNumber)) return@launch
+                if (ContactsHelper.isInContacts(this@SmartGuardCallScreeningService, phoneNumber)) return@launch
 
                 val verdict = lookup(phoneNumber)
                 // Trả lời hệ thống trước rồi mới cảnh báo, để cuộc gọi không bị treo chờ.
@@ -102,24 +97,6 @@ class SmartGuardCallScreeningService : CallScreeningService() {
                     lng = location?.second
                 )
             )
-        }
-    }
-
-    private fun isNumberInContacts(phone: String): Boolean {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS) !=
-            PackageManager.PERMISSION_GRANTED
-        ) {
-            return false
-        }
-        val uri = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(phone))
-        var cursor: Cursor? = null
-        return try {
-            cursor = contentResolver.query(uri, arrayOf(ContactsContract.PhoneLookup._ID), null, null, null)
-            cursor != null && cursor.moveToFirst()
-        } catch (_: SecurityException) {
-            false
-        } finally {
-            cursor?.close()
         }
     }
 

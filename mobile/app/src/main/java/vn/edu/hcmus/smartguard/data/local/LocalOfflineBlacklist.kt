@@ -2,6 +2,7 @@ package vn.edu.hcmus.smartguard.data.local
 
 import vn.edu.hcmus.smartguard.data.remote.VerificationDto
 import vn.edu.hcmus.smartguard.domain.PhoneValidator
+import vn.edu.hcmus.smartguard.domain.RiskPolicy
 
 object LocalOfflineBlacklist {
     @Volatile
@@ -28,7 +29,7 @@ object LocalOfflineBlacklist {
                 entity_type = "phone_number",
                 entity_value = normalized,
                 credit_score = 50.0,
-                risk_level = "UNVERIFIED_OFFLINE",
+                risk_level = RiskPolicy.LEVEL_UNVERIFIED,
                 trigger_sos = false,
                 graph_depth = 0,
                 message = "Chưa xác thực do thiết bị đang ngoại tuyến"

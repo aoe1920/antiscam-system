@@ -11,6 +11,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import vn.edu.hcmus.smartguard.alert.RedAlertOverlayManager
+import vn.edu.hcmus.smartguard.data.device.ContactsHelper
 import vn.edu.hcmus.smartguard.data.remote.EntityVerifier
 import vn.edu.hcmus.smartguard.domain.EntityExtractor
 import vn.edu.hcmus.smartguard.domain.RiskPolicy
@@ -23,6 +24,10 @@ class SmartGuardNotificationListenerService : NotificationListenerService() {
     companion object {
         private const val DEDUP_WINDOW_MS = 5 * 60 * 1000L
 
+        /**
+         * Phạm vi đợt demo MB-2: SMS của các hãng phổ biến + Zalo, Messenger, Gmail.
+         * Telegram/Viber/WhatsApp tạm chưa đọc (giảm phạm vi dữ liệu thu thập); thêm lại sau khi nhóm thống nhất.
+         */
         val MONITORED_PACKAGES = setOf(
             // Tin nhắn SMS mặc định của các hãng phổ biến
             "com.google.android.apps.messaging",
@@ -32,9 +37,6 @@ class SmartGuardNotificationListenerService : NotificationListenerService() {
             // OTT và email
             "com.zing.zalo",
             "com.facebook.orca",
-            "org.telegram.messenger",
-            "com.viber.voip",
-            "com.whatsapp",
             "com.google.android.gm"
         )
 
@@ -68,8 +70,18 @@ class SmartGuardNotificationListenerService : NotificationListenerService() {
 
         scope.launch {
             for ((entityType, entityValue) in extracted) {
+                // Số trong danh bạ (người thân, bạn bè) không gửi lên máy chủ, giống lọc cuộc gọi.
+                if (entityType == EntityVerifier.TYPE_PHONE &&
+                    ContactsHelper.isInContacts(this@SmartGuardNotificationListenerService, entityValue)
+                ) {
+                    continue
+                }
                 // Mất mạng thì EntityVerifier rơi về danh sách đen cục bộ (offline_blacklist.json).
                 val verdict = EntityVerifier.verify(entityType, entityValue)
+                if (RiskPolicy.isUnverified(verdict.risk_level)) {
+                    // Chưa có kết quả thật: bỏ đánh dấu để lần thông báo sau kiểm tra lại ngay.
+                    recentlyChecked.remove(entityValue)
+                }
                 if (RiskPolicy.isDangerous(verdict.risk_level, verdict.credit_score, verdict.trigger_sos)) {
                     RedAlertOverlayManager.show(
                         context = this@SmartGuardNotificationListenerService,

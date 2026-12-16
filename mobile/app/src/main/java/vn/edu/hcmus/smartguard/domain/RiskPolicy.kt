@@ -9,6 +9,11 @@ object RiskPolicy {
     const val THRESHOLD_CAUTION = 50.0
     const val THRESHOLD_HIGH_RISK = 25.0
 
+    /** Mức app tự gán khi không gọi được backend và không có trong danh sách đen cục bộ. */
+    const val LEVEL_UNVERIFIED = "UNVERIFIED_OFFLINE"
+
+    fun isUnverified(riskLevel: String?): Boolean = riskLevel == LEVEL_UNVERIFIED
+
     fun isDangerous(riskLevel: String?, creditScore: Double?, triggerSos: Boolean?): Boolean =
         riskLevel == "CRITICAL" ||
             (creditScore != null && creditScore < THRESHOLD_HIGH_RISK) ||

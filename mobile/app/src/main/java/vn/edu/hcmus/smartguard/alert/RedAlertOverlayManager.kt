@@ -35,11 +35,17 @@ object RedAlertOverlayManager {
     private var currentOverlayView: View? = null
     private var autoDismissTask: Runnable? = null
 
-    fun show(context: Context, entity: String, creditScore: Double, reason: String) {
+    /**
+     * @param fromUserTap true khi người dùng vừa chạm vào thông báo để mở app: họ đã thấy
+     * cảnh báo rồi, nên chỉ hiện khung đỏ, không kêu chuông và không đăng thêm thông báo trùng.
+     */
+    fun show(context: Context, entity: String, creditScore: Double, reason: String, fromUserTap: Boolean = false) {
         val app = context.applicationContext
         AlertOverlayState.emitRedAlert(entity, creditScore, reason)
-        AlertSound.play(app)
-        showHighPriorityNotification(app, entity, creditScore, reason)
+        if (!fromUserTap) {
+            AlertSound.play(app)
+            showHighPriorityNotification(app, entity, creditScore, reason)
+        }
 
         if (!Settings.canDrawOverlays(app)) {
             return

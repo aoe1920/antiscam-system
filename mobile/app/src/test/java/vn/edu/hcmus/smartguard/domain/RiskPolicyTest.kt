@@ -21,6 +21,13 @@ class RiskPolicyTest {
     }
 
     @Test
+    fun unverifiedOnlyForOfflineLevel() {
+        assertTrue(RiskPolicy.isUnverified(RiskPolicy.LEVEL_UNVERIFIED))
+        assertFalse(RiskPolicy.isUnverified("SAFE"))
+        assertFalse(RiskPolicy.isUnverified(null))
+    }
+
+    @Test
     fun levelsMatchBackendThresholds() {
         assertEquals("SAFE", RiskPolicy.levelForScore(80.0))
         assertEquals("CAUTION", RiskPolicy.levelForScore(55.0))

@@ -9,6 +9,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import vn.edu.hcmus.smartguard.alert.RedAlertOverlayManager
 import vn.edu.hcmus.smartguard.data.device.DeviceRegistrar
+import vn.edu.hcmus.smartguard.data.remote.SmartGuardNetwork
 import vn.edu.hcmus.smartguard.ui.home.HomeScreen
 import vn.edu.hcmus.smartguard.ui.theme.SmartGuardTheme
 
@@ -25,6 +26,12 @@ class MainActivity : ComponentActivity() {
                 HomeScreen(activity = this)
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Đánh thức backend (Render free) mỗi khi người dùng mở app; tự giới hạn 5 phút/lần.
+        SmartGuardNetwork.warmUp()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -47,8 +54,8 @@ class MainActivity : ComponentActivity() {
             "Người thân ($who) đang tiếp xúc thực thể lừa đảo mức CRITICAL!"
         }
         intent.removeExtra(EXTRA_ENTITY)
-        // show() tự phát âm thanh cảnh báo.
-        RedAlertOverlayManager.show(this, entity, score, reason)
+        // Người dùng vừa chạm thông báo: chỉ hiện khung đỏ, không kêu lại, không đăng thông báo trùng.
+        RedAlertOverlayManager.show(this, entity, score, reason, fromUserTap = true)
     }
 
     fun requestCallScreeningRole() {

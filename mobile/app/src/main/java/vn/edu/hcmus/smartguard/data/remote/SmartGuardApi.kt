@@ -1,6 +1,9 @@
 package vn.edu.hcmus.smartguard.data.remote
 
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -10,6 +13,7 @@ import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Query
 import vn.edu.hcmus.smartguard.BuildConfig
+import vn.edu.hcmus.smartguard.util.runSuspendCatching
 
 interface SmartGuardApiService {
     @POST("verify/entity")
@@ -32,6 +36,10 @@ interface SmartGuardApiService {
 
     @POST("sos/confirm-guardian")
     suspend fun confirmGuardian(@Body body: ConfirmGuardianPayload): Map<String, Any>
+
+    /** Đường dẫn tuyệt đối: /health nằm ở gốc máy chủ, không nằm dưới /api/v1. */
+    @GET("/health")
+    suspend fun health(): Map<String, Any>
 
     @GET("verify/history")
     suspend fun getHistory(
@@ -64,4 +72,23 @@ object SmartGuardNetwork {
     val api: SmartGuardApiService by lazy { buildApi(buildClient(10_000, 30_000)) }
 
     val fastApi: SmartGuardApiService by lazy { buildApi(buildClient(1_500, 2_000)) }
+
+    private const val WARM_UP_INTERVAL_MS = 5 * 60 * 1000L
+
+    @Volatile
+    private var lastWarmUpAt = 0L
+
+    /**
+     * Render gói free cho backend ngủ sau ~15 phút; đánh thức mất 30–50 giây, lâu hơn hẳn
+     * mức chờ 3.5 giây của lọc cuộc gọi. Gọi /health khi người dùng mở app để backend
+     * kịp thức trước cuộc gọi hay tin nhắn kế tiếp. Không quá 1 lần mỗi 5 phút.
+     */
+    fun warmUp() {
+        val now = System.currentTimeMillis()
+        if (now - lastWarmUpAt < WARM_UP_INTERVAL_MS) return
+        lastWarmUpAt = now
+        CoroutineScope(Dispatchers.IO).launch {
+            runSuspendCatching { api.health() }
+        }
+    }
 }
