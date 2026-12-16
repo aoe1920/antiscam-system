@@ -85,6 +85,36 @@ def test_tc03_tc04_tc11_guardian_bidirectional_constraints_and_offline_fcm():
     assert sos_res.json()["deliveries"][0]["delivery_status"] == "PENDING"
 
 
+def test_fcm_dispatch_uses_data_only_high_priority_android_payload(monkeypatch):
+    from unittest.mock import MagicMock
+    from backend.app.services import fcm_service
+    from backend.app.services.fcm_service import FcmAdapter
+
+    monkeypatch.delenv("PYTEST_CURRENT_TEST", raising=False)
+    monkeypatch.setattr(FcmAdapter, "get_firebase_app", classmethod(lambda cls: object()))
+
+    captured = {}
+
+    def fake_send(msg, app=None):
+        captured["msg"] = msg
+        return "projects/smartguard-63673/messages/12345"
+
+    monkeypatch.setattr(fcm_service.messaging, "send", fake_send)
+    FcmAdapter.register_device("0977888999", "real_device_fcm_token_abc", "ONLINE")
+    deliveries = FcmAdapter.dispatch_sos(
+        alert_id="sos_test01",
+        guardians=[{"guardian_phone": "0977888999", "can_receive_sos": True}],
+        payload={"user_id": "0911222333", "suspicious_entity": "0987654321", "credit_score": 10.0},
+    )
+    assert deliveries[0]["delivery_status"] == "SENT"
+    assert "HTTP v1" in deliveries[0]["note"]
+    sent_msg = captured["msg"]
+    assert sent_msg.notification is None
+    assert sent_msg.android is not None and sent_msg.android.priority == "high"
+    assert "0911222333" in sent_msg.data["message"]
+    assert sent_msg.data["suspicious_entity"] == "0987654321"
+
+
 def test_tc14_qr_image_rejects_non_qr_and_corrupted_upload():
     bad_bytes = client.post(
         "/api/v1/verify/qr-image",

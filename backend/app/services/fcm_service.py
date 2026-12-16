@@ -110,13 +110,16 @@ class FcmAdapter:
                     )
                 elif fb_app is not None and messaging is not None and not token.startswith("fcm_default_"):
                     try:
+                        data_payload = {k: str(v) for k, v in payload.items()}
+                        data_payload.setdefault(
+                            "message",
+                            f"Người thân ({payload.get('user_id')}) tiếp xúc thực thể nguy hiểm: {payload.get('suspicious_entity')}",
+                        )
+                        data_payload.setdefault("title", "CẢNH BÁO SOS KHẨN CẤP — SMARTGUARD")
                         msg = messaging.Message(
                             token=token,
-                            notification=messaging.Notification(
-                                title="CẢNH BÁO SOS KHẨN CẤP — SMARTGUARD",
-                                body=f"Người thân ({payload.get('user_id')}) tiếp xúc thực thể nguy hiểm: {payload.get('suspicious_entity')}",
-                            ),
-                            data={k: str(v) for k, v in payload.items()},
+                            data=data_payload,
+                            android=messaging.AndroidConfig(priority="high"),
                         )
                         msg_id = messaging.send(msg, app=fb_app)
                         deliveries.append(

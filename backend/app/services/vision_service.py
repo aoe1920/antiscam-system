@@ -184,8 +184,6 @@ class VisionService:
                         result.bank_bin = s_val
                     elif s_tag == "01":
                         result.account_number = s_val
-            elif tag == "02":
-                result.account_number = val
 
     @classmethod
     def _parse_additional_data(cls, sub_payload: str, result: VietQRData) -> None:
