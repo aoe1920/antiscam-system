@@ -25,8 +25,8 @@ class SmartGuardNotificationListenerService : NotificationListenerService() {
         private const val DEDUP_WINDOW_MS = 5 * 60 * 1000L
 
         /**
-         * Phạm vi đợt demo MB-2: SMS của các hãng phổ biến + Zalo, Messenger, Gmail.
-         * Telegram/Viber/WhatsApp tạm chưa đọc (giảm phạm vi dữ liệu thu thập); thêm lại sau khi nhóm thống nhất.
+         * Đã chốt 16/12: đọc SMS + OTT phổ biến (kể cả Telegram/Viber/WhatsApp). Chỉ trích SĐT/STK/URL
+         * tại máy, không gửi nội dung tin nhắn. Gmail dễ sinh tra cứu thừa (bản tin, quảng cáo).
          */
         val MONITORED_PACKAGES = setOf(
             // Tin nhắn SMS mặc định của các hãng phổ biến
@@ -37,6 +37,9 @@ class SmartGuardNotificationListenerService : NotificationListenerService() {
             // OTT và email
             "com.zing.zalo",
             "com.facebook.orca",
+            "org.telegram.messenger",
+            "com.viber.voip",
+            "com.whatsapp",
             "com.google.android.gm"
         )
 

@@ -8,6 +8,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import vn.edu.hcmus.smartguard.alert.RedAlertOverlayManager
+import vn.edu.hcmus.smartguard.alert.SosMessage
 import vn.edu.hcmus.smartguard.data.device.DeviceRegistrar
 import vn.edu.hcmus.smartguard.data.remote.SmartGuardNetwork
 import vn.edu.hcmus.smartguard.ui.home.HomeScreen
@@ -47,12 +48,7 @@ class MainActivity : ComponentActivity() {
     private fun handleAlertIntent(intent: Intent?) {
         val entity = intent?.getStringExtra(EXTRA_ENTITY) ?: return
         val score = intent.getStringExtra(EXTRA_SCORE)?.toDoubleOrNull() ?: 0.0
-        val who = intent.getStringExtra(EXTRA_USER_ID)
-        val reason = if (who.isNullOrBlank()) {
-            "Người thân đang tiếp xúc thực thể lừa đảo mức CRITICAL!"
-        } else {
-            "Người thân ($who) đang tiếp xúc thực thể lừa đảo mức CRITICAL!"
-        }
+        val reason = SosMessage.forGuardian(intent.getStringExtra(EXTRA_USER_ID))
         intent.removeExtra(EXTRA_ENTITY)
         // Người dùng vừa chạm thông báo: chỉ hiện khung đỏ, không kêu lại, không đăng thông báo trùng.
         RedAlertOverlayManager.show(this, entity, score, reason, fromUserTap = true)

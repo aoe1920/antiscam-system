@@ -183,8 +183,8 @@ fun HomeScreen(activity: MainActivity) {
                     context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                 }
                 Text(
-                    "Chỉ đọc SMS, Zalo, Messenger, Gmail. SmartGuard chỉ trích SĐT lạ, số tài khoản và đường dẫn " +
-                        "để kiểm tra; không gửi nội dung tin nhắn và bỏ qua số có trong danh bạ.",
+                    "Đọc thông báo SMS, Zalo, Messenger, Telegram, Viber, WhatsApp, Gmail. SmartGuard chỉ trích " +
+                        "SĐT lạ, số tài khoản và đường dẫn để kiểm tra; không gửi nội dung tin nhắn và bỏ qua số có trong danh bạ.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

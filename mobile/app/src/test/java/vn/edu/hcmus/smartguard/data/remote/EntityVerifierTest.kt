@@ -42,7 +42,7 @@ class EntityVerifierTest {
         override suspend fun confirmGuardian(body: ConfirmGuardianPayload): Map<String, Any> = error("unused")
         override suspend fun getHistory(userId: String?, limit: Int): ApiEnvelope<List<Map<String, Any>>> =
             error("unused")
-        override suspend fun health(): Map<String, Any> = error("unused")
+        override suspend fun keepAlive(): Map<String, Any> = error("unused")
     }
 
     @After
