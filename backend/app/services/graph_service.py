@@ -57,4 +57,9 @@ class GraphService:
         entry = self.OFFLINE_REGISTRY.get(value)
         if entry is not None:
             return entry["penalty"], entry["depth"], entry["reason"]
+
+        from backend.app.core.pg_store import SupabasePgStore
+        pg_reason = SupabasePgStore.find_blacklisted_entity(value)
+        if pg_reason:
+            return 100.0, 1, pg_reason
         return 0.0, 0, None

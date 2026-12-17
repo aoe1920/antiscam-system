@@ -1,14 +1,64 @@
+import re
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile, status
+from fastapi import APIRouter, File, Form, HTTPException, Query, UploadFile, status
 from backend.app.core.pg_store import SupabasePgStore
 from backend.app.services.storage_service import SupabaseStorageAdapter
+from backend.app.services.url_service import UrlService
 from backend.app.services.vision_service import VisionService
 
 router = APIRouter(prefix="/reports", tags=["Reports"])
 
 REPORT_STORE: List[Dict[str, Any]] = []
+VALID_REPORT_ENTITY_TYPES = ("bank_account", "phone_number", "domain", "social_profile")
+
+
+def normalize_and_validate_report_entity(entity_type: str, entity_value: str) -> tuple[str, str]:
+    etype = (entity_type or "").strip().lower()
+    if etype not in VALID_REPORT_ENTITY_TYPES:
+        raise HTTPException(
+            status_code=400,
+            detail={"code": "INVALID_ENTITY_TYPE", "message": "Loại thực thể báo cáo không hợp lệ"},
+        )
+    raw_val = (entity_value or "").strip()
+    if not raw_val:
+        raise HTTPException(
+            status_code=400,
+            detail={"code": "EMPTY_ENTITY_VALUE", "message": "Định danh thực thể bị tố cáo không được để trống"},
+        )
+    if etype == "phone_number":
+        cleaned_phone = re.sub(r"[\s.\-()]", "", raw_val)
+        if cleaned_phone.startswith("+84"):
+            cleaned_phone = "0" + cleaned_phone[3:]
+        elif cleaned_phone.startswith("84") and len(cleaned_phone) in (11, 12):
+            cleaned_phone = "0" + cleaned_phone[2:]
+        if not re.fullmatch(r"0\d{8,10}", cleaned_phone):
+            raise HTTPException(
+                status_code=400,
+                detail={"code": "INVALID_PHONE_NUMBER", "message": "Số điện thoại bị tố cáo không đúng định dạng Việt Nam"},
+            )
+        return etype, cleaned_phone
+    if etype == "bank_account":
+        cleaned_acc = re.sub(r"[\s.\-]", "", raw_val)
+        if not re.fullmatch(r"[A-Za-z0-9]{6,25}", cleaned_acc):
+            raise HTTPException(
+                status_code=400,
+                detail={"code": "INVALID_BANK_ACCOUNT", "message": "Số tài khoản ngân hàng không hợp lệ (6–25 ký tự chữ hoặc số)"},
+            )
+        return etype, cleaned_acc
+    if etype == "domain":
+        try:
+            info = UrlService.normalize_url(raw_val)
+        except Exception:
+            info = {"domain": ""}
+        if not info.get("domain") or "." not in info["domain"]:
+            raise HTTPException(
+                status_code=400,
+                detail={"code": "INVALID_DOMAIN", "message": "Tên miền hoặc đường dẫn bị tố cáo không hợp lệ"},
+            )
+        return etype, info["domain"]
+    return etype, raw_val[:255]
 
 
 @router.post("/submit", status_code=status.HTTP_201_CREATED, summary="Gửi báo cáo tố cáo kèm ảnh bằng chứng")
@@ -19,6 +69,14 @@ async def submit_report(
     description: str = Form(...),
     evidence_image: UploadFile = File(...),
 ):
+    etype, normalized_value = normalize_and_validate_report_entity(entity_type, entity_value)
+    clean_desc = (description or "").strip()
+    if len(clean_desc) < 5:
+        raise HTTPException(
+            status_code=400,
+            detail={"code": "SHORT_DESCRIPTION", "message": "Nội dung mô tả vụ việc quá ngắn"},
+        )
+
     raw_bytes = await evidence_image.read()
     if not raw_bytes:
         raise HTTPException(
@@ -34,7 +92,7 @@ async def submit_report(
             detail={"code": "INVALID_IMAGE", "message": "Không thể xử lý tệp ảnh bằng chứng"},
         )
 
-    report_id = f"rep_{uuid.uuid4().hex[:8]}"
+    report_id = str(uuid.uuid4()) if SupabasePgStore.is_enabled() else f"rep_{uuid.uuid4().hex[:8]}"
     evidence_url = SupabaseStorageAdapter.upload_evidence_image(
         raw_bytes,
         filename=evidence_image.filename,
@@ -42,17 +100,21 @@ async def submit_report(
     )
     record = {
         "report_id": report_id,
-        "entity_type": entity_type,
-        "entity_value": entity_value.strip(),
-        "incident_type": incident_type,
-        "description": description.strip(),
+        "entity_type": etype,
+        "entity_value": normalized_value,
+        "incident_type": incident_type.strip().upper(),
+        "description": clean_desc,
         "status": "PENDING_VERIFICATION",
+        "sync_status": "PENDING",
         "evidence_phash": phash,
         "evidence_url": evidence_url,
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
+    db_id = SupabasePgStore.insert_report(record)
+    if db_id:
+        record["report_id"] = db_id
+        report_id = db_id
     REPORT_STORE.insert(0, record)
-    SupabasePgStore.insert_report(record)
 
     return {
         "success": True,
@@ -67,9 +129,16 @@ async def submit_report(
 
 
 @router.get("", summary="Danh sách báo cáo tố cáo gần đây")
-async def list_reports(limit: int = 20):
+async def list_reports(limit: int = Query(20, ge=1, le=100)):
+    pg_rows = SupabasePgStore.list_reports(limit=limit)
+    if pg_rows:
+        return {
+            "success": True,
+            "data": pg_rows,
+            "message": "Lấy danh sách báo cáo thành công",
+        }
     return {
         "success": True,
-        "data": REPORT_STORE[:max(1, min(limit, 100))],
+        "data": REPORT_STORE[: max(1, min(limit, 100))],
         "message": "Lấy danh sách báo cáo thành công",
     }

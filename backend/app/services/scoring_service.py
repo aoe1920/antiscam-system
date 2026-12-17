@@ -19,7 +19,7 @@ class ScoringService:
         graph_depth: int = 0,
         max_hops: Optional[int] = None,
     ) -> Tuple[float, RiskLevel, PenaltyBreakdown, bool]:
-        cfg = ConfigRepository.CONFIGS
+        cfg = ConfigRepository.get_all()
         w_g = float(cfg.get("w_graph", cls.W_GRAPH))
         w_p = float(cfg.get("w_payment", cls.W_PSYCHOLOGY))
         w_s = float(cfg.get("w_script", cls.W_COMMUNITY))

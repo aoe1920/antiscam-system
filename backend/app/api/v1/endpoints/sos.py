@@ -201,14 +201,18 @@ async def get_nearby_alerts(
     radius_km: float = Query(3.0, gt=0.1, le=50.0),
 ):
     max_meters = radius_km * 1000.0
+    pg_alerts = SupabasePgStore.list_area_alerts(limit=200)
+    source_alerts = pg_alerts if pg_alerts else REGIONAL_ALERTS
     results = []
-    for alert in REGIONAL_ALERTS:
+    for alert in source_alerts:
         dist = _haversine_meters(lat, lng, alert["lat"], alert["lng"])
         if dist <= max_meters:
             results.append(
                 {
                     "id": alert["id"],
                     "title": alert["title"],
+                    "lat": alert["lat"],
+                    "lng": alert["lng"],
                     "distance_meters": dist,
                     "reported_at": alert["reported_at"],
                     "risk_level": alert["risk_level"],

@@ -37,6 +37,9 @@ class AuditRepository:
 
     @classmethod
     def list_logs(cls, limit: int = 50) -> List[Dict[str, Any]]:
+        pg_logs = SupabasePgStore.list_audit_logs(limit=limit)
+        if pg_logs:
+            return pg_logs
         return cls.LOGS[: max(1, min(limit, 200))]
 
 
@@ -61,11 +64,15 @@ class ConfigRepository:
 
     @classmethod
     def get_all(cls) -> Dict[str, Any]:
+        pg_cfgs = SupabasePgStore.get_system_configs()
+        if pg_cfgs:
+            cls.CONFIGS.update(pg_cfgs)
         return dict(cls.CONFIGS)
 
     @classmethod
     def update_configs(cls, updates: Dict[str, Any], actor_id: str = "admin") -> Dict[str, Any]:
-        candidate = dict(cls.CONFIGS)
+        current = cls.get_all()
+        candidate = dict(current)
         candidate.update(updates)
 
         w_sum = (
@@ -85,8 +92,9 @@ class ConfigRepository:
         if not (100.0 >= t_safe > t_caution > t_high > 0.0):
             raise ValueError("Ngưỡng phân tầng phải thỏa mãn 100 >= SAFE > CAUTION > HIGH_RISK > 0.")
 
-        old_snapshot = dict(cls.CONFIGS)
+        old_snapshot = dict(current)
         cls.CONFIGS = candidate
+        SupabasePgStore.upsert_system_configs(updates)
         AuditRepository.record(
             action="UPDATE_SYSTEM_CONFIGS",
             target_table="system_configs",
@@ -132,6 +140,9 @@ class LookupRepository:
 
     @classmethod
     def list_history(cls, user_id: Optional[str] = None, limit: int = 20) -> List[Dict[str, Any]]:
+        pg_items = SupabasePgStore.list_lookup_history(user_id=user_id, limit=limit)
+        if pg_items:
+            return pg_items
         items = cls.HISTORY
         if user_id:
             items = [item for item in items if item.get("user_id") == user_id]
@@ -257,6 +268,7 @@ class OutboxSyncService:
                     MERGE (r:ScamReport {{report_id: $report_id}})
                     SET r.status = 'APPROVED', r.title = $title, r.incident_type = $incident_type
                     MERGE (e:{label} {{value: $val}})
+                    SET e.risk_level = 'CRITICAL'
                     MERGE (r)-[:{rel}]->(e)
                     """
                     session.run(
@@ -269,6 +281,7 @@ class OutboxSyncService:
             except Exception:
                 cls.OUTBOX_QUEUE[report_id]["sync_status"] = "FAILED"
                 report["sync_status"] = "FAILED"
+                SupabasePgStore.update_report_sync_status(report_id, "FAILED")
                 return "FAILED"
 
         GraphService.OFFLINE_REGISTRY[entity_val] = {
@@ -282,6 +295,7 @@ class OutboxSyncService:
 
         cls.OUTBOX_QUEUE[report_id]["sync_status"] = "SYNCED"
         report["sync_status"] = "SYNCED"
+        SupabasePgStore.update_report_sync_status(report_id, "SYNCED")
         return "SYNCED"
 
     @classmethod
@@ -293,7 +307,18 @@ class OutboxSyncService:
                 db_kwargs = {"database": settings.NEO4J_DATABASE} if settings.NEO4J_DATABASE else {}
                 with neo4j_driver.session(**db_kwargs) as session:
                     session.run(
-                        "MATCH (r:ScamReport {report_id: $report_id}) SET r.status = 'DISPUTED_CLEARED'",
+                        """
+                        MATCH (r:ScamReport {report_id: $report_id})
+                        SET r.status = 'DISPUTED_CLEARED'
+                        WITH r
+                        OPTIONAL MATCH (r)--(e)
+                        WHERE e IS NOT NULL
+                          AND NOT EXISTS {
+                              MATCH (other:ScamReport {status: 'APPROVED'})--(e)
+                              WHERE other.report_id <> $report_id
+                          }
+                        SET e.risk_level = 'SAFE'
+                        """,
                         report_id=report["report_id"],
                     )
             except Exception:
@@ -307,6 +332,14 @@ class OutboxSyncService:
 
     @classmethod
     def retry_failed(cls, neo4j_driver: Optional[Any] = None) -> Dict[str, Any]:
+        for pg_rep in SupabasePgStore.list_unsynced_approved_reports():
+            rid = pg_rep["report_id"]
+            if rid not in cls.OUTBOX_QUEUE:
+                cls.OUTBOX_QUEUE[rid] = {
+                    "type": "REPORT_APPROVAL",
+                    "payload": pg_rep,
+                    "sync_status": pg_rep.get("sync_status", "FAILED"),
+                }
         retried = []
         for key, item in list(cls.OUTBOX_QUEUE.items()):
             if item.get("sync_status") in ("FAILED", "PENDING"):

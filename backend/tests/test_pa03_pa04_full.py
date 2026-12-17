@@ -86,12 +86,17 @@ def test_tc03_tc04_tc11_guardian_bidirectional_constraints_and_offline_fcm():
 
 
 def test_fcm_dispatch_uses_data_only_high_priority_android_payload(monkeypatch):
-    from unittest.mock import MagicMock
     from backend.app.services import fcm_service
     from backend.app.services.fcm_service import FcmAdapter
 
+    FcmAdapter.register_device("0977888999", "real_device_fcm_token_abc", "ONLINE")
     monkeypatch.delenv("PYTEST_CURRENT_TEST", raising=False)
     monkeypatch.setattr(FcmAdapter, "get_firebase_app", classmethod(lambda cls: object()))
+    monkeypatch.setattr(
+        FcmAdapter,
+        "get_registered_devices",
+        classmethod(lambda cls, phone: [{"user_phone": phone, "fcm_token": "real_device_fcm_token_abc", "device_state": "ONLINE"}]),
+    )
 
     captured = {}
 
@@ -100,7 +105,6 @@ def test_fcm_dispatch_uses_data_only_high_priority_android_payload(monkeypatch):
         return "projects/smartguard-63673/messages/12345"
 
     monkeypatch.setattr(fcm_service.messaging, "send", fake_send)
-    FcmAdapter.register_device("0977888999", "real_device_fcm_token_abc", "ONLINE")
     deliveries = FcmAdapter.dispatch_sos(
         alert_id="sos_test01",
         guardians=[{"guardian_phone": "0977888999", "can_receive_sos": True}],
@@ -396,3 +400,42 @@ def test_admin_rbac_blocks_normal_user_jwt_and_allows_admin_jwt():
     admin_token = admin_login["data"]["access_token"]
     allowed = client.get("/api/v1/admin/configs", headers={"Authorization": f"Bearer {admin_token}"})
     assert allowed.status_code == 200
+
+
+def test_security_blocks_admin_self_registration_and_validates_report_inputs():
+    escalate = client.post(
+        "/api/v1/auth/register",
+        json={"full_name": "Kẻ Gian", "phone": "0944111222", "password": "Password123@", "role": "admin"},
+    )
+    assert escalate.status_code == 403
+    assert escalate.json()["detail"]["code"] == "ROLE_ESCALATION_FORBIDDEN"
+
+    bad_phone_rep = client.post(
+        "/api/v1/reports/submit",
+        data={
+            "entity_type": "phone_number",
+            "entity_value": "not-a-phone",
+            "incident_type": "PHISHING",
+            "description": "Số điện thoại sai định dạng",
+        },
+        files={"evidence_image": ("receipt.png", _png_bytes(), "image/png")},
+    )
+    assert bad_phone_rep.status_code == 400
+    assert bad_phone_rep.json()["detail"]["code"] == "INVALID_PHONE_NUMBER"
+
+    bad_bank_rep = client.post(
+        "/api/v1/reports/submit",
+        data={
+            "entity_type": "bank_account",
+            "entity_value": "123",
+            "incident_type": "DEPOSIT_SCAM",
+            "description": "Số tài khoản quá ngắn",
+        },
+        files={"evidence_image": ("receipt.png", _png_bytes(), "image/png")},
+    )
+    assert bad_bank_rep.status_code == 400
+    assert bad_bank_rep.json()["detail"]["code"] == "INVALID_BANK_ACCOUNT"
+
+    nearby = client.get("/api/v1/alerts/nearby", params={"lat": 10.762622, "lng": 106.682333, "radius_km": 3}).json()["data"]
+    assert len(nearby) >= 1
+    assert "lat" in nearby[0] and "lng" in nearby[0]

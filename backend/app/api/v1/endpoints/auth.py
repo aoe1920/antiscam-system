@@ -22,35 +22,51 @@ USER_STORE: Dict[str, Dict[str, Any]] = {}
 
 @router.post("/register", status_code=status.HTTP_201_CREATED, response_model=GenericAuthResponse)
 async def register(payload: UserRegisterRequest):
-    if payload.phone in USER_STORE:
+    requested_role = (payload.role or "user").strip().lower()
+    if requested_role not in ("user", "guardian"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={"code": "ROLE_ESCALATION_FORBIDDEN", "message": "Không được phép tự đăng ký quyền quản trị viên"},
+        )
+
+    clean_phone = payload.phone.strip()
+    existing_ram = USER_STORE.get(clean_phone)
+    existing_pg = SupabasePgStore.get_user_by_phone(clean_phone)
+    if existing_ram and existing_ram.get("hashed_password") != "unclaimed_mobile_account":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={"code": "PHONE_ALREADY_EXISTS", "message": "Số điện thoại đã được đăng ký"}
+        )
+    if existing_pg and existing_pg.get("hashed_password") != "unclaimed_mobile_account":
+        USER_STORE[clean_phone] = existing_pg
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail={"code": "PHONE_ALREADY_EXISTS", "message": "Số điện thoại đã được đăng ký"}
         )
 
-    user_id = str(uuid.uuid4())
+    user_id = (existing_pg or {}).get("user_id") or str(uuid.uuid4())
     now_iso = datetime.now(timezone.utc).isoformat()
     user_record = {
         "user_id": user_id,
-        "full_name": payload.full_name,
-        "phone": payload.phone,
+        "full_name": payload.full_name.strip(),
+        "phone": clean_phone,
         "email": payload.email,
         "hashed_password": hash_password(payload.password),
-        "role": payload.role,
+        "role": requested_role,
         "status": "active",
         "suspended_until": None,
         "created_at": now_iso
     }
-    USER_STORE[payload.phone] = user_record
+    USER_STORE[clean_phone] = user_record
     SupabasePgStore.upsert_user(user_record)
 
     return GenericAuthResponse(
         success=True,
         data={
             "user_id": user_id,
-            "full_name": payload.full_name,
-            "phone": payload.phone,
-            "role": payload.role,
+            "full_name": user_record["full_name"],
+            "phone": clean_phone,
+            "role": requested_role,
             "created_at": now_iso
         },
         message="Đăng ký tài khoản thành công"
@@ -118,6 +134,10 @@ async def get_current_user(authorization: Optional[str] = Header(None)):
         if u["user_id"] == payload.get("sub"):
             user = u
             break
+    if not user and payload.get("phone"):
+        user = SupabasePgStore.get_user_by_phone(str(payload["phone"]))
+        if user:
+            USER_STORE[user["phone"]] = user
 
     if not user:
         raise HTTPException(

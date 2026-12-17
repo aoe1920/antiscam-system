@@ -10,6 +10,7 @@ from backend.app.api.v1.endpoints.disputes import DISPUTE_STORE
 from backend.app.api.v1.endpoints.reports import REPORT_STORE
 from backend.app.api.v1.endpoints.sos import REGIONAL_ALERTS
 from backend.app.core.database import get_neo4j_driver
+from backend.app.core.pg_store import SupabasePgStore
 from backend.app.services.repositories import (
     AuditRepository,
     BankRepository,
@@ -88,6 +89,10 @@ async def moderate_report(report_id: str, payload: ModerateReportRequest):
 
     report = next((r for r in REPORT_STORE if r["report_id"] == report_id), None)
     if report is None:
+        report = SupabasePgStore.get_report_by_id(report_id)
+        if report is not None:
+            REPORT_STORE.insert(0, report)
+    if report is None:
         raise HTTPException(
             status_code=404,
             detail={"code": "REPORT_NOT_FOUND", "message": "Không tìm thấy báo cáo cần duyệt"},
@@ -100,6 +105,7 @@ async def moderate_report(report_id: str, payload: ModerateReportRequest):
     report["reviewed_at"] = now_iso
 
     broadcast_alert = None
+    alert_title = None
     if decision == "APPROVED":
         sync_status = OutboxSyncService.sync_approved_report(
             report,
@@ -107,9 +113,10 @@ async def moderate_report(report_id: str, payload: ModerateReportRequest):
             simulate_failure=payload.simulate_sync_failure,
         )
         if payload.lat is not None and payload.lng is not None:
+            alert_title = f"Cảnh báo lừa đảo ({report['incident_type']}): {report['description'][:90]}"
             broadcast_alert = {
                 "id": report_id,
-                "title": f"Cảnh báo lừa đảo ({report['incident_type']}): {report['description'][:90]}",
+                "title": alert_title,
                 "lat": payload.lat,
                 "lng": payload.lng,
                 "community_group": payload.community_group,
@@ -121,6 +128,17 @@ async def moderate_report(report_id: str, payload: ModerateReportRequest):
     else:
         sync_status = "SKIPPED"
         report["sync_status"] = "SYNCED"
+
+    SupabasePgStore.update_report_moderation(
+        report_id=report_id,
+        decision=decision,
+        sync_status=sync_status,
+        reviewer_note=payload.reviewer_note,
+        lat=payload.lat,
+        lng=payload.lng,
+        community_group=payload.community_group,
+        alert_title=alert_title,
+    )
 
     AuditRepository.record(
         action="MODERATE_REPORT",
@@ -162,6 +180,10 @@ async def resolve_dispute(dispute_id: str, payload: ResolveDisputeRequest):
 
     dispute = next((d for d in DISPUTE_STORE if d["dispute_id"] == dispute_id), None)
     if dispute is None:
+        dispute = SupabasePgStore.get_dispute_by_id(dispute_id)
+        if dispute is not None:
+            DISPUTE_STORE.insert(0, dispute)
+    if dispute is None:
         raise HTTPException(
             status_code=404,
             detail={"code": "DISPUTE_NOT_FOUND", "message": "Không tìm thấy hồ sơ khiếu nại"},
@@ -173,13 +195,23 @@ async def resolve_dispute(dispute_id: str, payload: ResolveDisputeRequest):
     dispute["resolved_at"] = datetime.now(timezone.utc).isoformat()
 
     report = next((r for r in REPORT_STORE if r["report_id"] == dispute["report_id"]), None)
+    if report is None:
+        report = SupabasePgStore.get_report_by_id(dispute["report_id"])
     if decision == "ACCEPTED" and report is not None:
         report["status"] = "DISPUTED"
         dispute["sync_status"] = OutboxSyncService.sync_accepted_dispute(
             report, neo4j_driver=get_neo4j_driver()
         )
+        REGIONAL_ALERTS[:] = [a for a in REGIONAL_ALERTS if a.get("id") != dispute["report_id"]]
     else:
         dispute["sync_status"] = "SYNCED"
+
+    SupabasePgStore.resolve_dispute(
+        dispute_id=dispute_id,
+        decision=decision,
+        sync_status=dispute["sync_status"],
+        resolution_note=payload.resolution_note,
+    )
 
     AuditRepository.record(
         action="RESOLVE_DISPUTE",
@@ -255,7 +287,7 @@ async def update_user_status(phone: str, payload: UserStatusUpdateRequest):
             status_code=400,
             detail={"code": "INVALID_USER_STATUS", "message": "Trạng thái chỉ nhận active, suspended hoặc banned"},
         )
-    user = USER_STORE.get(phone)
+    user = USER_STORE.get(phone) or SupabasePgStore.get_user_by_phone(phone)
     if not user:
         raise HTTPException(
             status_code=404,
@@ -265,6 +297,8 @@ async def update_user_status(phone: str, payload: UserStatusUpdateRequest):
     old_values = {"status": user.get("status", "active"), "suspended_until": user.get("suspended_until")}
     user["status"] = new_status
     user["suspended_until"] = payload.suspended_until
+    USER_STORE[phone] = user
+    SupabasePgStore.update_user_status(phone=phone, status=new_status, suspended_until=payload.suspended_until)
     new_values = {"status": new_status, "suspended_until": payload.suspended_until, "reason": payload.reason}
 
     audit = AuditRepository.record(

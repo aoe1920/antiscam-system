@@ -70,34 +70,69 @@ class SupabasePgStore:
             with psycopg.connect(dsn, row_factory=dict_row) as conn:
                 with conn.cursor() as cur:
                     cur.execute(
-                        "SELECT id::text AS user_id, full_name, phone, email, hashed_password, role, status, created_at::text FROM users WHERE phone = %s LIMIT 1;",
-                        (phone,),
+                        "SELECT id::text AS user_id, full_name, phone, email, hashed_password, role, status, suspended_until::text AS suspended_until, created_at::text FROM users WHERE phone = %s LIMIT 1;",
+                        (phone.strip(),),
                     )
                     return cur.fetchone()
         except Exception:
             return None
 
     @classmethod
-    def insert_report(cls, record: Dict[str, Any]) -> None:
+    def update_user_status(cls, phone: str, status: str, suspended_until: Optional[str] = None) -> Optional[Dict[str, Any]]:
         dsn = cls.dsn()
         if not dsn:
-            return
+            return None
         try:
+            with psycopg.connect(dsn, row_factory=dict_row, autocommit=True) as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        UPDATE users
+                        SET status = %s,
+                            suspended_until = %s::timestamptz,
+                            updated_at = CURRENT_TIMESTAMP
+                        WHERE phone = %s
+                        RETURNING id::text AS user_id, full_name, phone, email, hashed_password, role, status, suspended_until::text AS suspended_until, created_at::text;
+                        """,
+                        (status, suspended_until or None, phone.strip()),
+                    )
+                    return cur.fetchone()
+        except Exception:
+            return None
+
+    @classmethod
+    def insert_report(cls, record: Dict[str, Any]) -> Optional[str]:
+        dsn = cls.dsn()
+        if not dsn:
+            return None
+        try:
+            import uuid
+            raw_rid = str(record.get("report_id") or "")
+            try:
+                report_uuid = str(uuid.UUID(raw_rid))
+            except ValueError:
+                report_uuid = str(uuid.uuid4())
             with psycopg.connect(dsn, autocommit=True) as conn:
                 with conn.cursor() as cur:
                     etype = record["entity_type"]
                     if etype not in ("bank_account", "phone_number", "domain", "social_profile"):
                         etype = "bank_account"
+                    inc_code = str(record.get("incident_type") or "PHISHING").strip().upper()
+                    cur.execute("SELECT id::text FROM incident_categories WHERE code = %s LIMIT 1;", (inc_code,))
+                    cat_row = cur.fetchone()
+                    cat_id = cat_row[0] if cat_row else None
                     cur.execute(
                         """
-                        INSERT INTO scam_reports (entity_type, entity_value, title, description, status, sync_status)
-                        VALUES (%s, %s, %s, %s, 'PENDING', 'PENDING')
+                        INSERT INTO scam_reports (id, category_id, entity_type, entity_value, title, description, status, sync_status)
+                        VALUES (%s::uuid, %s::uuid, %s, %s, %s, %s, 'PENDING', 'PENDING')
                         RETURNING id::text;
                         """,
                         (
+                            report_uuid,
+                            cat_id,
                             etype,
                             record["entity_value"],
-                            f"[{record['incident_type']}] {record['entity_value']}",
+                            f"[{inc_code}] {record['entity_value']}",
                             record["description"],
                         ),
                     )
@@ -127,6 +162,603 @@ class SupabasePgStore:
                                     ev_url,
                                 ),
                             )
+                        return db_report_id
+        except Exception:
+            return None
+        return None
+
+    @classmethod
+    def _format_report_row(cls, row: Dict[str, Any]) -> Dict[str, Any]:
+        raw_status = str(row.get("status") or "PENDING")
+        api_status = "PENDING_VERIFICATION" if raw_status == "PENDING" else raw_status
+        title = str(row.get("title") or "")
+        inc = row.get("incident_code")
+        if not inc and title.startswith("[") and "]" in title:
+            inc = title[1 : title.index("]")]
+        return {
+            "report_id": row["report_id"],
+            "entity_type": row["entity_type"],
+            "entity_value": row["entity_value"],
+            "incident_type": inc or "PHISHING",
+            "description": row["description"],
+            "status": api_status,
+            "sync_status": row.get("sync_status") or "PENDING",
+            "reviewer_note": row.get("reviewer_note"),
+            "reviewed_at": row.get("reviewed_at"),
+            "evidence_phash": (row.get("evidence_phash") or "").strip() or None,
+            "evidence_url": row.get("evidence_url"),
+            "created_at": row.get("created_at"),
+        }
+
+    @classmethod
+    def list_reports(cls, limit: int = 20) -> List[Dict[str, Any]]:
+        dsn = cls.dsn()
+        if not dsn:
+            return []
+        try:
+            with psycopg.connect(dsn, row_factory=dict_row) as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        SELECT sr.id::text AS report_id,
+                               sr.entity_type,
+                               sr.entity_value,
+                               sr.title,
+                               sr.description,
+                               sr.status,
+                               sr.sync_status,
+                               sr.reviewer_note,
+                               sr.reviewed_at::text AS reviewed_at,
+                               sr.created_at::text AS created_at,
+                               ic.code AS incident_code,
+                               (SELECT ea.file_url FROM evidence_attachments ea WHERE ea.report_id = sr.id ORDER BY ea.created_at ASC LIMIT 1) AS evidence_url,
+                               (SELECT ih.phash FROM image_hashes ih WHERE ih.report_id = sr.id ORDER BY ih.created_at ASC LIMIT 1) AS evidence_phash
+                        FROM scam_reports sr
+                        LEFT JOIN incident_categories ic ON ic.id = sr.category_id
+                        ORDER BY sr.created_at DESC
+                        LIMIT %s;
+                        """,
+                        (max(1, min(limit, 100)),),
+                    )
+                    return [cls._format_report_row(r) for r in cur.fetchall()]
+        except Exception:
+            return []
+
+    @classmethod
+    def get_report_by_id(cls, report_id: str) -> Optional[Dict[str, Any]]:
+        dsn = cls.dsn()
+        if not dsn:
+            return None
+        try:
+            import uuid
+            uuid.UUID(str(report_id))
+        except ValueError:
+            return None
+        try:
+            with psycopg.connect(dsn, row_factory=dict_row) as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        SELECT sr.id::text AS report_id,
+                               sr.entity_type,
+                               sr.entity_value,
+                               sr.title,
+                               sr.description,
+                               sr.status,
+                               sr.sync_status,
+                               sr.reviewer_note,
+                               sr.reviewed_at::text AS reviewed_at,
+                               sr.created_at::text AS created_at,
+                               ic.code AS incident_code,
+                               (SELECT ea.file_url FROM evidence_attachments ea WHERE ea.report_id = sr.id ORDER BY ea.created_at ASC LIMIT 1) AS evidence_url,
+                               (SELECT ih.phash FROM image_hashes ih WHERE ih.report_id = sr.id ORDER BY ih.created_at ASC LIMIT 1) AS evidence_phash
+                        FROM scam_reports sr
+                        LEFT JOIN incident_categories ic ON ic.id = sr.category_id
+                        WHERE sr.id = %s::uuid
+                        LIMIT 1;
+                        """,
+                        (str(report_id),),
+                    )
+                    row = cur.fetchone()
+                    return cls._format_report_row(row) if row else None
+        except Exception:
+            return None
+
+    @classmethod
+    def _sync_reported_entity_table(cls, cur: Any, entity_type: str, entity_value: str, mark_blacklisted: bool) -> None:
+        val = entity_value.strip()
+        if not val:
+            return
+        if entity_type == "phone_number":
+            if mark_blacklisted:
+                cur.execute(
+                    """
+                    INSERT INTO phone_numbers (phone_number, risk_level, total_reports, is_blacklisted, first_reported_at, last_reported_at)
+                    VALUES (%s, 'CRITICAL', 1, TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                    ON CONFLICT (phone_number) DO UPDATE SET
+                        risk_level = 'CRITICAL',
+                        is_blacklisted = TRUE,
+                        total_reports = phone_numbers.total_reports + 1,
+                        last_reported_at = CURRENT_TIMESTAMP;
+                    """,
+                    (val[:20],),
+                )
+            else:
+                cur.execute(
+                    "UPDATE phone_numbers SET risk_level = 'SAFE', is_blacklisted = FALSE WHERE phone_number = %s;",
+                    (val[:20],),
+                )
+        elif entity_type == "bank_account":
+            cur.execute("SELECT id::text FROM banks ORDER BY is_active DESC, created_at ASC LIMIT 1;")
+            b_row = cur.fetchone()
+            if not b_row:
+                return
+            bank_id = b_row["id"] if isinstance(b_row, dict) else b_row[0]
+            if mark_blacklisted:
+                cur.execute(
+                    """
+                    INSERT INTO bank_accounts (bank_id, account_number, risk_level, total_reports, is_blacklisted, first_reported_at, last_reported_at)
+                    VALUES (%s::uuid, %s, 'CRITICAL', 1, TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                    ON CONFLICT (bank_id, account_number) DO UPDATE SET
+                        risk_level = 'CRITICAL',
+                        is_blacklisted = TRUE,
+                        total_reports = bank_accounts.total_reports + 1,
+                        last_reported_at = CURRENT_TIMESTAMP;
+                    """,
+                    (bank_id, val[:50]),
+                )
+            else:
+                cur.execute(
+                    "UPDATE bank_accounts SET risk_level = 'SAFE', is_blacklisted = FALSE WHERE account_number = %s;",
+                    (val[:50],),
+                )
+        elif entity_type == "domain":
+            host = val.lower().replace("https://", "").replace("http://", "").split("/")[0]
+            if host.startswith("www."):
+                host = host[4:]
+            if not host:
+                return
+            if mark_blacklisted:
+                cur.execute(
+                    """
+                    INSERT INTO malicious_domains (domain, original_url, threat_type, is_active, reported_count)
+                    VALUES (%s, %s, 'PHISHING', TRUE, 1)
+                    ON CONFLICT (domain) DO UPDATE SET
+                        is_active = TRUE,
+                        reported_count = malicious_domains.reported_count + 1;
+                    """,
+                    (host[:255], val),
+                )
+            else:
+                cur.execute("UPDATE malicious_domains SET is_active = FALSE WHERE domain = %s;", (host[:255],))
+        elif entity_type == "social_profile":
+            if mark_blacklisted:
+                cur.execute(
+                    """
+                    INSERT INTO social_profiles (platform, profile_url, risk_level, total_reports, is_blacklisted, first_reported_at, last_reported_at)
+                    VALUES ('OTHER', %s, 'CRITICAL', 1, TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                    ON CONFLICT (profile_url) DO UPDATE SET
+                        risk_level = 'CRITICAL',
+                        is_blacklisted = TRUE,
+                        total_reports = social_profiles.total_reports + 1,
+                        last_reported_at = CURRENT_TIMESTAMP;
+                    """,
+                    (val[:255],),
+                )
+            else:
+                cur.execute(
+                    "UPDATE social_profiles SET risk_level = 'SAFE', is_blacklisted = FALSE WHERE profile_url = %s;",
+                    (val[:255],),
+                )
+
+    @classmethod
+    def update_report_moderation(
+        cls,
+        report_id: str,
+        decision: str,
+        sync_status: str,
+        reviewer_note: str,
+        lat: Optional[float] = None,
+        lng: Optional[float] = None,
+        community_group: Optional[str] = None,
+        alert_title: Optional[str] = None,
+    ) -> None:
+        dsn = cls.dsn()
+        if not dsn:
+            return
+        try:
+            import uuid
+            uuid.UUID(str(report_id))
+        except ValueError:
+            return
+        pg_sync = sync_status if sync_status in ("PENDING", "SYNCED", "FAILED") else "SYNCED"
+        try:
+            with psycopg.connect(dsn, autocommit=True) as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        UPDATE scam_reports
+                        SET status = %s,
+                            sync_status = %s,
+                            reviewer_note = %s,
+                            reviewed_at = CURRENT_TIMESTAMP,
+                            lat = COALESCE(%s, lat),
+                            lng = COALESCE(%s, lng)
+                        WHERE id = %s::uuid
+                        RETURNING entity_type, entity_value;
+                        """,
+                        (decision, pg_sync, reviewer_note, lat, lng, str(report_id)),
+                    )
+                    updated = cur.fetchone()
+                    if updated and decision == "APPROVED":
+                        cls._sync_reported_entity_table(cur, updated[0], updated[1], mark_blacklisted=True)
+                        if lat is not None and lng is not None and alert_title:
+                            cur.execute("DELETE FROM area_alerts WHERE report_id = %s::uuid;", (str(report_id),))
+                            cur.execute(
+                                """
+                                INSERT INTO area_alerts (report_id, lat, lng, radius_m, community_group, content)
+                                VALUES (%s::uuid, %s, %s, 3000, %s, %s);
+                                """,
+                                (str(report_id), float(lat), float(lng), community_group, alert_title),
+                            )
+        except Exception:
+            pass
+
+    @classmethod
+    def list_unsynced_approved_reports(cls) -> List[Dict[str, Any]]:
+        dsn = cls.dsn()
+        if not dsn:
+            return []
+        try:
+            with psycopg.connect(dsn, row_factory=dict_row) as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        SELECT sr.id::text AS report_id,
+                               sr.entity_type,
+                               sr.entity_value,
+                               sr.title,
+                               sr.description,
+                               sr.status,
+                               sr.sync_status,
+                               sr.created_at::text AS created_at,
+                               ic.code AS incident_code,
+                               (SELECT ih.phash FROM image_hashes ih WHERE ih.report_id = sr.id ORDER BY ih.created_at ASC LIMIT 1) AS evidence_phash
+                        FROM scam_reports sr
+                        LEFT JOIN incident_categories ic ON ic.id = sr.category_id
+                        WHERE sr.status = 'APPROVED' AND sr.sync_status IN ('FAILED', 'PENDING');
+                        """
+                    )
+                    return [cls._format_report_row(r) for r in cur.fetchall()]
+        except Exception:
+            return []
+
+    @classmethod
+    def update_report_sync_status(cls, report_id: str, sync_status: str) -> None:
+        dsn = cls.dsn()
+        if not dsn:
+            return
+        try:
+            import uuid
+            uuid.UUID(str(report_id))
+        except ValueError:
+            return
+        pg_sync = sync_status if sync_status in ("PENDING", "SYNCED", "FAILED") else "SYNCED"
+        try:
+            with psycopg.connect(dsn, autocommit=True) as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        "UPDATE scam_reports SET sync_status = %s WHERE id = %s::uuid;",
+                        (pg_sync, str(report_id)),
+                    )
+        except Exception:
+            pass
+
+    @classmethod
+    def list_area_alerts(cls, limit: int = 200) -> List[Dict[str, Any]]:
+        dsn = cls.dsn()
+        if not dsn:
+            return []
+        try:
+            with psycopg.connect(dsn, row_factory=dict_row) as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        SELECT aa.report_id::text AS id,
+                               aa.content AS title,
+                               aa.lat,
+                               aa.lng,
+                               aa.community_group,
+                               aa.sent_at::text AS reported_at
+                        FROM area_alerts aa
+                        JOIN scam_reports sr ON sr.id = aa.report_id
+                        WHERE sr.status = 'APPROVED'
+                        ORDER BY aa.sent_at DESC
+                        LIMIT %s;
+                        """,
+                        (max(1, min(limit, 500)),),
+                    )
+                    return [
+                        {
+                            "id": r["id"],
+                            "title": r["title"],
+                            "lat": float(r["lat"]),
+                            "lng": float(r["lng"]),
+                            "community_group": r["community_group"],
+                            "reported_at": r["reported_at"],
+                            "risk_level": "CRITICAL",
+                        }
+                        for r in cur.fetchall()
+                    ]
+        except Exception:
+            return []
+
+    @classmethod
+    def insert_dispute(cls, record: Dict[str, Any]) -> Optional[str]:
+        dsn = cls.dsn()
+        if not dsn:
+            return None
+        try:
+            import uuid
+            uuid.UUID(str(record["report_id"]))
+        except ValueError:
+            return None
+        try:
+            with psycopg.connect(dsn, autocommit=True) as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        INSERT INTO disputes (
+                            report_id, applicant_name, applicant_phone, citizen_id_hash,
+                            reason, citizen_id_front_url, citizen_id_back_url, bank_confirmation_url,
+                            status, sync_status, deadline_at
+                        )
+                        VALUES (%s::uuid, %s, %s, %s, %s, %s, %s, %s, 'PROCESSING', 'PENDING', %s::timestamptz)
+                        RETURNING id::text;
+                        """,
+                        (
+                            str(record["report_id"]),
+                            record["applicant_name"][:100],
+                            record["applicant_phone"][:20],
+                            record["citizen_id_hash"][:64],
+                            record["reason"],
+                            record["citizen_id_front_url"],
+                            record["citizen_id_back_url"],
+                            record.get("bank_confirmation_url"),
+                            record.get("deadline_at"),
+                        ),
+                    )
+                    row = cur.fetchone()
+                    return row[0] if row else None
+        except Exception:
+            return None
+
+    @classmethod
+    def list_disputes(cls, limit: int = 20) -> List[Dict[str, Any]]:
+        dsn = cls.dsn()
+        if not dsn:
+            return []
+        try:
+            with psycopg.connect(dsn, row_factory=dict_row) as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        SELECT id::text AS dispute_id,
+                               report_id::text AS report_id,
+                               applicant_name,
+                               applicant_phone,
+                               citizen_id_hash,
+                               reason,
+                               citizen_id_front_url,
+                               citizen_id_back_url,
+                               bank_confirmation_url,
+                               status,
+                               sync_status,
+                               resolution_note,
+                               deadline_at::text AS deadline_at,
+                               resolved_at::text AS resolved_at,
+                               created_at::text AS created_at
+                        FROM disputes
+                        ORDER BY created_at DESC
+                        LIMIT %s;
+                        """,
+                        (max(1, min(limit, 100)),),
+                    )
+                    return [dict(r) for r in cur.fetchall()]
+        except Exception:
+            return []
+
+    @classmethod
+    def get_dispute_by_id(cls, dispute_id: str) -> Optional[Dict[str, Any]]:
+        dsn = cls.dsn()
+        if not dsn:
+            return None
+        try:
+            import uuid
+            uuid.UUID(str(dispute_id))
+        except ValueError:
+            return None
+        try:
+            with psycopg.connect(dsn, row_factory=dict_row) as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        SELECT id::text AS dispute_id,
+                               report_id::text AS report_id,
+                               applicant_name,
+                               applicant_phone,
+                               citizen_id_hash,
+                               reason,
+                               citizen_id_front_url,
+                               citizen_id_back_url,
+                               bank_confirmation_url,
+                               status,
+                               sync_status,
+                               resolution_note,
+                               deadline_at::text AS deadline_at,
+                               resolved_at::text AS resolved_at,
+                               created_at::text AS created_at
+                        FROM disputes
+                        WHERE id = %s::uuid
+                        LIMIT 1;
+                        """,
+                        (str(dispute_id),),
+                    )
+                    row = cur.fetchone()
+                    return dict(row) if row else None
+        except Exception:
+            return None
+
+    @classmethod
+    def resolve_dispute(cls, dispute_id: str, decision: str, sync_status: str, resolution_note: str) -> None:
+        dsn = cls.dsn()
+        if not dsn:
+            return
+        try:
+            import uuid
+            uuid.UUID(str(dispute_id))
+        except ValueError:
+            return
+        pg_sync = sync_status if sync_status in ("PENDING", "SYNCED", "FAILED") else "SYNCED"
+        try:
+            with psycopg.connect(dsn, autocommit=True) as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        UPDATE disputes
+                        SET status = %s,
+                            sync_status = %s,
+                            resolution_note = %s,
+                            resolved_at = CURRENT_TIMESTAMP
+                        WHERE id = %s::uuid
+                        RETURNING report_id::text;
+                        """,
+                        (decision, pg_sync, resolution_note, str(dispute_id)),
+                    )
+                    d_row = cur.fetchone()
+                    if d_row and decision == "ACCEPTED":
+                        rep_id = d_row[0]
+                        cur.execute(
+                            "UPDATE scam_reports SET status = 'DISPUTED' WHERE id = %s::uuid RETURNING entity_type, entity_value;",
+                            (rep_id,),
+                        )
+                        r_row = cur.fetchone()
+                        if r_row:
+                            cls._sync_reported_entity_table(cur, r_row[0], r_row[1], mark_blacklisted=False)
+        except Exception:
+            pass
+
+    @classmethod
+    def list_lookup_history(cls, user_id: Optional[str] = None, limit: int = 20) -> List[Dict[str, Any]]:
+        dsn = cls.dsn()
+        if not dsn:
+            return []
+        try:
+            with psycopg.connect(dsn, row_factory=dict_row) as conn:
+                with conn.cursor() as cur:
+                    if user_id:
+                        cur.execute(
+                            """
+                            SELECT id::text AS id, user_id::text AS user_id, channel, entity_type, entity_value,
+                                   credit_score, risk_level, penalty_breakdown, what_if_text, created_at::text AS created_at
+                            FROM lookup_history
+                            WHERE user_id::text = %s
+                            ORDER BY created_at DESC
+                            LIMIT %s;
+                            """,
+                            (str(user_id), max(1, min(limit, 100))),
+                        )
+                    else:
+                        cur.execute(
+                            """
+                            SELECT id::text AS id, user_id::text AS user_id, channel, entity_type, entity_value,
+                                   credit_score, risk_level, penalty_breakdown, what_if_text, created_at::text AS created_at
+                            FROM lookup_history
+                            ORDER BY created_at DESC
+                            LIMIT %s;
+                            """,
+                            (max(1, min(limit, 100)),),
+                        )
+                    return [dict(r) for r in cur.fetchall()]
+        except Exception:
+            return []
+
+    @classmethod
+    def list_audit_logs(cls, limit: int = 50) -> List[Dict[str, Any]]:
+        dsn = cls.dsn()
+        if not dsn:
+            return []
+        try:
+            with psycopg.connect(dsn, row_factory=dict_row) as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        SELECT id::text AS id, COALESCE(actor_id::text, 'admin') AS actor_id,
+                               action, target_table, target_id::text AS target_id,
+                               old_values, new_values, created_at::text AS created_at
+                        FROM audit_logs
+                        ORDER BY created_at DESC
+                        LIMIT %s;
+                        """,
+                        (max(1, min(limit, 200)),),
+                    )
+                    return [dict(r) for r in cur.fetchall()]
+        except Exception:
+            return []
+
+    @classmethod
+    def get_system_configs(cls) -> Dict[str, Any]:
+        dsn = cls.dsn()
+        if not dsn:
+            return {}
+        try:
+            with psycopg.connect(dsn, row_factory=dict_row) as conn:
+                with conn.cursor() as cur:
+                    cur.execute("SELECT config_key, config_value, value_type FROM system_configs;")
+                    out: Dict[str, Any] = {}
+                    for r in cur.fetchall():
+                        k = r["config_key"]
+                        v = r["config_value"]
+                        vt = (r["value_type"] or "STRING").upper()
+                        if vt == "FLOAT":
+                            out[k] = float(v)
+                        elif vt == "INT":
+                            out[k] = int(float(v))
+                        elif vt == "BOOLEAN":
+                            out[k] = str(v).lower() in ("true", "1", "yes")
+                        else:
+                            out[k] = v
+                    return out
+        except Exception:
+            return {}
+
+    @classmethod
+    def upsert_system_configs(cls, updates: Dict[str, Any]) -> None:
+        dsn = cls.dsn()
+        if not dsn or not updates:
+            return
+        try:
+            with psycopg.connect(dsn, autocommit=True) as conn:
+                with conn.cursor() as cur:
+                    for key, val in updates.items():
+                        if isinstance(val, bool):
+                            vt = "BOOLEAN"
+                        elif isinstance(val, int):
+                            vt = "INT"
+                        elif isinstance(val, float):
+                            vt = "FLOAT"
+                        else:
+                            vt = "STRING"
+                        cur.execute(
+                            """
+                            INSERT INTO system_configs (config_key, config_value, value_type, updated_at)
+                            VALUES (%s, %s, %s, CURRENT_TIMESTAMP)
+                            ON CONFLICT (config_key) DO UPDATE SET
+                                config_value = EXCLUDED.config_value,
+                                updated_at = CURRENT_TIMESTAMP;
+                            """,
+                            (str(key)[:100], str(val)[:255], vt),
+                        )
         except Exception:
             pass
 
@@ -206,6 +838,37 @@ class SupabasePgStore:
                     return cur.fetchone()
         except Exception:
             return None
+
+    @classmethod
+    def find_blacklisted_entity(cls, entity_value: str) -> Optional[str]:
+        dsn = cls.dsn()
+        if not dsn or not entity_value:
+            return None
+        val = entity_value.strip()
+        try:
+            with psycopg.connect(dsn) as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        "SELECT 1 FROM phone_numbers WHERE phone_number = %s AND is_blacklisted = TRUE LIMIT 1;",
+                        (val[:20],),
+                    )
+                    if cur.fetchone():
+                        return "Số điện thoại nằm trong danh sách đen đã xác minh trên hệ thống"
+                    cur.execute(
+                        "SELECT 1 FROM bank_accounts WHERE account_number = %s AND is_blacklisted = TRUE LIMIT 1;",
+                        (val[:50],),
+                    )
+                    if cur.fetchone():
+                        return "Số tài khoản nằm trong danh sách đen đã xác minh trên hệ thống"
+                    cur.execute(
+                        "SELECT 1 FROM social_profiles WHERE profile_url = %s AND is_blacklisted = TRUE LIMIT 1;",
+                        (val[:255],),
+                    )
+                    if cur.fetchone():
+                        return "Tài khoản mạng xã hội nằm trong danh sách đen đã xác minh"
+        except Exception:
+            return None
+        return None
 
     @classmethod
     def fetch_approved_phashes(cls) -> List[str]:
