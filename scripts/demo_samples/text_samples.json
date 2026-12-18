@@ -1,0 +1,823 @@
+{
+  "schema_version": "1.0",
+  "dataset_name": "smartguard_qa1_text_samples",
+  "samples": [
+    {
+      "id": "SCAM-001",
+      "label": "SCAM",
+      "category": "TASK_RECRUITMENT",
+      "content": "Đối tượng tiếp cận mời ứng trước tiền thanh toán hộ đơn hàng cho công ty, cam kết bỏ ra số tiền thanh toán càng lớn thì phần trăm hoa hồng nhận lại càng cao. Sau khi nạn nhân đặt cọc thanh toán số tiền lớn, đối tượng viện cớ lỗi hệ thống và nhập sai thông tin để không cho rút tiền, ép phải đóng thêm tiền mới được hoàn trả.",
+      "source_type": "PARAPHRASE_FROM_SOURCE",
+      "source_name": "Tín Nhiệm Mạng (NCSC)",
+      "source_url": "https://tinnhiemmang.vn/ha-noi-nguoi-phu-nu-bi-chiem-doat-gan-4-ty-dong-sau-khi-sap-bay-ung-tien-thanh-toan-ho-de-nhan-hoa-hong",
+      "published_at": "2024-05-26",
+      "collected_at": "2026-12-18",
+      "expected_tactics": [
+        "COMMISSION",
+        "DEPOSIT"
+      ],
+      "expected_entities": {
+        "phone_numbers": [],
+        "bank_accounts": [],
+        "urls": [],
+        "social_profiles": []
+      },
+      "ner_eligible": false,
+      "evaluation_scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE",
+      "is_anonymized": false,
+      "anonymized_fields": [],
+      "notes": "Diễn giải từ bài cảnh báo vụ án tại quận Tây Hồ, Hà Nội. Dùng để kiểm thử phân loại đòn tâm lý COMMISSION và DEPOSIT; không tính vào tập đo NER nguyên văn."
+    },
+    {
+      "id": "SCAM-002",
+      "label": "SCAM",
+      "category": "TASK_RECRUITMENT",
+      "content": "Đối tượng kết bạn qua Telegram giới thiệu việc làm tại nhà không mất phí, yêu cầu nghe nhạc trên ứng dụng Zing Mp3 giả mạo và bình chọn cho ca sĩ rồi chụp màn hình gửi lại để nhận 35.000 đồng mỗi lượt. Sau vài lần trả thưởng nhỏ tạo lòng tin, đối tượng yêu cầu đặt cọc 200.000 đồng và tham gia hợp đồng cam kết nạp thêm tiền làm nhiệm vụ nâng cao để nhận hoa hồng 80.000 đồng mỗi lượt.",
+      "source_type": "PARAPHRASE_FROM_SOURCE",
+      "source_name": "Tín Nhiệm Mạng (NCSC)",
+      "source_url": "https://tinnhiemmang.vn/sap-bay-lua-dao-binh-chon-ca-si-nghe-nhac-online-nguoi-phu-nu-bi-chiem-doat-hon-23-ty-dong",
+      "published_at": "2024-07-09",
+      "collected_at": "2026-12-18",
+      "expected_tactics": [
+        "COMMISSION",
+        "DEPOSIT"
+      ],
+      "expected_entities": {
+        "phone_numbers": [],
+        "bank_accounts": [],
+        "urls": [],
+        "social_profiles": []
+      },
+      "ner_eligible": false,
+      "evaluation_scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE",
+      "is_anonymized": false,
+      "anonymized_fields": [],
+      "notes": "Diễn giải từ bài cảnh báo vụ án tại Bình Phước (bài viết có đề cập thiệt hại hơn 2,3 tỷ đồng, đã lược bỏ định danh cá nhân nạn nhân). Chỉ dùng kiểm thử tactic."
+    },
+    {
+      "id": "SCAM-003",
+      "label": "SCAM",
+      "category": "TASK_RECRUITMENT",
+      "content": "Đối tượng tự xưng nhân viên Lotte Cinema chạy quảng cáo tuyển cộng tác viên online xem và đánh giá phim để nhận tiền thưởng hấp dẫn. Khi ứng viên đồng ý, chúng dụ vào nhóm Telegram và truy cập website giả mạo, trả khoản nhỏ ban đầu rồi yêu cầu chuyển khoản mua mã nhiệm vụ và liên tục báo lỗi treo tiền để ép nạp thêm mới nhận được hoa hồng lớn.",
+      "source_type": "PARAPHRASE_FROM_SOURCE",
+      "source_name": "Tín Nhiệm Mạng (NCSC)",
+      "source_url": "https://tinnhiemmang.vn/gia-mao-nhan-vien-rap-chieu-phim-tuyen-cong-tac-vien-online",
+      "published_at": "2024-06-25",
+      "collected_at": "2026-12-18",
+      "expected_tactics": [
+        "COMMISSION",
+        "DEPOSIT"
+      ],
+      "expected_entities": {
+        "phone_numbers": [],
+        "bank_accounts": [],
+        "urls": [],
+        "social_profiles": []
+      },
+      "ner_eligible": false,
+      "evaluation_scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE",
+      "is_anonymized": false,
+      "anonymized_fields": [],
+      "notes": "Diễn giải từ cảnh báo của Công an TP.HCM đăng trên Tín Nhiệm Mạng. Không dùng đo NER nguyên văn."
+    },
+    {
+      "id": "SCAM-004",
+      "label": "SCAM",
+      "category": "TASK_RECRUITMENT",
+      "content": "Các bài đăng tuyển dụng việc nhẹ lương cao trên mạng xã hội mời làm cộng tác viên online cho các sàn thương mại điện tử giả mạo Shopee, Lazada, Tiki với tỷ lệ hoa hồng lớn. Đối tượng gửi đường dẫn giả mạo Shopeemall yêu cầu lập tài khoản và chuyển tiền vào tài khoản ngân hàng chỉ định để mua đơn hàng ảo, sau đó báo lỗi hệ thống để ép nạp thêm tiền.",
+      "source_type": "PARAPHRASE_FROM_SOURCE",
+      "source_name": "Chống Lừa Đảo",
+      "source_url": "https://chongluadao.vn/blog/2023/07/canh-giac-voi-chieu-tro-lua-dao-tuyen-ctv-online/",
+      "published_at": "2023-07-14",
+      "collected_at": "2026-12-18",
+      "expected_tactics": [
+        "COMMISSION",
+        "DEPOSIT"
+      ],
+      "expected_entities": {
+        "phone_numbers": [],
+        "bank_accounts": [],
+        "urls": [],
+        "social_profiles": []
+      },
+      "ner_eligible": false,
+      "evaluation_scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE",
+      "is_anonymized": false,
+      "anonymized_fields": [],
+      "notes": "Diễn giải từ bài phân tích chiêu trò tuyển CTV online trên Chống Lừa Đảo. Không dùng đo NER nguyên văn."
+    },
+    {
+      "id": "SCAM-005",
+      "label": "SCAM",
+      "category": "INVESTMENT_COMMISSION",
+      "content": "Tài khoản Facebook lạ nhắn tin mời đầu tư mở gian hàng bán sản phẩm để hưởng hoa hồng trên trang web www.carousell888.com giả mạo sàn thương mại điện tử Carousell. Khi có đơn đặt hàng, người tham gia phải thanh toán tiền trước cho kho cung cấp; đến khi số tiền lên tới hàng tỷ đồng thì hệ thống chặn rút và yêu cầu nâng cấp thành viên, đóng thuế, đóng phí hải quan mới được nhận lại.",
+      "source_type": "PARAPHRASE_FROM_SOURCE",
+      "source_name": "Tín Nhiệm Mạng (NCSC)",
+      "source_url": "https://tinnhiemmang.vn/lua-dao-ban-dien-thoai-gia-re-chiem-doat-hon-90-ty-dong",
+      "published_at": "2024-04-18",
+      "collected_at": "2026-12-18",
+      "expected_tactics": [
+        "COMMISSION",
+        "DEPOSIT"
+      ],
+      "expected_entities": {
+        "phone_numbers": [],
+        "bank_accounts": [],
+        "urls": [
+          "www.carousell888.com"
+        ],
+        "social_profiles": []
+      },
+      "ner_eligible": false,
+      "evaluation_scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE",
+      "is_anonymized": false,
+      "anonymized_fields": [],
+      "notes": "Diễn giải từ bài cảnh báo vụ án tại Công an TP Hà Nội. Domain www.carousell888.com (không có scheme http/https) được nêu trực tiếp trong bài gốc, nhưng mẫu này vẫn là PARAPHRASE_FROM_SOURCE (chỉ kiểm thử tactic, không đưa vào tập đo NER nguyên văn)."
+    },
+    {
+      "id": "SCAM-006",
+      "label": "SCAM",
+      "category": "FAKE_RECEIPT_DEPOSIT",
+      "content": "Đối tượng sử dụng tài khoản mạng xã hội giả danh khách hàng đặt tiệc tiếp khách số lượng lớn dịp nghỉ lễ, yêu cầu nhà hàng mua thêm rượu vang và hồng sâm làm quà tặng từ cửa hàng quen do chúng chỉ định. Đến sát giờ đặt tiệc, đối tượng gửi ảnh biên lai chuyển khoản giả mạo và hối thúc nhà hàng ứng tiền đặt cọc trước cho bên cung cấp rồi chặn liên lạc.",
+      "source_type": "PARAPHRASE_FROM_SOURCE",
+      "source_name": "Tín Nhiệm Mạng (NCSC)",
+      "source_url": "https://tinnhiemmang.vn/canh-bao-hinh-thuc-lua-dao-dat-tiec-dat-nha-hang-dip-nghi-le-de-chiem-doat-tien-dat-coc",
+      "published_at": "2024-04-29",
+      "collected_at": "2026-12-18",
+      "expected_tactics": [
+        "DEPOSIT",
+        "URGENCY"
+      ],
+      "expected_entities": {
+        "phone_numbers": [],
+        "bank_accounts": [],
+        "urls": [],
+        "social_profiles": []
+      },
+      "ner_eligible": false,
+      "evaluation_scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE",
+      "is_anonymized": false,
+      "anonymized_fields": [],
+      "notes": "Diễn giải từ cảnh báo thủ đoạn gửi biên lai giả đặt tiệc nhà hàng trên Tín Nhiệm Mạng. Không dùng đo NER nguyên văn."
+    },
+    {
+      "id": "SCAM-007",
+      "label": "SCAM",
+      "category": "TRAVEL_DEPOSIT",
+      "content": "Các trang mạng xã hội gắn tích xanh giả mạo khách sạn, resort và công ty lữ hành uy tín chạy quảng cáo bán gói vé máy bay kèm phòng nghỉ với giá rẻ hơn thị trường từ 30% đến 50%. Chúng dùng bình luận ảo tạo lòng tin rồi yêu cầu khách hàng chuyển khoản đặt cọc trước vào tài khoản chỉ định và lập tức chặn liên lạc sau khi nhận tiền.",
+      "source_type": "PARAPHRASE_FROM_SOURCE",
+      "source_name": "Chống Lừa Đảo",
+      "source_url": "https://chongluadao.vn/blog/2026/08/gia-mao-khach-san-cong-ty-du-lich-chiem-doat-tien-coc/",
+      "published_at": "2026-08-26",
+      "collected_at": "2026-12-18",
+      "expected_tactics": [
+        "DEPOSIT"
+      ],
+      "expected_entities": {
+        "phone_numbers": [],
+        "bank_accounts": [],
+        "urls": [],
+        "social_profiles": []
+      },
+      "ner_eligible": false,
+      "evaluation_scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE",
+      "is_anonymized": false,
+      "anonymized_fields": [],
+      "notes": "Diễn giải từ bài cảnh báo giả mạo khách sạn chiếm đoạt tiền cọc trên Chống Lừa Đảo. Không dùng đo NER nguyên văn."
+    },
+    {
+      "id": "SCAM-008",
+      "label": "SCAM",
+      "category": "JOB_DEPOSIT",
+      "content": "Đối tượng dùng tài khoản Facebook và Zalo đăng bài tuyển nhân viên lắp ráp bút bi tại nhà. Khi người tìm việc nhắn tin qua Messenger hoặc Zalo để trao đổi công việc, đối tượng yêu cầu chuyển trước tiền đặt cọc và tiền phí vận chuyển để nhận nguyên liệu về làm, sau khi nhận được tiền thì cắt đứt liên lạc.",
+      "source_type": "PARAPHRASE_FROM_SOURCE",
+      "source_name": "Tín Nhiệm Mạng (NCSC)",
+      "source_url": "https://tinnhiemmang.vn/canh-giac-lua-dao-tuyen-nhan-vien-lap-rap-but-bi-tai-nha",
+      "published_at": "2024-06-25",
+      "collected_at": "2026-12-18",
+      "expected_tactics": [
+        "DEPOSIT"
+      ],
+      "expected_entities": {
+        "phone_numbers": [],
+        "bank_accounts": [],
+        "urls": [],
+        "social_profiles": []
+      },
+      "ner_eligible": false,
+      "evaluation_scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE",
+      "is_anonymized": false,
+      "anonymized_fields": [],
+      "notes": "Diễn giải từ tin điều tra của Công an quận Liên Chiểu đăng trên Tín Nhiệm Mạng (đã lược bỏ tên riêng cá nhân). Không dùng đo NER nguyên văn."
+    },
+    {
+      "id": "SCAM-009",
+      "label": "SCAM",
+      "category": "FAKE_RECOVERY_FEE",
+      "content": "Tài khoản Facebook giả mạo Học viện An ninh nhân dân đăng bài quảng cáo hỗ trợ các nạn nhân từng bị lừa đảo qua mạng thu hồi lại số tiền đã mất. Khi có người liên hệ, đối tượng yêu cầu nạn nhân đóng trước phí hỗ trợ hoặc nạp tiền làm nhiệm vụ để mở khóa khoản tiền đang treo trên hệ thống.",
+      "source_type": "PARAPHRASE_FROM_SOURCE",
+      "source_name": "Tín Nhiệm Mạng (NCSC)",
+      "source_url": "https://tinnhiemmang.vn/canh-bao-gia-mao-hoc-vien-an-ninh-nhan-dan-ho-tro-lay-lai-tien-da-mat",
+      "published_at": "2024-04-20",
+      "collected_at": "2026-12-18",
+      "expected_tactics": [
+        "AUTHORITY",
+        "DEPOSIT"
+      ],
+      "expected_entities": {
+        "phone_numbers": [],
+        "bank_accounts": [],
+        "urls": [],
+        "social_profiles": []
+      },
+      "ner_eligible": false,
+      "evaluation_scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE",
+      "is_anonymized": false,
+      "anonymized_fields": [],
+      "notes": "Diễn giải từ cảnh báo giả mạo Học viện An ninh nhân dân hỗ trợ lấy lại tiền đã mất trên Tín Nhiệm Mạng. Không dùng đo NER nguyên văn."
+    },
+    {
+      "id": "SCAM-010",
+      "label": "SCAM",
+      "category": "RENTAL_DEPOSIT",
+      "content": "Lợi dụng nhu cầu nhập học của tân sinh viên, kẻ gian đăng tải hình ảnh phòng trọ đẹp kèm giá thuê rẻ bất ngờ trên mạng xã hội để dụ đặt cọc giữ phòng rồi chặn liên lạc, hoặc giả danh ban quản lý ký túc xá hối thúc người học nộp gấp phí giữ chỗ vào tài khoản cá nhân.",
+      "source_type": "PARAPHRASE_FROM_SOURCE",
+      "source_name": "Chống Lừa Đảo",
+      "source_url": "https://chongluadao.vn/blog/2026/08/cam-nang-phong-tranh-lua-dao-mua-tuu-truong-2026/",
+      "published_at": "2026-08-18",
+      "collected_at": "2026-12-18",
+      "expected_tactics": [
+        "DEPOSIT",
+        "URGENCY"
+      ],
+      "expected_entities": {
+        "phone_numbers": [],
+        "bank_accounts": [],
+        "urls": [],
+        "social_profiles": []
+      },
+      "ner_eligible": false,
+      "evaluation_scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE",
+      "is_anonymized": false,
+      "anonymized_fields": [],
+      "notes": "Diễn giải từ cẩm nang phòng tránh lừa đảo mùa tựu trường 2026 trên Chống Lừa Đảo (kịch bản phòng trọ giá rẻ ảo và phí giữ chỗ ký túc xá). Không dùng đo NER nguyên văn."
+    },
+    {
+      "id": "SCAM-011",
+      "label": "SCAM",
+      "category": "AUTHORITY_IMPERSONATION",
+      "content": "Đối tượng gọi điện thoại tự xưng là Thiếu tướng công tác tại Công an thành phố Hà Nội, thông báo nạn nhân có liên quan đến một vụ án rửa tiền và mua bán trái phép chất ma túy đang điều tra. Kẻ gian yêu cầu nạn nhân kê khai số tiền tiết kiệm gửi ngân hàng và chuyển toàn bộ 100 triệu đồng vào tài khoản chỉ định để phục vụ công tác điều tra với cam kết sẽ hoàn trả.",
+      "source_type": "PARAPHRASE_FROM_SOURCE",
+      "source_name": "Cổng Thông tin điện tử Bộ Công an",
+      "source_url": "https://mps.gov.vn/bai-viet/cong-an-xa-kha-son-kip-thoi-ngan-chan-vu-viec-doi-tuong-gia-danh-cong-an-lua-dao-chiem-doat-tai-san-1796959524",
+      "published_at": "2026-12-11",
+      "collected_at": "2026-12-18",
+      "expected_tactics": [
+        "AUTHORITY",
+        "DEPOSIT"
+      ],
+      "expected_entities": {
+        "phone_numbers": [],
+        "bank_accounts": [],
+        "urls": [],
+        "social_profiles": []
+      },
+      "ner_eligible": false,
+      "evaluation_scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE",
+      "is_anonymized": false,
+      "anonymized_fields": [],
+      "notes": "Diễn giải từ bản tin Công an xã Kha Sơn ngăn chặn vụ giả danh Công an ngày 10/12/2026 (đã lược bỏ tên viết tắt của công dân). Không dùng đo NER nguyên văn."
+    },
+    {
+      "id": "SCAM-012",
+      "label": "SCAM",
+      "category": "FAKE_PUBLIC_SERVICE_APP",
+      "content": "Đối tượng mạo danh cán bộ Công an phường gọi điện thông báo căn cước công dân của người dân bị lỗi và tài khoản định danh điện tử đã hết hạn, yêu cầu truy cập vào đường dẫn do đối tượng gửi để cài đặt phần mềm dịch vụ công trực tuyến cập nhật dữ liệu. Sau khi nạn nhân cài đặt phần mềm giả mạo, kẻ gian chiếm quyền điều khiển điện thoại và rút tiền trong tài khoản ngân hàng.",
+      "source_type": "PARAPHRASE_FROM_SOURCE",
+      "source_name": "Tín Nhiệm Mạng (NCSC)",
+      "source_url": "https://tinnhiemmang.vn/bi-chiem-doat-12-ty-dong-vi-tin-doi-tuong-mao-danh-cong-an-huong-dan-cai-dat-phan-mem-dich-vu-cong",
+      "published_at": "2024-07-09",
+      "collected_at": "2026-12-18",
+      "expected_tactics": [
+        "AUTHORITY"
+      ],
+      "expected_entities": {
+        "phone_numbers": [],
+        "bank_accounts": [],
+        "urls": [],
+        "social_profiles": []
+      },
+      "ner_eligible": false,
+      "evaluation_scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE",
+      "is_anonymized": false,
+      "anonymized_fields": [],
+      "notes": "Diễn giải từ bài cảnh báo vụ mất 1,2 tỷ đồng do cài phần mềm dịch vụ công giả mạo trên Tín Nhiệm Mạng. Không dùng đo NER nguyên văn."
+    },
+    {
+      "id": "SCAM-013",
+      "label": "SCAM",
+      "category": "TAX_IMPERSONATION",
+      "content": "Đối tượng làm giả giấy mời của Chi cục Thuế gửi cho các hộ kinh doanh trên địa bàn, yêu cầu liên hệ qua Zalo với một số điện thoại lạ để được tư vấn thủ tục hoàn thuế. Khi người dân kết bạn và liên hệ, chúng tìm cách đòi đóng chi phí để thực hiện hồ sơ nhằm chiếm đoạt tài sản.",
+      "source_type": "PARAPHRASE_FROM_SOURCE",
+      "source_name": "Tín Nhiệm Mạng (NCSC)",
+      "source_url": "https://tinnhiemmang.vn/canh-bao-chieu-tro-mao-danh-can-bo-thue-de-lua-dao-chiem-doat-tai-san",
+      "published_at": "2024-05-10",
+      "collected_at": "2026-12-18",
+      "expected_tactics": [
+        "AUTHORITY",
+        "DEPOSIT"
+      ],
+      "expected_entities": {
+        "phone_numbers": [],
+        "bank_accounts": [],
+        "urls": [],
+        "social_profiles": []
+      },
+      "ner_eligible": false,
+      "evaluation_scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE",
+      "is_anonymized": false,
+      "anonymized_fields": [],
+      "notes": "Diễn giải từ cảnh báo mạo danh cán bộ thuế trên Tín Nhiệm Mạng. Không dùng đo NER nguyên văn."
+    },
+    {
+      "id": "SCAM-014",
+      "label": "SCAM",
+      "category": "BANK_IMPERSONATION",
+      "content": "Lợi dụng quy định cập nhật sinh trắc học khi chuyển khoản trên 10 triệu đồng, đối tượng mạo danh cán bộ ngân hàng gọi điện và nhắn tin qua Facebook, Zalo đề nghị hỗ trợ thao tác. Chúng yêu cầu người dân gửi ảnh chụp hai mặt căn cước công dân, thông tin tài khoản ngân hàng và thực hiện cuộc gọi video để thu thập khuôn mặt nhằm đánh cắp tiền trong ứng dụng ngân hàng.",
+      "source_type": "PARAPHRASE_FROM_SOURCE",
+      "source_name": "Tín Nhiệm Mạng (NCSC)",
+      "source_url": "https://tinnhiemmang.vn/canh-bao-mao-danh-ngan-hang-huong-dan-nguoi-dung-xac-thuc-sinh-trac-hoc",
+      "published_at": "2024-07-09",
+      "collected_at": "2026-12-18",
+      "expected_tactics": [
+        "AUTHORITY"
+      ],
+      "expected_entities": {
+        "phone_numbers": [],
+        "bank_accounts": [],
+        "urls": [],
+        "social_profiles": []
+      },
+      "ner_eligible": false,
+      "evaluation_scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE",
+      "is_anonymized": false,
+      "anonymized_fields": [],
+      "notes": "Diễn giải từ cảnh báo mạo danh ngân hàng hỗ trợ xác thực sinh trắc học trên Tín Nhiệm Mạng. Không dùng đo NER nguyên văn."
+    },
+    {
+      "id": "SCAM-015",
+      "label": "SCAM",
+      "category": "TRAFFIC_FINE_IMPERSONATION",
+      "content": "Số điện thoại lạ gọi đến tự xưng cán bộ Sở Giao thông vận tải hoặc Cảnh sát giao thông thông báo người nghe có biên lai phạt nguội vi phạm Luật Giao thông chưa nộp và yêu cầu bấm phím 9 để biết chi tiết, đồng thời đe dọa liên quan đến vụ án gây tai nạn bỏ trốn hoặc buôn ma túy để thao túng tâm lý.",
+      "source_type": "PARAPHRASE_FROM_SOURCE",
+      "source_name": "Tín Nhiệm Mạng (NCSC)",
+      "source_url": "https://tinnhiemmang.vn/gia-mao-co-quan-chuc-nang-thong-bao-phat-nguoi-de-doa-dam-lua-dao-chiem-doat-tai-san-qua-dien-thoai",
+      "published_at": "2022-10-14",
+      "collected_at": "2026-12-18",
+      "expected_tactics": [
+        "AUTHORITY"
+      ],
+      "expected_entities": {
+        "phone_numbers": [],
+        "bank_accounts": [],
+        "urls": [],
+        "social_profiles": []
+      },
+      "ner_eligible": false,
+      "evaluation_scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE",
+      "is_anonymized": false,
+      "anonymized_fields": [],
+      "notes": "Diễn giải từ bài cảnh báo mạo danh CSGT/Sở GTVT thông báo phạt nguội trên Tín Nhiệm Mạng. Không dùng đo NER nguyên văn."
+    },
+    {
+      "id": "SCAM-016",
+      "label": "SCAM",
+      "category": "UTILITY_CUTOFF_URGENCY",
+      "content": "Bạn đang sử dụng điện cao bất thường, chúng tôi sẽ cắt điện trong thời gian tới, vui lòng bấm số 9 để được gặp nhân viên điện lực tư vấn",
+      "source_type": "VERBATIM_PUBLIC",
+      "source_name": "Tín Nhiệm Mạng (NCSC)",
+      "source_url": "https://tinnhiemmang.vn/canh-bao-tinh-trang-goi-dien-mao-danh-cong-ty-dien-luc-thong-bao-no-tien-dien-va-lua-dao-khach-hang-dung-dien",
+      "published_at": "2022-09-24",
+      "collected_at": "2026-12-18",
+      "expected_tactics": [
+        "URGENCY",
+        "AUTHORITY"
+      ],
+      "expected_entities": {
+        "phone_numbers": [],
+        "bank_accounts": [],
+        "urls": [],
+        "social_profiles": []
+      },
+      "ner_eligible": true,
+      "evaluation_scope": "PUBLIC_VERBATIM_NER_CONTROL",
+      "is_anonymized": false,
+      "anonymized_fields": [],
+      "notes": "Trích nguyên văn câu thoại cuộc gọi tự động được đăng trong ngoặc kép tại bài cảnh báo của Tín Nhiệm Mạng. Không chứa thực thể SĐT/STK/URL trong trích đoạn nên chỉ làm mẫu đối chứng âm tính (NER control) và kiểm thử tactic."
+    },
+    {
+      "id": "SCAM-017",
+      "label": "SCAM",
+      "category": "URGENT_ARREST_THREAT",
+      "content": "Đối tượng tự xưng cán bộ Công an gọi điện thông báo căn cước công dân của nạn nhân liên quan đường dây buôn bán ma túy và rửa tiền, đe dọa nếu không chứng minh được mình trong sạch thì vài ngày tới sẽ bị bắt. Do hoảng sợ, nạn nhân đã chuyển khoản nhiều lần vào tài khoản của đối tượng để xác minh.",
+      "source_type": "PARAPHRASE_FROM_SOURCE",
+      "source_name": "Tín Nhiệm Mạng (NCSC)",
+      "source_url": "https://tinnhiemmang.vn/gia-danh-cong-an-goi-dien-hu-doa-lua-dao-chiem-doat-cua-mot-nguoi-phu-nu-hon-15-ty-dong",
+      "published_at": "2024-05-11",
+      "collected_at": "2026-12-18",
+      "expected_tactics": [
+        "URGENCY",
+        "AUTHORITY",
+        "DEPOSIT"
+      ],
+      "expected_entities": {
+        "phone_numbers": [],
+        "bank_accounts": [],
+        "urls": [],
+        "social_profiles": []
+      },
+      "ner_eligible": false,
+      "evaluation_scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE",
+      "is_anonymized": false,
+      "anonymized_fields": [],
+      "notes": "Diễn giải từ bài cảnh báo vụ giả danh công an tại Hà Đông (lược bỏ thông tin nạn nhân). Không dùng đo NER nguyên văn."
+    },
+    {
+      "id": "SCAM-018",
+      "label": "SCAM",
+      "category": "ONLINE_KIDNAPPING_URGENCY",
+      "content": "Đối tượng lạ mặt liên hệ giả danh cán bộ Công an thông báo nạn nhân có liên quan đến đường dây ma túy, liên tục dùng lời đe dọa, gây sức ép và khống chế tâm lý để dựng kịch bản bắt cóc trực tuyến khiến nạn nhân hoảng loạn làm theo hướng dẫn nhằm ép gia đình chuyển tiền chuộc.",
+      "source_type": "PARAPHRASE_FROM_SOURCE",
+      "source_name": "Cổng Thông tin điện tử Bộ Công an",
+      "source_url": "https://mps.gov.vn/bai-viet/cao-bang-cong-an-xa-doc-lap-kip-thoi-ngan-chan-thu-doan-bat-coc-online-1796870093",
+      "published_at": "2026-12-10",
+      "collected_at": "2026-12-18",
+      "expected_tactics": [
+        "URGENCY",
+        "AUTHORITY"
+      ],
+      "expected_entities": {
+        "phone_numbers": [],
+        "bank_accounts": [],
+        "urls": [],
+        "social_profiles": []
+      },
+      "ner_eligible": false,
+      "evaluation_scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE",
+      "is_anonymized": false,
+      "anonymized_fields": [],
+      "notes": "Diễn giải từ bản tin Công an xã Độc Lập, tỉnh Cao Bằng ngày 09/12/2026 ngăn chặn kịch bản bắt cóc online (lược bỏ tên viết tắt công dân). Không dùng đo NER nguyên văn."
+    },
+    {
+      "id": "SCAM-019",
+      "label": "SCAM",
+      "category": "URGENT_RESCUE_RANSOM",
+      "content": "Đối tượng sử dụng số điện thoại chuyển vùng quốc tế tự xưng nhân viên Đại sứ quán Việt Nam tại Myanmar gọi điện báo người thân đang gặp sự cố khẩn cấp ở nước ngoài và yêu cầu gia đình chuyển gấp 20 triệu đồng để giải quyết, đánh vào tâm lý hoảng loạn và lo lắng cho người nhà.",
+      "source_type": "PARAPHRASE_FROM_SOURCE",
+      "source_name": "Cổng Thông tin điện tử Bộ Công an",
+      "source_url": "https://mps.gov.vn/bai-viet/cao-bang-cong-an-xa-khanh-xuan-kip-thoi-ngan-chan-vu-lua-dao-gia-danh-nhan-vien-dai-su-quan-1796695994",
+      "published_at": "2026-12-08",
+      "collected_at": "2026-12-18",
+      "expected_tactics": [
+        "URGENCY",
+        "AUTHORITY",
+        "DEPOSIT"
+      ],
+      "expected_entities": {
+        "phone_numbers": [],
+        "bank_accounts": [],
+        "urls": [],
+        "social_profiles": []
+      },
+      "ner_eligible": false,
+      "evaluation_scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE",
+      "is_anonymized": false,
+      "anonymized_fields": [],
+      "notes": "Diễn giải từ bản tin Công an xã Khánh Xuân, tỉnh Cao Bằng ngày 07/12/2026 (lược bỏ tên viết tắt công dân). Không dùng đo NER nguyên văn."
+    },
+    {
+      "id": "SCAM-020",
+      "label": "SCAM",
+      "category": "URGENT_EMERGENCY_VISHING",
+      "content": "Kẻ gian thực hiện cuộc gọi sốc qua VoIP nhắm vào người cao tuổi, báo tin con cháu vừa gây tai nạn giao thông nghiêm trọng hoặc đang cần tiền phẫu thuật cấp cứu gấp. Chúng gây áp lực thời gian liên tục, yêu cầu phải giữ bí mật với gia đình và chuyển tiền ngay bây giờ.",
+      "source_type": "PARAPHRASE_FROM_SOURCE",
+      "source_name": "Chống Lừa Đảo",
+      "source_url": "https://chongluadao.vn/blog/2025/12/lua-dao-vishing-nham-vao-nguoi-cao-tuoi/",
+      "published_at": "2025-12-04",
+      "collected_at": "2026-12-18",
+      "expected_tactics": [
+        "URGENCY",
+        "DEPOSIT"
+      ],
+      "expected_entities": {
+        "phone_numbers": [],
+        "bank_accounts": [],
+        "urls": [],
+        "social_profiles": []
+      },
+      "ner_eligible": false,
+      "evaluation_scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE",
+      "is_anonymized": false,
+      "anonymized_fields": [],
+      "notes": "Diễn giải từ bài phân tích kịch bản vishing người thân gặp nạn trên Chống Lừa Đảo. Không dùng đo NER nguyên văn."
+    },
+    {
+      "id": "SCAM-021",
+      "label": "SCAM",
+      "category": "SHIPPER_REFUND_DEPOSIT",
+      "content": "Đối tượng giả danh nhân viên Giao hàng tiết kiệm nhắn tin hoàn tiền đơn hàng qua tài khoản Facebook giả mạo và yêu cầu nạn nhân truy cập liên kết hxxps://chat[.]ichatlink[.]net/widget/standalone.html?eid=0f94fb38b4a56a51d069e2454d2e9d84&language=vi để thao tác. Sau khi chuyển tiền, trang web yêu cầu mở tài khoản doanh nghiệp có số dư trên 3.500.000 đồng và ép chuyển khoản thêm mới cho rút tiền về.",
+      "source_type": "PARAPHRASE_FROM_SOURCE",
+      "source_name": "Tín Nhiệm Mạng (NCSC)",
+      "source_url": "https://tinnhiemmang.vn/canh-bao-mao-danh-ghtk-thuc-hien-hanh-vi-lua-dao-tuyen-dung",
+      "published_at": "2024-07-01",
+      "collected_at": "2026-12-18",
+      "expected_tactics": [
+        "DEPOSIT",
+        "AUTHORITY"
+      ],
+      "expected_entities": {
+        "phone_numbers": [],
+        "bank_accounts": [],
+        "urls": [],
+        "social_profiles": []
+      },
+      "ner_eligible": false,
+      "evaluation_scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE",
+      "is_anonymized": false,
+      "anonymized_fields": [],
+      "notes": "Diễn giải từ bài cảnh báo mạo danh GHTK trên Tín Nhiệm Mạng. Đường dẫn phishing từ bài gốc đã được vô hiệu hóa dạng defanged (hxxps://chat[.]ichatlink[.]net/...) để tránh click nhầm; mẫu chỉ dùng kiểm thử tactic, không dùng đo NER nguyên văn."
+    },
+    {
+      "id": "SCAM-022",
+      "label": "SCAM",
+      "category": "FAKE_BRANDNAME_AUTHORITY",
+      "content": "Các đối tượng giả danh cơ quan Công an, Viện kiểm sát, Tòa án, ngân hàng, bảo hiểm xã hội, điện lực hoặc phát tán tin nhắn SMS Brandname giả mạo để yêu cầu người dân cung cấp mã OTP, mật khẩu tài khoản hoặc chuyển tiền gấp với lý do xác minh thông tin, xử lý vi phạm, thanh toán nợ cước hoặc nộp phạt nguội.",
+      "source_type": "PARAPHRASE_FROM_SOURCE",
+      "source_name": "Cổng Thông tin điện tử Bộ Công an",
+      "source_url": "https://mps.gov.vn/bai-viet/nang-cao-canh-giac-truoc-25-kich-ban-lua-dao-tren-khong-gian-mang-nam-2026-1788865614",
+      "published_at": "2026-09-08",
+      "collected_at": "2026-12-18",
+      "expected_tactics": [
+        "AUTHORITY",
+        "URGENCY"
+      ],
+      "expected_entities": {
+        "phone_numbers": [],
+        "bank_accounts": [],
+        "urls": [],
+        "social_profiles": []
+      },
+      "ner_eligible": false,
+      "evaluation_scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE",
+      "is_anonymized": false,
+      "anonymized_fields": [],
+      "notes": "Diễn giải từ Nhóm 1 trong bài cảnh báo 25 kịch bản lừa đảo năm 2026 của Bộ Công an. Không dùng đo NER nguyên văn."
+    },
+    {
+      "id": "CLEAN-001",
+      "label": "CLEAN",
+      "category": "CLEAN_DELIVERY",
+      "content": "Đơn hàng mã 202612180945 của bạn đã được giao thành công đến quầy lễ tân chung cư lúc 10h15 ngày 18/12/2026. Đơn hàng đã thanh toán trước, không phát sinh thêm bất kỳ khoản phí nào.",
+      "source_type": "SYNTHETIC",
+      "source_name": "SmartGuard QA-1 Controlled Clean Baseline",
+      "source_url": null,
+      "published_at": null,
+      "collected_at": "2026-12-18",
+      "expected_tactics": [],
+      "expected_entities": {
+        "phone_numbers": [],
+        "bank_accounts": [],
+        "urls": [],
+        "social_profiles": []
+      },
+      "ner_eligible": false,
+      "evaluation_scope": "SYNTHETIC_CLEAN_CONTROL",
+      "synthetic_ner_control": true,
+      "is_anonymized": false,
+      "anonymized_fields": [],
+      "notes": "Mẫu đối chứng giao hàng hợp lệ tự tạo có mã đơn hàng 12 chữ số (202612180945) để kiểm tra false positive tách nhầm thành số tài khoản trên tập tổng hợp riêng."
+    },
+    {
+      "id": "CLEAN-002",
+      "label": "CLEAN",
+      "category": "CLEAN_DELIVERY",
+      "content": "Kiện hàng mã vận đơn 241204259988 đã tới kho giao hàng Quận 5. Do tuyến giao chiều nay đi gấp trước 17h00, bạn vui lòng xác nhận có mặt tại địa chỉ nhận để bưu tá mang hàng qua, kiểm tra đúng sản phẩm rồi mới thanh toán COD 185.000 đồng.",
+      "source_type": "SYNTHETIC",
+      "source_name": "SmartGuard QA-1 Controlled Clean Baseline",
+      "source_url": null,
+      "published_at": null,
+      "collected_at": "2026-12-18",
+      "expected_tactics": [],
+      "expected_entities": {
+        "phone_numbers": [],
+        "bank_accounts": [],
+        "urls": [],
+        "social_profiles": []
+      },
+      "ner_eligible": false,
+      "evaluation_scope": "SYNTHETIC_CLEAN_CONTROL",
+      "synthetic_ner_control": true,
+      "is_anonymized": false,
+      "anonymized_fields": [],
+      "notes": "Âm tính khó tự tạo: chứa từ 'gấp' trong ngữ cảnh giao hàng hợp lệ và mã vận đơn 12 chữ số để kiểm tra false positive cho URGENCY và NER."
+    },
+    {
+      "id": "CLEAN-003",
+      "label": "CLEAN",
+      "category": "CLEAN_RENTAL",
+      "content": "Phòng trọ tại khu vực Quận 5 còn trống một phòng từ ngày 01/01/2027, giá thuê 3.500.000 đồng mỗi tháng, điện nước tính theo đồng hồ nhà nước. Bạn có thể đến xem phòng trực tiếp vào 18h00 chiều mai rồi mới quyết định và ký hợp đồng giấy với chủ nhà.",
+      "source_type": "SYNTHETIC",
+      "source_name": "SmartGuard QA-1 Controlled Clean Baseline",
+      "source_url": null,
+      "published_at": null,
+      "collected_at": "2026-12-18",
+      "expected_tactics": [],
+      "expected_entities": {
+        "phone_numbers": [],
+        "bank_accounts": [],
+        "urls": [],
+        "social_profiles": []
+      },
+      "ner_eligible": false,
+      "evaluation_scope": "SYNTHETIC_CLEAN_CONTROL",
+      "synthetic_ner_control": false,
+      "is_anonymized": false,
+      "anonymized_fields": [],
+      "notes": "Mẫu đối chứng trao đổi thuê trọ bình thường tự tạo, xem phòng trực tiếp trước khi ký hợp đồng."
+    },
+    {
+      "id": "CLEAN-004",
+      "label": "CLEAN",
+      "category": "CLEAN_RENTAL",
+      "content": "Chiều nay bạn đã qua xem trực tiếp căn phòng và đối chiếu sổ hồng bản chính với cô chủ nhà. Nếu gia đình đồng ý thuê lâu dài thì cuối tuần hai bên ngồi lại ký hợp đồng công chứng và thanh toán tiền đặt cọc theo đúng thỏa thuận trên giấy.",
+      "source_type": "SYNTHETIC",
+      "source_name": "SmartGuard QA-1 Controlled Clean Baseline",
+      "source_url": null,
+      "published_at": null,
+      "collected_at": "2026-12-18",
+      "expected_tactics": [],
+      "expected_entities": {
+        "phone_numbers": [],
+        "bank_accounts": [],
+        "urls": [],
+        "social_profiles": []
+      },
+      "ner_eligible": false,
+      "evaluation_scope": "SYNTHETIC_CLEAN_CONTROL",
+      "synthetic_ner_control": false,
+      "is_anonymized": false,
+      "anonymized_fields": [],
+      "notes": "Âm tính khó tự tạo: nhắc cụm 'đặt cọc' nhưng trong ngữ cảnh đã xem phòng và ký hợp đồng trực tiếp."
+    },
+    {
+      "id": "CLEAN-005",
+      "label": "CLEAN",
+      "category": "CLEAN_PAYMENT",
+      "content": "Hệ thống đã ghi nhận giao dịch chuyển khoản thanh toán hóa đơn dịch vụ mã 202612180045 hoàn tất. Quý khách có thể tra cứu sao kê và biên lai điện tử chính thức trên cổng https://vietcombank.com.vn bất cứ lúc nào.",
+      "source_type": "SYNTHETIC",
+      "source_name": "SmartGuard QA-1 Controlled Clean Baseline",
+      "source_url": null,
+      "published_at": null,
+      "collected_at": "2026-12-18",
+      "expected_tactics": [],
+      "expected_entities": {
+        "phone_numbers": [],
+        "bank_accounts": [],
+        "urls": [
+          "https://vietcombank.com.vn"
+        ],
+        "social_profiles": []
+      },
+      "ner_eligible": false,
+      "evaluation_scope": "SYNTHETIC_CLEAN_CONTROL",
+      "synthetic_ner_control": true,
+      "is_anonymized": false,
+      "anonymized_fields": [],
+      "notes": "Âm tính khó tự tạo: có từ 'chuyển khoản', mã hóa đơn 12 chữ số và URL ngân hàng chính thống nằm trong whitelist."
+    },
+    {
+      "id": "CLEAN-006",
+      "label": "CLEAN",
+      "category": "CLEAN_APPOINTMENT",
+      "content": "Xác nhận lịch hẹn tiếp nhận hồ sơ cấp đổi giấy phép lái xe lúc 09h00 ngày 22/12/2026 tại Bộ phận Một cửa. Công dân mang theo bản chính giấy tờ tùy thân và tra cứu tiến độ mã hồ sơ 002412042512 trên https://dichvucong.gov.vn trước khi đến làm việc.",
+      "source_type": "SYNTHETIC",
+      "source_name": "SmartGuard QA-1 Controlled Clean Baseline",
+      "source_url": null,
+      "published_at": null,
+      "collected_at": "2026-12-18",
+      "expected_tactics": [],
+      "expected_entities": {
+        "phone_numbers": [],
+        "bank_accounts": [],
+        "urls": [
+          "https://dichvucong.gov.vn"
+        ],
+        "social_profiles": []
+      },
+      "ner_eligible": false,
+      "evaluation_scope": "SYNTHETIC_CLEAN_CONTROL",
+      "synthetic_ner_control": true,
+      "is_anonymized": false,
+      "anonymized_fields": [],
+      "notes": "Mẫu xác nhận lịch hẹn hành chính hợp lệ tự tạo, có mã hồ sơ 12 chữ số và URL chính phủ chính thống."
+    },
+    {
+      "id": "CLEAN-007",
+      "label": "CLEAN",
+      "category": "CLEAN_APPOINTMENT",
+      "content": "Bộ phận Nhân sự mời bạn tham gia phỏng vấn trực tiếp vị trí Thực tập sinh Kiểm thử phần mềm vào lúc 14h00 thứ Tư tuần tới tại văn phòng công ty. Ứng viên không phải đóng bất kỳ khoản phí giữ chỗ hay đặt cọc nào khi tham dự tuyển dụng.",
+      "source_type": "SYNTHETIC",
+      "source_name": "SmartGuard QA-1 Controlled Clean Baseline",
+      "source_url": null,
+      "published_at": null,
+      "collected_at": "2026-12-18",
+      "expected_tactics": [],
+      "expected_entities": {
+        "phone_numbers": [],
+        "bank_accounts": [],
+        "urls": [],
+        "social_profiles": []
+      },
+      "ner_eligible": false,
+      "evaluation_scope": "SYNTHETIC_CLEAN_CONTROL",
+      "synthetic_ner_control": false,
+      "is_anonymized": false,
+      "anonymized_fields": [],
+      "notes": "Âm tính khó tự tạo: bối cảnh tuyển dụng có nhắc cụm 'giữ chỗ', 'đặt cọc' theo nghĩa phủ định hoàn toàn hợp lệ."
+    },
+    {
+      "id": "CLEAN-008",
+      "label": "CLEAN",
+      "category": "CLEAN_SERVICE",
+      "content": "Thông báo sinh viên kiểm tra lại lịch thi cuối kỳ học phần Nhập môn Công nghệ Phần mềm trên cổng đào tạo https://hcmus.edu.vn trước ngày 25/12/2026. Mọi điều chỉnh phòng thi chỉ thực hiện trực tiếp tại văn phòng khoa.",
+      "source_type": "SYNTHETIC",
+      "source_name": "SmartGuard QA-1 Controlled Clean Baseline",
+      "source_url": null,
+      "published_at": null,
+      "collected_at": "2026-12-18",
+      "expected_tactics": [],
+      "expected_entities": {
+        "phone_numbers": [],
+        "bank_accounts": [],
+        "urls": [
+          "https://hcmus.edu.vn"
+        ],
+        "social_profiles": []
+      },
+      "ner_eligible": false,
+      "evaluation_scope": "SYNTHETIC_CLEAN_CONTROL",
+      "synthetic_ner_control": true,
+      "is_anonymized": false,
+      "anonymized_fields": [],
+      "notes": "Mẫu thông báo học tập hợp lệ tự tạo với tên miền giáo dục chính thống."
+    },
+    {
+      "id": "CLEAN-009",
+      "label": "CLEAN",
+      "category": "CLEAN_SERVICE",
+      "content": "Thông báo bảo trì kỹ thuật định kỳ từ 01h00 đến 02h00 rạng sáng mai để cập nhật gấp bản vá ổn định máy chủ. Trong thời gian bảo trì, hệ thống không gửi bất kỳ đường dẫn xác minh nào và người dùng không cần cung cấp mật khẩu hay mã OTP.",
+      "source_type": "SYNTHETIC",
+      "source_name": "SmartGuard QA-1 Controlled Clean Baseline",
+      "source_url": null,
+      "published_at": null,
+      "collected_at": "2026-12-18",
+      "expected_tactics": [],
+      "expected_entities": {
+        "phone_numbers": [],
+        "bank_accounts": [],
+        "urls": [],
+        "social_profiles": []
+      },
+      "ner_eligible": false,
+      "evaluation_scope": "SYNTHETIC_CLEAN_CONTROL",
+      "synthetic_ner_control": false,
+      "is_anonymized": false,
+      "anonymized_fields": [],
+      "notes": "Âm tính khó tự tạo: chứa từ 'gấp' trong thông báo bảo trì hệ thống an toàn."
+    },
+    {
+      "id": "CLEAN-010",
+      "label": "CLEAN",
+      "category": "CLEAN_PAYMENT",
+      "content": "Đã xác nhận khoản chuyển khoản học phí hợp lệ cho mã biên lai 9012345678 tại phòng kế toán. Sinh viên cần đối chiếu chứng từ giấy trong giờ hành chính có thể liên hệ số nội bộ [SĐT_NỘI_BỘ_MẪU] tại quầy tiếp nhận.",
+      "source_type": "SYNTHETIC",
+      "source_name": "SmartGuard QA-1 Controlled Clean Baseline",
+      "source_url": null,
+      "published_at": null,
+      "collected_at": "2026-12-18",
+      "expected_tactics": [],
+      "expected_entities": {
+        "phone_numbers": [],
+        "bank_accounts": [],
+        "urls": [],
+        "social_profiles": []
+      },
+      "ner_eligible": false,
+      "evaluation_scope": "SYNTHETIC_CLEAN_CONTROL",
+      "synthetic_ner_control": true,
+      "is_anonymized": false,
+      "anonymized_fields": [],
+      "notes": "Âm tính khó tự tạo: chứa 'chuyển khoản', mã biên lai 10 chữ số (9012345678) để kiểm tra false positive bank_accounts, và sử dụng placeholder không thể gọi [SĐT_NỘI_BỘ_MẪU] nhằm tránh trùng số thuê bao người thật."
+    }
+  ]
+}

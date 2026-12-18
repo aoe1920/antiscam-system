@@ -1,0 +1,196 @@
+{
+  "schema_version": "1.0",
+  "dataset_name": "smartguard_qa1_vietqr_samples",
+  "created_at": "2026-12-18",
+  "purpose_note": "Bo du lieu 10 mau VietQR tong hop chi phuc vu kiem thu QA-1 (NFR-2 / TC-13). Khong su dung tai khoan ca nhan that va khong dung de thuc hien giao dich chuyen tien that.",
+  "parser_reference": {
+    "endpoint": "POST /api/v1/verify/vietqr",
+    "service_method": "backend/app/services/vision_service.py::VisionService.parse_vietqr_tlv",
+    "bank_resolver": "backend/app/services/vision_service.py::VisionService.resolve_bank_name",
+    "response_fields": [
+      "bank_bin",
+      "bank_name",
+      "account_number",
+      "amount",
+      "purpose",
+      "account_verification"
+    ]
+  },
+  "samples": [
+    {
+      "id": "VQR-01",
+      "label": "VALID",
+      "qr_payload": "https://img.vietqr.io/image/970418-000000000001-compact.png",
+      "expected_valid": true,
+      "expected": {
+        "bank_bin": "970418",
+        "bank_name": "BIDV",
+        "account_number": "000000000001",
+        "amount": null,
+        "purpose": null
+      },
+      "test_case": "TC-13: URL VietQR co ban khong co tham so query",
+      "notes": "Du lieu tong hop chi dung cho kiem thu. URL khop regex vietqr.io/image/(\\d+)-([A-Za-z0-9]+) trong parse_vietqr_tlv; khong co query amount/addInfo nen amount va purpose mong doi la null.",
+      "source_type": "SYNTHETIC"
+    },
+    {
+      "id": "VQR-02",
+      "label": "VALID",
+      "qr_payload": "https://img.vietqr.io/image/970436-000055556666-compact2.png?amount=300000&addInfo=QA1%20TEST%20URL",
+      "expected_valid": true,
+      "expected": {
+        "bank_bin": "970436",
+        "bank_name": "Vietcombank",
+        "account_number": "000055556666",
+        "amount": null,
+        "purpose": null,
+        "spec_query_amount": 300000.0,
+        "spec_query_purpose": "QA1 TEST URL"
+      },
+      "test_case": "TC-13: URL VietQR co tham so query amount va addInfo (kiem tra gioi han parser URL)",
+      "notes": "Du lieu tong hop chi dung cho kiem thu. Ve mat dac ta URL VietQR co amount=300000 va addInfo='QA1 TEST URL', nhung parser hien tai trong parse_vietqr_tlv chi trich xuat bank_bin va account_number bang regex nen bo qua query string (amount=null, purpose=null).",
+      "source_type": "SYNTHETIC"
+    },
+    {
+      "id": "VQR-03",
+      "label": "VALID",
+      "qr_payload": "00020101021238560010A0000007270126000697042201120000111122220208QRIBFTTA530370454061500005802VN6304E688",
+      "expected_valid": true,
+      "expected": {
+        "bank_bin": "970422",
+        "bank_name": "MBBank",
+        "account_number": "000011112222",
+        "amount": 150000.0,
+        "purpose": null
+      },
+      "test_case": "TC-13: Chuoi EMVCo Napas247 TLV dong (Tag 01=12) co Tag 38, Tag 54 va CRC-16 hop le",
+      "notes": "Du lieu tong hop chi dung cho kiem thu. Payload chuan EMVCo TLV gom Tag 00=01, Tag 01=12, Tag 38 (AID A000000727, BIN 970422, STK tong hop 000011112222, QRIBFTTA), Tag 53=704, Tag 54=150000, Tag 58=VN va Tag 63 CRC-16/CCITT-FALSE hop le (E688). Khong co Tag 62 nen purpose=null.",
+      "source_type": "SYNTHETIC"
+    },
+    {
+      "id": "VQR-04",
+      "label": "VALID",
+      "qr_payload": "00020101021238560010A0000007270126000697041501120000222233330208QRIBFTTA530370454062500005802VN62220818QA1 TEST COC PHONG6304FE0D",
+      "expected_valid": true,
+      "expected": {
+        "bank_bin": "970415",
+        "bank_name": "VietinBank",
+        "account_number": "000022223333",
+        "amount": 250000.0,
+        "purpose": "QA1 TEST COC PHONG"
+      },
+      "test_case": "TC-13: Chuoi EMVCo Napas247 TLV day du gom Tag 38, Tag 54 va Tag 62 sub-tag 08 (purpose)",
+      "notes": "Du lieu tong hop chi dung cho kiem thu. Kiem tra kha nang giai ma Tag 62 sub-tag 08 anh xa sang truong response 'purpose' (khong phai 'add_info'). CRC-16/CCITT-FALSE hop le (FE0D).",
+      "source_type": "SYNTHETIC"
+    },
+    {
+      "id": "VQR-05",
+      "label": "VALID",
+      "qr_payload": "00020101021138560010A0000007270126000697043601120000333344440208QRIBFTTA53037045802VN6304CB7B",
+      "expected_valid": true,
+      "expected": {
+        "bank_bin": "970436",
+        "bank_name": "Vietcombank",
+        "account_number": "000033334444",
+        "amount": null,
+        "purpose": null
+      },
+      "test_case": "TC-13: Chuoi EMVCo Napas247 TLV tinh (Tag 01=11) khong co Tag 54 (so tien) va Tag 62",
+      "notes": "Du lieu tong hop chi dung cho kiem thu. Kiem tra ma QR tinh (khong co so tien co dinh): parser trich xuat BIN 970436, STK tong hop 000033334444, tra ve amount=null va purpose=null. CRC-16/CCITT-FALSE hop le (CB7B).",
+      "source_type": "SYNTHETIC"
+    },
+    {
+      "id": "VQR-06",
+      "label": "INVALID",
+      "qr_payload": "",
+      "expected_valid": false,
+      "expected": {
+        "bank_bin": null,
+        "bank_name": null,
+        "account_number": null,
+        "amount": null,
+        "purpose": null,
+        "error_code": "INVALID_QR_PAYLOAD",
+        "http_status": 400
+      },
+      "test_case": "TC-13 Boundary: Payload rong (chuoi trang)",
+      "notes": "Du lieu tong hop chi dung cho kiem thu. parse_vietqr_tlv kiem tra `if not payload` va tra ve VietQRData(is_valid=False); endpoint /verify/vietqr nem HTTP 400 INVALID_QR_PAYLOAD.",
+      "source_type": "SYNTHETIC"
+    },
+    {
+      "id": "VQR-07",
+      "label": "INVALID",
+      "qr_payload": "https://example.com/pay?bank=970422&account=000011112222",
+      "expected_valid": false,
+      "expected": {
+        "bank_bin": null,
+        "bank_name": null,
+        "account_number": null,
+        "amount": null,
+        "purpose": null,
+        "error_code": "INVALID_QR_PAYLOAD",
+        "http_status": 400
+      },
+      "test_case": "TC-13 Boundary: Du lieu khong hop le (URL khong phai VietQR va khong co prefix 000201)",
+      "notes": "Du lieu tong hop chi dung cho kiem thu. Khong khop regex vietqr.io va khong bat dau bang '000201' nen parse_vietqr_tlv tra ve is_valid=False (HTTP 400 INVALID_QR_PAYLOAD).",
+      "source_type": "SYNTHETIC"
+    },
+    {
+      "id": "VQR-08",
+      "label": "INVALID",
+      "qr_payload": "00020101021238XX0010A00000072753037045802VN63040000",
+      "expected_valid": false,
+      "expected": {
+        "bank_bin": null,
+        "bank_name": null,
+        "account_number": null,
+        "amount": null,
+        "purpose": null,
+        "error_code": "INVALID_QR_PAYLOAD",
+        "http_status": 400
+      },
+      "test_case": "TC-13 Boundary: TLV sai cau truc (do dai TLV khong phai chu so 'XX')",
+      "notes": "Du lieu tong hop chi dung cho kiem thu. Chuoi co prefix '000201' nhung Tag 38 co do dai 'XX' khong phai so nguyen -> int('XX') gay ValueError trong parse_vietqr_tlv -> tra ve is_valid=False (HTTP 400). Luu y: neu do dai la so nhung bi cat cut (idx + length > n), parser hien tai chi break va van tra is_valid=True.",
+      "source_type": "SYNTHETIC"
+    },
+    {
+      "id": "VQR-09",
+      "label": "BOUNDARY_MISSING_TAG_38",
+      "qr_payload": "000201010212530370454061000005802VN6304C3DC",
+      "expected_valid": false,
+      "expected": {
+        "bank_bin": null,
+        "bank_name": null,
+        "account_number": null,
+        "amount": 100000.0,
+        "purpose": null,
+        "parser_actual_is_valid": true,
+        "parser_actual_bank_name": "Ngân hàng liên kết Napas",
+        "parser_actual_http_status": 200
+      },
+      "test_case": "TC-13 Boundary: EMVCo TLV thieu Tag 38 (khong co thong tin ngan hang/tai khoan thu huong)",
+      "notes": "Du lieu tong hop chi dung cho kiem thu. Theo chuan VietQR/Napas247, payload thieu Tag 38 khong co gia tri thanh toan (expected_valid=false). Tuy nhien parser hien tai gan is_valid=True ngay khi thay prefix '000201' va khong bat buoc Tag 38, nen thuc te tra HTTP 200 voi bank_bin=null, account_number=null, bank_name='Ngân hàng liên kết Napas', account_verification=null.",
+      "source_type": "SYNTHETIC"
+    },
+    {
+      "id": "VQR-10",
+      "label": "BOUNDARY_INVALID_CRC",
+      "qr_payload": "00020101021238560010A0000007270126000697040701120000444455550208QRIBFTTA53037045405500005802VN62160812QA1 TEST CRC63040000",
+      "expected_valid": false,
+      "expected": {
+        "bank_bin": "970407",
+        "bank_name": "Techcombank",
+        "account_number": "000044445555",
+        "amount": 50000.0,
+        "purpose": "QA1 TEST CRC",
+        "expected_crc16": "5BFD",
+        "provided_crc16": "0000",
+        "parser_actual_is_valid": true,
+        "parser_actual_http_status": 200
+      },
+      "test_case": "TC-13 Boundary: EMVCo TLV co Tag 63 (CRC-16) sai checksum",
+      "notes": "Du lieu tong hop chi dung cho kiem thu. CRC-16/CCITT-FALSE dung cua payload la 5BFD nhung bi co tinh sua thanh 0000. Theo dac ta EMVCo/VietQR, checksum sai phai bi tu choi (expected_valid=false). Tuy nhien parse_vietqr_tlv hien tai bo qua Tag 63 va khong tinh CRC-16 nen van tra ve is_valid=True (HTTP 200).",
+      "source_type": "SYNTHETIC"
+    }
+  ]
+}

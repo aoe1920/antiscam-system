@@ -1,0 +1,4 @@
+# Generated QA-1 execution evidence; keep local, do not commit
+results/
+__pycache__/
+*.py[cod]
