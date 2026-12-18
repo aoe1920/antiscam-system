@@ -22,6 +22,14 @@ def test_keepalive_endpoint():
 
 
 
+def test_api_v1_info_endpoint():
+    response = client.get("/api/v1")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["service"] == "SmartGuard"
+    assert "verify" in data["groups"]
+
+
 def test_verify_entity_api_fast_path():
     payload = {
         "entity_type": "phone_number",

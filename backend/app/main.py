@@ -59,6 +59,16 @@ async def root_info():
     }
 
 
+@app.get(settings.API_V1_STR, tags=["Health"])
+async def api_v1_info():
+    return {
+        "service": settings.PROJECT_NAME,
+        "version": settings.VERSION,
+        "docs": "/docs",
+        "groups": ["auth", "verify", "graph", "reports", "disputes", "sos", "alerts", "admin"],
+    }
+
+
 @app.get("/health", tags=["Health"])
 async def health_check():
     return {"status": "healthy", "service": settings.PROJECT_NAME, "version": settings.VERSION}

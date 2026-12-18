@@ -8,17 +8,17 @@
 ## 1. Đồ án hiện tại
 
 ### Đang có và hoạt động
-- **Backend API:** Triển khai trên Render Singapore với 7 nhóm endpoint gồm `auth`, `verify`, `graph`, `reports`, `disputes`, `sos` và `admin`; vượt qua 49 ca kiểm thử tự động `pytest`.
-- **Cơ sở dữ liệu & Lưu trữ:** Supabase PostgreSQL 16 đã khởi tạo đủ 19 bảng chuẩn 3NF, bật RLS, có sẵn danh mục tham chiếu gồm 5 ngân hàng Napas, 4 loại vụ việc, 14 tham số hệ thống và bucket Storage `evidence`. Neo4j AuraDB đã tạo đủ `CONSTRAINT` và `INDEX`.
+- **Backend API:** Triển khai trên Render Singapore với 7 nhóm endpoint gồm `auth`, `verify`, `graph`, `reports`, `disputes`, `sos` và `admin`; lưu trữ thật trên Supabase PostgreSQL, vận hành 24/7 qua UptimeRobot và vượt qua 65 ca kiểm thử tự động `pytest`.
+- **Cơ sở dữ liệu & Lưu trữ:** Supabase PostgreSQL 16 đã khởi tạo đủ 19 bảng chuẩn 3NF, bật RLS, có sẵn 77 ngân hàng Napas, 2.837 tên miền độc hại, 4 loại vụ việc, 14 tham số hệ thống, tài khoản quản trị/người dùng và bucket Storage `evidence`. Neo4j AuraDB đã đồng bộ 2.837 nút `Domain`.
 - **Dịch vụ ngoài:** Đã kết nối Gemini Flash-Lite xoay vòng 12 khóa qua 4 project, Google Safe Browsing API v4 và Firebase Cloud Messaging HTTP v1.
-- **Web Frontend:** Mã nguồn Next.js 14 tại `web/` đã có trang kiểm chứng đa phương thức, đồ thị Cytoscape.js, biểu mẫu tố cáo/khiếu nại và bảng quản trị; đã vượt qua `npm run build`.
-- **Mobile Android:** Mã nguồn Kotlin tại `mobile/` đã viết sẵn trọn bộ `SmartGuardCallScreeningService`, `SmartGuardNotificationListenerService`, `SmartGuardFcmService`, cửa sổ nổi cảnh báo đỏ `RedAlertOverlayManager` và màn hình quét VietQR CameraX ML Kit `VietQrScannerDialog`.
+- **Web Frontend:** Đã hợp nhất giao diện Liquid Water tại `web/` cho Tổng quan, Kiểm chứng, Tố cáo và Quản trị; vượt qua `vitest` và `npm run build`.
+- **Mobile Android:** Đã hoàn tất `MB-1` với Gradle Wrapper, biên dịch `app-debug.apk` và cấu hình bí mật `GOOGLE_SERVICES_JSON` trên GitHub Actions.
 
 ### Điểm còn thiếu sót cần hoàn thiện
-- **Dữ liệu thật:** Toàn bộ dữ liệu giả đã bị xóa sạch; Neo4j AuraDB và bảng `malicious_domains` hiện đang trống, đồng thời chưa có tài khoản người dùng/quản trị viên thật trên Supabase.
+- **Dữ liệu vụ việc thật:** Chưa có báo cáo `APPROVED` trong `scam_reports`, `phone_numbers`, `bank_accounts` và chưa có cạnh liên kết trên Neo4j AuraDB để kiểm thử đồ thị và quay video 2 máy thật.
 - **Web Frontend:** Thiếu trang `/login` xử lý JWT và phân quyền menu quản trị, thiếu bản đồ cảnh báo bán kính 3 km bằng Leaflet, thiếu giao diện quản lý danh mục ngân hàng và khóa tài khoản trên `/admin`, và chưa triển khai lên Vercel.
-- **Mobile Android:** Thiếu `gradlew` binary và tệp `google-services.json` cục bộ, chưa biên dịch `.apk` trên Android Studio và chưa kiểm thử thực tế trên hai máy Android thật.
-- **Kiểm thử & Bàn giao:** Chưa có bộ dữ liệu mẫu tiếng Việt từ nguồn uy tín, chưa chạy kiểm thử nghiệm thu toàn trình trên Web Vercel và APK thật, chưa có slide bảo vệ và video demo.
+- **Mobile Android:** Chưa xuất bản `SmartGuard-release.apk` đã ký số và chưa quay video kiểm thử thực tế trên hai máy Android thật.
+- **Kiểm thử & Bàn giao:** Nhánh `origin/qa-data` chưa cập nhật kết quả chạy lại trên bản Backend `bc0511a` và chưa mở Pull Request; chưa hoàn tất nghiệm thu `QA-2`, slide bảo vệ và video demo.
 
 ---
 
