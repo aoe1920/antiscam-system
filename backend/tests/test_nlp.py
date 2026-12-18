@@ -24,3 +24,35 @@ def test_authority_impersonation_detection():
     penalty, patterns, scenarios = NLPService.analyze_text_manipulation(text)
     assert penalty >= 50.0
     assert any("Mạo danh công an" in p for p in patterns)
+
+
+def test_ner_extraction_handles_plus84_landline_short_accounts_urls_and_order_ids():
+    ent_p = NLPService.extract_vietnamese_entities("Liên hệ +84912345678 hoặc tổng đài 0281234567.")
+    assert ent_p["phone_numbers"] == ["0281234567", "0912345678"]
+    assert ent_p["bank_accounts"] == []
+
+    ent_b = NLPService.extract_vietnamese_entities("Số tài khoản ngắn: 1234567. STK nhận: 12345678.")
+    assert ent_b["bank_accounts"] == ["1234567", "12345678"]
+
+    ent_c = NLPService.extract_vietnamese_entities("Đơn hàng có mã 202612180945 đã hoàn tất.")
+    assert ent_c["bank_accounts"] == []
+
+    ent_u = NLPService.extract_vietnamese_entities("Xem tại https://example.org/check. Hoặc www.example.net/help")
+    assert ent_u["urls"] == ["https://example.org/check", "www.example.net/help"]
+
+
+def test_tactic_rules_avoid_clean_delivery_and_maintenance_false_positives():
+    t1, _ = NLPService.classify_tactics(
+        "Kiện hàng đi gấp trước 17h00, kiểm tra đúng sản phẩm rồi mới thanh toán COD."
+    )
+    assert t1 == []
+
+    t2, _ = NLPService.classify_tactics(
+        "Đơn hàng đã thanh toán trước, không phát sinh thêm bất kỳ khoản phí nào."
+    )
+    assert t2 == []
+
+    t3, _ = NLPService.classify_tactics(
+        "Ứng viên không phải đóng bất kỳ khoản phí giữ chỗ hay đặt cọc nào."
+    )
+    assert t3 == []

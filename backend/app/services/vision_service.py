@@ -106,6 +106,18 @@ class VisionService:
         return cls.KNOWN_BANKS.get(cleaned, default)
 
     @classmethod
+    def compute_crc16(cls, data: str) -> str:
+        crc = 0xFFFF
+        for byte_val in data.encode("utf-8"):
+            crc ^= byte_val << 8
+            for _ in range(8):
+                if crc & 0x8000:
+                    crc = ((crc << 1) ^ 0x1021) & 0xFFFF
+                else:
+                    crc = (crc << 1) & 0xFFFF
+        return f"{crc:04X}"
+
+    @classmethod
     def parse_vietqr_tlv(cls, payload: str) -> VietQRData:
         if not payload or not isinstance(payload, str):
             return VietQRData(is_valid=False)
@@ -128,77 +140,120 @@ class VisionService:
         result = VietQRData(is_valid=True, raw_payload=payload)
         idx = 0
         n = len(payload)
+        has_tag_38 = False
+        crc_valid = False
 
         try:
-            while idx + 4 <= n:
+            while idx < n:
+                if idx + 4 > n:
+                    return VietQRData(is_valid=False, raw_payload=payload)
                 tag = payload[idx:idx+2]
-                length = int(payload[idx+2:idx+4])
+                len_str = payload[idx+2:idx+4]
+                if not (tag.isdigit() and len_str.isdigit()):
+                    return VietQRData(is_valid=False, raw_payload=payload)
+                length = int(len_str)
                 idx += 4
                 if idx + length > n:
-                    break
+                    return VietQRData(is_valid=False, raw_payload=payload)
                 val = payload[idx:idx+length]
                 idx += length
 
                 if tag == "38":
-                    cls._parse_merchant_account_info(val, result)
+                    has_tag_38 = True
+                    if not cls._parse_merchant_account_info(val, result):
+                        return VietQRData(is_valid=False, raw_payload=payload)
                 elif tag == "54":
                     try:
-                        result.amount = float(val)
+                        parsed_amount = float(val)
+                        if parsed_amount < 0:
+                            return VietQRData(is_valid=False, raw_payload=payload)
+                        result.amount = parsed_amount
                     except ValueError:
-                        pass
+                        return VietQRData(is_valid=False, raw_payload=payload)
                 elif tag == "62":
-                    cls._parse_additional_data(val, result)
+                    if not cls._parse_additional_data(val, result):
+                        return VietQRData(is_valid=False, raw_payload=payload)
+                elif tag == "63":
+                    if length != 4 or idx != n:
+                        return VietQRData(is_valid=False, raw_payload=payload)
+                    expected_crc = cls.compute_crc16(payload[:-4])
+                    if val.upper() != expected_crc:
+                        return VietQRData(is_valid=False, raw_payload=payload)
+                    crc_valid = True
+
+            if not (has_tag_38 and crc_valid and result.bank_bin and result.account_number):
+                return VietQRData(is_valid=False, raw_payload=payload)
 
             return result
         except Exception:
             return VietQRData(is_valid=False, raw_payload=payload)
 
     @classmethod
-    def _parse_merchant_account_info(cls, sub_payload: str, result: VietQRData) -> None:
+    def _parse_merchant_account_info(cls, sub_payload: str, result: VietQRData) -> bool:
         idx = 0
         n = len(sub_payload)
-        while idx + 4 <= n:
+        aid: Optional[str] = None
+        while idx < n:
+            if idx + 4 > n:
+                return False
             tag = sub_payload[idx:idx+2]
-            length = int(sub_payload[idx+2:idx+4])
+            len_str = sub_payload[idx+2:idx+4]
+            if not (tag.isdigit() and len_str.isdigit()):
+                return False
+            length = int(len_str)
             idx += 4
             if idx + length > n:
-                break
+                return False
             val = sub_payload[idx:idx+length]
             idx += length
 
             if tag == "00":
-                pass
+                aid = val.strip().upper()
             elif tag == "01":
                 s_idx = 0
                 s_n = len(val)
-                while s_idx + 4 <= s_n:
+                while s_idx < s_n:
+                    if s_idx + 4 > s_n:
+                        return False
                     s_tag = val[s_idx:s_idx+2]
-                    s_len = int(val[s_idx+2:s_idx+4])
+                    s_len_str = val[s_idx+2:s_idx+4]
+                    if not (s_tag.isdigit() and s_len_str.isdigit()):
+                        return False
+                    s_len = int(s_len_str)
                     s_idx += 4
                     if s_idx + s_len > s_n:
-                        break
+                        return False
                     s_val = val[s_idx:s_idx+s_len]
                     s_idx += s_len
 
                     if s_tag == "00":
-                        result.bank_bin = s_val
+                        result.bank_bin = s_val.strip()
                     elif s_tag == "01":
-                        result.account_number = s_val
+                        result.account_number = s_val.strip()
+        if aid is not None and aid != "A000000727":
+            return False
+        return bool(result.bank_bin and result.account_number)
 
     @classmethod
-    def _parse_additional_data(cls, sub_payload: str, result: VietQRData) -> None:
+    def _parse_additional_data(cls, sub_payload: str, result: VietQRData) -> bool:
         idx = 0
         n = len(sub_payload)
-        while idx + 4 <= n:
+        while idx < n:
+            if idx + 4 > n:
+                return False
             tag = sub_payload[idx:idx+2]
-            length = int(sub_payload[idx+2:idx+4])
+            len_str = sub_payload[idx+2:idx+4]
+            if not (tag.isdigit() and len_str.isdigit()):
+                return False
+            length = int(len_str)
             idx += 4
             if idx + length > n:
-                break
+                return False
             val = sub_payload[idx:idx+length]
             idx += length
             if tag == "08":
                 result.purpose = val
+        return True
 
     @classmethod
     def hamming_distance(cls, hash1: str, hash2: str) -> int:

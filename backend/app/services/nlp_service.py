@@ -1,5 +1,6 @@
 import os
 import re
+import unicodedata
 from typing import List, Dict, Any, Tuple
 
 class NLPService:
@@ -178,32 +179,71 @@ class NLPService:
 
     TACTIC_RULES = {
         "URGENCY": (
-            r"gấp|ngay lập tức|trong \d+ phút|chỉ còn hôm nay|khóa tài khoản|nhiều người (đang|hỏi|xem)",
+            r"(?:chuyển|nộp|đóng|thanh toán|xử lý|xác minh|liên hệ)(?:\s+[^\s,.!?;]+){0,3}\s+gấp"
+            r"|cấp cứu(?:\s+gấp)?|phẫu thuật\s+cấp cứu|tai nạn giao thông nghiêm trọng|sự cố khẩn cấp"
+            r"|ngay lập tức|ngay bây giờ|trong\s+\d+\s*(?:phút|giờ)|chỉ còn hôm nay|sát giờ"
+            r"|nhiều người\s+(?:đang\s+)?(?:hỏi|xem)|hối thúc|(?:gây\s+)?áp lực thời gian"
+            r"|(?:gây\s+)?sức ép|khống chế tâm lý|hoảng loạn|hoảng sợ|bắt cóc"
+            r"|khóa tài khoản|sẽ cắt điện|cắt điện trong thời gian tới|sẽ bị bắt",
             85.0,
         ),
         "DEPOSIT": (
-            r"cọc giữ (chỗ|phòng)|chuyển cọc|chuyển khoản trước|phí hồ sơ|nạp tiền",
+            r"cọc giữ\s+(?:chỗ|phòng)|đặt cọc|chuyển cọc|phí giữ chỗ"
+            r"|ứng\s+(?:trước\s+)?tiền|thanh toán\s+(?:tiền\s+)?trước|chuyển\s+(?:khoản\s+|tiền\s+)?trước|đóng trước"
+            r"|đóng\s+(?:chi\s+)?phí|phí\s+(?:hồ sơ|hỗ trợ|vận chuyển|hải quan|xác minh|giải ngân)"
+            r"|nạp\s+(?:thêm\s+)?tiền|đóng thêm tiền|chuyển khoản thêm|mua\s+(?:mã nhiệm vụ|đơn hàng ảo)"
+            r"|tài khoản doanh nghiệp có số dư"
+            r"|chuyển\s+(?:toàn bộ\s+|gấp\s+)?\d+\s*(?:triệu|tỷ|nghìn|ngàn|đồng)"
+            r"|chuyển khoản nhiều lần[^.!?;]{0,60}xác minh|chuyển tiền ngay",
             88.0,
         ),
         "COMMISSION": (
-            r"việc nhẹ lương cao|hoa hồng \d+%|hoàn tiền cả gốc lẫn lãi|thu nhập \d+00k",
+            r"việc nhẹ lương cao|hoa hồng|hoàn tiền cả gốc lẫn lãi|thu nhập\s+\d+\s*00k"
+            r"|tuyển cộng tác viên online|mã nhiệm vụ|đơn hàng ảo",
             90.0,
         ),
         "AUTHORITY": (
-            r"bộ công an|công an điều tra|viện kiểm sát|tòa án|lệnh bắt|rửa tiền|tài khoản tạm giữ",
+            r"bộ công an|công an\s+(?:điều tra|phường|thành phố|tỉnh|quận|huyện)|cán bộ công an|cơ quan công an"
+            r"|cảnh sát giao thông|học viện an ninh|viện kiểm sát|tòa án|lệnh bắt|rửa tiền|tài khoản tạm giữ"
+            r"|chi cục thuế|cục thuế|sở giao thông|đại sứ quán|bảo hiểm xã hội|nhân viên điện lực"
+            r"|(?:mạo danh|giả danh|giả mạo|tự xưng)\s+(?:cơ quan|cán bộ|thiếu tướng|đại tá|nhân viên giao hàng)",
             92.0,
         ),
     }
+
+    NEGATED_DEPOSIT_RE = re.compile(
+        r"không\s+(?:phải\s+|cần\s+)?(?:đóng|nộp|chuyển|thanh toán|mất|thu|phát sinh)[^.!?;,\n]{0,80}(?:phí|cọc|tiền)"
+        r"|ký hợp đồng\s+(?:công chứng|giấy)[^.!?;,\n]{0,80}đặt cọc"
+        r"|đã\s+(?:được\s+)?thanh toán\s+trước",
+        flags=re.IGNORECASE,
+    )
+
+    ACCOUNT_CONTEXT_RE = re.compile(
+        r"\b(?:stk|so tk|tai khoan|ngan hang|thu huong|nhan tien|chuyen khoan|chuyen vao|nap vao"
+        r"|vietcombank|vietinbank|bidv|mbbank|techcombank|agribank|acb|tpbank|vpbank|sacombank)\b"
+    )
+
+    NON_ACCOUNT_ID_RE = re.compile(
+        r"\b(?:don hang|van don|hoa don|bien lai|ho so|giao dich|cccd|cmnd|can cuoc"
+        r"|ma so thue|mst|hop dong|cong van|kien hang|otp|ma xac thuc|ma xac nhan)\b"
+    )
+
+    @staticmethod
+    def _strip_accents(value: str) -> str:
+        decomposed = unicodedata.normalize("NFD", value.lower().replace("đ", "d"))
+        return "".join(ch for ch in decomposed if unicodedata.category(ch) != "Mn")
 
     @classmethod
     def classify_tactics(cls, text: str, combo_bonus: int = 8) -> Tuple[List[str], float]:
         if not text or not isinstance(text, str):
             return [], 0.0
         text_lower = text.lower()
+        deposit_sanitized = cls.NEGATED_DEPOSIT_RE.sub(" ", text_lower)
         detected: List[str] = []
         scores: List[float] = []
         for label, (pattern, base_score) in cls.TACTIC_RULES.items():
-            if re.search(pattern, text_lower, re.IGNORECASE):
+            target_text = deposit_sanitized if label == "DEPOSIT" else text_lower
+            if re.search(pattern, target_text, re.IGNORECASE):
                 detected.append(label)
                 scores.append(base_score)
         if not detected:
@@ -216,17 +256,59 @@ class NLPService:
         if not text:
             return {"phone_numbers": [], "bank_accounts": [], "urls": [], "social_profiles": []}
 
-        phones = sorted(set(re.findall(r"\b(?:0|\+84)(?:3|5|7|8|9)\d{8}\b", text)))
-        phone_set = set(phones)
-        raw_numbers = re.findall(r"\b\d{8,16}\b", text)
-        bank_accounts = sorted({num for num in raw_numbers if num not in phone_set})
-        urls = sorted(set(re.findall(r"https?://[^\s<>\"')]+", text)))
-        socials = [
-            u for u in urls if any(p in u.lower() for p in ("facebook.com/", "fb.com/", "zalo.me/", "t.me/", "tiktok.com/"))
-        ]
+        excluded_spans: List[Tuple[int, int]] = []
+        url_set = set()
+        for m in re.finditer(r"(?:https?://|(?<![A-Za-z0-9@:/])www\.)[^\s<>\"')]+", text, flags=re.IGNORECASE):
+            excluded_spans.append((m.start(), m.end()))
+            cleaned_url = m.group(0).rstrip(".,;:!?)]}")
+            if cleaned_url:
+                url_set.add(cleaned_url)
+        urls = sorted(url_set)
+
+        socials = sorted(
+            u
+            for u in urls
+            if any(p in u.lower() for p in ("facebook.com/", "fb.com/", "zalo.me/", "t.me/", "tiktok.com/"))
+        )
+
+        phone_set = set()
+        phone_pattern = r"(?<![\w+])(?:\+84|0)(?:(?:3|5|7|8|9)\d{8}|2\d{8,9})(?!\d)"
+        for m in re.finditer(phone_pattern, text):
+            start, end = m.start(), m.end()
+            if any(not (end <= s or start >= e) for s, e in excluded_spans):
+                continue
+            excluded_spans.append((start, end))
+            raw_phone = m.group(0)
+            norm_phone = ("0" + raw_phone[3:]) if raw_phone.startswith("+84") else raw_phone
+            phone_set.add(norm_phone)
+        phones = sorted(phone_set)
+
+        ascii_text = cls._strip_accents(text)
+        bank_set = set()
+        for m in re.finditer(r"(?<![\d+])(?<!\d[./-])\d{6,19}(?![./-]?\d)", text):
+            start, end = m.start(), m.end()
+            if any(not (end <= s or start >= e) for s, e in excluded_spans):
+                continue
+            num = m.group(0)
+            if num in phone_set:
+                continue
+            before = ascii_text[max(0, start - 48) : start]
+            after = ascii_text[end : min(len(ascii_text), end + 24)]
+            pos_acc = max((cm.end() for cm in cls.ACCOUNT_CONTEXT_RE.finditer(before)), default=-1)
+            pos_non = max((cm.end() for cm in cls.NON_ACCOUNT_ID_RE.finditer(before)), default=-1)
+            generic_code = bool(re.search(r"\b(?:co ma|ma so|ma)\s*(?:la\s*)?:?\s*$", before)) and pos_acc < 0
+            if pos_non > pos_acc or generic_code:
+                continue
+            if len(num) < 8:
+                if pos_acc < 0 and not cls.ACCOUNT_CONTEXT_RE.search(after):
+                    continue
+            elif len(num) > 16 and pos_acc < 0:
+                continue
+            bank_set.add(num)
+
         return {
-            "phone_numbers": [p.replace("+84", "0") for p in phones],
-            "bank_accounts": bank_accounts,
+            "phone_numbers": phones,
+            "bank_accounts": sorted(bank_set),
             "urls": urls,
             "social_profiles": socials,
         }

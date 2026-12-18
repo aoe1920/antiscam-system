@@ -153,7 +153,11 @@ async def verify_qr_image(image: UploadFile = File(...)):
 
     qr_data = VisionService.parse_vietqr_tlv(decoded_payload)
     response_data = qr_data.model_dump()
-    response_data["bank_name"] = VisionService.resolve_bank_name(qr_data.bank_bin, "Ngân hàng liên kết Napas")
+    response_data["bank_name"] = (
+        VisionService.resolve_bank_name(qr_data.bank_bin, "Ngân hàng liên kết Napas")
+        if qr_data.is_valid
+        else None
+    )
     return {
         "success": True,
         "data": response_data,
