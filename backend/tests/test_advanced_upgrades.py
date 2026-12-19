@@ -479,3 +479,35 @@ def test_generalized_scam_families_beyond_seed_examples():
 
 
 
+
+
+@pytest.mark.parametrize(
+    "transcript,expected_family",
+    [
+        ("Tôi là cán bộ công an, anh tải ứng dụng hỗ trợ qua đường link này, bật quyền trợ năng và chia sẻ màn hình, không được nói với ai", "CREDENTIAL_OR_DEVICE_HIJACK"),
+        ("Toi la can bo cong an, anh bat quyen tro nang va chia se man hinh, khong duoc noi voi ai", "SECRECY_ISOLATION"),
+        ("Chị liên quan đến đường dây rửa tiền, chuyển toàn bộ tiền vào tài khoản của cơ quan để đối chiếu", "COERCED_FUND_MOVEMENT"),
+        ("Em bên ngân hàng, chị đọc giúp em mã xác nhận vừa gửi về điện thoại", "CREDENTIAL_OR_DEVICE_HIJACK"),
+        ("Anh cài anydesk giúp em để cập nhật căn cước, đừng cúp máy nhé", "CREDENTIAL_OR_DEVICE_HIJACK"),
+        ("Con anh bị tai nạn đang cấp cứu, anh chuyển ngay tiền mổ", "EMERGENCY_OR_KIDNAP_PANIC"),
+    ],
+)
+def test_vishing_coercion_handles_paraphrase_and_missing_diacritics(transcript, expected_family):
+    from backend.app.services.audio_service import AudioService
+
+    assert expected_family in AudioService.evaluate_vishing_coercion(transcript)
+
+
+@pytest.mark.parametrize(
+    "transcript",
+    [
+        "Chị ơi em shipper, chị chuyển khoản phí ship 30 nghìn nhé",
+        "Ngân hàng không bao giờ yêu cầu khách hàng cung cấp mật khẩu",
+        "Anh nhớ cài ứng dụng ngân hàng mới để chuyển tiền tiện hơn",
+        "Mẹ ơi con về muộn, con đang ở công ty họp",
+    ],
+)
+def test_vishing_coercion_spares_benign_and_warning_calls(transcript):
+    from backend.app.services.audio_service import AudioService
+
+    assert AudioService.evaluate_vishing_coercion(transcript) == []

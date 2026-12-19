@@ -5,6 +5,7 @@ import math
 import os
 import re
 import struct
+import unicodedata
 import urllib.request
 import wave
 from typing import Any, Dict, List, Optional
@@ -31,43 +32,64 @@ class AudioService:
     }
     VISHING_SIGNAL_FAMILIES = {
         "AUTHORITY_PRESSURE": re.compile(
-            r"lệnh bắt|bắt tạm giam|khởi tố|triệu tập|niêm phong|phong tỏa tài sản|phong tỏa tài khoản"
-            r"|chuyên án|đường dây rửa tiền|buôn lậu|ma túy|cưỡng chế thuế|nợ thuế|phạt nguội"
-            r"|khóa sim hai chiều|cắt điện|ngừng cấp điện|tạm đình chỉ thuê bao|cơ quan điều tra",
-            flags=re.IGNORECASE,
+            r"lenh bat|bat tam giam|tam giu|khoi to|trieu tap|niem phong|phong toa|chuyen an"
+            r"|rua tien|buon lau|ma tuy|cuong che|no thue|phat nguoi|khoa (sim|thue bao)|cat dien"
+            r"|dinh chi thue bao|co quan dieu tra|dieu tra vien|vien kiem sat|toa an"
+            r"|(lien quan|dinh liu)[^.?!]{0,20}(vu an|duong day|dieu tra)"
+            r"|(toi|chung toi|day) (la|o) [^.?!]{0,15}(cong an|canh sat|thanh tra|cuc thue|bo cong an)"
         ),
         "SECRECY_ISOLATION": re.compile(
-            r"không được tiết lộ|giữ bí mật|vào phòng kín|ở một mình|không báo cho người nhà"
-            r"|tuyệt đối không kể|làm việc riêng qua video|không ngắt kết nối|xóa lịch sử trò chuyện",
-            flags=re.IGNORECASE,
+            r"khong (duoc |nen |can )?(noi|ke|tiet lo|bao|chia se)[^.?!]{0,12}"
+            r"(ai|nguoi nha|gia dinh|nguoi than|vo|chong|con|ngan hang|cong an dia phuong)"
+            r"|giu bi mat|bi mat (dieu tra|nha nuoc)|phong kin|o mot minh|tuyet doi khong"
+            r"|khong (duoc )?(ngat|tat|cup|dung)[^.?!]{0,8}(may|ket noi|cuoc goi|video)"
+            r"|xoa (het )?(lich su|tin nhan|cuoc tro chuyen)"
         ),
         "CREDENTIAL_OR_DEVICE_HIJACK": re.compile(
-            r"đọc mã otp|cung cấp mã otp|mã smart\s*otp|mã xác thực sáu số|mã cvv|mật khẩu ngân hàng"
-            r"|tải tệp apk|file chấm apk|cài ứng dụng ngoài|cấp quyền trợ năng|quyền accessibility"
-            r"|bật chia sẻ màn hình|quay khuôn mặt nhìn sang|đồng bộ sinh trắc học qua link",
-            flags=re.IGNORECASE,
+            r"(doc|cung cap|gui|nhap|bao|cho [a-z]+ (biet|xin))[^.?!]{0,20}"
+            r"(otp|ma xac (thuc|nhan)|mat khau|cvv|ma pin|so the)"
+            r"|\bapk\b|tro nang|accessibility|chia se man hinh|dieu khien tu xa"
+            r"|anydesk|teamviewer|ultraviewer|quet (khuon )?mat|sinh trac hoc qua"
+            r"|(tai|cai|cai dat)[^.?!]{0,15}(ung dung|app|phan mem)[^.?!]{0,25}(link|duong dan|tin nhan|zalo)"
         ),
         "COERCED_FUND_MOVEMENT": re.compile(
-            r"tài khoản tạm giữ|tài khoản an toàn|tài khoản giám định|chuyển tiền xác minh"
-            r"|kê khai toàn bộ sổ tiết kiệm|tất toán sổ tiết kiệm|phí bảo lãnh giải ngân|phí mở băng"
-            r"|hủy thẻ hội viên|tự động khấu trừ mỗi tháng|nạp phí rút tiền|thu hồi vốn bị treo",
-            flags=re.IGNORECASE,
+            r"tai khoan (tam giu|an toan|giam dinh|cua co quan|dieu tra|kho bac|chuyen an)"
+            r"|(chuyen|nop|gui|nap|dong)[^.?!]{0,25}(de |nham )?(xac minh|chung minh|doi chieu|bao ve tai san)"
+            r"|phi (bao lanh|giai ngan|mo khoa|mo bang|kich hoat|rut tien|xac minh|ho so)"
+            r"|tat toan|so tiet kiem|rut (het|toan bo) tien|ke khai (tai san|so du)"
+            r"|tu dong khau tru|thu hoi von|ky quy"
         ),
         "EMERGENCY_OR_KIDNAP_PANIC": re.compile(
-            r"đang nằm cấp cứu|cần tiền mổ gấp|chuyển gấp viện phí|bị giữ người|bắt cóc"
-            r"|chuộc người|nghe tiếng con khóc|va chạm giao thông nghiêm trọng",
-            flags=re.IGNORECASE,
+            r"cap cuu|tien mo|vien phi|tai nan|va cham giao thong|bat coc|chuoc"
+            r"|bi giu (nguoi|lai)|dang o (benh vien|don cong an)|tieng con khoc"
         ),
     }
+
+    NEGATED_CONTEXT = re.compile(
+        r"(khong bao gio|chang bao gio|dung bao gio|khong (nen|duoc|he|yeu cau)|dung|canh giac|canh bao)[^.?!]{0,30}$"
+    )
+    NEGATION_EXEMPT_FAMILIES = {"SECRECY_ISOLATION"}
+
+    @staticmethod
+    def fold_vietnamese(text: str) -> str:
+        decomposed = unicodedata.normalize("NFD", text.lower().replace("đ", "d"))
+        stripped = "".join(ch for ch in decomposed if unicodedata.category(ch) != "Mn")
+        return re.sub(r"\s+", " ", stripped)
 
     @classmethod
     def evaluate_vishing_coercion(cls, transcript: str) -> List[str]:
         if not transcript or not transcript.strip():
             return []
+        folded = cls.fold_vietnamese(transcript)
         matched_families: List[str] = []
         for family, pattern in cls.VISHING_SIGNAL_FAMILIES.items():
-            if pattern.search(transcript):
-                matched_families.append(family)
+            for match in pattern.finditer(folded):
+                negated = family not in cls.NEGATION_EXEMPT_FAMILIES and cls.NEGATED_CONTEXT.search(
+                    folded[max(0, match.start() - 45):match.start()]
+                )
+                if not negated:
+                    matched_families.append(family)
+                    break
         return matched_families
 
     @classmethod
