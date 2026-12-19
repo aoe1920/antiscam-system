@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 const h = vi.hoisted(() => ({
@@ -14,6 +14,7 @@ const h = vi.hoisted(() => ({
     retryOutbox: vi.fn(),
     banks: vi.fn(),
     saveBank: vi.fn(),
+    setUserStatus: vi.fn(),
   },
   search: { current: new URLSearchParams() },
   replace: vi.fn(),
@@ -318,6 +319,88 @@ describe("Trang Quản trị", () => {
       await u.click(await screen.findByRole("button", { name: /^Vietcombank ?, sửa$/ }));
       await u.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Lưu ngân hàng" }));
       expect(within(screen.getByRole("dialog")).getByRole("alert")).toHaveTextContent("bad regex");
+    });
+  });
+
+  describe("tab Tài khoản", () => {
+    beforeEach(() => {
+      h.search.current = new URLSearchParams("tab=users");
+    });
+    const local = (d: Date) => {
+      const p = (n: number) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+    };
+
+    it("khóa tạm: gửi số đã chuẩn hóa, hạn ISO và lý do; báo kết quả, tải lại nhật ký", async () => {
+      const until = new Date(Date.now() + 3 * 86_400_000);
+      until.setSeconds(0, 0);
+      admin.setUserStatus.mockImplementation(async (phone: string, b: { status: string; suspended_until: string }) => ({ phone, ...b }));
+      const u = userEvent.setup();
+      render(<AdminPage />);
+      await u.type(await screen.findByLabelText("Số điện thoại tài khoản"), "+84 911 222 333");
+      fireEvent.change(screen.getByLabelText("Khóa đến"), { target: { value: local(until) } });
+      await u.type(screen.getByLabelText("Lý do khóa"), "Lừa cọc nhiều người");
+      const auditCalls = admin.auditLogs.mock.calls.length;
+      await u.click(screen.getByRole("button", { name: "Khóa tạm" }));
+      expect(admin.setUserStatus).toHaveBeenCalledWith("0911222333", { status: "suspended", suspended_until: until.toISOString(), reason: "Lừa cọc nhiều người" });
+      expect(screen.getByRole("status")).toHaveTextContent(/0911222333: đã khóa tạm đến/);
+      expect(screen.getByRole("list")).toHaveTextContent("0911222333");
+      expect(admin.auditLogs.mock.calls.length).toBe(auditCalls + 1);
+      expect(screen.getByLabelText("Số điện thoại tài khoản")).toHaveValue("");
+    });
+
+    it("thiếu hạn và lý do thì không gửi, tiêu điểm về ô lỗi đầu tiên", async () => {
+      const u = userEvent.setup();
+      render(<AdminPage />);
+      await u.type(await screen.findByLabelText("Số điện thoại tài khoản"), "0911222333");
+      await u.click(screen.getByRole("button", { name: "Khóa tạm" }));
+      expect(screen.getByLabelText("Khóa đến")).toHaveFocus();
+      expect(screen.getByLabelText("Lý do khóa")).toHaveAttribute("aria-invalid", "true");
+      expect(admin.setUserStatus).not.toHaveBeenCalled();
+    });
+
+    it("khóa vĩnh viễn phải tick xác nhận; mở khóa không cần lý do", async () => {
+      admin.setUserStatus.mockImplementation(async (phone: string, b: { status: string }) => ({ phone, ...b, suspended_until: null }));
+      const u = userEvent.setup();
+      render(<AdminPage />);
+      await u.type(await screen.findByLabelText("Số điện thoại tài khoản"), "0911222333");
+      await u.click(screen.getByRole("radio", { name: "Khóa vĩnh viễn" }));
+      expect(screen.queryByLabelText("Khóa đến")).toBeNull();
+      await u.type(screen.getByLabelText("Lý do khóa"), "Tái phạm nhiều lần");
+      await u.click(screen.getByRole("button", { name: "Khóa vĩnh viễn" }));
+      expect(admin.setUserStatus).not.toHaveBeenCalled();
+      expect(screen.getByRole("checkbox")).toHaveFocus();
+      expect(screen.getByRole("checkbox")).toHaveAccessibleDescription("Xác nhận trước khi khóa vĩnh viễn.");
+      await u.click(screen.getByRole("checkbox"));
+      await u.click(screen.getByRole("button", { name: "Khóa vĩnh viễn" }));
+      expect(admin.setUserStatus).toHaveBeenLastCalledWith("0911222333", { status: "banned", suspended_until: null, reason: "Tái phạm nhiều lần" });
+
+      await u.type(screen.getByLabelText("Số điện thoại tài khoản"), "0911222333");
+      await u.click(screen.getByRole("radio", { name: "Mở khóa" }));
+      await u.click(screen.getByRole("button", { name: "Mở khóa" }));
+      expect(admin.setUserStatus).toHaveBeenLastCalledWith("0911222333", { status: "active", suspended_until: null, reason: "" });
+      expect(screen.getByRole("status")).toHaveTextContent("0911222333: đã mở khóa.");
+    });
+
+    it("không cho admin tự khóa tài khoản đang đăng nhập", async () => {
+      const u = userEvent.setup();
+      render(<AdminPage />);
+      await u.type(await screen.findByLabelText("Số điện thoại tài khoản"), "0900000000");
+      await u.click(screen.getByRole("radio", { name: "Khóa vĩnh viễn" }));
+      await u.click(screen.getByRole("button", { name: "Khóa vĩnh viễn" }));
+      expect(screen.getByLabelText("Số điện thoại tài khoản")).toHaveAccessibleDescription("Không thể tự khóa tài khoản đang đăng nhập.");
+      expect(admin.setUserStatus).not.toHaveBeenCalled();
+    });
+
+    it("không tìm thấy tài khoản thì hiện lý do của máy chủ, giữ dữ liệu đã nhập", async () => {
+      admin.setUserStatus.mockRejectedValue({ response: { status: 404, data: { detail: { code: "USER_NOT_FOUND", message: "Không tìm thấy tài khoản người dùng" } } } });
+      const u = userEvent.setup();
+      render(<AdminPage />);
+      await u.type(await screen.findByLabelText("Số điện thoại tài khoản"), "0911222333");
+      await u.click(screen.getByRole("radio", { name: "Mở khóa" }));
+      await u.click(screen.getByRole("button", { name: "Mở khóa" }));
+      expect(screen.getByRole("alert")).toHaveTextContent("Không tìm thấy tài khoản người dùng");
+      expect(screen.getByLabelText("Số điện thoại tài khoản")).toHaveValue("0911222333");
     });
   });
 });

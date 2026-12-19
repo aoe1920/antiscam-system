@@ -1755,6 +1755,36 @@ body {
     display: grid;
     gap: 14px;
   }
+  /* Biểu mẫu nằm trên tấm kính tối của bảng trượt: chữ phụ phải sáng để đọc được */
+  .ov-sheet .vf-label,
+  .ov-sheet .vf-muted {
+    color: rgba(238, 248, 255, 0.86);
+  }
+  .ov-sheet .vf-err {
+    color: #ffc2c2;
+  }
+  .ov-sheet .vf-field[readonly] {
+    opacity: 0.75;
+    cursor: not-allowed;
+  }
+  .ad-rowbtn.ad-name {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .ad-recent {
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .ad-recent li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
   .ad-kind {
     margin-right: 6px;
     font-size: 11px;

@@ -92,7 +92,7 @@ export default function BanksPanel({ rows, onSaved }: Props) {
               {shown.map((b) => (
                 <tr key={b.bin}>
                   <th scope="row">
-                    <button type="button" className="ad-rowbtn" onClick={() => setEditing({ mode: "edit", bin: b.bin })}>
+                    <button type="button" className="ad-rowbtn ad-name" onClick={() => setEditing({ mode: "edit", bin: b.bin })}>
                       {b.short_name || b.bin}
                       <span className="sr-only">, sửa</span>
                     </button>

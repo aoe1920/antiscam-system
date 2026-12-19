@@ -153,7 +153,7 @@ describe("axe: không có vi phạm khả năng truy cập", () => {
       expect(await violations()).toEqual([]);
     });
 
-    for (const tab of ["reports", "disputes", "scoring", "banks", "audit"]) {
+    for (const tab of ["reports", "disputes", "scoring", "banks", "users", "audit"]) {
       it(`Quản trị: tab ${tab}`, async () => {
         h.search.current = new URLSearchParams(`tab=${tab}`);
         render(<Shell><AdminPage /></Shell>);
@@ -161,6 +161,24 @@ describe("axe: không có vi phạm khả năng truy cập", () => {
         expect(await violations()).toEqual([]);
       });
     }
+
+    it("Quản trị: tab Tài khoản có lỗi, đang chọn khóa vĩnh viễn", async () => {
+      h.search.current = new URLSearchParams("tab=users");
+      const user = userEvent.setup();
+      render(<Shell><AdminPage /></Shell>);
+      await user.click(await screen.findByRole("radio", { name: "Khóa vĩnh viễn" }));
+      await user.click(screen.getByRole("button", { name: "Khóa vĩnh viễn" }));
+      expect(await violations()).toEqual([]);
+    });
+
+    it("Quản trị: bảng sửa ngân hàng đang mở", async () => {
+      h.search.current = new URLSearchParams("tab=banks");
+      const user = userEvent.setup();
+      render(<Shell><AdminPage /></Shell>);
+      await user.click(await screen.findByRole("button", { name: /Vietcombank/ }));
+      await user.click(screen.getByRole("button", { name: "Lưu ngân hàng" }));
+      expect(await violations()).toEqual([]);
+    });
 
     it("Quản trị: bảng quyết định đang mở", async () => {
       const user = userEvent.setup();

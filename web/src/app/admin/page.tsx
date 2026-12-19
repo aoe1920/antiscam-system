@@ -10,6 +10,7 @@ import DisputesTable from "@/components/admin/DisputesTable";
 import ScoringForm from "@/components/admin/ScoringForm";
 import AuditTable from "@/components/admin/AuditTable";
 import BanksPanel from "@/components/admin/BanksPanel";
+import UsersPanel from "@/components/admin/UsersPanel";
 import { smartGuardApi } from "@/lib/api";
 import { apiErrorMessage } from "@/lib/apiError";
 import { isAdmin, type Session } from "@/lib/auth";
@@ -17,8 +18,8 @@ import { toBanks, type BankRow } from "@/lib/banks";
 import { useSession } from "@/lib/useSession";
 import { isPendingDispute, isPendingReport, rowsOf, type AuditRow, type DisputeRow, type ReportRow } from "@/lib/admin";
 
-type Tab = "reports" | "disputes" | "scoring" | "banks" | "audit";
-const TAB_IDS: Tab[] = ["reports", "disputes", "scoring", "banks", "audit"];
+type Tab = "reports" | "disputes" | "scoring" | "banks" | "users" | "audit";
+const TAB_IDS: Tab[] = ["reports", "disputes", "scoring", "banks", "users", "audit"];
 
 type Load<T> = { state: "loading" } | { state: "error" } | { state: "ready"; data: T };
 
@@ -122,6 +123,7 @@ function AdminScreen() {
     { id: "disputes", label: `Khiếu nại${count(pendingDisputes)}` },
     { id: "scoring", label: "Trọng số" },
     { id: "banks", label: "Ngân hàng" },
+    { id: "users", label: "Tài khoản" },
     { id: "audit", label: "Nhật ký" },
   ];
 
@@ -190,6 +192,14 @@ function AdminScreen() {
         ))}
       {tab === "banks" &&
         (banks.state === "ready" ? <BanksPanel rows={banks.data} onSaved={patchBank} /> : banks.state === "error" ? failed("danh mục ngân hàng") : loading)}
+      {tab === "users" && (
+        <UsersPanel
+          onDone={(message) => {
+            setNotice({ text: message });
+            loadAudit();
+          }}
+        />
+      )}
       {tab === "audit" && (audit.state === "ready" ? <AuditTable rows={audit.data} /> : audit.state === "error" ? failed("nhật ký") : loading)}
     </div>
   );
