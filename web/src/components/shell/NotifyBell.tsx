@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useId, useRef, useState } from "react";
 import { Bell } from "lucide-react";
 import { smartGuardApi } from "@/lib/api";
 import { riskOf } from "@/lib/risk";
+import { useDismiss } from "@/lib/useDismiss";
 
 interface Alert {
   id: string;
@@ -50,24 +51,8 @@ export default function NotifyBell() {
     if (next && (load.state === "idle" || load.state === "error")) fetchAlerts();
   };
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpen(false);
-        btn.current?.focus();
-      }
-    };
-    const onDown = (e: PointerEvent) => {
-      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("pointerdown", onDown);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("pointerdown", onDown);
-    };
-  }, [open]);
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(open, close, wrap, btn);
 
   const items = load.state === "ready" ? load.items : [];
 

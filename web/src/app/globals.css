@@ -387,6 +387,37 @@ body {
     text-decoration: underline;
     cursor: pointer;
   }
+  .acct-panel {
+    width: min(280px, calc(100vw - 32px));
+  }
+  .acct-actions {
+    display: grid;
+    gap: 6px;
+    margin-top: 14px;
+  }
+  .acct-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.12);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .acct-link:hover {
+    background: rgba(255, 255, 255, 0.22);
+  }
+  .acct-link:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
   .bell-list {
     margin: 0;
     padding: 0;

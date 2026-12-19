@@ -1,5 +1,5 @@
 import axios from "axios";
-import { installAuth, sessionFromLogin, type Role, type Session } from "./auth";
+import { installAuth, loadSession, sessionFromLogin, type Role, type Session } from "./auth";
 
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "https://smartguard-hcmus-api.onrender.com/api/v1";
@@ -10,6 +10,9 @@ export const apiClient = axios.create({
 });
 
 installAuth(apiClient);
+
+/** Mã người dùng đang đăng nhập, để backend gắn lượt kiểm chứng vào lịch sử của họ. */
+const currentUserId = () => loadSession()?.user.user_id;
 
 export const HISTORY_MAX = 100;
 
@@ -80,7 +83,8 @@ export const smartGuardApi = {
     qr_payloads?: string[];
     image_hashes?: string[];
   }) => {
-    const res = await apiClient.post("/verify/post", payload);
+    const user_id = currentUserId();
+    const res = await apiClient.post("/verify/post", payload, user_id ? { params: { user_id } } : undefined);
     return res.data.data as VerificationResponseData;
   },
   verifyEntity: async (entity_type: string, value: string, content_text?: string) => {
@@ -89,6 +93,7 @@ export const smartGuardApi = {
       value,
       content_text,
       channel: "WEB",
+      user_id: currentUserId(),
     });
     return res.data.data as VerificationResponseData;
   },

@@ -126,6 +126,17 @@ export function subscribeSession(cb: () => void): () => void {
 
 export const isAdmin = (s: Session | null): boolean => s?.user.role === "admin";
 
+export const ROLE_LABEL: Record<Role, string> = { user: "Người dùng", guardian: "Người bảo hộ", admin: "Quản trị viên" };
+
+/** Chữ viết tắt cho nút tài khoản: chữ đầu của từ đầu và từ cuối trong họ tên, viết hoa. */
+export function initialsOf(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return "";
+  const first = Array.from(words[0])[0];
+  const last = words.length > 1 ? Array.from(words[words.length - 1])[0] : "";
+  return (first + last).toLocaleUpperCase("vi-VN");
+}
+
 /** Chỉ nhận đường dẫn nội bộ cho tham số `next`, tránh chuyển hướng sang trang ngoài. */
 export function safeNext(next: string | null | undefined, fallback = "/"): string {
   if (!next || !next.startsWith("/") || next.startsWith("//") || next.includes("\\")) return fallback;

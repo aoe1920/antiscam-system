@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { matchNav } from "./nav";
+import { NAV_ITEMS, matchNav, navFor } from "./nav";
 
 describe("matchNav", () => {
   it("trang gốc chỉ khớp Tổng quan", () => {
@@ -28,5 +28,15 @@ describe("matchNav", () => {
     expect(matchNav(undefined)).toBeNull();
     expect(matchNav("")).toBeNull();
     expect(matchNav("/khong-co")).toBeNull();
+  });
+});
+
+describe("navFor", () => {
+  it("ẩn mục Quản trị với tài khoản thường, giữ thứ tự các mục còn lại", () => {
+    expect(navFor(false).map((i) => i.href)).toEqual(["/", "/verify", "/report"]);
+  });
+
+  it("tài khoản admin thấy đủ các mục", () => {
+    expect(navFor(true)).toEqual(NAV_ITEMS);
   });
 });

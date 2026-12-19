@@ -4,6 +4,7 @@ import {
   SESSION_EVENT,
   SESSION_KEY,
   clearSession,
+  initialsOf,
   installAuth,
   isAdmin,
   loadSession,
@@ -265,5 +266,17 @@ describe("authApi", () => {
     const post = vi.spyOn(apiClient, "post").mockResolvedValue({ data: { data: user } });
     await authApi.register({ full_name: "A B", phone: "0912345678", password: "abcdef" });
     expect(post.mock.calls[0][1]).toMatchObject({ role: "user" });
+  });
+});
+
+describe("initialsOf", () => {
+  it.each([
+    ["Nguyễn Văn An", "NA"],
+    ["  đặng   quang tiến ", "ĐT"],
+    ["Khang", "K"],
+    ["", ""],
+    ["   ", ""],
+  ])("%j → %j", (name, out) => {
+    expect(initialsOf(name)).toBe(out);
   });
 });

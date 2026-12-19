@@ -25,6 +25,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 import AdminPage from "./page";
+import { clearSession, saveSession } from "@/lib/auth";
 
 const REPORTS = [
   { report_id: "rep_old", entity_type: "bank_account", entity_value: "1029384756", incident_type: "DEPOSIT_SCAM", description: "Đã xác minh", status: "VERIFIED", created_at: "2026-11-05T14:20:00Z" },
@@ -35,6 +36,8 @@ const inHours = (h: number) => new Date(Date.now() + h * 3_600_000).toISOString(
 
 describe("Trang Quản trị", () => {
   beforeEach(() => {
+    localStorage.clear();
+    saveSession({ token: "t-admin", user: { user_id: "a-1", full_name: "Quản Trị", phone: "0900000000", role: "admin" }, expiresAt: Date.now() + 3_600_000 });
     h.search.current = new URLSearchParams();
     admin.reports.mockResolvedValue(REPORTS.map((r) => ({ ...r })));
     admin.disputes.mockResolvedValue([]);
@@ -193,5 +196,29 @@ describe("Trang Quản trị", () => {
     render(<AdminPage />);
     await user.click(screen.getByRole("radio", { name: "Nhật ký" }));
     expect(replace).toHaveBeenCalledWith("/admin?tab=audit", { scroll: false });
+  });
+
+  it("chưa đăng nhập thì chặn trang và không gọi API quản trị", () => {
+    localStorage.clear();
+    render(<AdminPage />);
+    expect(screen.getByRole("heading", { name: "Trang dành cho quản trị viên" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Đăng nhập" })).toHaveAttribute("href", "/login?next=%2Fadmin");
+    expect(admin.reports).not.toHaveBeenCalled();
+    expect(admin.configs).not.toHaveBeenCalled();
+  });
+
+  it("tài khoản không phải admin bị chặn và được báo lý do", () => {
+    saveSession({ token: "t", user: { user_id: "u", full_name: "Người Dùng", phone: "0912345678", role: "user" }, expiresAt: Date.now() + 60_000 });
+    render(<AdminPage />);
+    expect(screen.getByRole("status")).toHaveTextContent("Tài khoản Người Dùng không có quyền quản trị.");
+    expect(screen.getByRole("link", { name: "Đổi tài khoản" })).toBeInTheDocument();
+    expect(admin.reports).not.toHaveBeenCalled();
+  });
+
+  it("phiên bị xóa (ví dụ token hết hạn) thì trang quay về màn chặn", async () => {
+    render(<AdminPage />);
+    await screen.findByRole("heading", { name: "Quản trị" });
+    act(() => clearSession());
+    expect(screen.getByRole("heading", { name: "Trang dành cho quản trị viên" })).toBeInTheDocument();
   });
 });
