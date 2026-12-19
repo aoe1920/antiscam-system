@@ -31,6 +31,7 @@ node_modules/
 .next/
 out/
 web/build/
+*.tsbuildinfo
 *.log
 
 mobile/.gradle/
