@@ -115,7 +115,16 @@ class VerificationService:
                 if reason:
                     detected_patterns.append(f"Thực thể {entity}: {reason}")
 
-        s_s = max(40.0 if max_depth > 0 else 0.0, tactic_score * 0.5 if tactics else 0.0)
+        ml_community_signal = (
+            float(ml_res["penalty"]) * 0.45
+            if (ml_res["is_scam"] and not NLPService.NEGATED_DEPOSIT_RE.search(request.content.lower()))
+            else 0.0
+        )
+        s_s = max(
+            40.0 if max_depth > 0 else 0.0,
+            tactic_score * 0.5 if tactics else 0.0,
+            ml_community_signal,
+        )
 
         score, level, penalties, trigger_sos = ScoringService.calculate_score(
             s_g=max_s_g,

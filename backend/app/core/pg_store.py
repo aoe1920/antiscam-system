@@ -712,8 +712,11 @@ class SupabasePgStore:
         dsn = cls.dsn()
         if not dsn:
             return {}
+        hit, cached = HotLookupCache.get("system_configs")
+        if hit and isinstance(cached, dict):
+            return cached
         try:
-            with psycopg.connect(dsn, row_factory=dict_row) as conn:
+            with PgConnectionPool.connection(dsn, row_factory=dict_row, max_idle=settings.PG_POOL_MAX_IDLE) as conn:
                 with conn.cursor() as cur:
                     cur.execute("SELECT config_key, config_value, value_type FROM system_configs;")
                     out: Dict[str, Any] = {}
@@ -729,6 +732,7 @@ class SupabasePgStore:
                             out[k] = str(v).lower() in ("true", "1", "yes")
                         else:
                             out[k] = v
+                    HotLookupCache.set("system_configs", out, ttl_sec=300)
                     return out
         except Exception:
             return {}
@@ -739,7 +743,7 @@ class SupabasePgStore:
         if not dsn or not updates:
             return
         try:
-            with psycopg.connect(dsn, autocommit=True) as conn:
+            with PgConnectionPool.connection(dsn, max_idle=settings.PG_POOL_MAX_IDLE) as conn:
                 with conn.cursor() as cur:
                     for key, val in updates.items():
                         if isinstance(val, bool):
@@ -760,6 +764,7 @@ class SupabasePgStore:
                             """,
                             (str(key)[:100], str(val)[:255], vt),
                         )
+            HotLookupCache.invalidate("system_configs")
         except Exception:
             pass
 
@@ -773,9 +778,11 @@ class SupabasePgStore:
             if etype not in ("bank_account", "phone_number", "domain", "social_profile", "vietqr", "image", "text"):
                 etype = "text"
             channel = entry.get("channel", "API").upper()
+            if channel == "MOBILE":
+                channel = "ANDROID"
             if channel not in ("WEB", "ANDROID", "API"):
                 channel = "API"
-            with psycopg.connect(dsn, autocommit=True) as conn:
+            with PgConnectionPool.connection(dsn, max_idle=settings.PG_POOL_MAX_IDLE) as conn:
                 with conn.cursor() as cur:
                     cur.execute(
                         """
