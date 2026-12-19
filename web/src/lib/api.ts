@@ -1,4 +1,5 @@
 import axios from "axios";
+import { installAuth, sessionFromLogin, type Role, type Session } from "./auth";
 
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "https://smartguard-hcmus-api.onrender.com/api/v1";
@@ -7,6 +8,8 @@ export const apiClient = axios.create({
   baseURL: API_BASE_URL,
   timeout: 10000,
 });
+
+installAuth(apiClient);
 
 export const HISTORY_MAX = 100;
 
@@ -51,6 +54,25 @@ export interface GraphEdgeItem {
   target: string;
   relationship: string;
 }
+
+export interface RegisterPayload {
+  full_name: string;
+  phone: string;
+  email?: string;
+  password: string;
+}
+
+export const authApi = {
+  login: async (phone: string, password: string): Promise<Session> => {
+    const res = await apiClient.post("/auth/login", { phone, password });
+    return sessionFromLogin(res.data?.data);
+  },
+  /** Chỉ tạo tài khoản vai trò `user`; backend từ chối tự đăng ký quyền admin. */
+  register: async (p: RegisterPayload) => {
+    const res = await apiClient.post("/auth/register", { ...p, role: "user" });
+    return res.data.data as { user_id: string; full_name: string; phone: string; role: Role };
+  },
+};
 
 export const smartGuardApi = {
   verifyPost: async (payload: {
