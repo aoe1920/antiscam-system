@@ -1740,6 +1740,21 @@ body {
     outline-offset: 2px;
     border-radius: 4px;
   }
+  .ad-sub {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--ad-muted, rgba(29, 37, 54, 0.68));
+    white-space: normal;
+  }
+  .ad-table code {
+    font-size: 12px;
+  }
+  .ad-sheetform {
+    display: grid;
+    gap: 14px;
+  }
   .ad-kind {
     margin-right: 6px;
     font-size: 11px;

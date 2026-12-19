@@ -26,6 +26,7 @@ vi.mock("@/lib/api", () => ({
       reports: async () => [{ report_id: "rep_1", entity_type: "bank_account", entity_value: "1029384756", incident_type: "DEPOSIT_SCAM", description: "x", status: "PENDING_VERIFICATION" }],
       disputes: async () => [{ dispute_id: "dsp_1", report_id: "rep_1", applicant_name: "A", applicant_phone: "0987", reason: "r", status: "PROCESSING", deadline_at: new Date().toISOString() }],
       configs: async () => ({ w_graph: 0.4, w_payment: 0.25, w_script: 0.2, w_image: 0.15, threshold_safe: 80, threshold_caution: 50, threshold_high_risk: 25 }),
+      banks: async () => [{ bin: "970436", code: "VCB", short_name: "Vietcombank", name: "NH Ngoại Thương", account_no_regex: "^[0-9]{10,13}$", is_napas_supported: true, is_active: true }],
       auditLogs: async () => [{ id: "l1", action: "MODERATE_REPORT", target_table: "scam_reports", target_id: "rep_1", created_at: new Date().toISOString() }],
     },
   },
@@ -152,7 +153,7 @@ describe("axe: không có vi phạm khả năng truy cập", () => {
       expect(await violations()).toEqual([]);
     });
 
-    for (const tab of ["reports", "disputes", "scoring", "audit"]) {
+    for (const tab of ["reports", "disputes", "scoring", "banks", "audit"]) {
       it(`Quản trị: tab ${tab}`, async () => {
         h.search.current = new URLSearchParams(`tab=${tab}`);
         render(<Shell><AdminPage /></Shell>);

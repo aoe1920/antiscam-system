@@ -9,14 +9,16 @@ import ReportsTable from "@/components/admin/ReportsTable";
 import DisputesTable from "@/components/admin/DisputesTable";
 import ScoringForm from "@/components/admin/ScoringForm";
 import AuditTable from "@/components/admin/AuditTable";
+import BanksPanel from "@/components/admin/BanksPanel";
 import { smartGuardApi } from "@/lib/api";
 import { apiErrorMessage } from "@/lib/apiError";
 import { isAdmin, type Session } from "@/lib/auth";
+import { toBanks, type BankRow } from "@/lib/banks";
 import { useSession } from "@/lib/useSession";
 import { isPendingDispute, isPendingReport, rowsOf, type AuditRow, type DisputeRow, type ReportRow } from "@/lib/admin";
 
-type Tab = "reports" | "disputes" | "scoring" | "audit";
-const TAB_IDS: Tab[] = ["reports", "disputes", "scoring", "audit"];
+type Tab = "reports" | "disputes" | "scoring" | "banks" | "audit";
+const TAB_IDS: Tab[] = ["reports", "disputes", "scoring", "banks", "audit"];
 
 type Load<T> = { state: "loading" } | { state: "error" } | { state: "ready"; data: T };
 
@@ -31,6 +33,7 @@ function AdminScreen() {
   const [disputes, setDisputes] = useState<Load<DisputeRow[]>>({ state: "loading" });
   const [config, setConfig] = useState<Load<Record<string, unknown>>>({ state: "loading" });
   const [audit, setAudit] = useState<Load<AuditRow[]>>({ state: "loading" });
+  const [banks, setBanks] = useState<Load<BankRow[]>>({ state: "loading" });
   const [notice, setNotice] = useState<{ text: string; bad?: boolean } | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [now, setNow] = useState(() => new Date());
@@ -56,6 +59,10 @@ function AdminScreen() {
       .configs()
       .then((d) => setConfig(d && typeof d === "object" ? { state: "ready", data: d } : { state: "error" }))
       .catch(() => setConfig({ state: "error" }));
+    smartGuardApi.admin
+      .banks()
+      .then((d) => setBanks({ state: "ready", data: toBanks(d) }))
+      .catch(() => setBanks({ state: "error" }));
     loadAudit();
   }, [loadAudit]);
 
@@ -83,6 +90,16 @@ function AdminScreen() {
     loadAudit();
   };
 
+  const patchBank = (bank: BankRow, message: string) => {
+    setBanks((b) => {
+      if (b.state !== "ready") return b;
+      const others = b.data.filter((x) => x.bin !== bank.bin);
+      return { state: "ready", data: toBanks([...others, bank]) };
+    });
+    setNotice({ text: message });
+    loadAudit();
+  };
+
   const retrySync = async () => {
     if (syncing) return;
     setSyncing(true);
@@ -104,6 +121,7 @@ function AdminScreen() {
     { id: "reports", label: `Báo cáo${count(pendingReports)}` },
     { id: "disputes", label: `Khiếu nại${count(pendingDisputes)}` },
     { id: "scoring", label: "Trọng số" },
+    { id: "banks", label: "Ngân hàng" },
     { id: "audit", label: "Nhật ký" },
   ];
 
@@ -170,6 +188,8 @@ function AdminScreen() {
         ) : (
           loading
         ))}
+      {tab === "banks" &&
+        (banks.state === "ready" ? <BanksPanel rows={banks.data} onSaved={patchBank} /> : banks.state === "error" ? failed("danh mục ngân hàng") : loading)}
       {tab === "audit" && (audit.state === "ready" ? <AuditTable rows={audit.data} /> : audit.state === "error" ? failed("nhật ký") : loading)}
     </div>
   );
