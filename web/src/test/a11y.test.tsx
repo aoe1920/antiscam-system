@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 
@@ -85,7 +85,8 @@ describe("axe: không có vi phạm khả năng truy cập", () => {
     render(<Shell><OverviewPage /></Shell>);
     await screen.findByRole("button", { name: /Nguy hiểm 1 / });
     await user.click(screen.getByRole("button", { name: "Thông báo" }));
-    await screen.findByText("Lừa cọc phòng Q.5");
+    await screen.findByRole("list", { name: "Danh sách cảnh báo" });
+    await within(screen.getByRole("region", { name: "Bản đồ cảnh báo 3 km" })).findByText("Lừa cọc phòng Q.5");
     expect(await violations()).toEqual([]);
   });
 

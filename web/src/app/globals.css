@@ -865,6 +865,118 @@ body {
     outline: 2px solid #fff;
     outline-offset: 3px;
   }
+  /* ---------- Bản đồ cảnh báo 3 km ---------- */
+  .area {
+    width: 100%;
+    margin-top: 22px;
+    padding: 18px;
+    border-radius: 30px;
+    display: grid;
+    gap: 12px;
+    animation: ov-in 0.35s var(--ease);
+  }
+  .area-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+  }
+  .area-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .area-sub {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--ink2);
+  }
+  .area-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.14);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    cursor: pointer;
+  }
+  .area-btn:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  .area-btn:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+  /* isolation giữ z-index nội bộ của Leaflet (tới 1000) không đè lên bảng chuông và tài khoản */
+  .area-mapwrap {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 22px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+  }
+  .area-map {
+    height: 320px;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.25);
+  }
+  .area-map-fail {
+    display: grid;
+    place-items: center;
+    margin: 0;
+    padding: 0 24px;
+    text-align: center;
+    font-size: 14px;
+  }
+  .area-note {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink2);
+  }
+  .area-note .vf-link {
+    color: #fff;
+  }
+  .area-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 10px;
+  }
+  .area-list li {
+    display: grid;
+    grid-template-columns: 10px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+  }
+  .area-dist {
+    font-size: 13px;
+    color: var(--ink2);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 640px) {
+    .area {
+      padding: 14px;
+      border-radius: 26px;
+    }
+    .area-map {
+      height: 260px;
+    }
+    .area-btn {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+
   .ov-note {
     margin-top: 18px;
     padding: 8px 16px;

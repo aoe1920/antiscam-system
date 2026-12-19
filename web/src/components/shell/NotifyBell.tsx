@@ -5,29 +5,9 @@ import { Bell } from "lucide-react";
 import { smartGuardApi } from "@/lib/api";
 import { riskOf } from "@/lib/risk";
 import { useDismiss } from "@/lib/useDismiss";
+import { formatDistance, toAreaAlerts, type AreaAlert } from "@/lib/area";
 
-interface Alert {
-  id: string;
-  title: string;
-  distance_meters: number;
-  level: string | null;
-}
-
-type Load = { state: "idle" } | { state: "loading" } | { state: "error" } | { state: "ready"; items: Alert[] };
-
-function toAlerts(data: unknown): Alert[] {
-  if (!Array.isArray(data)) return [];
-  return data
-    .filter((a) => a && typeof a === "object" && typeof a.id === "string" && typeof a.title === "string")
-    .map((a) => ({
-      id: a.id,
-      title: a.title,
-      distance_meters: Number.isFinite(a.distance_meters) ? a.distance_meters : NaN,
-      level: typeof a.risk_level === "string" ? a.risk_level : null,
-    }));
-}
-
-const distance = (m: number) => (!Number.isFinite(m) ? "" : m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toLocaleString("vi-VN", { maximumFractionDigits: 1 })} km`);
+type Load = { state: "idle" } | { state: "loading" } | { state: "error" } | { state: "ready"; items: AreaAlert[] };
 
 /** Chuông thông báo: mở danh sách cảnh báo lừa đảo trong bán kính 3 km. Tải khi mở lần đầu. */
 export default function NotifyBell() {
@@ -41,7 +21,7 @@ export default function NotifyBell() {
     setLoad({ state: "loading" });
     smartGuardApi
       .fetchNearbyAlerts()
-      .then((d: unknown) => setLoad({ state: "ready", items: toAlerts(d) }))
+      .then((d: unknown) => setLoad({ state: "ready", items: toAreaAlerts(d) }))
       .catch(() => setLoad({ state: "error" }));
   };
 
@@ -90,7 +70,7 @@ export default function NotifyBell() {
                 <li key={a.id}>
                   <span className="bell-dot" style={{ background: riskOf(a.level).color }} aria-hidden="true" />
                   <span className="bell-text">{a.title}</span>
-                  <span className="bell-dist">{distance(a.distance_meters)}</span>
+                  <span className="bell-dist">{formatDistance(a.distance_meters)}</span>
                 </li>
               ))}
             </ul>
