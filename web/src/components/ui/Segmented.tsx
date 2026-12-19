@@ -10,7 +10,6 @@ interface Props<T extends string> {
   disabled?: boolean;
 }
 
-/** Nhóm lựa chọn dạng viên. Mũi tên trái/phải chuyển lựa chọn, chỉ lựa chọn đang bật nhận Tab. */
 export default function Segmented<T extends string>({ options, value, onChange, label, disabled }: Props<T>) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
 

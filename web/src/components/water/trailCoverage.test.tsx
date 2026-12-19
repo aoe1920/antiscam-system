@@ -9,7 +9,6 @@ import TopBar from "@/components/shell/TopBar";
 import StatCircles from "@/components/overview/StatCircles";
 import { clearSession, saveSession } from "@/lib/auth";
 
-/** Những khối kính nổi trên nền phải có vệt nước khi rê chuột. */
 describe("phạm vi hiệu ứng rê chuột", () => {
   it("logo, thanh tab, chuông và nút tài khoản đều có vệt nước, cả khi đã và chưa đăng nhập", () => {
     render(<TopBar />);
@@ -20,7 +19,7 @@ describe("phạm vi hiệu ứng rê chuột", () => {
     expect(screen.getByRole("button", { name: "Tài khoản" })).toHaveAttribute("data-trail");
     act(() => clearSession());
     const dock = screen.getByRole("navigation").querySelector(".dock")!;
-    // Thanh tab cuộn ngang được nên dùng lớp phủ, không ép overflow: hidden lên chính nó
+
     expect(dock).toHaveAttribute("data-trail", "layer");
     expect(dock.querySelector(":scope > .trail-layer")).not.toBeNull();
   });

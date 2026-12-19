@@ -16,7 +16,7 @@ interface Props<D extends string> {
   open: boolean;
   title: string;
   subtitle?: string;
-  /** Hồ sơ đã có quyết định thì chỉ xem, không cho quyết lại */
+
   readOnly: boolean;
   warning?: string;
   choices: [Choice<D>, Choice<D>];
@@ -25,7 +25,6 @@ interface Props<D extends string> {
   children: ReactNode;
 }
 
-/** Bảng chi tiết hồ sơ kèm ghi chú và hai nút quyết định. */
 export default function DecisionSheet<D extends string>({ open, title, subtitle, readOnly, warning, choices, onDecide, onClose, children }: Props<D>) {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState<D | null>(null);
@@ -39,7 +38,6 @@ export default function DecisionSheet<D extends string>({ open, title, subtitle,
     }
   }, [open, title]);
 
-  // Nút bị khoá khi đang lưu nên không thể quyết hai lần.
   const decide = async (d: D) => {
     setBusy(d);
     setError(null);

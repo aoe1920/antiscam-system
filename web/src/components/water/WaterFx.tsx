@@ -31,7 +31,6 @@ function isDisabled(el: HTMLElement) {
   return el.matches(":disabled") || el.getAttribute("aria-disabled") === "true";
 }
 
-/** Giọt nước rơi vào chậu: giọt rơi, loé sáng, 3 vòng sóng, phần tử nhún nhẹ. */
 export function splashAt(host: HTMLElement, x: number, y: number) {
   const rect = host.getBoundingClientRect();
   spawn(host, "wfx-drop", x, y);
@@ -53,13 +52,6 @@ export function splashAt(host: HTMLElement, x: number, y: number) {
   }, SPLASH_DELAY_MS);
 }
 
-/**
- * Gắn hiệu ứng nước cho toàn trang:
- * - phần tử có `data-drop`: giọt nước rơi khi bấm
- * - phần tử có `data-trail`: vệt nước và ánh sáng theo con trỏ khi rê chuột.
- *   Nếu phần tử cần cuộn (không thể overflow: hidden), đặt một con `.trail-layer`
- *   để vệt nước vẽ vào lớp đó thay vì vào chính phần tử.
- */
 export default function WaterFx() {
   useEffect(() => {
     const last = new WeakMap<HTMLElement, TrailPoint>();
@@ -71,7 +63,6 @@ export default function WaterFx() {
       splashAt(host, e.clientX - r.left, e.clientY - r.top);
     };
 
-    // Bấm bằng bàn phím (Enter, Space) tạo click có detail = 0: giọt rơi vào giữa
     const onClick = (e: MouseEvent) => {
       if (e.detail !== 0) return;
       const host = (e.target as Element | null)?.closest<HTMLElement>("[data-drop]");

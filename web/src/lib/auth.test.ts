@@ -182,7 +182,6 @@ describe("validateLogin và validateRegister", () => {
   });
 });
 
-/** Adapter giả: ghi lại request và trả về status cho trước, chạy qua toàn bộ interceptor của axios. */
 function fakeAdapter(status: number) {
   const seen: InternalAxiosRequestConfig[] = [];
   const adapter: AxiosAdapter = async (config) => {

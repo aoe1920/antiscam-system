@@ -35,10 +35,6 @@ object RedAlertOverlayManager {
     private var currentOverlayView: View? = null
     private var autoDismissTask: Runnable? = null
 
-    /**
-     * @param fromUserTap true khi người dùng vừa chạm vào thông báo để mở app: họ đã thấy
-     * cảnh báo rồi, nên chỉ hiện khung đỏ, không kêu chuông và không đăng thêm thông báo trùng.
-     */
     fun show(context: Context, entity: String, creditScore: Double, reason: String, fromUserTap: Boolean = false) {
         val app = context.applicationContext
         AlertOverlayState.emitRedAlert(entity, creditScore, reason)
@@ -126,10 +122,6 @@ object RedAlertOverlayManager {
         currentOverlayView = null
     }
 
-    /**
-     * Tạo sẵn kênh IMPORTANCE_HIGH. Gọi từ Application.onCreate để FCM (khi app ở nền)
-     * hiển thị thông báo SOS trên kênh này qua meta-data default_notification_channel_id.
-     */
     fun ensureChannel(context: Context) {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
         val channel = NotificationChannel(

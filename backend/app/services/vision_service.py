@@ -9,6 +9,7 @@ from backend.app.schemas.verification import VietQRData
 
 try:
     from PIL import Image
+    Image.MAX_IMAGE_PIXELS = 20_000_000
 except ImportError:
     Image = None
 
@@ -330,8 +331,14 @@ class VisionService:
     def compute_phash(cls, image_bytes: bytes) -> str:
         if not image_bytes or Image is None:
             raise ValueError("Invalid image bytes or Pillow unavailable")
+        if len(image_bytes) > cls.MAX_IMAGE_BYTES:
+            raise ValueError("Image exceeds maximum allowed byte size")
 
         with Image.open(BytesIO(image_bytes)) as img:
+            if (img.format or "").upper() not in ("PNG", "JPEG", "WEBP", "BMP", "GIF"):
+                raise ValueError("Unsupported image format")
+            if img.width * img.height > 20_000_000:
+                raise ValueError("Image dimensions exceed decompression safety limit")
             if imagehash is not None:
                 return str(imagehash.phash(img))
             gray = img.convert("L").resize((9, 8), Image.Resampling.LANCZOS)

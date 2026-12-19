@@ -11,7 +11,6 @@ export const apiClient = axios.create({
 
 installAuth(apiClient);
 
-/** Mã người dùng đang đăng nhập, để backend gắn lượt kiểm chứng vào lịch sử của họ. */
 const currentUserId = () => loadSession()?.user.user_id;
 
 export const HISTORY_MAX = 100;
@@ -70,7 +69,7 @@ export const authApi = {
     const res = await apiClient.post("/auth/login", { phone, password });
     return sessionFromLogin(res.data?.data);
   },
-  /** Chỉ tạo tài khoản vai trò `user`; backend từ chối tự đăng ký quyền admin. */
+
   register: async (p: RegisterPayload) => {
     const res = await apiClient.post("/auth/register", { ...p, role: "user" });
     return res.data.data as { user_id: string; full_name: string; phone: string; role: Role };

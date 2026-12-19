@@ -2,10 +2,6 @@
 
 import { useEffect, type RefObject } from "react";
 
-/**
- * Đóng bảng nổi khi nhấn Esc (trả tiêu điểm về nút mở) hoặc bấm ra ngoài vùng `wrap`.
- * Chỉ gắn sự kiện khi bảng đang mở.
- */
 export function useDismiss(
   open: boolean,
   close: () => void,

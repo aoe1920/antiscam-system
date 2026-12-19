@@ -9,14 +9,12 @@ export const MODES: { id: VerifyMode; label: string; hint: string }[] = [
 
 export const POST_MAX = 5000;
 
-/** Đọc `?type=` từ QuickDock. Giá trị lạ thì về chế độ nội dung. */
 export function parseMode(type: string | null | undefined): VerifyMode {
   return MODES.some((m) => m.id === type) ? (type as VerifyMode) : "post";
 }
 
 export type Checked = { ok: true; value: string } | { ok: false; error: string };
 
-/** Bỏ khoảng trắng, dấu chấm, gạch và ngoặc; đổi +84/84 về 0. */
 export function normalizePhone(raw: string): string {
   let s = raw.replace(/[\s.\-()]/g, "");
   if (s.startsWith("+84")) s = "0" + s.slice(3);

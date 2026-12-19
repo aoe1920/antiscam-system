@@ -5,12 +5,6 @@ import vn.edu.hcmus.smartguard.domain.PhoneValidator
 import vn.edu.hcmus.smartguard.domain.RiskPolicy
 import vn.edu.hcmus.smartguard.util.runSuspendCatching
 
-/**
- * Gọi đúng endpoint cho từng loại thực thể và luôn trả về một VerificationDto:
- * - phone_number: chuẩn hóa về 0xxxxxxxxx trước khi gửi, mất mạng thì tra danh sách đen cục bộ.
- * - content_text: gửi kèm content_text để backend chạy verify_post (NLP/đòn tâm lý).
- * - domain: gọi POST /verify/url (UrlService.inspect_url) vì /verify/entity không hỗ trợ domain.
- */
 object EntityVerifier {
     const val TYPE_PHONE = "phone_number"
     const val TYPE_BANK = "bank_account"

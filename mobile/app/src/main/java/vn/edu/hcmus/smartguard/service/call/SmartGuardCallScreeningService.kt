@@ -36,7 +36,6 @@ class SmartGuardCallScreeningService : CallScreeningService() {
             }
         }
 
-        // Từ Android 10, dịch vụ lọc cuộc gọi cũng nhận cuộc gọi đi: chỉ kiểm tra cuộc gọi đến.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
             callDetails.callDirection != Call.Details.DIRECTION_INCOMING
         ) {
@@ -55,7 +54,7 @@ class SmartGuardCallScreeningService : CallScreeningService() {
                 if (ContactsHelper.isInContacts(this@SmartGuardCallScreeningService, phoneNumber)) return@launch
 
                 val verdict = lookup(phoneNumber)
-                // Trả lời hệ thống trước rồi mới cảnh báo, để cuộc gọi không bị treo chờ.
+
                 respondOnce()
 
                 if (RiskPolicy.isDangerous(verdict.risk_level, verdict.credit_score, verdict.trigger_sos)) {
@@ -68,7 +67,7 @@ class SmartGuardCallScreeningService : CallScreeningService() {
                     triggerSos(phoneNumber, verdict)
                 }
             } finally {
-                // Kể cả khi lỗi hoặc dịch vụ bị hủy giữa chừng, luôn cho cuộc gọi đi qua.
+
                 respondOnce()
             }
         }

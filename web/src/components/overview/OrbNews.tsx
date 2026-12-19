@@ -15,7 +15,6 @@ interface Props {
 
 const fmt = new Intl.NumberFormat("vi-VN");
 
-/** Viên kính mờ chứa mặt tròn số lượt kiểm chứng và bản tin cảnh báo tự chuyển. */
 export default function OrbNews({ total, dayLabel, news, now, onOpenDetail }: Props) {
   const [hover, setHover] = useState(false);
   const [focus, setFocus] = useState(false);

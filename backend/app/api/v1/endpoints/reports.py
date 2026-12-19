@@ -185,16 +185,28 @@ async def get_reporter_reputation(reporter_id: str):
 
 
 @router.get("", summary="Danh sách báo cáo tố cáo gần đây")
-async def list_reports(limit: int = Query(20, ge=1, le=100)):
+async def list_reports(
+    limit: int = Query(20, ge=1, le=100),
+    authorization: Optional[str] = Header(None),
+):
+    is_admin_viewer = False
+    if authorization and authorization.startswith("Bearer "):
+        claims = decode_access_token(authorization.split("Bearer ", 1)[1].strip())
+        is_admin_viewer = bool(claims and claims.get("role") == "admin")
+
     pg_rows = SupabasePgStore.list_reports(limit=limit)
-    if pg_rows:
-        return {
-            "success": True,
-            "data": pg_rows,
-            "message": "Lấy danh sách báo cáo thành công",
-        }
+    source = pg_rows if pg_rows else REPORT_STORE[: max(1, min(limit, 100))]
+    sanitized: List[Dict[str, Any]] = []
+    for item in source:
+        row = dict(item)
+        if not is_admin_viewer and str(row.get("reporter_id") or "").startswith("anon:"):
+            row["reporter_id"] = "anonymous"
+        elif not is_admin_viewer and re.fullmatch(r"0\d{8,10}", str(row.get("reporter_id") or "")):
+            p = str(row["reporter_id"])
+            row["reporter_id"] = f"{p[:3]}****{p[-3:]}"
+        sanitized.append(row)
     return {
         "success": True,
-        "data": REPORT_STORE[: max(1, min(limit, 100))],
+        "data": sanitized,
         "message": "Lấy danh sách báo cáo thành công",
     }

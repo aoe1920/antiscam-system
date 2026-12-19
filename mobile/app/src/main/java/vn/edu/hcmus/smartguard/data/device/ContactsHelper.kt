@@ -9,10 +9,7 @@ import android.provider.ContactsContract
 import androidx.core.content.ContextCompat
 
 object ContactsHelper {
-    /**
-     * true nếu số có trong danh bạ. Không có quyền READ_CONTACTS thì trả false (coi như số lạ).
-     * Truy vấn ContentProvider: gọi trên luồng nền.
-     */
+
     fun isInContacts(context: Context, phone: String): Boolean {
         if (phone.isBlank()) return false
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) !=

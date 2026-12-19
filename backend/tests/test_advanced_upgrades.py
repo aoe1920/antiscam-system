@@ -307,6 +307,90 @@ def test_hot_cache_sub100ms_fast_path_async_job_queue_and_pooler_detection():
     assert "hot_cache" in m_data and "pg_pool" in m_data and "async_queue" in m_data
 
 
+def test_enterprise_security_headers_rate_limiter_jwt_sos_binding_and_pii_redaction():
+    import base64
+    import json
+    import pytest
+    from fastapi.testclient import TestClient
+    from backend.app.core.config import Settings
+    from backend.app.core.runtime_infra import RateLimitGuard
+    from backend.app.core.security import create_access_token, decode_access_token
+    from backend.app.main import app
+    from backend.app.services.url_service import UrlService
+
+    client = TestClient(app)
+
+    health_res = client.get("/health")
+    assert health_res.headers["X-Content-Type-Options"] == "nosniff"
+    assert health_res.headers["X-Frame-Options"] == "DENY"
+    assert health_res.headers["Referrer-Policy"] == "strict-origin-when-cross-origin"
+    assert health_res.headers["Cross-Origin-Opener-Policy"] == "same-origin"
+
+    none_hdr = base64.urlsafe_b64encode(json.dumps({"alg": "none", "typ": "JWT"}).encode()).decode().rstrip("=")
+    fake_pld = base64.urlsafe_b64encode(json.dumps({"sub": "1", "role": "admin", "exp": 9999999999}).encode()).decode().rstrip("=")
+    assert decode_access_token(f"{none_hdr}.{fake_pld}.") is None
+
+    prod_cfg = Settings(
+        APP_ENV="production",
+        SECRET_KEY="super_secret_temporary_key_replace_in_prod_123456789",
+        DATABASE_URL="postgresql://u:real_prod_pw_998877@host/db",
+    )
+    assert prod_cfg.EFFECTIVE_SECRET_KEY != "super_secret_temporary_key_replace_in_prod_123456789"
+    assert len(prod_cfg.EFFECTIVE_SECRET_KEY) == 64
+
+    RateLimitGuard.reset()
+    for i in range(20):
+        ok, _, _ = RateLimitGuard.check_request("203.0.113.55", "POST", "/api/v1/auth/login", force_enable=True, now_ts=1000.0 + i)
+        assert ok is True
+    blocked, limit, retry_after = RateLimitGuard.check_request(
+        "203.0.113.55", "POST", "/api/v1/auth/login", force_enable=True, now_ts=1021.0
+    )
+    assert blocked is False
+    assert limit == 20
+    assert retry_after >= 1
+    RateLimitGuard.reset()
+
+    user_token = create_access_token({"sub": "u1", "phone": "0912345678", "role": "user"})
+    hijack_sos = client.post(
+        "/api/v1/sos/register-device",
+        json={"user_phone": "0988777666", "fcm_token": "valid_token_12345", "device_state": "ONLINE"},
+        headers={"Authorization": f"Bearer {user_token}"},
+    )
+    assert hijack_sos.status_code == 403
+    assert hijack_sos.json()["detail"]["code"] == "SOS_IDENTITY_MISMATCH"
+
+    with pytest.raises(ValueError):
+        UrlService.inspect_url("javascript:alert(1)")
+    with pytest.raises(ValueError):
+        UrlService.inspect_url("https://vietcombank.com.vn@evil-phishing.xyz/login")
+
+    ssrf_dispute = client.post(
+        "/api/v1/disputes/submit",
+        json={
+            "report_id": "non_existent",
+            "applicant_name": "Nguyen Van A",
+            "applicant_phone": "0912345678",
+            "citizen_id": "079200012345",
+            "reason": "Kiểm tra chặn đường dẫn nội bộ SSRF",
+            "citizen_id_front_url": "https://169.254.169.254/latest/meta-data/",
+            "citizen_id_back_url": "https://storage.smartguard.vn/kyc/back.jpg",
+        },
+    )
+    assert ssrf_dispute.status_code == 400
+    assert ssrf_dispute.json()["detail"]["code"] == "UNSAFE_DOCUMENT_URL"
+
+    pub_disputes = client.get("/api/v1/disputes").json()["data"]
+    if pub_disputes:
+        assert pub_disputes[0]["citizen_id_front_url"] == "[REDACTED_ADMIN_ONLY]"
+        assert "****" in pub_disputes[0]["applicant_phone"]
+
+    admin_token = create_access_token({"sub": "adm", "phone": "0900000001", "role": "admin"})
+    adm_disputes = client.get("/api/v1/disputes", headers={"Authorization": f"Bearer {admin_token}"}).json()["data"]
+    if adm_disputes:
+        assert adm_disputes[0]["citizen_id_front_url"].startswith("https://")
+
+
+
 
 
 

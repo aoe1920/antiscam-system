@@ -61,7 +61,6 @@ function AdminScreen() {
 
   useEffect(loadAll, [loadAll]);
 
-  // Hạn khiếu nại đếm theo giờ, cập nhật mỗi phút là đủ.
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 60_000);
     return () => clearInterval(t);
@@ -75,7 +74,7 @@ function AdminScreen() {
   const patchDispute = (id: string, status: string, message: string) => {
     setDisputes((r) => (r.state === "ready" ? { state: "ready", data: r.data.map((x) => (x.dispute_id === id ? { ...x, status } : x)) } : r));
     setNotice({ text: message });
-    // Gỡ nhãn làm đổi trạng thái báo cáo gốc, nên tải lại danh sách báo cáo.
+
     smartGuardApi.admin
       .reports()
       .then((d) => setReports({ state: "ready", data: rowsOf<ReportRow>(d, "report_id") }))
@@ -175,7 +174,6 @@ function AdminScreen() {
   );
 }
 
-/** Chặn trang khi chưa đăng nhập hoặc tài khoản không phải quản trị viên. API /admin cũng từ chối ở phía máy chủ. */
 function AdminGate({ session }: { session: Session | null }) {
   return (
     <section className="rp-card frost au-card" role="status">

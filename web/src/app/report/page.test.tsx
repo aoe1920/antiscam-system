@@ -128,7 +128,7 @@ describe("Trang Tố cáo", () => {
     await user.click(screen.getByRole("checkbox"));
     const send = screen.getByRole("button", { name: "Gửi tố cáo" });
     await user.dblClick(send);
-    // Gửi form trực tiếp (như nhấn Enter) khi yêu cầu trước còn chờ cũng không gửi lần hai.
+
     fireEvent.submit(send.closest("form")!);
     expect(api.submitReport).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("button", { name: "Đang gửi…" })).toBeDisabled();
@@ -195,7 +195,7 @@ describe("Khiếu nại gỡ nhãn", () => {
     const ok = await screen.findByRole("status");
     expect(ok).toHaveTextContent("dsp_1a2b3c4d");
     expect(ok).toHaveTextContent("17:00 Thứ Ba, 15/12");
-    // Gửi xong không để lại CCCD trên form.
+
     await user.click(screen.getByRole("button", { name: "Gửi khiếu nại khác" }));
     expect(screen.getByLabelText("Số CCCD")).toHaveValue("");
     expect(screen.getByLabelText("Họ và tên chủ tài khoản")).toHaveValue("");

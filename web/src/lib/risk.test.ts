@@ -22,7 +22,7 @@ describe("levelFromScore", () => {
 
 describe("riskOf", () => {
   it("ưu tiên mức backend trả về dù điểm thuộc ngưỡng khác", () => {
-    // Backend ghi đè CRITICAL khi có liên kết đồ thị, dù điểm vẫn cao
+
     expect(riskOf("CRITICAL", 85).label).toBe("Nguy hiểm");
     expect(riskOf("HIGH_RISK", 70).level).toBe("HIGH_RISK");
   });

@@ -20,7 +20,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         DeviceRegistrar.sync(this)
-        // Chỉ xử lý intent mở từ thông báo FCM lần đầu, không bật lại cảnh báo khi xoay màn hình.
+
         if (savedInstanceState == null) handleAlertIntent(intent)
         setContent {
             SmartGuardTheme {
@@ -31,7 +31,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Đánh thức backend (Render free) mỗi khi người dùng mở app; tự giới hạn 5 phút/lần.
+
         SmartGuardNetwork.warmUp()
     }
 
@@ -41,16 +41,12 @@ class MainActivity : ComponentActivity() {
         handleAlertIntent(intent)
     }
 
-    /**
-     * Khi app ở nền, FCM tự hiện thông báo; người dùng chạm vào thì các trường data của tin
-     * (suspicious_entity, credit_score, user_id...) được gắn vào intent mở MainActivity.
-     */
     private fun handleAlertIntent(intent: Intent?) {
         val entity = intent?.getStringExtra(EXTRA_ENTITY) ?: return
         val score = intent.getStringExtra(EXTRA_SCORE)?.toDoubleOrNull() ?: 0.0
         val reason = SosMessage.forGuardian(intent.getStringExtra(EXTRA_USER_ID))
         intent.removeExtra(EXTRA_ENTITY)
-        // Người dùng vừa chạm thông báo: chỉ hiện khung đỏ, không kêu lại, không đăng thông báo trùng.
+
         RedAlertOverlayManager.show(this, entity, score, reason, fromUserTap = true)
     }
 

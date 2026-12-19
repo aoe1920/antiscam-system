@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { SHIMMER, advance, drawShimmer, horizonOf, paintSprite, seedShimmers, shimmerAlpha, shimmerColor, shimmerY, spriteBox, type Shimmer } from "./shimmer";
 
-/** Dãy số giả ngẫu nhiên lặp lại được. */
 function seq(values: number[]) {
   let i = 0;
   return () => values[i++ % values.length];
@@ -163,7 +162,7 @@ describe("drawShimmer", () => {
     drawShimmer(asCtx(ctx), list, sprites, 1000, 800, 0, true);
     expect(ctx.clearRect).toHaveBeenCalledWith(0, 0, 1000, 800);
     expect(ctx.drawImage).toHaveBeenCalledTimes(2);
-    // Ảnh đầu: x đã dịch 0.3, đặt sao cho tâm vệt trùng (x, y)
+
     const [img, x, y, w, h] = ctx.drawImage.mock.calls[0];
     expect(img).toBe(sprites[0]);
     expect(x).toBeCloseTo(100.3 - 40 - 10);

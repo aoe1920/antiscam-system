@@ -1,4 +1,6 @@
 import hashlib
+import ipaddress
+import urllib.parse
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
@@ -39,11 +41,61 @@ def _compute_working_hours_deadline(start: datetime, working_hours: int = 48) ->
     return current
 
 
+def _validate_safe_document_url(url_val: Optional[str], field_label: str) -> None:
+    if url_val is None:
+        return
+    cleaned = url_val.strip()
+    if not cleaned.startswith("https://") or len(cleaned) > 1024 or any(ord(c) < 32 for c in cleaned):
+        raise HTTPException(
+            status_code=400,
+            detail={"code": "UNSAFE_DOCUMENT_URL", "message": f"Đường dẫn tài liệu {field_label} bắt buộc dùng HTTPS hợp lệ"},
+        )
+    parsed = urllib.parse.urlsplit(cleaned)
+    host = (parsed.hostname or "").lower().rstrip(".")
+    if not host or "." not in host or host in ("localhost", "0.0.0.0") or host.endswith(".local"):
+        raise HTTPException(
+            status_code=400,
+            detail={"code": "UNSAFE_DOCUMENT_URL", "message": f"Tên miền lưu trữ tài liệu {field_label} không hợp lệ"},
+        )
+    try:
+        ip_obj = ipaddress.ip_address(host)
+        if ip_obj.is_private or ip_obj.is_loopback or ip_obj.is_link_local or ip_obj.is_reserved:
+            raise HTTPException(
+                status_code=400,
+                detail={"code": "UNSAFE_DOCUMENT_URL", "message": "Không chấp nhận đường dẫn IP nội bộ cho tài liệu xác minh"},
+            )
+    except ValueError:
+        pass
+
+
+def _mask_phone(phone: str) -> str:
+    p = (phone or "").strip()
+    if len(p) < 7:
+        return "***"
+    return f"{p[:3]}****{p[-3:]}"
+
+
+def _sanitize_dispute_for_public(item: Dict[str, Any], is_admin_viewer: bool) -> Dict[str, Any]:
+    if is_admin_viewer:
+        return item
+    out = dict(item)
+    out["applicant_phone"] = _mask_phone(str(out.get("applicant_phone") or ""))
+    out["citizen_id_front_url"] = "[REDACTED_ADMIN_ONLY]"
+    out["citizen_id_back_url"] = "[REDACTED_ADMIN_ONLY]"
+    if out.get("bank_confirmation_url"):
+        out["bank_confirmation_url"] = "[REDACTED_ADMIN_ONLY]"
+    return out
+
+
 @router.post("/submit", status_code=status.HTTP_201_CREATED, summary="Gửi khiếu nại chính chủ gỡ nhãn cảnh báo (FR-5.3, TC-30)")
 async def submit_dispute(
     payload: DisputeSubmitRequest,
     authorization: Optional[str] = Header(None),
 ):
+    _validate_safe_document_url(payload.citizen_id_front_url, "CCCD mặt trước")
+    _validate_safe_document_url(payload.citizen_id_back_url, "CCCD mặt sau")
+    _validate_safe_document_url(payload.bank_confirmation_url, "xác nhận ngân hàng")
+
     report = next((r for r in REPORT_STORE if r["report_id"] == payload.report_id), None)
     if report is None:
         report = SupabasePgStore.get_report_by_id(payload.report_id)
@@ -139,16 +191,19 @@ async def submit_dispute(
 
 
 @router.get("", summary="Danh sách hồ sơ khiếu nại chính chủ")
-async def list_disputes(limit: int = Query(20, ge=1, le=100)):
+async def list_disputes(
+    limit: int = Query(20, ge=1, le=100),
+    authorization: Optional[str] = Header(None),
+):
+    is_admin_viewer = False
+    if authorization and authorization.startswith("Bearer "):
+        claims = decode_access_token(authorization.split("Bearer ", 1)[1].strip())
+        is_admin_viewer = bool(claims and claims.get("role") == "admin")
+
     pg_rows = SupabasePgStore.list_disputes(limit=limit)
-    if pg_rows:
-        return {
-            "success": True,
-            "data": pg_rows,
-            "message": "Lấy danh sách khiếu nại thành công",
-        }
+    rows = pg_rows if pg_rows else DISPUTE_STORE[: max(1, min(limit, 100))]
     return {
         "success": True,
-        "data": DISPUTE_STORE[: max(1, min(limit, 100))],
+        "data": [_sanitize_dispute_for_public(r, is_admin_viewer=is_admin_viewer) for r in rows],
         "message": "Lấy danh sách khiếu nại thành công",
     }

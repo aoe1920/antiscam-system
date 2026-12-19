@@ -12,13 +12,11 @@ class SmartGuardFcmService : FirebaseMessagingService() {
         super.onMessageReceived(message)
         val suspiciousEntity = message.data["suspicious_entity"] ?: "Không rõ"
         val creditScore = message.data["credit_score"]?.toDoubleOrNull() ?: 0.0
-        // Tin data-only (notification == null): lấy "message" nếu backend gửi kèm, nếu không thì
-        // tự ghép từ user_id để người bảo hộ vẫn biết người thân nào gặp nguy.
+
         val alertNote = message.notification?.body
             ?: message.data["message"]?.takeIf { it.isNotBlank() }
             ?: SosMessage.forGuardian(message.data["user_id"])
 
-        // show() tự phát âm thanh cảnh báo.
         RedAlertOverlayManager.show(
             context = this,
             entity = suspiciousEntity,

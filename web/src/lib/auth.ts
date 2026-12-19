@@ -14,12 +14,12 @@ export interface SessionUser {
 export interface Session {
   token: string;
   user: SessionUser;
-  /** Mốc hết hạn, tính bằng mili giây kể từ epoch */
+
   expiresAt: number;
 }
 
 export const SESSION_KEY = "sg.session";
-/** Sự kiện phát trong cùng tab khi phiên thay đổi. Tab khác nhận qua sự kiện `storage`. */
+
 export const SESSION_EVENT = "sg:session";
 
 const ROLES: readonly Role[] = ["user", "guardian", "admin"];
@@ -34,7 +34,6 @@ function asUser(v: unknown): SessionUser | null {
   return { user_id: u.user_id, full_name: u.full_name, phone: u.phone, role: u.role as Role };
 }
 
-/** Đọc phiên từ chuỗi đã lưu. Hỏng cấu trúc hoặc đã hết hạn thì trả null. */
 export function parseSession(raw: string | null, now = Date.now()): Session | null {
   if (!raw) return null;
   let v: unknown;
@@ -51,7 +50,6 @@ export function parseSession(raw: string | null, now = Date.now()): Session | nu
   return { token: s.token, user, expiresAt: s.expiresAt };
 }
 
-/** Dựng phiên từ `data` của `POST /auth/login`. Thiếu trường bắt buộc thì ném lỗi. */
 export function sessionFromLogin(data: unknown, now = Date.now()): Session {
   const d = (data ?? {}) as Record<string, unknown>;
   const user = asUser(d.user);
@@ -74,7 +72,6 @@ const announce = () => {
   if (typeof window !== "undefined") window.dispatchEvent(new Event(SESSION_EVENT));
 };
 
-/** Đọc phiên hiện tại. Phiên hỏng hoặc hết hạn bị xóa khỏi bộ nhớ. */
 export function loadSession(now = Date.now()): Session | null {
   const st = storage();
   const raw = st?.getItem(SESSION_KEY) ?? null;
@@ -98,10 +95,6 @@ export function clearSession(): void {
 let cacheRaw: string | null = null;
 let cacheSession: Session | null = null;
 
-/**
- * Ảnh chụp phiên cho `useSyncExternalStore`: cùng chuỗi lưu trữ thì trả cùng đối tượng,
- * để React không vẽ lại vô hạn. Phiên đã hết hạn thì trả null dù chuỗi không đổi.
- */
 export function sessionSnapshot(now = Date.now()): Session | null {
   const raw = storage()?.getItem(SESSION_KEY) ?? null;
   if (raw !== cacheRaw) {
@@ -128,7 +121,6 @@ export const isAdmin = (s: Session | null): boolean => s?.user.role === "admin";
 
 export const ROLE_LABEL: Record<Role, string> = { user: "Người dùng", guardian: "Người bảo hộ", admin: "Quản trị viên" };
 
-/** Chữ viết tắt cho nút tài khoản: chữ đầu của từ đầu và từ cuối trong họ tên, viết hoa. */
 export function initialsOf(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return "";
@@ -137,7 +129,6 @@ export function initialsOf(name: string): string {
   return (first + last).toLocaleUpperCase("vi-VN");
 }
 
-/** Chỉ nhận đường dẫn nội bộ cho tham số `next`, tránh chuyển hướng sang trang ngoài. */
 export function safeNext(next: string | null | undefined, fallback = "/"): string {
   if (!next || !next.startsWith("/") || next.startsWith("//") || next.includes("\\")) return fallback;
   if (/[\u0000-\u001f]/.test(next)) return fallback;
@@ -146,11 +137,6 @@ export function safeNext(next: string | null | undefined, fallback = "/"): strin
   return next;
 }
 
-/**
- * Gắn Bearer token của phiên vào mọi request. Nếu máy chủ trả 401 cho request đã mang token
- * của phiên thì phiên đó hết hiệu lực: xóa đi để giao diện quay về trạng thái chưa đăng nhập.
- * Trả về hàm gỡ interceptor.
- */
 export function installAuth(client: AxiosInstance): () => void {
   const req = client.interceptors.request.use((config: InternalAxiosRequestConfig) => {
     const s = loadSession();
@@ -185,7 +171,6 @@ export interface RegisterDraft extends LoginDraft {
 export type LoginField = keyof LoginDraft;
 export type RegisterField = keyof RegisterDraft;
 
-/** Backend yêu cầu mật khẩu tối thiểu 6 ký tự */
 export const PASSWORD_MIN = 6;
 
 const phoneError = (raw: string) =>

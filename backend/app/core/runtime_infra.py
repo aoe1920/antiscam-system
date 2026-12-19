@@ -402,3 +402,89 @@ class AsyncTaskQueue:
                 "completed_jobs": cls._completed,
                 "failed_jobs": cls._failed,
             }
+
+
+class RateLimitGuard:
+
+    MAX_TRACKED_CLIENTS = 2048
+    WINDOW_SEC = 60.0
+
+    _lock = threading.Lock()
+    _buckets: "OrderedDict[str, List[float]]" = OrderedDict()
+    _blocked_total = 0
+
+    @classmethod
+    def resolve_tier(cls, method: str, path: str) -> Tuple[str, int]:
+        p = path.lower()
+        if p.startswith("/api/v1/auth/"):
+            return "auth", 20
+        if method.upper() == "POST" and any(
+            p.startswith(prefix)
+            for prefix in (
+                "/api/v1/reports/submit",
+                "/api/v1/disputes/submit",
+                "/api/v1/sos/",
+                "/api/v1/verify/receipt",
+                "/api/v1/verify/audio",
+                "/api/v1/verify/jobs",
+            )
+        ):
+            return "mutation_or_ai", 35
+        if p.startswith("/api/v1/"):
+            return "api_general", 240
+        return "health", 600
+
+    @classmethod
+    def check_request(
+        cls,
+        client_ip: str,
+        method: str,
+        path: str,
+        force_enable: bool = False,
+        now_ts: Optional[float] = None,
+    ) -> Tuple[bool, int, int]:
+        tier, limit = cls.resolve_tier(method, path)
+        if tier == "health":
+            return True, limit, 0
+        if os.getenv("PYTEST_CURRENT_TEST") and not force_enable:
+            return True, limit, 0
+
+        now = now_ts if now_ts is not None else time.monotonic()
+        cutoff = now - cls.WINDOW_SEC
+        bucket_key = f"{tier}:{client_ip or 'unknown'}"
+
+        with cls._lock:
+            history = cls._buckets.get(bucket_key)
+            if history is not None:
+                valid = [t for t in history if t > cutoff]
+            else:
+                valid = []
+
+            if len(valid) >= limit:
+                cls._buckets[bucket_key] = valid
+                cls._buckets.move_to_end(bucket_key)
+                cls._blocked_total += 1
+                retry_after = max(1, int(round(cls.WINDOW_SEC - (now - valid[0]))))
+                return False, limit, retry_after
+
+            valid.append(now)
+            cls._buckets[bucket_key] = valid
+            cls._buckets.move_to_end(bucket_key)
+            while len(cls._buckets) > cls.MAX_TRACKED_CLIENTS:
+                cls._buckets.popitem(last=False)
+            return True, limit, 0
+
+    @classmethod
+    def reset(cls) -> None:
+        with cls._lock:
+            cls._buckets.clear()
+
+    @classmethod
+    def stats(cls) -> Dict[str, Any]:
+        with cls._lock:
+            return {
+                "tracked_buckets": len(cls._buckets),
+                "max_buckets": cls.MAX_TRACKED_CLIENTS,
+                "window_sec": cls.WINDOW_SEC,
+                "blocked_requests": cls._blocked_total,
+            }

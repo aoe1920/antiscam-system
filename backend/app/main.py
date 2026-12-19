@@ -2,6 +2,7 @@ import time
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from backend.app.api.v1.endpoints.admin import router as admin_router
 from backend.app.api.v1.endpoints.auth import router as auth_router
@@ -13,6 +14,7 @@ from backend.app.api.v1.endpoints.verification import router as verification_rou
 from backend.app.core.config import settings
 from backend.app.core.database import get_neo4j_driver
 from backend.app.core.pg_store import SupabasePgStore
+from backend.app.core.runtime_infra import RateLimitGuard
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -31,11 +33,45 @@ app.add_middleware(
 
 
 @app.middleware("http")
-async def add_process_time_header(request: Request, call_next):
+async def security_and_telemetry_middleware(request: Request, call_next):
     started_at = time.perf_counter()
-    response = await call_next(request)
+    forwarded = request.headers.get("x-forwarded-for", "")
+    client_ip = (
+        forwarded.split(",")[0].strip()
+        if forwarded
+        else (request.client.host if request.client else "unknown")
+    )
+    allowed, rate_limit, retry_after = RateLimitGuard.check_request(
+        client_ip=client_ip,
+        method=request.method,
+        path=request.url.path,
+    )
+    if not allowed:
+        response = JSONResponse(
+            status_code=429,
+            content={
+                "detail": {
+                    "code": "RATE_LIMIT_EXCEEDED",
+                    "message": "Tần suất gửi yêu cầu vượt ngưỡng an toàn, vui lòng thử lại sau ít giây",
+                }
+            },
+        )
+        response.headers["Retry-After"] = str(retry_after)
+    else:
+        response = await call_next(request)
+
     elapsed_ms = (time.perf_counter() - started_at) * 1000.0
     response.headers["X-Process-Time-Ms"] = f"{elapsed_ms:.2f}"
+    response.headers["X-RateLimit-Limit"] = str(rate_limit)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "camera=(self), microphone=(self), geolocation=(self)"
+    response.headers["Cross-Origin-Opener-Policy"] = "same-origin"
+    if settings.APP_ENV.lower() == "production" or request.url.scheme == "https":
+        response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    if request.url.path.startswith(("/api/v1/auth", "/api/v1/admin")):
+        response.headers["Cache-Control"] = "no-store"
     return response
 
 

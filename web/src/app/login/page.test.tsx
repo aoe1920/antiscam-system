@@ -22,7 +22,6 @@ import { SESSION_KEY, loadSession, saveSession, type Session } from "@/lib/auth"
 const user = { user_id: "u-1", full_name: "Nguyễn Văn A", phone: "0912345678", role: "user" as const };
 const session = (): Session => ({ token: "jwt", user, expiresAt: Date.now() + 3_600_000 });
 
-/** Lỗi axios có phản hồi từ backend, đúng dạng {"detail": {"code", "message"}} */
 function backendError(status: number, message: string) {
   const config = { headers: new AxiosHeaders() };
   return new AxiosError("fail", String(status), config, null, {

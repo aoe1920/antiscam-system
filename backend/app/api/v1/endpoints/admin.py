@@ -370,7 +370,7 @@ async def get_threat_feed_status():
 
 @router.get("/infra/metrics", summary="Giám sát hiệu năng Hot Cache (<100ms), Connection Pool và hàng đợi tác vụ bất đồng bộ")
 async def get_runtime_infra_metrics():
-    from backend.app.core.runtime_infra import AsyncTaskQueue, HotLookupCache, PgConnectionPool
+    from backend.app.core.runtime_infra import AsyncTaskQueue, HotLookupCache, PgConnectionPool, RateLimitGuard
 
     return {
         "success": True,
@@ -378,6 +378,7 @@ async def get_runtime_infra_metrics():
             "hot_cache": HotLookupCache.stats(),
             "pg_pool": PgConnectionPool.stats(),
             "async_queue": AsyncTaskQueue.stats(),
+            "rate_limiter": RateLimitGuard.stats(),
         },
         "message": "Lấy chỉ số vận hành hạ tầng thành công",
     }

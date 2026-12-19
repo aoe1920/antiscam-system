@@ -52,14 +52,12 @@ function VerifyScreen() {
 
   useEffect(loadHistory, [loadHistory]);
 
-  // Đến từ liên kết "/verify#history": cuộn tới khi lịch sử đã có nội dung.
   useEffect(() => {
     if (history.state !== "loading" && window.location.hash === "#history") {
       document.getElementById("history")?.scrollIntoView?.({ block: "start" });
     }
   }, [history.state]);
 
-  // Đổi chế độ thì bỏ kết quả cũ và mọi yêu cầu đang chờ.
   useEffect(() => {
     req.current += 1;
     setBusy(false);

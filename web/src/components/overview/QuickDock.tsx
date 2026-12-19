@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { CreditCard, Flag, History, Phone, QrCode } from "lucide-react";
 
-/** Hàng tra cứu nhanh dưới cùng. */
 export default function QuickDock() {
   return (
     <nav className="ov-dock" aria-label="Tra cứu nhanh">

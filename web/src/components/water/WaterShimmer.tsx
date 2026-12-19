@@ -4,7 +4,6 @@ import { useEffect, useRef } from "react";
 import { drawShimmer, paintSprite, seedShimmers, spriteBox, type Shimmer } from "@/lib/shimmer";
 import { prefersCalm } from "@/lib/water";
 
-/** Lớp canvas phủ lên nền hồ, vẽ ánh nước gợn lấp lánh dưới đường chân trời. */
 export default function WaterShimmer() {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -37,7 +36,7 @@ export default function WaterShimmer() {
         if (sctx) paintSprite(sctx, p, dpr);
         return sprite;
       });
-      // Giảm chuyển động: giữ một khung hình tĩnh để nền vẫn có ánh nước
+
       if (calm) drawShimmer(ctx, list, sprites, cw, ch, 0, false);
     };
 

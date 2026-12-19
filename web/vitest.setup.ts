@@ -6,7 +6,6 @@ afterEach(() => {
   cleanup();
 });
 
-// jsdom chưa có PointerEvent: thiếu nó thì fireEvent.pointer* không mang clientX và pointerType
 if (typeof window !== "undefined" && !("PointerEvent" in window)) {
   class PointerEventPolyfill extends MouseEvent {
     pointerType: string;

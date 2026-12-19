@@ -10,7 +10,6 @@ import { formatDeadline, validateDispute, type DisputeDraft, type DisputeField, 
 const EMPTY: DisputeDraft = { reportId: "", name: "", phone: "", citizenId: "", reason: "" };
 const ORDER: DisputeField[] = ["reportId", "name", "phone", "citizenId", "reason"];
 
-/** Chủ tài khoản bị gắn nhãn nhầm gửi khiếu nại. CCCD chỉ được backend lưu dạng băm. */
 export default function DisputeForm() {
   const [d, setD] = useState<DisputeDraft>(EMPTY);
   const [errors, setErrors] = useState<Errors<DisputeField>>({});

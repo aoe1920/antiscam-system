@@ -45,7 +45,7 @@ describe("WaterFx", () => {
     fireEvent.pointerDown(btn, { clientX: 10, clientY: 14 });
     const drop = btn.querySelector<HTMLElement>(".wfx-drop");
     expect(drop).not.toBeNull();
-    // jsdom đặt khung phần tử tại (0,0) nên toạ độ trong phần tử bằng clientX/clientY
+
     expect(drop!.style.left).toBe("10px");
     expect(drop!.style.top).toBe("14px");
     expect(btn.querySelectorAll(".wfx-ring")).toHaveLength(0);

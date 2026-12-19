@@ -1,12 +1,9 @@
-# SmartGuard Design System: "Liquid Water" (Bản 6)
+# Đặc tả Hệ thống Thiết kế Giao diện Liquid Water
 
-> **Trạng thái:** đã chốt hướng thiết kế ngày 12/12/2026, chưa triển khai code.
-> **Áp dụng cho:** Web (`web/`, Next.js 14 + Tailwind) và App Android (`mobile/`, Jetpack Compose).
-> **Bản mô phỏng tham chiếu:** canvas https://claude.ai/artifact/XYpznA55VCqmLP123mNypQ, hàng "Bản 6".
-> - Chuẩn mới nhất: `V6Main` (Web · Tổng quan) và `V6MobileHome` (Mobile · Trang chủ).
-> - Làm lại theo tài liệu này: `V6Verify` và `V6MobileCall` (vẫn là phiên bản cũ).
+- **Phạm vi áp dụng:** Ứng dụng Web Next.js 14 tại `web/` và ứng dụng di động Android tại `mobile/`
+- **Trạng thái:** Đang vận hành trên nhánh chính
 
-Tài liệu này là **điều kiện trước khi code FE**. Mọi màn hình mới phải dùng đúng vật liệu, thành phần và chuyển động mô tả dưới đây. Khi cần ngoại lệ, ghi bổ sung vào mục 10.
+Tài liệu quy định vật liệu kính lỏng, hệ màu ngữ nghĩa, thang chữ và quy tắc chuyển động thống nhất cho toàn bộ giao diện người dùng của hệ thống SmartGuard.
 
 ---
 
@@ -16,7 +13,7 @@ Tài liệu này là **điều kiện trước khi code FE**. Mọi màn hình m
 
 Năm nguyên tắc:
 
-1. **Nền là thật, không bị che.** Ảnh hồ sáng (`/images/bg-lake.jpg`, lấy từ bản mẫu Millpond) hiển thị nguyên vẹn. Mọi khối nội dung là kính, nhìn xuyên thấy nền. Không dùng khối màu đặc che nền, trừ các trường hợp ở mục 9.
+1. **Nền là thật, không bị che.** Ảnh mặt nước sáng `/images/bg-drop.jpg` hiển thị nguyên vẹn. Mọi khối nội dung là kính nhìn xuyên nền, không dùng khối màu đặc che nền trừ các ngoại lệ ở mục 9.
 2. **Không có hình phẳng tô màu.** Mỗi nút và mỗi tab phải có **ít nhất 3 lớp vật liệu**: lớp nền màu, lớp phản chiếu ánh sáng, và lớp viền hoặc bóng tạo độ nổi (xem mục 3).
 3. **Hiện điều cần thiết, chạm để xem chi tiết.** Màn hình chính chỉ có con số chính, nhãn và trạng thái. Danh sách, biểu đồ và giải thích nằm trong bảng chi tiết mở ra khi chạm.
 4. **Chuyển động như nước.** Chậm, êm, có quán tính, không giật, không nảy gắt. Mỗi chuyển động phải có lý do: phản hồi khi chạm, chỉ hướng, hoặc nhấn vào trạng thái.
@@ -396,22 +393,8 @@ Vòng vạch quanh nút tròn: 56 vạch SVG, vạch sáng `rgba(222,234,252,.92
 
 ---
 
-## 10. Tài nguyên và việc cần làm trước khi code
+## 10. Tài nguyên hình ảnh và kiểm định
 
-**Ảnh nền:**
-- Ảnh giọt nước trên mặt nước xanh nhạt, bản gốc 3309×2206.
-- Đã tải lên canvas, bản 2400px khoảng 500 KB.
-- Tệp gốc nằm ở `~/Downloads/ronymichaud-drop-of-water-578897.jpg`. Tên tệp theo quy ước của Pixabay (tác giả ronymichaud, mã 578897), nên nhiều khả năng dùng **Pixabay Content License** (miễn phí, không bắt buộc ghi nguồn). Vẫn cần mở trang ảnh trên Pixabay để xác nhận trước khi đưa vào repo công khai, rồi ghi nguồn vào `web/public/images/CREDITS.md`.
-- Trang duyệt vật liệu tương tác: https://claude.ai/artifact/UCgGrBQr95A555wgai2n1t
-
-**Checklist trước khi code:**
-- [ ] Xác minh giấy phép ảnh nền; xuất các cỡ 1280 / 1920 / 2400 (Web) và 1440px chiều cao (Android).
-- [ ] Tạo `textures/noise.svg` (vân hạt).
-- [ ] Khai báo token vào `tailwind.config.ts` và `WaterTheme.kt`.
-- [ ] Dựng 9 thành phần Web (mục 7.1) và 6 thành phần Android (mục 7.2), kiểm tra từng trạng thái: thường, rê chuột, nhấn, focus, vô hiệu, giảm chuyển động, giảm trong suốt.
-- [ ] Làm lại mô phỏng `V6Verify` và `V6MobileCall` theo tài liệu này để nhóm duyệt.
-- [ ] Kiểm thử hiệu năng mục 6.6 trên thiết bị dùng để demo.
-- [ ] Báo nhóm về việc đổi phong cách (thư mục `web/` theo SPRINT_GUIDE do Nguyên phụ trách).
-
-**Ghi chú thay đổi:**
-- **12/12/2026:** chốt Bản 6 "Liquid Water" thay cho Bản 5 (tối). Trang Tổng quan Web chuyển sang dạng một màn hình; chi tiết mở bằng bảng.
+- **Ảnh nền:** `/images/bg-drop.jpg` kích thước 2400×1600 theo giấy phép Pixabay Content License, ghi nhận tại `web/public/images/CREDITS.md`.
+- **Vân bề mặt:** `/textures/noise.svg` tạo độ nhám vi mô cho lớp kính.
+- **Kiểm định trợ năng và hiệu năng:** Toàn bộ trang giao diện vượt qua bộ kiểm thử tự động `vitest` cùng `axe-core`, hỗ trợ đầy đủ `prefers-reduced-motion` và `prefers-reduced-transparency`.

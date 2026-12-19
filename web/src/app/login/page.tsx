@@ -33,7 +33,6 @@ const ORDER: Record<Mode, RegisterField[]> = {
 };
 const EMPTY: RegisterDraft = { fullName: "", phone: "", email: "", password: "", confirm: "" };
 
-/** Lỗi không đến từ axios nghĩa là máy chủ trả về thiếu dữ liệu phiên. */
 const failText = (err: unknown, fallback: string) =>
   isAxiosError(err) ? apiErrorMessage(err, fallback) : "Máy chủ trả dữ liệu đăng nhập không đầy đủ. Thử lại sau ít phút.";
 

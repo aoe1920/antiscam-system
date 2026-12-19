@@ -1,4 +1,3 @@
-/** Đổi lỗi axios thành một câu tiếng Việt cho người dùng. Ưu tiên câu backend trả về. */
 export function apiErrorMessage(err: unknown, fallback = "Kiểm tra không thành công, thử lại sau ít phút."): string {
   const e = err as {
     code?: string;

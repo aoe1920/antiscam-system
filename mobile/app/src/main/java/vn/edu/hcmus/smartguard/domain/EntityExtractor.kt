@@ -1,7 +1,7 @@
 package vn.edu.hcmus.smartguard.domain
 
 object EntityExtractor {
-    // Bắt cả SĐT viết liền và có dấu cách/chấm/gạch: 0912345678, 0912 345 678, 0912.345.678, +84 912-345-678
+
     private val PHONE_REGEX = Regex("(?<![\\d+])(?:\\+84[ .-]?|0)[35789](?:[ .-]?\\d){8}(?![\\d])")
     private val URL_REGEX = Regex("https?://[^\\s<>\"'()\\[\\]{}“”‘’]+")
     private val URL_TRAILING_PUNCTUATION = charArrayOf('.', ',', ';', ':', '!', '?')

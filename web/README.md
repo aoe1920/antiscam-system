@@ -1,44 +1,47 @@
-# Web Frontend (Next.js 14)
+# Web Frontend — Next.js 14
 
-Giao diện người dùng và bảng điều khiển quản trị trên nền tảng Web thuộc Module C của hệ thống **SmartGuard**.
+Giao diện người dùng và bảng điều khiển quản trị trên nền tảng Web thuộc Module C của hệ thống **SmartGuard**, xây dựng theo hệ thống thiết kế [Liquid Water](docs/DESIGN_SYSTEM_LIQUID_WATER.md).
 
 ---
 
 ## 1. Công nghệ sử dụng
+
 - **Framework:** Next.js 14 App Router, React 18, TypeScript
-- **CSS:** Tailwind CSS
-- **Thư viện đồ thị:** Cytoscape.js trực quan hóa mạng lưới liên kết thực thể tối đa 3 bước
-- **Giao tiếp API:** Axios qua `web/src/lib/api.ts`
+- **Giao diện & Đồ thị:** Tailwind CSS, Lucide Icons, Cytoscape.js
+- **Giao tiếp API & Phiên đăng nhập:** Axios tự động gắn Bearer JWT qua `src/lib/api.ts` và `src/lib/auth.ts`
+- **Kiểm thử tự động:** Vitest, Testing Library và `vitest-axe` kiểm định trợ năng WCAG
 
 ---
 
-## 2. Hướng dẫn khởi chạy cục bộ
+## 2. Khởi chạy và kiểm thử cục bộ
 
 ```bash
 cd web
 npm install
+npm run dev
 ```
 
-Tạo tệp `web/.env.local` để trỏ về máy chủ cục bộ nếu không dùng server Cloud mặc định tại `https://smartguard-hcmus-api.onrender.com/api/v1`:
+Mặc định giao diện gọi tới máy chủ Render production. Khi cần trỏ về máy chủ cục bộ, tạo tệp `web/.env.local`:
 
 ```env
 NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
 ```
 
-Chạy máy chủ phát triển hoặc kiểm tra build sản xuất:
+Chạy kiểm tra chất lượng mã nguồn, kiểm thử đơn vị và biên dịch sản xuất:
 
 ```bash
-npm run dev
-# Kiểm tra build TypeScript/SSR:
+npm run lint
+npm run typecheck
+npm test
 npm run build
 ```
 
-Truy cập ứng dụng tại `http://localhost:3000`.
-
 ---
 
-## 3. Các trang chức năng
-- `/` (`src/app/page.tsx`): Cổng kiểm chứng đa phương thức (văn bản, URL, VietQR, ảnh `pHash`), dải cảnh báo đòn tâm lý độc lập (`TacticWarningBanner`), cây phân rã 4 điểm phạt, kịch bản What-If, đồ thị liên kết `Cytoscape.js` (`EntityGraphCanvas`), lịch sử tra cứu và cảnh báo khu vực 3 km.
-- `/report` (`src/app/report/page.tsx`): Biểu mẫu gửi báo cáo tố cáo kèm ảnh biên lai chuyển khoản (`FR-5.1`) và biểu mẫu khiếu nại chính chủ 48 giờ làm việc (`FR-5.3`).
-- `/admin` (`src/app/admin/page.tsx`): Bảng điều khiển quản trị kiểm duyệt báo cáo + đồng bộ Outbox Neo4j, xử lý khiếu nại, hiệu chỉnh bộ trọng số rủi ro và xem nhật ký kiểm toán.
-- `/login` *(đang hoàn thiện ở nhánh `feature/web-*`)*: Đăng nhập / Đăng ký JWT và phân quyền hiển thị menu quản trị theo vai trò.
+## 3. Các tuyến chức năng
+
+- `/` (`src/app/page.tsx`): Trang tổng quan hiển thị vòng sáng bản tin cảnh báo, thống kê lịch sử kiểm chứng và lối tắt thao tác nhanh.
+- `/verify` (`src/app/verify/page.tsx`): Cổng kiểm chứng đa phương thức hỗ trợ văn bản, số điện thoại, số tài khoản, đường dẫn URL, mã VietQR và ảnh bằng chứng; hiển thị điểm tín nhiệm, phân rã 4 thành phần điểm phạt, kịch bản What-If và đồ thị liên kết `Cytoscape.js`.
+- `/report` (`src/app/report/page.tsx`): Quy trình 3 bước gửi báo cáo tố cáo kèm ảnh biên lai và biểu mẫu khiếu nại chính chủ 48 giờ làm việc.
+- `/login` (`src/app/login/page.tsx`): Đăng nhập và đăng ký tài khoản kết nối cơ sở dữ liệu thật, lưu phiên JWT an toàn, đồng bộ đa tab và kiểm soát chuyển hướng nội bộ.
+- `/admin` (`src/app/admin/page.tsx`): Bảng điều khiển dành riêng cho quản trị viên để duyệt báo cáo, đồng bộ Outbox Neo4j, giải quyết khiếu nại, hiệu chỉnh trọng số rủi ro và tra cứu nhật ký kiểm toán.

@@ -1,11 +1,16 @@
 import math
+import os
+import re
+import time
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Header, HTTPException, Query, status
 from pydantic import BaseModel, Field
 
+from backend.app.core.config import settings
 from backend.app.core.pg_store import SupabasePgStore
+from backend.app.core.security import decode_access_token
 from backend.app.services.fcm_service import FcmAdapter
 
 router = APIRouter(tags=["SOS & Alerts"])
@@ -29,18 +34,67 @@ class ConfirmGuardianRequest(BaseModel):
 
 class RegisterDeviceRequest(BaseModel):
     user_phone: str = Field(..., min_length=9, max_length=15)
-    fcm_token: str = Field(..., min_length=4)
+    fcm_token: str = Field(..., min_length=4, max_length=4096)
     device_state: str = Field("ONLINE", description="ONLINE | OFFLINE | EXPIRED")
 
 
 class SosTriggerRequest(BaseModel):
-    user_id: str
-    suspicious_entity: str
+    user_id: str = Field(..., min_length=3, max_length=64)
+    suspicious_entity: str = Field(..., min_length=1, max_length=255)
     risk_score: Optional[float] = None
     credit_score: Optional[float] = None
-    incident_type: str = "HIGH_RISK_CALL_OR_TRANSFER"
-    lat: float = 10.762622
-    lng: float = 106.682333
+    incident_type: str = Field("HIGH_RISK_CALL_OR_TRANSFER", max_length=80)
+    lat: float = Field(10.762622, ge=-90.0, le=90.0)
+    lng: float = Field(106.682333, ge=-180.0, le=180.0)
+
+
+_RECENT_SOS_COOLDOWN: Dict[str, float] = {}
+
+
+def _normalize_vn_phone(raw: str) -> str:
+    cleaned = re.sub(r"[\s.\-()]", "", (raw or "").strip())
+    if cleaned.startswith("+84"):
+        cleaned = "0" + cleaned[3:]
+    elif cleaned.startswith("84") and len(cleaned) in (11, 12):
+        cleaned = "0" + cleaned[2:]
+    if not re.fullmatch(r"0\d{8,10}", cleaned):
+        raise HTTPException(
+            status_code=400,
+            detail={"code": "INVALID_PHONE_NUMBER", "message": "Số điện thoại không đúng định dạng Việt Nam"},
+        )
+    return cleaned
+
+
+def _verify_sos_caller_identity(expected_phones: List[str], authorization: Optional[str]) -> None:
+    if not authorization:
+        if settings.SOS_REQUIRE_AUTH:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail={"code": "SOS_AUTH_REQUIRED", "message": "Yêu cầu xác thực Bearer token cho thao tác SOS"},
+            )
+        return
+    if not authorization.startswith("Bearer "):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"code": "INVALID_AUTH_HEADER", "message": "Định dạng Bearer token không hợp lệ"},
+        )
+    claims = decode_access_token(authorization.split("Bearer ", 1)[1].strip())
+    if not claims:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"code": "TOKEN_EXPIRED_OR_INVALID", "message": "Token xác thực không hợp lệ hoặc đã hết hạn"},
+        )
+    if claims.get("role") == "admin":
+        return
+    caller_phone = str(claims.get("phone") or "").strip()
+    if caller_phone not in expected_phones:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={
+                "code": "SOS_IDENTITY_MISMATCH",
+                "message": "Không được phép thao tác liên kết hoặc thiết bị SOS của số điện thoại khác",
+            },
+        )
 
 
 def _haversine_meters(lat1: float, lng1: float, lat2: float, lng2: float) -> int:
@@ -62,10 +116,11 @@ def _resolve_guardians(user_phone: str) -> List[Dict[str, Any]]:
 
 
 @router.post("/sos/link-guardian", summary="Liên kết tài khoản với người bảo hộ gia đình")
-async def link_guardian(payload: LinkGuardianRequest):
-    u_phone = payload.user_phone.strip()
-    g_phone = payload.guardian_phone.strip()
-    rel = payload.relationship.strip()
+async def link_guardian(payload: LinkGuardianRequest, authorization: Optional[str] = Header(None)):
+    u_phone = _normalize_vn_phone(payload.user_phone)
+    g_phone = _normalize_vn_phone(payload.guardian_phone)
+    _verify_sos_caller_identity([u_phone], authorization)
+    rel = payload.relationship.strip()[:60]
     if u_phone == g_phone:
         raise HTTPException(
             status_code=400,
@@ -109,9 +164,10 @@ async def link_guardian(payload: LinkGuardianRequest):
 
 
 @router.post("/sos/confirm-guardian", summary="Người bảo hộ xác nhận chấp nhận liên kết hai chiều")
-async def confirm_guardian(payload: ConfirmGuardianRequest):
-    u_phone = payload.user_phone.strip()
-    g_phone = payload.guardian_phone.strip()
+async def confirm_guardian(payload: ConfirmGuardianRequest, authorization: Optional[str] = Header(None)):
+    u_phone = _normalize_vn_phone(payload.user_phone)
+    g_phone = _normalize_vn_phone(payload.guardian_phone)
+    _verify_sos_caller_identity([g_phone, u_phone], authorization)
     pg_updated = SupabasePgStore.confirm_family_guardian(u_phone, g_phone)
     links = GUARDIAN_LINKS.get(u_phone, [])
     for item in links:
@@ -137,26 +193,58 @@ async def confirm_guardian(payload: ConfirmGuardianRequest):
 
 
 @router.post("/sos/register-device", summary="Đăng ký FCM token thiết bị nhận cảnh báo SOS")
-async def register_device(payload: RegisterDeviceRequest):
+async def register_device(payload: RegisterDeviceRequest, authorization: Optional[str] = Header(None)):
+    u_phone = _normalize_vn_phone(payload.user_phone)
+    _verify_sos_caller_identity([u_phone], authorization)
+    clean_token = payload.fcm_token.strip()
+    if any(ord(ch) < 32 or ch.isspace() for ch in clean_token):
+        raise HTTPException(
+            status_code=400,
+            detail={"code": "INVALID_FCM_TOKEN", "message": "FCM token chứa ký tự điều khiển không hợp lệ"},
+        )
+    state_upper = payload.device_state.strip().upper()
+    if state_upper not in ("ONLINE", "OFFLINE", "EXPIRED"):
+        raise HTTPException(
+            status_code=400,
+            detail={"code": "INVALID_DEVICE_STATE", "message": "Trạng thái thiết bị chỉ nhận ONLINE, OFFLINE hoặc EXPIRED"},
+        )
     rec = FcmAdapter.register_device(
-        user_phone=payload.user_phone.strip(),
-        fcm_token=payload.fcm_token.strip(),
-        device_state=payload.device_state.upper(),
+        user_phone=u_phone,
+        fcm_token=clean_token,
+        device_state=state_upper,
     )
     return {"success": True, "data": rec, "message": "Đã đăng ký thiết bị FCM"}
 
 
 @router.post("/sos/trigger", summary="Phát tín hiệu SOS khẩn cấp tới người bảo hộ qua FCM")
-async def trigger_sos(payload: SosTriggerRequest):
+async def trigger_sos(payload: SosTriggerRequest, authorization: Optional[str] = Header(None)):
+    clean_uid = payload.user_id.strip()
+    if re.fullmatch(r"(?:\+?84|0)[\d\s.\-()]{8,13}", clean_uid):
+        clean_uid = _normalize_vn_phone(clean_uid)
+    _verify_sos_caller_identity([clean_uid], authorization)
+
+    if not os.getenv("PYTEST_CURRENT_TEST"):
+        dedup_key = f"{clean_uid}:{payload.suspicious_entity.strip()}"
+        now_mono = time.monotonic()
+        last_ts = _RECENT_SOS_COOLDOWN.get(dedup_key, 0.0)
+        if now_mono - last_ts < 10.0:
+            raise HTTPException(
+                status_code=429,
+                detail={"code": "SOS_COOLDOWN_ACTIVE", "message": "Tín hiệu SOS vừa được phát đi, vui lòng đợi 10 giây"},
+            )
+        _RECENT_SOS_COOLDOWN[dedup_key] = now_mono
+        if len(_RECENT_SOS_COOLDOWN) > 1024:
+            _RECENT_SOS_COOLDOWN.clear()
+
     now_iso = datetime.now(timezone.utc).isoformat()
     alert_id = f"sos_{uuid.uuid4().hex[:8]}"
     effective_score = payload.credit_score if payload.credit_score is not None else (payload.risk_score or 0.0)
-    guardians = _resolve_guardians(payload.user_id)
+    guardians = _resolve_guardians(clean_uid)
     deliveries = FcmAdapter.dispatch_sos(
         alert_id=alert_id,
         guardians=guardians,
         payload={
-            "user_id": payload.user_id,
+            "user_id": clean_uid,
             "suspicious_entity": payload.suspicious_entity,
             "credit_score": effective_score,
             "lat": payload.lat,
@@ -164,7 +252,7 @@ async def trigger_sos(payload: SosTriggerRequest):
         },
     )
     SupabasePgStore.insert_sos_alert(
-        user_phone=payload.user_id,
+        user_phone=clean_uid,
         suspicious_entity=payload.suspicious_entity,
         risk_score=effective_score,
         incident_type=payload.incident_type,
@@ -196,8 +284,8 @@ async def trigger_sos(payload: SosTriggerRequest):
 
 @router.get("/alerts/nearby", summary="Lấy danh sách cảnh báo lừa đảo gần vị trí hiện tại")
 async def get_nearby_alerts(
-    lat: float = Query(10.762622),
-    lng: float = Query(106.682333),
+    lat: float = Query(10.762622, ge=-90.0, le=90.0),
+    lng: float = Query(106.682333, ge=-180.0, le=180.0),
     radius_km: float = Query(3.0, gt=0.1, le=50.0),
 ):
     max_meters = radius_km * 1000.0

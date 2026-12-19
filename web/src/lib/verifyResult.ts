@@ -39,10 +39,10 @@ export interface ResultView {
   whatIf: string[];
   entities: { label: string; values: string[] }[];
   qr: QrInfo | null;
-  /** Thực thể dùng để vẽ đồ thị liên kết */
+
   graphKey: string | null;
   sos: boolean;
-  /** Liên kết sang form tố cáo, điền sẵn đối tượng. Chỉ có khi tra SĐT hoặc STK. */
+
   reportHref: string | null;
 }
 
@@ -76,7 +76,6 @@ export function fromVerification(d: VerificationResponseData): ResultView {
   };
 }
 
-/** Kết quả từ /verify/vietqr. Không có số tài khoản thì không kết luận an toàn. */
 export function fromVietQR(d: Record<string, unknown>): ResultView {
   const check = (d.account_verification ?? null) as { credit_score?: unknown; risk_level?: unknown; trigger_sos?: unknown } | null;
   const account = str(d.account_number);

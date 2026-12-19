@@ -2,11 +2,10 @@ export interface NewsItem {
   id: string;
   tag: string;
   title: string;
-  /** Thời điểm đăng, ISO 8601 */
+
   publishedAt: string;
 }
 
-/** Bản tin cảnh báo tĩnh. Backend chưa có API tin tức nên tạm để ở đây. */
 export const NEWS: NewsItem[] = [
   { id: "coc-phong-tro", tag: "Cọc phòng trọ", title: "Mùa nhập học, chiêu cọc giữ phòng trọ online quay lại", publishedAt: "2026-12-12T09:30:00+07:00" },
   { id: "gia-danh-cong-an", tag: "Giả danh công an", title: "Cuộc gọi tự xưng công an yêu cầu cài ứng dụng để định danh", publishedAt: "2026-12-12T06:15:00+07:00" },
@@ -21,7 +20,6 @@ function sameDay(a: Date, b: Date) {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 }
 
-/** "Đăng lúc 09:30 hôm nay", "Đăng hôm qua lúc 20:40", "Đăng ngày 10/12 lúc 18:20". Ngày lỗi trả về chuỗi rỗng. */
 export function formatPublished(iso: string, now: Date = new Date()): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
@@ -35,7 +33,6 @@ export function formatPublished(iso: string, now: Date = new Date()): string {
 
 const WEEKDAYS = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
 
-/** "Thứ Bảy 12" */
 export function formatDayLabel(d: Date = new Date()): string {
   return `${WEEKDAYS[d.getDay()]} ${d.getDate()}`;
 }

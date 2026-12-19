@@ -37,7 +37,6 @@ interface SmartGuardApiService {
     @POST("sos/confirm-guardian")
     suspend fun confirmGuardian(@Body body: ConfirmGuardianPayload): Map<String, Any>
 
-    /** Đường dẫn tuyệt đối: /keepalive nằm ở gốc máy chủ, không nằm dưới /api/v1 (cùng endpoint cronjob BE-1 dùng). */
     @GET("/keepalive")
     suspend fun keepAlive(): Map<String, Any>
 
@@ -78,12 +77,6 @@ object SmartGuardNetwork {
     @Volatile
     private var lastWarmUpAt = 0L
 
-    /**
-     * Render gói free cho backend ngủ sau ~15 phút; đánh thức mất 30–50 giây, lâu hơn hẳn
-     * mức chờ 3.5 giây của lọc cuộc gọi. Gọi /keepalive khi người dùng mở app để backend
-     * kịp thức trước cuộc gọi hay tin nhắn kế tiếp. Không quá 1 lần mỗi 5 phút.
-     * Bổ trợ cho cronjob /keepalive phía backend (BE-1), không thay thế nó.
-     */
     fun warmUp() {
         val now = System.currentTimeMillis()
         if (now - lastWarmUpAt < WARM_UP_INTERVAL_MS) return

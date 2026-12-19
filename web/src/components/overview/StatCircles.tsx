@@ -11,7 +11,6 @@ interface Props {
   onOpenDetail: () => void;
 }
 
-/** Ba nút tròn xám: nguy hiểm, tỉ lệ an toàn, cảnh báo khu vực. */
 export default function StatCircles({ dangerous, safePercent, areaAlert, onToggleArea, onOpenDetail }: Props) {
   const dText = dangerous === null ? "–" : String(dangerous);
   const sText = safePercent === null ? "–" : `${safePercent}%`;

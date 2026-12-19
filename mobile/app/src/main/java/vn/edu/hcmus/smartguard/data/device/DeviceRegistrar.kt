@@ -13,8 +13,7 @@ object DeviceRegistrar {
     fun sync(context: Context) {
         val app = context.applicationContext
         if (UserPrefs.getUserPhone(app) == null) return
-        // Token chưa đăng ký được lần trước (chưa có SĐT hoặc mất mạng) là phương án dự phòng
-        // khi không lấy được token mới từ Firebase.
+
         val pendingToken = UserPrefs.getPendingToken(app)
         runCatching {
             FirebaseMessaging.getInstance().token

@@ -96,7 +96,7 @@ fun HomeScreen(activity: MainActivity) {
         ActivityResultContracts.RequestMultiplePermissions()
     ) {
         permState = PermissionChecker.read(context)
-        // Sau khi đã hỏi mà hệ thống không cho hỏi lại nữa ("Không hỏi lại"/từ chối 2 lần) thì chỉ còn mở Cài đặt.
+
         val stillMissing = PermissionChecker.missingRuntimePermissions(context)
         runtimePermanentlyDenied = stillMissing.isNotEmpty() &&
             stillMissing.none { ActivityCompat.shouldShowRequestPermissionRationale(activity, it) }
@@ -237,7 +237,7 @@ fun HomeScreen(activity: MainActivity) {
                                     userId = UserPrefs.getUserPhone(context)
                                 )
                                 statusText = if (RiskPolicy.isUnverified(verdict.risk_level)) {
-                                    // Không có kết quả thật: không hiện điểm 50 để tránh hiểu nhầm là điểm đánh giá.
+
                                     "Chưa xác thực được (mất kết nối hoặc máy chủ đang khởi động). Thử lại sau ít phút."
                                 } else {
                                     "Điểm tín nhiệm: ${verdict.credit_score}/100 (${verdict.risk_level}) — ${verdict.message}"

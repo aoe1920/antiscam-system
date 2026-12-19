@@ -39,10 +39,6 @@ import AdminPage from "@/app/admin/page";
 import LoginPage from "@/app/login/page";
 import { clearSession, saveSession } from "@/lib/auth";
 
-/**
- * Tên đọc phải chứa chữ hiển thị (WCAG 2.5.3), để người dùng điều khiển bằng giọng nói
- * gọi được nút theo chữ họ thấy. axe trong jsdom bỏ qua luật này vì thiếu thông tin hiển thị.
- */
 function nameMismatches() {
   const norm = (t: string) => t.replace(/\s+/g, " ").trim().toLowerCase();
   return Array.from(document.querySelectorAll<HTMLElement>("button[aria-label], a[aria-label], [role=switch][aria-label]"))
@@ -53,7 +49,6 @@ function nameMismatches() {
     .map((el) => `label-content-name-mismatch: "${el.getAttribute("aria-label")}" thiếu "${el.textContent?.trim()}"`);
 }
 
-/** Chạy axe trên toàn trang. Tương phản màu cần trình duyệt thật nên tắt ở đây. */
 async function violations() {
   const r = await axe.run(document.body, { rules: { "color-contrast": { enabled: false }, region: { enabled: false } } });
   return [...r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`), ...nameMismatches()];

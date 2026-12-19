@@ -20,7 +20,6 @@ interface Props {
   onSaved: (cfg: Record<string, unknown>) => void;
 }
 
-/** Trọng số chấm điểm (nhập phần trăm) và ngưỡng phân tầng. */
 export default function ScoringForm({ config, onSaved }: Props) {
   const [form, setForm] = useState<Form>(() => toForm(config));
   const [shown, setShown] = useState(false);

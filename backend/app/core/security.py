@@ -29,30 +29,39 @@ def _b64decode(s: str) -> bytes:
 
 def create_access_token(data: Dict[str, Any], expires_delta: Optional[int] = None) -> str:
     header = {"alg": "HS256", "typ": "JWT"}
-    expire = int(time.time()) + (expires_delta or settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60)
-    payload = {**data, "exp": expire}
+    now_ts = int(time.time())
+    expire = now_ts + (expires_delta or settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60)
+    payload = {**data, "iat": now_ts, "exp": expire}
 
     seg_header = _b64encode(json.dumps(header, separators=(",", ":")).encode("utf-8"))
     seg_payload = _b64encode(json.dumps(payload, separators=(",", ":")).encode("utf-8"))
     signing_input = f"{seg_header}.{seg_payload}".encode("utf-8")
 
-    signature = hmac.new(settings.SECRET_KEY.encode("utf-8"), signing_input, hashlib.sha256).digest()
+    signature = hmac.new(settings.EFFECTIVE_SECRET_KEY.encode("utf-8"), signing_input, hashlib.sha256).digest()
     seg_sig = _b64encode(signature)
     return f"{seg_header}.{seg_payload}.{seg_sig}"
 
 def decode_access_token(token: str) -> Optional[Dict[str, Any]]:
     try:
+        if not token or len(token) > 4096:
+            return None
         parts = token.split(".")
         if len(parts) != 3:
             return None
         seg_header, seg_payload, seg_sig = parts
+        header = json.loads(_b64decode(seg_header).decode("utf-8"))
+        if not isinstance(header, dict) or header.get("alg") != "HS256":
+            return None
         signing_input = f"{seg_header}.{seg_payload}".encode("utf-8")
-        expected_sig = hmac.new(settings.SECRET_KEY.encode("utf-8"), signing_input, hashlib.sha256).digest()
+        expected_sig = hmac.new(settings.EFFECTIVE_SECRET_KEY.encode("utf-8"), signing_input, hashlib.sha256).digest()
         actual_sig = _b64decode(seg_sig)
         if not hmac.compare_digest(actual_sig, expected_sig):
             return None
         payload = json.loads(_b64decode(seg_payload).decode("utf-8"))
-        if payload.get("exp", 0) < int(time.time()):
+        if not isinstance(payload, dict):
+            return None
+        exp = payload.get("exp")
+        if not isinstance(exp, (int, float)) or exp < int(time.time()):
             return None
         return payload
     except Exception:

@@ -41,7 +41,6 @@
             </intent-filter>
         </activity>
 
-
         <service
             android:name=".service.call.SmartGuardCallScreeningService"
             android:exported="true"
@@ -51,7 +50,6 @@
             </intent-filter>
         </service>
 
-
         <service
             android:name=".service.notification.SmartGuardNotificationListenerService"
             android:exported="true"
@@ -60,7 +58,6 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
-
 
         <service
             android:name=".service.fcm.SmartGuardFcmService"

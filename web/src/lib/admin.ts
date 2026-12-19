@@ -78,7 +78,6 @@ const time = (iso?: string) => {
   return Number.isNaN(t) ? null : t;
 };
 
-/** Hồ sơ chờ lên trước; trong cùng nhóm, mới nhất lên trước. */
 export function sortReports(rows: ReportRow[]): ReportRow[] {
   return [...rows].sort((a, b) => {
     const p = Number(isPendingReport(b)) - Number(isPendingReport(a));
@@ -87,7 +86,6 @@ export function sortReports(rows: ReportRow[]): ReportRow[] {
   });
 }
 
-/** Khiếu nại đang xử lý lên trước, hạn gần nhất lên đầu; hạn không đọc được xếp cuối nhóm. */
 export function sortDisputes(rows: DisputeRow[]): DisputeRow[] {
   return [...rows].sort((a, b) => {
     const p = Number(isPendingDispute(b)) - Number(isPendingDispute(a));
@@ -98,7 +96,6 @@ export function sortDisputes(rows: DisputeRow[]): DisputeRow[] {
   });
 }
 
-/** "Còn 5 giờ", "Còn 2 ngày 3 giờ", "Quá hạn 4 giờ". */
 export function deadlineText(iso: string | undefined, now: Date): { text: string; overdue: boolean; urgent: boolean } | null {
   const t = time(iso);
   if (t === null) return null;
@@ -127,7 +124,6 @@ export const THRESHOLD_LABEL: Record<ThresholdKey, string> = {
 
 export type ScoringForm = Record<WeightKey | ThresholdKey, string>;
 
-/** Đổi cấu hình backend (trọng số 0–1) sang form nhập phần trăm nguyên. */
 export function toForm(cfg: Record<string, unknown>): ScoringForm {
   const f = {} as ScoringForm;
   for (const k of WEIGHT_KEYS) f[k] = String(Math.round(Number(cfg[k]) * 100) || 0);
@@ -137,11 +133,6 @@ export function toForm(cfg: Record<string, unknown>): ScoringForm {
 
 const intIn = (v: string, min: number, max: number) => /^\d{1,3}$/.test(v.trim()) && +v >= min && +v <= max;
 
-/**
- * Kiểm tra form trọng số theo đúng luật của ConfigRepository:
- * tổng 4 trọng số = 100%, không âm; 100 ≥ an toàn > thận trọng > nguy cơ cao > 0.
- * Nhập phần trăm nguyên để tránh sai số số thực (0,1 + 0,2 ≠ 0,3).
- */
 export function checkScoring(f: ScoringForm): { errors: Partial<Record<keyof ScoringForm | "sum" | "order", string>>; sum: number } {
   const errors: Partial<Record<keyof ScoringForm | "sum" | "order", string>> = {};
   let sum = 0;
@@ -165,7 +156,6 @@ export function toPayload(f: ScoringForm): Record<string, number> {
   return out;
 }
 
-/** Danh sách từ API có thể là null hoặc lẫn bản ghi hỏng. */
 export function rowsOf<T>(data: unknown, key: keyof T): T[] {
   if (!Array.isArray(data)) return [];
   return data.filter((r): r is T => !!r && typeof r === "object" && typeof (r as T)[key] === "string");

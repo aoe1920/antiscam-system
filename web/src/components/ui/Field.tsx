@@ -5,11 +5,10 @@ interface Props {
   label: string;
   hint?: string;
   error?: string;
-  /** Nhận các thuộc tính a11y để gắn vào ô nhập */
+
   children: (a11y: { id: string; "aria-invalid"?: true; "aria-describedby"?: string }) => ReactNode;
 }
 
-/** Nhãn, gợi ý và lỗi gắn với một ô nhập. */
 export default function Field({ id, label, hint, error, children }: Props) {
   const hintId = hint ? `${id}-hint` : undefined;
   const errId = error ? `${id}-err` : undefined;

@@ -42,7 +42,6 @@ export const emptyReport = (targetType: TargetType = "bank_account", targetValue
   agreed: false,
 });
 
-/** Chuẩn hóa định danh bị tố cáo theo loại. Trả null nếu không hợp lệ. */
 export function normalizeTarget(type: TargetType, raw: string): string | null {
   const v = raw.trim();
   if (!v) return null;
@@ -81,7 +80,6 @@ export function checkEvidence(file: File | null): string | null {
 
 export type ReportField = "targetValue" | "incident" | "description" | "evidence" | "agreed";
 
-/** Kiểm tra một bước (0, 1, 2) của form tố cáo. */
 export function validateReportStep(step: number, d: ReportDraft): Errors<ReportField> {
   const e: Errors<ReportField> = {};
   if (step === 0) {
@@ -124,7 +122,6 @@ export function validateDispute(d: DisputeDraft): Errors<DisputeField> {
   return e;
 }
 
-/** Hạn xử lý dạng "17:00 Thứ Ba, 15/12". Chuỗi hỏng thì trả rỗng. */
 export function formatDeadline(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";

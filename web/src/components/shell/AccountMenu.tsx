@@ -8,7 +8,6 @@ import { ROLE_LABEL, clearSession, initialsOf, isAdmin } from "@/lib/auth";
 import { useDismiss } from "@/lib/useDismiss";
 import { useSession } from "@/lib/useSession";
 
-/** Nút tài khoản trên thanh trên: chưa đăng nhập thì dẫn tới /login, đã đăng nhập thì mở bảng tài khoản. */
 export default function AccountMenu() {
   const session = useSession();
   const pathname = usePathname();

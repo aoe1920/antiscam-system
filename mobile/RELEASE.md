@@ -1,45 +1,40 @@
-# Đóng gói bản phát hành và quay clip (M9)
+# Quy trình Ký số Bản phát hành và Quay video Nghiệm thu
 
-## 1. Tạo keystore ký (làm một lần, giữ ngoài Git)
+## 1. Khởi tạo Keystore ký số
+
+Thực hiện một lần trên máy cục bộ và lưu trữ tệp `.jks` bên ngoài kho Git:
 
 ```bash
-keytool -genkeypair -v -keystore ~/smartguard-release.jks -alias smartguard \
-  -keyalg RSA -keysize 2048 -validity 10000
+keytool -genkeypair -v -keystore ~/smartguard-release.jks -alias smartguard -keyalg RSA -keysize 2048 -validity 10000
 ```
 
-Giữ tệp `.jks` và mật khẩu ở nơi an toàn. Mất keystore thì không cập nhật được ứng dụng đã cài.
+## 2. Khai báo thông số ký số
 
-## 2. Khai báo thông tin ký
-
-Thêm vào `mobile/local.properties` (đã bị `.gitignore` chặn) hoặc đặt thành biến môi trường:
+Bổ sung vào tệp `mobile/local.properties` hoặc khai báo qua biến môi trường hệ thống:
 
 ```properties
-SMARTGUARD_KEYSTORE=/đường/dẫn/tuyệt/đối/smartguard-release.jks
+SMARTGUARD_KEYSTORE=/duong/dan/tuyet/doi/smartguard-release.jks
 SMARTGUARD_KEYSTORE_PASSWORD=...
 SMARTGUARD_KEY_ALIAS=smartguard
 SMARTGUARD_KEY_PASSWORD=...
 ```
 
-Không khai báo thì `assembleRelease` ra APK chưa ký, không cài được.
-
-## 3. Build
+## 3. Biên dịch tệp APK
 
 ```bash
 cd mobile
-./gradlew testDebugUnitTest      # chạy kiểm thử đơn vị
-./gradlew assembleDebug          # app/build/outputs/apk/debug/app-debug.apk
-./gradlew assembleRelease        # app/build/outputs/apk/release/app-release.apk
+./gradlew testDebugUnitTest
+./gradlew assembleDebug
+./gradlew assembleRelease
 ```
 
-Đổi tên tệp release thành `SmartGuard-release.apk` rồi gửi Tiến (phát hành `v1.0.0`) và Quyền (`QA-2`).
+Đổi tên tệp đầu ra tại `app/build/outputs/apk/release/app-release.apk` thành `SmartGuard-release.apk` để phục vụ kiểm thử nghiệm thu `QA-2` và phát hành phiên bản `v1.0.0`.
 
-## 4. Kịch bản quay clip 2 máy (A là máy nạn nhân, B là máy người bảo hộ)
+## 4. Kịch bản quay video trên hai thiết bị thật
 
-Chuẩn bị: cài APK trên cả hai máy, cấp đủ quyền ở mục 1 của màn hình chính, lưu SĐT mỗi máy, A gửi lời mời bảo hộ và B xác nhận.
+Chuẩn bị hai điện thoại Android 8.0 trở lên đã cài đặt ứng dụng, cấp đủ quyền bảo vệ nền, lưu số điện thoại từng máy và hoàn tất liên kết bảo hộ hai chiều giữa máy người dùng **A** và máy người bảo hộ **B**:
 
-1. **Cảnh báo cuộc gọi:** máy khác gọi tới A bằng số đã gắn nhãn `CRITICAL` trong hệ thống. Quay cảnh A hiện cảnh báo đỏ đè màn hình trước khi bắt máy.
-2. **Cảnh báo tin nhắn:** gửi tin Zalo hoặc SMS chứa SĐT, STK đó tới A. Quay cảnh cảnh báo đỏ hiện lên.
-3. **SOS:** A bấm "SOS". Quay cảnh B nhận thông báo đẩy và cảnh báo đỏ.
-4. **VietQR:** A quét một mã VietQR mẫu, quay kết quả ngân hàng, STK và điểm rủi ro.
-
-Quay màn hình bằng trình quay có sẵn của máy, độ phân giải gốc, giữ nguyên video gốc.
+1. **Cảnh báo cuộc gọi:** Gọi tới máy **A** từ số điện thoại đã gắn nhãn `CRITICAL` trên hệ thống để ghi hình biểu ngữ `RedAlertOverlayManager` bật đè lên màn hình trước khi nhận cuộc gọi.
+2. **Cảnh báo tin nhắn:** Gửi tin nhắn chứa số điện thoại hoặc số tài khoản vi phạm tới máy **A** để ghi hình cảnh báo tự động từ `SmartGuardNotificationListenerService`.
+3. **Phát tín hiệu SOS:** Thao tác bấm nút **SOS** trên máy **A** và ghi hình máy **B** nhận thông báo đẩy FCM kèm cảnh báo khẩn cấp ngay cả khi ứng dụng đang chạy nền.
+4. **Quét mã VietQR:** Dùng máy **A** quét mã thanh toán VietQR kiểm thử để hiển thị ngân hàng thụ hưởng, số tài khoản, số tiền và mức đánh giá rủi ro.

@@ -1,5 +1,11 @@
+import hashlib
+import hmac
 import os
+import secrets
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_DEFAULT_DEV_SECRET = "super_secret_temporary_key_replace_in_prod_123456789"
+_EPHEMERAL_FALLBACK_SECRET = secrets.token_hex(32)
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="allow")
@@ -44,9 +50,22 @@ class Settings(BaseSettings):
     def EFFECTIVE_NEO4J_USER(self) -> str:
         return self.NEO4J_USERNAME or self.NEO4J_USER
 
-    SECRET_KEY: str = "super_secret_temporary_key_replace_in_prod_123456789"
+    SECRET_KEY: str = _DEFAULT_DEV_SECRET
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24
+    SOS_REQUIRE_AUTH: bool = False
+
+    @property
+    def EFFECTIVE_SECRET_KEY(self) -> str:
+        raw = (self.SECRET_KEY or "").strip()
+        if self.APP_ENV.lower() != "production":
+            return raw or _DEFAULT_DEV_SECRET
+        if raw and raw != _DEFAULT_DEV_SECRET and len(raw) >= 24:
+            return raw
+        seed = (self.DATABASE_URL or self.SUPABASE_SERVICE_KEY or self.NEO4J_PASSWORD or "").strip()
+        if seed and seed not in ("antiscam_secret_pass", "antiscam_neo4j_pass"):
+            return hmac.new(b"smartguard-jwt-key-derivation-v1", seed.encode("utf-8"), hashlib.sha256).hexdigest()
+        return _EPHEMERAL_FALLBACK_SECRET
 
     GEMINI_MODEL: str = "gemini-3.1-flash-lite-preview"
     GEMINI_API_KEY: str = ""

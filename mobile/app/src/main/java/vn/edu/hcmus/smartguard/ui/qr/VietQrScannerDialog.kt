@@ -73,10 +73,9 @@ fun VietQrScannerDialog(
         )
     }
     val cameraProviderHolder = remember { arrayOfNulls<ProcessCameraProvider>(1) }
-    // Đánh dấu dialog đã đóng để listener camera đến muộn không bind camera nữa.
+
     val disposed = remember { AtomicBoolean(false) }
 
-    // Quay lại từ Cài đặt ứng dụng sau khi bật quyền Camera thì hiện ngay khung quét.
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {

@@ -7,7 +7,6 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/admin", label: "Quản trị", adminOnly: true },
 ];
 
-/** Trả về href của mục đang mở, so theo từng đoạn đường dẫn. Không khớp thì trả null. */
 export function matchNav(pathname: string | null | undefined, items: NavItem[] = NAV_ITEMS): string | null {
   if (!pathname) return null;
   const path = pathname.split(/[?#]/)[0].replace(/\/+$/, "") || "/";
@@ -19,7 +18,6 @@ export function matchNav(pathname: string | null | undefined, items: NavItem[] =
   return best;
 }
 
-/** Các mục điều hướng người dùng được thấy: mục quản trị chỉ hiện với tài khoản admin. */
 export function navFor(admin: boolean, items: NavItem[] = NAV_ITEMS): NavItem[] {
   return admin ? items : items.filter((it) => !it.adminOnly);
 }

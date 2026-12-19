@@ -3,13 +3,12 @@
 import { useCallback, useEffect, useState } from "react";
 
 export interface CarouselOptions {
-  /** Thời gian mỗi mục, ms */
+
   interval?: number;
-  /** Tạm dừng tự chuyển (rê chuột, focus) */
+
   paused?: boolean;
 }
 
-/** Tự chuyển vòng qua `length` mục. Bấm chọn một mục sẽ đếm lại từ đầu. Trang ẩn thì không chuyển. */
 export function useCarousel(length: number, { interval = 6000, paused = false }: CarouselOptions = {}) {
   const [index, setIndex] = useState(0);
   const [tick, setTick] = useState(0);

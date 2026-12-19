@@ -58,11 +58,10 @@ describe("WaterShimmer", () => {
     expect(canvas.height).toBe(1600);
     expect(ctx.setTransform).toHaveBeenCalledWith(2, 0, 0, 2, 0, 0);
     expect(raf).toHaveBeenCalledTimes(1);
-    // Ảnh nhòe của 42 vệt dựng một lần lúc khởi tạo
+
     expect(ctx.ellipse).toHaveBeenCalledTimes(42);
     expect(ctx.drawImage).not.toHaveBeenCalled();
 
-    // Mỗi khung chỉ dán lại 42 ảnh, không vẽ nhòe lại, rồi hẹn khung tiếp theo
     const frame = raf.mock.calls[0][0] as FrameRequestCallback;
     frame(1000);
     frame(1016);
@@ -81,7 +80,7 @@ describe("WaterShimmer", () => {
       sizes.push([this.width, this.height]);
       return impl?.apply(this, args);
     });
-    // Mọi số ngẫu nhiên là 0.5: vệt dài 94px, cao 2.3px, lề 10px
+
     vi.spyOn(Math, "random").mockReturnValue(0.5);
     render(<WaterShimmer />);
     const spriteSizes = sizes.slice(1);

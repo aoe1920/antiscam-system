@@ -9,9 +9,9 @@ export interface HistoryRecord {
 export interface DaySummary {
   total: number;
   counts: Record<RiskLevel, number>;
-  /** Nguy cơ cao + nguy hiểm */
+
   dangerous: number;
-  /** Phần trăm an toàn, làm tròn. null khi chưa có lượt nào. */
+
   safePercent: number | null;
 }
 
@@ -21,11 +21,6 @@ function sameLocalDay(a: Date, b: Date) {
 
 const KNOWN = new Set<string>(RISK_ORDER);
 
-/**
- * Tổng hợp lịch sử kiểm chứng trong ngày của `now`.
- * Bản ghi thiếu ngày, ngày lỗi, hoặc không có cả mức rủi ro lẫn điểm hợp lệ thì bỏ qua.
- * Ưu tiên mức rủi ro backend trả về, vì backend có thể nâng mức theo chiến thuật hoặc đồ thị.
- */
 export function summarizeHistory(records: unknown, now: Date = new Date()): DaySummary {
   const counts: Record<RiskLevel, number> = { SAFE: 0, CAUTION: 0, HIGH_RISK: 0, CRITICAL: 0 };
   const list = Array.isArray(records) ? (records as HistoryRecord[]) : [];

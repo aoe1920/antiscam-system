@@ -29,7 +29,6 @@ function toAlerts(data: unknown): Alert[] {
 
 const distance = (m: number) => (!Number.isFinite(m) ? "" : m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toLocaleString("vi-VN", { maximumFractionDigits: 1 })} km`);
 
-/** Chuông thông báo: mở danh sách cảnh báo lừa đảo trong bán kính 3 km. Tải khi mở lần đầu. */
 export default function NotifyBell() {
   const [open, setOpen] = useState(false);
   const [load, setLoad] = useState<Load>({ state: "idle" });

@@ -1,6 +1,5 @@
 const TICKS = 56;
 
-/** Vòng 56 vạch quanh nút tròn, sáng theo phần trăm. */
 export default function TickRing({ percent }: { percent: number }) {
   const p = Number.isFinite(percent) ? Math.min(100, Math.max(0, percent)) : 0;
   const lit = Math.round((p / 100) * TICKS);

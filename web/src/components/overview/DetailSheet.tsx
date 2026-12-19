@@ -14,7 +14,6 @@ interface Props {
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])';
 
-/** Bảng chi tiết trượt ra. Esc hoặc bấm nền để đóng, giữ tiêu điểm bên trong, trả tiêu điểm về chỗ cũ khi đóng. */
 export default function DetailSheet({ open, title, subtitle, onClose, children }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -51,7 +50,7 @@ export default function DetailSheet({ open, title, subtitle, onClose, children }
   }, [open, onClose]);
 
   if (!open) return null;
-  // Gắn thẳng vào body: tổ tiên có backdrop-filter sẽ biến position: fixed thành tương đối với nó.
+
   return createPortal(
     <div className="ov-sheet-root">
       <div className="ov-scrim" data-testid="sheet-scrim" onClick={onClose} />

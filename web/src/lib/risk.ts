@@ -4,9 +4,9 @@ export interface RiskInfo {
   level: RiskLevel;
   label: string;
   range: string;
-  /** Màu cung, chấm trên nền kính tối */
+
   color: string;
-  /** Ba sắc lòng giọt nước (sáng, giữa, đáy) */
+
   drop: [string, string, string];
   glow: string;
 }
@@ -51,12 +51,6 @@ export const RISK_ORDER: RiskLevel[] = ["SAFE", "CAUTION", "HIGH_RISK", "CRITICA
 const isLevel = (v: unknown): v is RiskLevel =>
   typeof v === "string" && (RISK_ORDER as string[]).includes(v);
 
-/**
- * Suy mức rủi ro từ điểm tín nhiệm theo ngưỡng của ScoringService.
- * Chỉ dùng khi backend không trả mức, vì backend còn nâng mức theo
- * số đòn tâm lý và liên kết đồ thị. Điểm không hợp lệ không bao giờ
- * được coi là an toàn.
- */
 export function levelFromScore(score: number): RiskLevel {
   if (typeof score !== "number" || !Number.isFinite(score)) return "CAUTION";
   if (score >= 80) return "SAFE";
@@ -65,14 +59,12 @@ export function levelFromScore(score: number): RiskLevel {
   return "CRITICAL";
 }
 
-/** Lấy thông tin hiển thị, ưu tiên mức do backend trả về. */
 export function riskOf(level?: string | null, score?: number): RiskInfo {
   if (isLevel(level)) return RISK[level];
   if (typeof score === "number") return RISK[levelFromScore(score)];
   return RISK.CAUTION;
 }
 
-/** Định dạng điểm kiểu Việt Nam: 18,5 và 92 */
 export function formatScore(score: number): string {
   if (!Number.isFinite(score)) return "–";
   const clamped = Math.min(100, Math.max(0, score));

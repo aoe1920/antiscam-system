@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import Image from "next/image";
 import { ArrowLeft, ArrowRight, CircleCheck } from "lucide-react";
 import Field from "@/components/ui/Field";
 import Segmented from "@/components/ui/Segmented";
@@ -53,7 +54,6 @@ export default function ReportWizard({ initialType, initialValue }: Props) {
     if (preview) URL.revokeObjectURL(preview);
   }, [preview]);
 
-  // Sang bước mới thì đưa tiêu điểm tới tiêu đề bước cho trình đọc màn hình.
   useEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;
@@ -96,7 +96,7 @@ export default function ReportWizard({ initialType, initialValue }: Props) {
     ev.preventDefault();
     if (step < 2) return next();
     if (busy) return;
-    // Kiểm tra lại toàn bộ, phòng trường hợp dữ liệu bước trước bị đổi.
+
     for (const s of [0, 1, 2]) {
       const e = validateReportStep(s, draft);
       if (Object.keys(e).length) {
@@ -238,8 +238,7 @@ export default function ReportWizard({ initialType, initialValue }: Props) {
             )}
           </Field>
           {preview && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={preview} alt="Xem trước ảnh biên lai" className="rp-preview" />
+            <Image src={preview} alt="Xem trước ảnh biên lai" width={640} height={400} unoptimized className="rp-preview" />
           )}
 
           <dl className="rp-summary" aria-label="Tóm tắt">

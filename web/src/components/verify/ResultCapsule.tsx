@@ -10,7 +10,6 @@ interface Props {
   onOpenDetail: () => void;
 }
 
-/** Viên kết quả cùng khung với màn Tổng quan; lòng mặt tròn đổi sắc theo mức rủi ro. */
 export default function ResultCapsule({ view, onOpenDetail }: Props) {
   const { risk, score } = view;
   const [hi, mid, low] = risk.drop;

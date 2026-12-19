@@ -24,17 +24,13 @@ class SmartGuardNotificationListenerService : NotificationListenerService() {
     companion object {
         private const val DEDUP_WINDOW_MS = 5 * 60 * 1000L
 
-        /**
-         * Đã chốt 16/12: đọc SMS + OTT phổ biến (kể cả Telegram/Viber/WhatsApp). Chỉ trích SĐT/STK/URL
-         * tại máy, không gửi nội dung tin nhắn. Gmail dễ sinh tra cứu thừa (bản tin, quảng cáo).
-         */
         val MONITORED_PACKAGES = setOf(
-            // Tin nhắn SMS mặc định của các hãng phổ biến
+
             "com.google.android.apps.messaging",
             "com.samsung.android.messaging",
             "com.android.mms",
             "com.oplus.mms",
-            // OTT và email
+
             "com.zing.zalo",
             "com.facebook.orca",
             "org.telegram.messenger",
@@ -46,7 +42,6 @@ class SmartGuardNotificationListenerService : NotificationListenerService() {
         fun extractIdentifiersOnly(rawText: String): List<Pair<String, String>> =
             EntityExtractor.extractIdentifiersOnly(rawText)
 
-        /** Gộp tiêu đề (thường là SĐT người gửi SMS lạ), nội dung, nội dung dài và các dòng hộp thư. */
         fun collectText(extras: Bundle): String {
             val parts = mutableListOf<String>()
             extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.let(parts::add)
@@ -73,16 +68,16 @@ class SmartGuardNotificationListenerService : NotificationListenerService() {
 
         scope.launch {
             for ((entityType, entityValue) in extracted) {
-                // Số trong danh bạ (người thân, bạn bè) không gửi lên máy chủ, giống lọc cuộc gọi.
+
                 if (entityType == EntityVerifier.TYPE_PHONE &&
                     ContactsHelper.isInContacts(this@SmartGuardNotificationListenerService, entityValue)
                 ) {
                     continue
                 }
-                // Mất mạng thì EntityVerifier rơi về danh sách đen cục bộ (offline_blacklist.json).
+
                 val verdict = EntityVerifier.verify(entityType, entityValue)
                 if (RiskPolicy.isUnverified(verdict.risk_level)) {
-                    // Chưa có kết quả thật: bỏ đánh dấu để lần thông báo sau kiểm tra lại ngay.
+
                     recentlyChecked.remove(entityValue)
                 }
                 if (RiskPolicy.isDangerous(verdict.risk_level, verdict.credit_score, verdict.trigger_sos)) {
