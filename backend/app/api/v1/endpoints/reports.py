@@ -1,9 +1,11 @@
 import re
 import uuid
 from datetime import datetime, timezone
-from typing import Any, Dict, List
-from fastapi import APIRouter, File, Form, HTTPException, Query, UploadFile, status
+from typing import Any, Dict, List, Optional
+from fastapi import APIRouter, File, Form, Header, HTTPException, Query, Request, UploadFile, status
 from backend.app.core.pg_store import SupabasePgStore
+from backend.app.core.security import decode_access_token
+from backend.app.services.reputation_service import ReputationService
 from backend.app.services.storage_service import SupabaseStorageAdapter
 from backend.app.services.url_service import UrlService
 from backend.app.services.vision_service import VisionService
@@ -63,11 +65,14 @@ def normalize_and_validate_report_entity(entity_type: str, entity_value: str) ->
 
 @router.post("/submit", status_code=status.HTTP_201_CREATED, summary="Gửi báo cáo tố cáo kèm ảnh bằng chứng")
 async def submit_report(
+    request: Request,
     entity_type: str = Form(...),
     entity_value: str = Form(...),
     incident_type: str = Form(...),
     description: str = Form(...),
     evidence_image: UploadFile = File(...),
+    reporter_id: Optional[str] = Form(None),
+    authorization: Optional[str] = Header(None),
 ):
     etype, normalized_value = normalize_and_validate_report_entity(entity_type, entity_value)
     clean_desc = (description or "").strip()
@@ -77,11 +82,16 @@ async def submit_report(
             detail={"code": "SHORT_DESCRIPTION", "message": "Nội dung mô tả vụ việc quá ngắn"},
         )
 
-    raw_bytes = await evidence_image.read()
+    raw_bytes = await evidence_image.read(VisionService.MAX_IMAGE_BYTES + 1)
     if not raw_bytes:
         raise HTTPException(
             status_code=400,
             detail={"code": "EMPTY_EVIDENCE", "message": "Ảnh bằng chứng không được để trống"},
+        )
+    if len(raw_bytes) > VisionService.MAX_IMAGE_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail={"code": "IMAGE_TOO_LARGE", "message": "Tệp ảnh bằng chứng vượt quá giới hạn 5MB"},
         )
 
     try:
@@ -92,6 +102,27 @@ async def submit_report(
             detail={"code": "INVALID_IMAGE", "message": "Không thể xử lý tệp ảnh bằng chứng"},
         )
 
+    claims = None
+    if authorization and authorization.startswith("Bearer "):
+        claims = decode_access_token(authorization.split("Bearer ", 1)[1].strip())
+    is_authenticated = claims is not None
+    client_host = request.client.host if request.client else "anonymous"
+    effective_reporter = (
+        (claims.get("phone") or claims.get("sub"))
+        if claims
+        else (reporter_id.strip() if reporter_id and reporter_id.strip() else f"anon:{client_host}")
+    )
+
+    integrity = ReputationService.evaluate_report_submission(
+        reporter_key=str(effective_reporter),
+        is_authenticated=is_authenticated,
+        entity_type=etype,
+        entity_value=normalized_value,
+        description=clean_desc,
+        evidence_phash=phash,
+        existing_reports=REPORT_STORE,
+    )
+
     report_id = str(uuid.uuid4()) if SupabasePgStore.is_enabled() else f"rep_{uuid.uuid4().hex[:8]}"
     evidence_url = SupabaseStorageAdapter.upload_evidence_image(
         raw_bytes,
@@ -100,6 +131,7 @@ async def submit_report(
     )
     record = {
         "report_id": report_id,
+        "reporter_id": str(effective_reporter),
         "entity_type": etype,
         "entity_value": normalized_value,
         "incident_type": incident_type.strip().upper(),
@@ -108,6 +140,11 @@ async def submit_report(
         "sync_status": "PENDING",
         "evidence_phash": phash,
         "evidence_url": evidence_url,
+        "spam_flagged": integrity["spam_flagged"],
+        "spam_reasons": integrity["spam_reasons"],
+        "review_queue": integrity["review_queue"],
+        "reporter_reputation": integrity["reporter_reputation"],
+        "reporter_trust_tier": integrity["reporter_trust_tier"],
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
     db_id = SupabasePgStore.insert_report(record)
@@ -123,8 +160,27 @@ async def submit_report(
             "status": "PENDING_VERIFICATION",
             "evidence_phash": phash,
             "evidence_url": evidence_url,
+            "spam_flagged": integrity["spam_flagged"],
+            "spam_reasons": integrity["spam_reasons"],
+            "review_queue": integrity["review_queue"],
+            "reporter_reputation": integrity["reporter_reputation"],
+            "reporter_trust_tier": integrity["reporter_trust_tier"],
             "message": "Báo cáo đã được tiếp nhận và chuyển đến hàng đợi thẩm định",
         },
+    }
+
+
+@router.get("/reputation/{reporter_id}", summary="Xem điểm uy tín và phân hạng tin cậy của người báo cáo")
+async def get_reporter_reputation(reporter_id: str):
+    profile = ReputationService.get_reputation(
+        reporter_id,
+        is_authenticated=not reporter_id.startswith("anon:"),
+        reports_snapshot=REPORT_STORE,
+    )
+    return {
+        "success": True,
+        "data": profile,
+        "message": "Lấy hồ sơ uy tín người báo cáo thành công",
     }
 
 

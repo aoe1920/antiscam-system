@@ -1,0 +1,404 @@
+from collections import OrderedDict
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+from datetime import datetime, timezone
+import json
+import os
+import queue
+import socket
+import ssl
+import threading
+import time
+import urllib.parse
+import uuid
+from typing import Any, Callable, Dict, Iterator, List, Optional, Tuple
+
+
+class _RespRedisClient:
+
+    def __init__(self, redis_url: str, timeout_sec: float = 0.6):
+        parsed = urllib.parse.urlsplit(redis_url)
+        self.use_tls = parsed.scheme == "rediss"
+        self.host = parsed.hostname or "localhost"
+        self.port = parsed.port or 6379
+        self.username = urllib.parse.unquote(parsed.username) if parsed.username else None
+        self.password = urllib.parse.unquote(parsed.password) if parsed.password else None
+        path_db = (parsed.path or "").strip("/")
+        self.db = int(path_db) if path_db.isdigit() else 0
+        self.timeout_sec = timeout_sec
+
+    @staticmethod
+    def _encode_cmd(*parts: str) -> bytes:
+        chunks = [f"*{len(parts)}\r\n".encode("utf-8")]
+        for part in parts:
+            raw = part.encode("utf-8")
+            chunks.append(f"${len(raw)}\r\n".encode("utf-8"))
+            chunks.append(raw + b"\r\n")
+        return b"".join(chunks)
+
+    @staticmethod
+    def _read_line(sock_file: Any) -> bytes:
+        line = sock_file.readline()
+        if not line:
+            raise ConnectionError("Redis connection closed")
+        return line.rstrip(b"\r\n")
+
+    def _read_reply(self, sock_file: Any) -> Any:
+        header = self._read_line(sock_file)
+        prefix = header[:1]
+        payload = header[1:]
+        if prefix == b"+":
+            return payload.decode("utf-8", errors="replace")
+        if prefix == b"-":
+            raise RuntimeError(payload.decode("utf-8", errors="replace"))
+        if prefix == b":":
+            return int(payload)
+        if prefix == b"$":
+            length = int(payload)
+            if length < 0:
+                return None
+            data = sock_file.read(length)
+            sock_file.read(2)
+            return data.decode("utf-8", errors="replace")
+        return None
+
+    def execute(self, *parts: str) -> Any:
+        raw_sock = socket.create_connection((self.host, self.port), timeout=self.timeout_sec)
+        conn_sock: Any = raw_sock
+        if self.use_tls:
+            ctx = ssl.create_default_context()
+            conn_sock = ctx.wrap_socket(raw_sock, server_hostname=self.host)
+        try:
+            sock_file = conn_sock.makefile("rwb")
+            if self.password:
+                if self.username:
+                    sock_file.write(self._encode_cmd("AUTH", self.username, self.password))
+                else:
+                    sock_file.write(self._encode_cmd("AUTH", self.password))
+                sock_file.flush()
+                self._read_reply(sock_file)
+            if self.db:
+                sock_file.write(self._encode_cmd("SELECT", str(self.db)))
+                sock_file.flush()
+                self._read_reply(sock_file)
+            sock_file.write(self._encode_cmd(*parts))
+            sock_file.flush()
+            return self._read_reply(sock_file)
+        finally:
+            try:
+                conn_sock.close()
+            except Exception:
+                pass
+
+
+class HotLookupCache:
+
+    MAX_ENTRIES = 4096
+    DEFAULT_TTL_SEC = 180
+
+    _lock = threading.Lock()
+    _store: "OrderedDict[str, Tuple[float, str]]" = OrderedDict()
+    _hits = 0
+    _misses = 0
+    _invalidations = 0
+    _redis_client: Optional[_RespRedisClient] = None
+    _redis_checked_url: Optional[str] = None
+
+    @classmethod
+    def _get_redis(cls) -> Optional[_RespRedisClient]:
+        if os.getenv("PYTEST_CURRENT_TEST"):
+            return None
+        from backend.app.core.config import settings
+
+        url = (settings.REDIS_URL or os.getenv("REDIS_URL", "")).strip()
+        if not url:
+            return None
+        if cls._redis_checked_url != url:
+            cls._redis_checked_url = url
+            try:
+                cls._redis_client = _RespRedisClient(url)
+            except Exception:
+                cls._redis_client = None
+        return cls._redis_client
+
+    @classmethod
+    def get(cls, key: str) -> Tuple[bool, Any]:
+        now = time.monotonic()
+        with cls._lock:
+            item = cls._store.get(key)
+            if item is not None:
+                exp, raw_json = item
+                if exp > now:
+                    cls._store.move_to_end(key)
+                    cls._hits += 1
+                    return True, json.loads(raw_json)
+                cls._store.pop(key, None)
+
+        redis_cli = cls._get_redis()
+        if redis_cli is not None:
+            try:
+                remote_val = redis_cli.execute("GET", f"sg:{key}")
+                if remote_val is not None:
+                    parsed = json.loads(remote_val)
+                    with cls._lock:
+                        cls._store[key] = (now + 60.0, remote_val)
+                        cls._hits += 1
+                    return True, parsed
+            except Exception:
+                pass
+
+        with cls._lock:
+            cls._misses += 1
+        return False, None
+
+    @classmethod
+    def set(cls, key: str, value: Any, ttl_sec: int = DEFAULT_TTL_SEC) -> None:
+        serialized = json.dumps(value, ensure_ascii=False)
+        exp = time.monotonic() + max(1, int(ttl_sec))
+        with cls._lock:
+            cls._store[key] = (exp, serialized)
+            cls._store.move_to_end(key)
+            while len(cls._store) > cls.MAX_ENTRIES:
+                cls._store.popitem(last=False)
+
+        redis_cli = cls._get_redis()
+        if redis_cli is not None:
+            try:
+                redis_cli.execute("SETEX", f"sg:{key}", str(max(1, int(ttl_sec))), serialized)
+            except Exception:
+                pass
+
+    @classmethod
+    def invalidate(cls, *keys: str) -> None:
+        redis_cli = cls._get_redis()
+        with cls._lock:
+            for k in keys:
+                if cls._store.pop(k, None) is not None:
+                    cls._invalidations += 1
+        if redis_cli is not None:
+            for k in keys:
+                try:
+                    redis_cli.execute("DEL", f"sg:{k}")
+                except Exception:
+                    pass
+
+    @classmethod
+    def invalidate_prefix(cls, prefix: str) -> int:
+        removed = 0
+        with cls._lock:
+            matching = [k for k in cls._store if k.startswith(prefix)]
+            for k in matching:
+                cls._store.pop(k, None)
+                removed += 1
+            cls._invalidations += removed
+        return removed
+
+    @classmethod
+    def clear(cls) -> None:
+        with cls._lock:
+            cls._store.clear()
+
+    @classmethod
+    def stats(cls) -> Dict[str, Any]:
+        with cls._lock:
+            total = cls._hits + cls._misses
+            hit_rate = round((cls._hits / float(total)) * 100.0, 2) if total > 0 else 0.0
+            entries = len(cls._store)
+            hits = cls._hits
+            misses = cls._misses
+            inv = cls._invalidations
+        return {
+            "backend": "redis+memory_l1" if cls._get_redis() is not None else "memory_lru_ttl",
+            "active_entries": entries,
+            "max_entries": cls.MAX_ENTRIES,
+            "hits": hits,
+            "misses": misses,
+            "hit_rate_pct": hit_rate,
+            "invalidations": inv,
+        }
+
+
+class PgConnectionPool:
+
+    _pool_lock = threading.Lock()
+    _idle_queues: Dict[str, "queue.LifoQueue[Any]"] = {}
+    _created_count = 0
+    _reused_count = 0
+
+    @classmethod
+    def _is_pooler_dsn(cls, dsn: str) -> bool:
+        lowered = dsn.lower()
+        return ":6543" in lowered or "pooler.supabase.com" in lowered or "pgbouncer=true" in lowered
+
+    @classmethod
+    def _get_queue(cls, dsn: str, max_idle: int) -> "queue.LifoQueue[Any]":
+        with cls._pool_lock:
+            q = cls._idle_queues.get(dsn)
+            if q is None:
+                q = queue.LifoQueue(maxsize=max(1, max_idle))
+                cls._idle_queues[dsn] = q
+            return q
+
+    @classmethod
+    @contextmanager
+    def connection(cls, dsn: str, row_factory: Any = None, max_idle: int = 4) -> Iterator[Any]:
+        import psycopg
+
+        q = cls._get_queue(dsn, max_idle=max_idle)
+        conn = None
+        while True:
+            try:
+                candidate = q.get_nowait()
+            except queue.Empty:
+                break
+            if not getattr(candidate, "closed", True) and not getattr(candidate, "broken", False):
+                conn = candidate
+                with cls._pool_lock:
+                    cls._reused_count += 1
+                break
+            try:
+                candidate.close()
+            except Exception:
+                pass
+
+        if conn is None:
+            kwargs: Dict[str, Any] = {"autocommit": True, "connect_timeout": 8}
+            if cls._is_pooler_dsn(dsn):
+                kwargs["prepare_threshold"] = None
+            conn = psycopg.connect(dsn, **kwargs)
+            with cls._pool_lock:
+                cls._created_count += 1
+
+        healthy = True
+        try:
+            if row_factory is not None:
+                conn.row_factory = row_factory
+            else:
+                from psycopg.rows import tuple_row
+
+                conn.row_factory = tuple_row
+            yield conn
+        except Exception:
+            healthy = False
+            raise
+        finally:
+            if healthy and not getattr(conn, "closed", True) and not getattr(conn, "broken", False):
+                try:
+                    q.put_nowait(conn)
+                except queue.Full:
+                    try:
+                        conn.close()
+                    except Exception:
+                        pass
+            else:
+                try:
+                    conn.close()
+                except Exception:
+                    pass
+
+    @classmethod
+    def stats(cls) -> Dict[str, Any]:
+        with cls._pool_lock:
+            idle = sum(q.qsize() for q in cls._idle_queues.values())
+            return {
+                "idle_connections": idle,
+                "created_connections": cls._created_count,
+                "reused_connections": cls._reused_count,
+            }
+
+
+class AsyncTaskQueue:
+
+    MAX_WORKERS = 2
+    JOB_TTL_SEC = 900
+
+    _executor = ThreadPoolExecutor(max_workers=MAX_WORKERS, thread_name_prefix="sg-worker")
+    _lock = threading.Lock()
+    _submitted = 0
+    _completed = 0
+    _failed = 0
+
+    @classmethod
+    def fire_and_forget(cls, fn: Callable[..., Any], *args: Any, **kwargs: Any) -> None:
+        if os.getenv("PYTEST_CURRENT_TEST"):
+            try:
+                fn(*args, **kwargs)
+            except Exception:
+                pass
+            return
+
+        def _runner() -> None:
+            try:
+                fn(*args, **kwargs)
+            except Exception:
+                pass
+
+        try:
+            cls._executor.submit(_runner)
+        except Exception:
+            pass
+
+    @classmethod
+    def submit_job(cls, task_type: str, fn: Callable[[], Dict[str, Any]]) -> Dict[str, Any]:
+        job_id = f"job_{uuid.uuid4().hex[:12]}"
+        created_at = datetime.now(timezone.utc).isoformat()
+        initial_state = {
+            "job_id": job_id,
+            "task_type": task_type,
+            "status": "QUEUED",
+            "created_at": created_at,
+            "completed_at": None,
+            "result": None,
+            "error": None,
+        }
+        HotLookupCache.set(f"job:{job_id}", initial_state, ttl_sec=cls.JOB_TTL_SEC)
+        with cls._lock:
+            cls._submitted += 1
+
+        def _execute_job() -> None:
+            running_state = dict(initial_state, status="RUNNING")
+            HotLookupCache.set(f"job:{job_id}", running_state, ttl_sec=cls.JOB_TTL_SEC)
+            try:
+                output = fn()
+                done_state = dict(
+                    running_state,
+                    status="COMPLETED",
+                    completed_at=datetime.now(timezone.utc).isoformat(),
+                    result=output,
+                )
+                HotLookupCache.set(f"job:{job_id}", done_state, ttl_sec=cls.JOB_TTL_SEC)
+                with cls._lock:
+                    cls._completed += 1
+            except Exception as exc:
+                err_state = dict(
+                    running_state,
+                    status="FAILED",
+                    completed_at=datetime.now(timezone.utc).isoformat(),
+                    error=str(exc)[:300],
+                )
+                HotLookupCache.set(f"job:{job_id}", err_state, ttl_sec=cls.JOB_TTL_SEC)
+                with cls._lock:
+                    cls._failed += 1
+
+        if os.getenv("PYTEST_CURRENT_TEST"):
+            _execute_job()
+        else:
+            cls._executor.submit(_execute_job)
+
+        _, latest = HotLookupCache.get(f"job:{job_id}")
+        return latest or initial_state
+
+    @classmethod
+    def get_job(cls, job_id: str) -> Optional[Dict[str, Any]]:
+        hit, payload = HotLookupCache.get(f"job:{job_id}")
+        return payload if hit else None
+
+    @classmethod
+    def stats(cls) -> Dict[str, Any]:
+        with cls._lock:
+            return {
+                "max_workers": cls.MAX_WORKERS,
+                "submitted_jobs": cls._submitted,
+                "completed_jobs": cls._completed,
+                "failed_jobs": cls._failed,
+            }

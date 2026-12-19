@@ -1,14 +1,17 @@
+import base64
 from io import BytesIO
-from typing import Optional
-from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, UploadFile
+from typing import Any, Dict, Optional
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile, status
 from pydantic import BaseModel, Field
 
 from backend.app.core.database import get_neo4j_driver
+from backend.app.core.runtime_infra import AsyncTaskQueue, HotLookupCache
 from backend.app.schemas.verification import (
     EntityType,
     VerifyEntityRequest,
     VerifyPostRequest,
 )
+from backend.app.services.audio_service import AudioService
 from backend.app.services.graph_service import GraphService
 from backend.app.services.repositories import ConfigRepository, LookupRepository, OutboxSyncService
 from backend.app.services.url_service import UrlService
@@ -38,6 +41,16 @@ class UrlInspectRequest(BaseModel):
 
 class ImageHashContractRequest(BaseModel):
     phash: str
+
+
+class AsyncVerifyJobRequest(BaseModel):
+    task_type: str = Field(..., description="post | url | receipt_base64 | audio_base64")
+    content: Optional[str] = None
+    url: Optional[str] = None
+    file_base64: Optional[str] = None
+    filename: Optional[str] = None
+    mime_type: Optional[str] = None
+    is_realtime_call: bool = False
 
 
 def get_verification_service() -> VerificationService:
@@ -127,11 +140,16 @@ async def verify_vietqr(
 
 @router.post("/qr-image", summary="Giải mã ảnh QR / VietQR tải lên và từ chối ảnh hỏng (FR-2.6, TC-14)")
 async def verify_qr_image(image: UploadFile = File(...)):
-    raw_bytes = await image.read()
+    raw_bytes = await image.read(VisionService.MAX_IMAGE_BYTES + 1)
     if not raw_bytes:
         raise HTTPException(
             status_code=400,
             detail={"code": "EMPTY_QR_IMAGE", "message": "Tệp ảnh mã QR không được để trống"},
+        )
+    if len(raw_bytes) > VisionService.MAX_IMAGE_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail={"code": "IMAGE_TOO_LARGE", "message": "Tệp ảnh vượt quá giới hạn 5MB"},
         )
 
     try:
@@ -191,7 +209,12 @@ async def verify_image_phash(
 ):
     target_phash: Optional[str] = None
     if image is not None:
-        raw_bytes = await image.read()
+        raw_bytes = await image.read(VisionService.MAX_IMAGE_BYTES + 1)
+        if len(raw_bytes) > VisionService.MAX_IMAGE_BYTES:
+            raise HTTPException(
+                status_code=413,
+                detail={"code": "IMAGE_TOO_LARGE", "message": "Tệp ảnh vượt quá giới hạn 5MB"},
+            )
         try:
             target_phash = VisionService.compute_phash(raw_bytes)
         except Exception:
@@ -264,4 +287,218 @@ async def get_lookup_history(user_id: Optional[str] = Query(None), limit: int = 
         "success": True,
         "data": records,
         "message": "Lấy lịch sử kiểm chứng thành công",
+    }
+
+
+@router.post("/receipt", summary="Kiểm tra biên lai chuyển khoản bất thường (ELA, metadata, pHash, QR & cảnh báo số dư)")
+async def verify_transfer_receipt(
+    image: UploadFile = File(...),
+    caption_text: str = Form(""),
+    user_id: Optional[str] = Query(None),
+    service: VerificationService = Depends(get_verification_service),
+):
+    raw_bytes = await image.read(VisionService.MAX_IMAGE_BYTES + 1)
+    if not raw_bytes:
+        raise HTTPException(
+            status_code=400,
+            detail={"code": "EMPTY_RECEIPT_IMAGE", "message": "Tệp ảnh biên lai không được để trống"},
+        )
+    if len(raw_bytes) > VisionService.MAX_IMAGE_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail={"code": "IMAGE_TOO_LARGE", "message": "Tệp ảnh vượt quá giới hạn 5MB"},
+        )
+
+    from backend.app.core.pg_store import SupabasePgStore
+
+    known_hashes = list(set(SupabasePgStore.fetch_approved_phashes()) | set(OutboxSyncService.APPROVED_PHASHES))
+    max_dist = int(ConfigRepository.CONFIGS.get("phash_max_distance", 10))
+    try:
+        forensic = VisionService.inspect_transfer_receipt(
+            raw_bytes,
+            known_scam_hashes=known_hashes,
+            mime_type=image.content_type or "image/png",
+            caption_text=caption_text,
+            max_phash_distance=max_dist,
+        )
+    except Exception:
+        raise HTTPException(
+            status_code=400,
+            detail={"code": "INVALID_RECEIPT_IMAGE", "message": "Không thể phân tích tệp ảnh biên lai"},
+        )
+
+    account_risk = None
+    if forensic.get("extracted_account"):
+        acc_res = service.verify_single_entity(
+            VerifyEntityRequest(entity_type=EntityType.BANK_ACCOUNT, entity_value=forensic["extracted_account"])
+        )
+        account_risk = acc_res.model_dump()
+        if acc_res.risk_level.value in ("HIGH_RISK", "CRITICAL"):
+            forensic["verdict"] = "HIGH_RISK_FORGERY_OR_SCAM"
+            forensic["anomaly_score"] = max(float(forensic["anomaly_score"]), 90.0)
+            forensic["anomalies"].append(
+                f"Tài khoản thụ hưởng {forensic['extracted_account']} nằm trong mạng lưới cảnh báo rủi ro ({acc_res.risk_level.value})"
+            )
+
+    text_risk = None
+    if forensic.get("ocr_text"):
+        txt_res = service.verify_post(VerifyPostRequest(content=forensic["ocr_text"]))
+        text_risk = txt_res.model_dump()
+
+    forensic["account_verification"] = account_risk
+    forensic["text_verification"] = text_risk
+
+    mapped_risk = (
+        "CRITICAL"
+        if forensic["verdict"] == "HIGH_RISK_FORGERY_OR_SCAM"
+        else ("CAUTION" if forensic["verdict"] == "SUSPICIOUS_ANOMALY" else "SAFE")
+    )
+    LookupRepository.save(
+        entity_type="receipt_image",
+        entity_value=forensic["calculated_phash"],
+        credit_score=round(max(0.0, 100.0 - float(forensic["anomaly_score"])), 1),
+        risk_level=mapped_risk,
+        penalty_breakdown={"image_penalty": forensic["anomaly_score"]},
+        what_if_scenarios=[forensic["balance_check_warning"]],
+        channel="WEB",
+        user_id=user_id,
+    )
+    return {
+        "success": True,
+        "data": forensic,
+        "message": "Kiểm tra dấu hiệu bất thường ảnh biên lai hoàn tất",
+    }
+
+
+@router.post("/audio", summary="Phân tích file ghi âm / voice note hoặc luồng STT cuộc gọi thời gian thực")
+async def verify_audio_or_call_stream(
+    request: Request,
+    audio: Optional[UploadFile] = File(None),
+    transcript_text: Optional[str] = Form(None),
+    is_realtime_call: bool = Form(False),
+    user_id: Optional[str] = Query(None),
+    service: VerificationService = Depends(get_verification_service),
+):
+    raw_audio: Optional[bytes] = None
+    filename: Optional[str] = None
+    content_type: Optional[str] = None
+
+    if audio is not None:
+        raw_audio = await audio.read(AudioService.MAX_AUDIO_BYTES + 1)
+        if not raw_audio:
+            raise HTTPException(
+                status_code=400,
+                detail={"code": "EMPTY_AUDIO", "message": "Tệp âm thanh tải lên đang rỗng"},
+            )
+        if len(raw_audio) > AudioService.MAX_AUDIO_BYTES:
+            raise HTTPException(
+                status_code=413,
+                detail={"code": "AUDIO_TOO_LARGE", "message": "Tệp âm thanh vượt quá giới hạn 8MB"},
+            )
+        filename = audio.filename
+        content_type = audio.content_type
+    elif transcript_text is None:
+        try:
+            body = await request.json()
+            if isinstance(body, dict):
+                transcript_text = body.get("transcript_text")
+                is_realtime_call = bool(body.get("is_realtime_call", is_realtime_call))
+        except Exception:
+            transcript_text = None
+
+    if raw_audio is None and not (transcript_text and transcript_text.strip()):
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "code": "MISSING_AUDIO_OR_TRANSCRIPT",
+                "message": "Vui lòng tải lên tệp ghi âm (audio) hoặc gửi đoạn lời thoại (transcript_text)",
+            },
+        )
+
+    analysis = AudioService.analyze_audio_or_stream(
+        audio_bytes=raw_audio,
+        filename=filename,
+        content_type=content_type,
+        transcript_text=transcript_text,
+        is_realtime_call=is_realtime_call,
+        verification_service=service,
+    )
+    ver = analysis["verification"]
+    LookupRepository.save(
+        entity_type="audio_call" if is_realtime_call else "voice_note",
+        entity_value=(analysis["transcript"] or filename or "audio_upload")[:120],
+        credit_score=float(ver["credit_score"]),
+        risk_level=str(ver["risk_level"]),
+        penalty_breakdown=ver["penalties"],
+        what_if_scenarios=ver.get("what_if_scenarios") or [],
+        channel="MOBILE" if is_realtime_call else "WEB",
+        user_id=user_id,
+    )
+    return {
+        "success": True,
+        "data": analysis,
+        "message": "Phân tích âm thanh / lời thoại cuộc gọi hoàn tất",
+    }
+
+
+@router.post("/jobs", status_code=status.HTTP_202_ACCEPTED, summary="Đẩy tác vụ phân tích AI/ảnh/ghi âm nặng vào hàng đợi xử lý bất đồng bộ")
+async def enqueue_verification_job(payload: AsyncVerifyJobRequest):
+    t_type = (payload.task_type or "").strip().lower()
+    if t_type not in ("post", "url", "receipt_base64", "audio_base64"):
+        raise HTTPException(
+            status_code=400,
+            detail={"code": "INVALID_JOB_TYPE", "message": "Loại tác vụ chỉ nhận post, url, receipt_base64 hoặc audio_base64"},
+        )
+
+    def _run_task() -> Dict[str, Any]:
+        svc = get_verification_service()
+        if t_type == "post":
+            if not payload.content or not payload.content.strip():
+                raise ValueError("Thiếu nội dung content cho tác vụ post")
+            return svc.verify_post(VerifyPostRequest(content=payload.content)).model_dump()
+        if t_type == "url":
+            if not payload.url or not payload.url.strip():
+                raise ValueError("Thiếu đường dẫn url cho tác vụ url")
+            return UrlService.inspect_url(payload.url)
+        if not payload.file_base64:
+            raise ValueError("Thiếu dữ liệu file_base64")
+        raw = base64.b64decode(payload.file_base64)
+        if t_type == "receipt_base64":
+            from backend.app.core.pg_store import SupabasePgStore
+            known_hashes = list(set(SupabasePgStore.fetch_approved_phashes()) | set(OutboxSyncService.APPROVED_PHASHES))
+            return VisionService.inspect_transfer_receipt(
+                raw,
+                known_scam_hashes=known_hashes,
+                mime_type=payload.mime_type or "image/png",
+                caption_text=payload.content or "",
+            )
+        return AudioService.analyze_audio_or_stream(
+            audio_bytes=raw,
+            filename=payload.filename or "async_audio.wav",
+            content_type=payload.mime_type or "audio/wav",
+            transcript_text=payload.content,
+            is_realtime_call=payload.is_realtime_call,
+            verification_service=svc,
+        )
+
+    job = AsyncTaskQueue.submit_job(task_type=t_type, fn=_run_task)
+    return {
+        "success": True,
+        "data": job,
+        "message": "Đã tiếp nhận tác vụ phân tích bất đồng bộ",
+    }
+
+
+@router.get("/jobs/{job_id}", summary="Truy vấn trạng thái và kết quả tác vụ phân tích bất đồng bộ")
+async def get_verification_job_status(job_id: str):
+    job = AsyncTaskQueue.get_job(job_id)
+    if job is None:
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "JOB_NOT_FOUND", "message": "Không tìm thấy mã tác vụ hoặc tác vụ đã hết hạn lưu trữ"},
+        )
+    return {
+        "success": True,
+        "data": job,
+        "message": "Lấy trạng thái tác vụ thành công",
     }

@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 from backend.app.core.pg_store import SupabasePgStore
+from backend.app.core.runtime_infra import AsyncTaskQueue, HotLookupCache
 from backend.app.services.graph_service import GraphService
 
 
@@ -135,7 +136,7 @@ class LookupRepository:
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
         cls.HISTORY.insert(0, record)
-        SupabasePgStore.insert_lookup_history(record)
+        AsyncTaskQueue.fire_and_forget(SupabasePgStore.insert_lookup_history, record)
         return record
 
     @classmethod
@@ -217,6 +218,7 @@ class BankRepository:
         }
         cls.BANKS[bank_bin] = record
         SupabasePgStore.upsert_bank(record)
+        HotLookupCache.invalidate(f"bank_bin:{bank_bin}")
         AuditRepository.record(
             action="UPSERT_BANK",
             target_table="banks",
@@ -296,6 +298,12 @@ class OutboxSyncService:
         cls.OUTBOX_QUEUE[report_id]["sync_status"] = "SYNCED"
         report["sync_status"] = "SYNCED"
         SupabasePgStore.update_report_sync_status(report_id, "SYNCED")
+        HotLookupCache.invalidate(
+            f"graph_risk:{entity_val}",
+            f"pg_blacklist:{entity_val}",
+            f"domain:{entity_val}",
+            "approved_phashes",
+        )
         return "SYNCED"
 
     @classmethod
@@ -328,6 +336,12 @@ class OutboxSyncService:
         phash = report.get("evidence_phash")
         if phash and phash in cls.APPROVED_PHASHES:
             cls.APPROVED_PHASHES.remove(phash)
+        HotLookupCache.invalidate(
+            f"graph_risk:{entity_val}",
+            f"pg_blacklist:{entity_val}",
+            f"domain:{entity_val}",
+            "approved_phashes",
+        )
         return "SYNCED"
 
     @classmethod

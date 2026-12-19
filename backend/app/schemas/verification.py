@@ -53,4 +53,6 @@ class VerificationResult(BaseModel):
     what_if_scenarios: List[str] = Field(default_factory=list)
     trigger_sos: bool = False
     graph_depth: int = 0
+    ml_scam_probability: Optional[float] = None
+    ml_category: Optional[str] = None
     message: str = "Thẩm định hoàn tất"

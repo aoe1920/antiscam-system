@@ -62,5 +62,15 @@ class Settings(BaseSettings):
 
     FAST_PATH_BUDGET_MS: int = 100
     MOBILE_SCREENING_BUDGET_MS: int = 500
+    REDIS_URL: str = ""
+    PG_POOL_MAX_IDLE: int = 4
+    CORS_ORIGINS: str = "*"
+
+    @property
+    def EFFECTIVE_CORS_ORIGINS(self) -> list[str]:
+        raw = (self.CORS_ORIGINS or "*").strip()
+        if raw == "*":
+            return ["*"]
+        return [item.strip() for item in raw.split(",") if item.strip()] or ["*"]
 
 settings = Settings()

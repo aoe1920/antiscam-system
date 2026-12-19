@@ -3,6 +3,7 @@ import os
 from typing import Any, Dict, List, Optional
 
 from backend.app.core.config import settings
+from backend.app.core.runtime_infra import HotLookupCache, PgConnectionPool
 
 try:
     import psycopg
@@ -828,14 +829,21 @@ class SupabasePgStore:
         dsn = cls.dsn()
         if not dsn:
             return None
+        cache_key = f"domain:{domain}"
+        hit, cached = HotLookupCache.get(cache_key)
+        if hit:
+            return cached
         try:
-            with psycopg.connect(dsn, row_factory=dict_row) as conn:
+            with PgConnectionPool.connection(dsn, row_factory=dict_row, max_idle=settings.PG_POOL_MAX_IDLE) as conn:
                 with conn.cursor() as cur:
                     cur.execute(
                         "SELECT threat_type, target_brand FROM malicious_domains WHERE domain = %s AND is_active LIMIT 1;",
                         (domain,),
                     )
-                    return cur.fetchone()
+                    row = cur.fetchone()
+                    result = dict(row) if row else None
+                    HotLookupCache.set(cache_key, result, ttl_sec=300)
+                    return result
         except Exception:
             return None
 
@@ -845,27 +853,38 @@ class SupabasePgStore:
         if not dsn or not entity_value:
             return None
         val = entity_value.strip()
+        cache_key = f"pg_blacklist:{val}"
+        hit, cached = HotLookupCache.get(cache_key)
+        if hit:
+            return cached
         try:
-            with psycopg.connect(dsn) as conn:
+            with PgConnectionPool.connection(dsn, max_idle=settings.PG_POOL_MAX_IDLE) as conn:
                 with conn.cursor() as cur:
                     cur.execute(
                         "SELECT 1 FROM phone_numbers WHERE phone_number = %s AND is_blacklisted = TRUE LIMIT 1;",
                         (val[:20],),
                     )
                     if cur.fetchone():
-                        return "Số điện thoại nằm trong danh sách đen đã xác minh trên hệ thống"
+                        reason = "Số điện thoại nằm trong danh sách đen đã xác minh trên hệ thống"
+                        HotLookupCache.set(cache_key, reason, ttl_sec=180)
+                        return reason
                     cur.execute(
                         "SELECT 1 FROM bank_accounts WHERE account_number = %s AND is_blacklisted = TRUE LIMIT 1;",
                         (val[:50],),
                     )
                     if cur.fetchone():
-                        return "Số tài khoản nằm trong danh sách đen đã xác minh trên hệ thống"
+                        reason = "Số tài khoản nằm trong danh sách đen đã xác minh trên hệ thống"
+                        HotLookupCache.set(cache_key, reason, ttl_sec=180)
+                        return reason
                     cur.execute(
                         "SELECT 1 FROM social_profiles WHERE profile_url = %s AND is_blacklisted = TRUE LIMIT 1;",
                         (val[:255],),
                     )
                     if cur.fetchone():
-                        return "Tài khoản mạng xã hội nằm trong danh sách đen đã xác minh"
+                        reason = "Tài khoản mạng xã hội nằm trong danh sách đen đã xác minh"
+                        HotLookupCache.set(cache_key, reason, ttl_sec=180)
+                        return reason
+            HotLookupCache.set(cache_key, None, ttl_sec=120)
         except Exception:
             return None
         return None
@@ -875,8 +894,11 @@ class SupabasePgStore:
         dsn = cls.dsn()
         if not dsn:
             return []
+        hit, cached = HotLookupCache.get("approved_phashes")
+        if hit and isinstance(cached, list):
+            return cached
         try:
-            with psycopg.connect(dsn) as conn:
+            with PgConnectionPool.connection(dsn, max_idle=settings.PG_POOL_MAX_IDLE) as conn:
                 with conn.cursor() as cur:
                     cur.execute(
                         """
@@ -886,7 +908,9 @@ class SupabasePgStore:
                         WHERE sr.status = 'APPROVED';
                         """
                     )
-                    return [row[0].strip() for row in cur.fetchall()]
+                    phashes = [row[0].strip() for row in cur.fetchall()]
+                    HotLookupCache.set("approved_phashes", phashes, ttl_sec=120)
+                    return phashes
         except Exception:
             return []
 
@@ -915,14 +939,22 @@ class SupabasePgStore:
         dsn = cls.dsn()
         if not dsn or not bank_bin:
             return None
+        cleaned = bank_bin.strip()
+        cache_key = f"bank_bin:{cleaned}"
+        hit, cached = HotLookupCache.get(cache_key)
+        if hit:
+            return cached
         try:
-            with psycopg.connect(dsn, row_factory=dict_row) as conn:
+            with PgConnectionPool.connection(dsn, row_factory=dict_row, max_idle=settings.PG_POOL_MAX_IDLE) as conn:
                 with conn.cursor() as cur:
                     cur.execute(
                         "SELECT bin, code, short_name, name FROM banks WHERE bin = %s AND is_active = TRUE LIMIT 1;",
-                        (bank_bin.strip(),),
+                        (cleaned,),
                     )
-                    return cur.fetchone()
+                    row = cur.fetchone()
+                    result = dict(row) if row else None
+                    HotLookupCache.set(cache_key, result, ttl_sec=600)
+                    return result
         except Exception:
             return None
 

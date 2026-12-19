@@ -2,12 +2,16 @@ import hashlib
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, Header, HTTPException, Query, status
 from pydantic import BaseModel, Field
 
 from backend.app.api.v1.endpoints.reports import REPORT_STORE
+from backend.app.api.v1.endpoints.sos import REGIONAL_ALERTS
+from backend.app.core.database import get_neo4j_driver
 from backend.app.core.pg_store import SupabasePgStore
-from backend.app.services.repositories import ConfigRepository
+from backend.app.core.security import decode_access_token
+from backend.app.services.repositories import AuditRepository, ConfigRepository, OutboxSyncService
+from backend.app.services.reputation_service import ReputationService
 
 router = APIRouter(prefix="/disputes", tags=["Disputes"])
 
@@ -36,7 +40,10 @@ def _compute_working_hours_deadline(start: datetime, working_hours: int = 48) ->
 
 
 @router.post("/submit", status_code=status.HTTP_201_CREATED, summary="Gửi khiếu nại chính chủ gỡ nhãn cảnh báo (FR-5.3, TC-30)")
-async def submit_dispute(payload: DisputeSubmitRequest):
+async def submit_dispute(
+    payload: DisputeSubmitRequest,
+    authorization: Optional[str] = Header(None),
+):
     report = next((r for r in REPORT_STORE if r["report_id"] == payload.report_id), None)
     if report is None:
         report = SupabasePgStore.get_report_by_id(payload.report_id)
@@ -46,12 +53,38 @@ async def submit_dispute(payload: DisputeSubmitRequest):
             detail={"code": "REPORT_NOT_FOUND", "message": "Không tìm thấy mã báo cáo bị khiếu nại"},
         )
 
+    auth_phone: Optional[str] = None
+    if authorization and authorization.startswith("Bearer "):
+        claims = decode_access_token(authorization.split("Bearer ", 1)[1].strip())
+        if claims and claims.get("phone"):
+            auth_phone = str(claims["phone"]).strip()
+
+    auto_eval = ReputationService.evaluate_dispute_verification(
+        report=report,
+        applicant_phone=payload.applicant_phone,
+        citizen_id=payload.citizen_id,
+        reason=payload.reason,
+        citizen_id_front_url=payload.citizen_id_front_url,
+        citizen_id_back_url=payload.citizen_id_back_url,
+        bank_confirmation_url=payload.bank_confirmation_url,
+        authenticated_phone=auth_phone,
+        all_reports=REPORT_STORE,
+    )
+
     now_utc = datetime.now(timezone.utc)
     sla_hours = int(ConfigRepository.get_all().get("dispute_deadline_hours", 48))
     deadline_dt = _compute_working_hours_deadline(now_utc, working_hours=sla_hours)
     citizen_hash = hashlib.sha256(payload.citizen_id.strip().encode("utf-8")).hexdigest()
 
     dispute_id = f"dsp_{uuid.uuid4().hex[:8]}"
+    initial_status = "ACCEPTED" if auto_eval["auto_accepted"] else "PROCESSING"
+    initial_sync = "PENDING"
+    if auto_eval["auto_accepted"]:
+        report["status"] = "DISPUTED"
+        initial_sync = OutboxSyncService.sync_accepted_dispute(report, neo4j_driver=get_neo4j_driver())
+        REGIONAL_ALERTS[:] = [a for a in REGIONAL_ALERTS if a.get("id") != payload.report_id]
+        ReputationService.record_moderation_outcome(report.get("reporter_id"), "DISPUTED")
+
     record = {
         "dispute_id": dispute_id,
         "report_id": payload.report_id,
@@ -62,20 +95,46 @@ async def submit_dispute(payload: DisputeSubmitRequest):
         "citizen_id_front_url": payload.citizen_id_front_url,
         "citizen_id_back_url": payload.citizen_id_back_url,
         "bank_confirmation_url": payload.bank_confirmation_url,
-        "status": "PROCESSING",
-        "sync_status": "PENDING",
+        "status": initial_status,
+        "sync_status": initial_sync,
+        "auto_verification": auto_eval,
+        "resolved_at": now_utc.isoformat() if auto_eval["auto_accepted"] else None,
+        "resolution_note": (
+            "Hệ thống tự động xác minh chính chủ và gỡ cảnh báo"
+            if auto_eval["auto_accepted"]
+            else None
+        ),
         "deadline_at": deadline_dt.isoformat(),
         "created_at": now_utc.isoformat(),
     }
     db_id = SupabasePgStore.insert_dispute(record)
     if db_id:
         record["dispute_id"] = db_id
+    if auto_eval["auto_accepted"]:
+        SupabasePgStore.resolve_dispute(
+            dispute_id=record["dispute_id"],
+            decision="ACCEPTED",
+            sync_status=initial_sync,
+            resolution_note=record["resolution_note"] or "Tự động xác minh",
+        )
+        AuditRepository.record(
+            action="AUTO_RESOLVE_DISPUTE",
+            target_table="disputes",
+            target_id=record["dispute_id"],
+            old_values={"status": "PROCESSING"},
+            new_values={"status": "ACCEPTED", "verification_tier": auto_eval["verification_tier"]},
+        )
     DISPUTE_STORE.insert(0, record)
 
+    msg = (
+        "Khiếu nại chính chủ đã được hệ thống xác minh tự động và gỡ nhãn cảnh báo ngay lập tức"
+        if auto_eval["auto_accepted"]
+        else f"Đã tiếp nhận khiếu nại chính chủ (hạn xử lý tối đa {sla_hours} giờ làm việc)"
+    )
     return {
         "success": True,
         "data": record,
-        "message": f"Đã tiếp nhận khiếu nại chính chủ (hạn xử lý tối đa {sla_hours} giờ làm việc)",
+        "message": msg,
     }
 
 

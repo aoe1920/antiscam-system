@@ -17,6 +17,8 @@ from backend.app.services.repositories import (
     ConfigRepository,
     OutboxSyncService,
 )
+from backend.app.services.reputation_service import ReputationService
+from backend.app.services.threat_feed_service import ThreatFeedSyncService
 
 def require_admin_role(authorization: Optional[str] = Header(None)) -> None:
     if not authorization:
@@ -76,6 +78,11 @@ class UserStatusUpdateRequest(BaseModel):
     status: str = Field(..., description="active | suspended | banned")
     suspended_until: Optional[str] = None
     reason: str = Field("", max_length=300)
+
+
+class ThreatFeedSyncRequest(BaseModel):
+    limit_per_source: int = Field(150, ge=1, le=1000)
+    dry_run: bool = False
 
 
 @router.post("/reports/{report_id}/moderate", summary="Kiểm duyệt báo cáo, đồng bộ Neo4j Outbox & phát sóng 3 km (TC-28)")
@@ -139,6 +146,7 @@ async def moderate_report(report_id: str, payload: ModerateReportRequest):
         community_group=payload.community_group,
         alert_title=alert_title,
     )
+    ReputationService.record_moderation_outcome(report.get("reporter_id"), decision)
 
     AuditRepository.record(
         action="MODERATE_REPORT",
@@ -203,6 +211,7 @@ async def resolve_dispute(dispute_id: str, payload: ResolveDisputeRequest):
             report, neo4j_driver=get_neo4j_driver()
         )
         REGIONAL_ALERTS[:] = [a for a in REGIONAL_ALERTS if a.get("id") != dispute["report_id"]]
+        ReputationService.record_moderation_outcome(report.get("reporter_id"), "DISPUTED")
     else:
         dispute["sync_status"] = "SYNCED"
 
@@ -321,4 +330,54 @@ async def get_audit_logs(limit: int = Query(50, ge=1, le=200)):
         "success": True,
         "data": AuditRepository.list_logs(limit=limit),
         "message": "Lấy nhật ký kiểm toán thành công",
+    }
+
+
+@router.post("/threat-feeds/sync", summary="Đồng bộ tự động tên miền độc hại mới từ OpenPhish, URLhaus và NCSC vào Supabase + Neo4j")
+async def trigger_threat_feed_sync(payload: Optional[ThreatFeedSyncRequest] = None):
+    req = payload or ThreatFeedSyncRequest()
+    summary = ThreatFeedSyncService.run_sync(
+        limit_per_source=req.limit_per_source,
+        dry_run=req.dry_run,
+    )
+    AuditRepository.record(
+        action="SYNC_THREAT_FEEDS",
+        target_table="malicious_domains",
+        target_id="daily_threat_pipeline",
+        old_values={},
+        new_values={
+            "dry_run": req.dry_run,
+            "unique_domains_prepared": summary["unique_domains_prepared"],
+            "postgres_synced": summary["postgres_synced"],
+            "neo4j_synced": summary["neo4j_synced"],
+        },
+    )
+    return {
+        "success": True,
+        "data": summary,
+        "message": "Đồng bộ nguồn dữ liệu đe dọa hoàn tất",
+    }
+
+
+@router.get("/threat-feeds/status", summary="Xem kết quả lần đồng bộ nguồn dữ liệu đe dọa gần nhất")
+async def get_threat_feed_status():
+    return {
+        "success": True,
+        "data": ThreatFeedSyncService.LAST_SYNC_SUMMARY or {"status": "NO_RECENT_SYNC_IN_PROCESS"},
+        "message": "Lấy trạng thái đồng bộ dữ liệu đe dọa thành công",
+    }
+
+
+@router.get("/infra/metrics", summary="Giám sát hiệu năng Hot Cache (<100ms), Connection Pool và hàng đợi tác vụ bất đồng bộ")
+async def get_runtime_infra_metrics():
+    from backend.app.core.runtime_infra import AsyncTaskQueue, HotLookupCache, PgConnectionPool
+
+    return {
+        "success": True,
+        "data": {
+            "hot_cache": HotLookupCache.stats(),
+            "pg_pool": PgConnectionPool.stats(),
+            "async_queue": AsyncTaskQueue.stats(),
+        },
+        "message": "Lấy chỉ số vận hành hạ tầng thành công",
     }

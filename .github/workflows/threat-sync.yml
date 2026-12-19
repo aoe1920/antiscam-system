@@ -1,0 +1,30 @@
+name: Daily Threat Feed Sync
+
+on:
+  schedule:
+    - cron: "30 19 * * *"
+  workflow_dispatch:
+
+jobs:
+  sync-threat-domains:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install minimal sync dependencies
+        run: pip install psycopg[binary] neo4j pydantic pydantic-settings
+      - name: Run automated threat feed sync
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          NEO4J_URI: ${{ secrets.NEO4J_URI }}
+          NEO4J_USERNAME: ${{ secrets.NEO4J_USERNAME }}
+          NEO4J_PASSWORD: ${{ secrets.NEO4J_PASSWORD }}
+          NEO4J_DATABASE: ${{ secrets.NEO4J_DATABASE }}
+        run: |
+          if [ -n "$DATABASE_URL" ]; then
+            python -m backend.app.services.threat_feed_service --limit 200
+          else
+            python -m backend.app.services.threat_feed_service --limit 50 --dry-run
+          fi

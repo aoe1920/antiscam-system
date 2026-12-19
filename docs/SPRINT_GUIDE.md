@@ -8,7 +8,7 @@
 ## 1. Đồ án hiện tại
 
 ### Đang có và hoạt động
-- **Backend API:** Triển khai trên Render Singapore với 7 nhóm endpoint gồm `auth`, `verify`, `graph`, `reports`, `disputes`, `sos` và `admin`; lưu trữ thật trên Supabase PostgreSQL, vận hành 24/7 qua UptimeRobot và vượt qua 65 ca kiểm thử tự động `pytest`.
+- **Backend API:** Triển khai trên Render Singapore với 7 nhóm endpoint gồm `auth`, `verify`, `graph`, `reports`, `disputes`, `sos` và `admin`; lưu trữ thật trên Supabase PostgreSQL, vận hành 24/7 qua UptimeRobot và vượt qua 72 ca kiểm thử tự động `pytest`.
 - **Cơ sở dữ liệu & Lưu trữ:** Supabase PostgreSQL 16 đã khởi tạo đủ 19 bảng chuẩn 3NF, bật RLS, có sẵn 77 ngân hàng Napas, 2.837 tên miền độc hại, 4 loại vụ việc, 14 tham số hệ thống, tài khoản quản trị/người dùng và bucket Storage `evidence`. Neo4j AuraDB đã đồng bộ 2.837 nút `Domain`.
 - **Dịch vụ ngoài:** Đã kết nối Gemini Flash-Lite xoay vòng 12 khóa qua 4 project, Google Safe Browsing API v4 và Firebase Cloud Messaging HTTP v1.
 - **Web Frontend:** Đã hợp nhất giao diện Liquid Water và `FE-1` (trang `/login`, lưu JWT, phân quyền menu `/admin`, gửi `user_id` khi kiểm chứng) tại `web/`; vượt qua `vitest` (275 test), `lint`, `typecheck` và `npm run build`.

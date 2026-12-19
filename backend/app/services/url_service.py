@@ -1,9 +1,10 @@
 import json
 import os
 import re
+import unicodedata
 import urllib.parse
 import urllib.request
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from backend.app.core.pg_store import SupabasePgStore
 
@@ -129,15 +130,174 @@ class UrlService:
         "shopee": ("SCAM_ECOMMERCE", "SHOPEE"),
         "lazada": ("SCAM_ECOMMERCE", "LAZADA"),
     }
+    GENERIC_DOMAIN_TOKENS = {
+        "com", "vn", "net", "org", "gov", "edu", "io", "co", "info", "biz",
+        "xyz", "top", "click", "buzz", "loan", "work", "icu", "shop", "online",
+        "site", "app", "web", "login", "secure", "verify", "update", "auth",
+    }
+    CONFUSABLE_CHAR_MAP = {
+        "đ": "d", "ð": "d", "а": "a", "ɑ": "a", "α": "a", "е": "e", "є": "e",
+        "і": "i", "ї": "i", "ι": "i", "ӏ": "l", "о": "o", "ο": "o", "ө": "o",
+        "р": "p", "ρ": "p", "с": "c", "ϲ": "c", "у": "y", "ү": "y", "х": "x",
+        "χ": "x", "к": "k", "м": "m", "т": "t", "в": "b", "н": "h", "ν": "v",
+        "0": "o", "1": "i", "!": "i", "3": "e", "4": "a", "5": "s", "8": "b",
+    }
+
+    @classmethod
+    def _decode_idn_domain(cls, domain: str) -> Tuple[str, str, bool]:
+        raw = (domain or "").strip().lower().rstrip(".")
+        if raw.startswith("www."):
+            raw = raw[4:]
+        if not raw:
+            return "", "", False
+        ascii_labels: List[str] = []
+        unicode_labels: List[str] = []
+        used_idn = False
+        for label in raw.split("."):
+            if not label:
+                return raw, raw, False
+            try:
+                if label.startswith("xn--"):
+                    uni = label.encode("ascii").decode("idna")
+                    asc = label
+                    used_idn = True
+                elif any(ord(ch) > 127 for ch in label):
+                    asc = label.encode("idna").decode("ascii")
+                    uni = label
+                    used_idn = True
+                else:
+                    asc = label
+                    uni = label
+            except Exception:
+                asc = label
+                uni = label
+                if any(ord(ch) > 127 for ch in label) or label.startswith("xn--"):
+                    used_idn = True
+            ascii_labels.append(asc.lower())
+            unicode_labels.append(uni.lower())
+        return ".".join(ascii_labels), ".".join(unicode_labels), used_idn
+
+    @classmethod
+    def _visual_skeleton(cls, token: str, collapse_l_to_i: bool = False) -> str:
+        lowered = token.lower().replace("rn", "m").replace("vv", "w")
+        decomposed = unicodedata.normalize("NFD", lowered)
+        out: List[str] = []
+        for ch in decomposed:
+            if unicodedata.category(ch) == "Mn":
+                continue
+            mapped = cls.CONFUSABLE_CHAR_MAP.get(ch, ch)
+            if collapse_l_to_i and mapped == "l":
+                mapped = "i"
+            out.append(mapped)
+        return "".join(out)
+
+    @staticmethod
+    def _damerau_levenshtein(source: str, target: str) -> int:
+        if source == target:
+            return 0
+        len_s, len_t = len(source), len(target)
+        if len_s == 0:
+            return len_t
+        if len_t == 0:
+            return len_s
+        dp = [[0] * (len_t + 1) for _ in range(len_s + 1)]
+        for i in range(len_s + 1):
+            dp[i][0] = i
+        for j in range(len_t + 1):
+            dp[0][j] = j
+        for i in range(1, len_s + 1):
+            for j in range(1, len_t + 1):
+                cost = 0 if source[i - 1] == target[j - 1] else 1
+                dp[i][j] = min(
+                    dp[i - 1][j] + 1,
+                    dp[i][j - 1] + 1,
+                    dp[i - 1][j - 1] + cost,
+                )
+                if i > 1 and j > 1 and source[i - 1] == target[j - 2] and source[i - 2] == target[j - 1]:
+                    dp[i][j] = min(dp[i][j], dp[i - 2][j - 2] + 1)
+        return dp[len_s][len_t]
+
+    @classmethod
+    def detect_homograph_or_typosquat(
+        cls,
+        ascii_domain: str,
+        unicode_domain: str,
+        used_idn: bool,
+    ) -> Optional[Dict[str, Any]]:
+        raw_tokens = [
+            tok
+            for tok in re.split(r"[.-]+", unicode_domain)
+            if tok and tok not in cls.GENERIC_DOMAIN_TOKENS
+        ]
+        joined_host = "".join(raw_tokens)
+        candidates = list(raw_tokens)
+        if joined_host and joined_host not in candidates:
+            candidates.append(joined_host)
+
+        for token in candidates:
+            skel = cls._visual_skeleton(token, collapse_l_to_i=False)
+            skel_li = cls._visual_skeleton(token, collapse_l_to_i=True)
+            for brand_token, (b_threat, b_label) in cls.PROTECTED_BRANDS.items():
+                brand_li = cls._visual_skeleton(brand_token, collapse_l_to_i=True)
+                if token != brand_token and (skel == brand_token or skel_li == brand_li):
+                    return {
+                        "threat_type": b_threat,
+                        "target_brand": b_label,
+                        "penalty": 96.0 if used_idn else 94.0,
+                        "homograph_detected": True,
+                        "typosquat_distance": 0,
+                        "matched_technique": "IDN_HOMOGRAPH" if used_idn else "VISUAL_LOOKALIKE",
+                    }
+                if used_idn and len(brand_token) >= 5 and brand_token in skel:
+                    return {
+                        "threat_type": b_threat,
+                        "target_brand": b_label,
+                        "penalty": 96.0,
+                        "homograph_detected": True,
+                        "typosquat_distance": 0,
+                        "matched_technique": "IDN_HOMOGRAPH",
+                    }
+
+        best_match: Optional[Dict[str, Any]] = None
+        for token in raw_tokens:
+            if len(token) < 5:
+                continue
+            skel = cls._visual_skeleton(token, collapse_l_to_i=False)
+            for brand_token, (b_threat, b_label) in cls.PROTECTED_BRANDS.items():
+                b_len = len(brand_token)
+                if b_len < 5 or abs(len(skel) - b_len) > 2:
+                    continue
+                max_dist = 2 if b_len >= 8 else 1
+                first_matches = skel[0] == brand_token[0]
+                transposed_head = len(skel) >= 2 and skel[0] == brand_token[1] and skel[1] == brand_token[0]
+                if b_len < 8 and not (first_matches or transposed_head):
+                    continue
+                dist = min(
+                    cls._damerau_levenshtein(token, brand_token),
+                    cls._damerau_levenshtein(skel, brand_token),
+                )
+                if 0 < dist <= max_dist:
+                    similarity = 1.0 - (dist / max(len(skel), b_len))
+                    if b_len >= 8 and similarity < 0.78:
+                        continue
+                    candidate = {
+                        "threat_type": b_threat,
+                        "target_brand": b_label,
+                        "penalty": 92.0 if dist == 1 else 88.0,
+                        "homograph_detected": used_idn or (skel != token),
+                        "typosquat_distance": dist,
+                        "matched_technique": "TYPOSQUATTING",
+                    }
+                    if best_match is None or dist < best_match["typosquat_distance"]:
+                        best_match = candidate
+        return best_match
 
     @classmethod
     def is_whitelisted_domain(cls, domain: str) -> bool:
-        host = (domain or "").strip().lower().rstrip(".")
-        if host.startswith("www."):
-            host = host[4:]
-        if not host:
+        asc, _, _ = cls._decode_idn_domain(domain)
+        if not asc:
             return False
-        return any(host == safe or host.endswith(f".{safe}") for safe in cls.OFFICIAL_DOMAINS)
+        return any(asc == safe or asc.endswith(f".{safe}") for safe in cls.OFFICIAL_DOMAINS)
 
     @classmethod
     def _brand_matches_domain(cls, brand_token: str, domain: str) -> bool:
@@ -146,18 +306,22 @@ class UrlService:
         return brand_token in domain
 
     @classmethod
-    def normalize_url(cls, raw_url: str) -> Dict[str, str]:
+    def normalize_url(cls, raw_url: str) -> Dict[str, Any]:
         cleaned = raw_url.strip()
         if not cleaned.startswith(("http://", "https://")):
             cleaned = "https://" + cleaned
         parsed = urllib.parse.urlsplit(cleaned)
-        domain = (parsed.hostname or "").lower().rstrip(".")
-        if domain.startswith("www."):
-            domain = domain[4:]
+        raw_host = (parsed.hostname or "").lower().rstrip(".")
+        ascii_domain, unicode_domain, used_idn = cls._decode_idn_domain(raw_host)
         normalized = urllib.parse.urlunsplit(
-            (parsed.scheme.lower(), domain, parsed.path or "/", "", "")
+            (parsed.scheme.lower(), ascii_domain, parsed.path or "/", "", "")
         )
-        return {"normalized_url": normalized, "domain": domain}
+        return {
+            "normalized_url": normalized,
+            "domain": ascii_domain,
+            "unicode_domain": unicode_domain,
+            "is_idn": used_idn,
+        }
 
     @classmethod
     def inspect_url(
@@ -168,6 +332,8 @@ class UrlService:
     ) -> Dict[str, Any]:
         info = cls.normalize_url(raw_url)
         domain = info["domain"]
+        unicode_domain = info["unicode_domain"]
+        used_idn = bool(info["is_idn"])
         normalized_url = info["normalized_url"]
         if not domain or "." not in domain:
             raise ValueError("Đường dẫn URL không hợp lệ")
@@ -176,10 +342,14 @@ class UrlService:
             return {
                 "normalized_url": normalized_url,
                 "domain": domain,
+                "unicode_domain": unicode_domain,
                 "is_malicious": False,
                 "threat_type": None,
                 "target_brand": None,
                 "url_penalty": 0.0,
+                "homograph_detected": False,
+                "typosquat_distance": None,
+                "matched_technique": None,
                 "is_partial_result": False,
                 "note": "Tên miền chính thống nằm trong danh sách an toàn đã xác thực",
             }
@@ -188,6 +358,9 @@ class UrlService:
         threat_type: Optional[str] = None
         target_brand: Optional[str] = None
         penalty = 0.0
+        homograph_detected = False
+        typosquat_distance: Optional[int] = None
+        matched_technique: Optional[str] = None
 
         recorded = SupabasePgStore.find_malicious_domain(domain)
         if recorded is not None:
@@ -195,6 +368,7 @@ class UrlService:
             threat_type = recorded["threat_type"]
             target_brand = recorded["target_brand"]
             penalty = 100.0
+            matched_technique = "BLACKLIST_DB"
         else:
             for brand_token, (b_threat, b_label) in cls.PROTECTED_BRANDS.items():
                 if cls._brand_matches_domain(brand_token, domain):
@@ -202,10 +376,22 @@ class UrlService:
                     threat_type = b_threat
                     target_brand = b_label
                     penalty = 95.0
+                    matched_technique = "BRAND_SUBDOMAIN_SPOOF"
                     break
+            if not is_malicious:
+                spoof = cls.detect_homograph_or_typosquat(domain, unicode_domain, used_idn)
+                if spoof is not None:
+                    is_malicious = True
+                    threat_type = spoof["threat_type"]
+                    target_brand = spoof["target_brand"]
+                    penalty = float(spoof["penalty"])
+                    homograph_detected = bool(spoof["homograph_detected"])
+                    typosquat_distance = spoof["typosquat_distance"]
+                    matched_technique = spoof["matched_technique"]
             if not is_malicious and domain.endswith(cls.SUSPICIOUS_TLDS):
                 threat_type = "SUSPICIOUS_TLD"
                 penalty = 45.0
+                matched_technique = "SUSPICIOUS_TLD"
 
         gsb = adapter or GoogleSafeBrowsingAdapter()
         is_partial = False
@@ -216,6 +402,7 @@ class UrlService:
                 is_malicious = True
                 threat_type = ext.get("threat_type") or "PHISHING"
                 penalty = max(penalty, 100.0)
+                matched_technique = matched_technique or "GOOGLE_SAFE_BROWSING"
             elif not ext.get("available"):
                 is_partial = True
                 note = "Chỉ đối chiếu danh sách cục bộ (chưa cấu hình khóa Google Safe Browsing)"
@@ -226,10 +413,14 @@ class UrlService:
         return {
             "normalized_url": normalized_url,
             "domain": domain,
+            "unicode_domain": unicode_domain,
             "is_malicious": is_malicious,
             "threat_type": threat_type,
             "target_brand": target_brand,
             "url_penalty": penalty,
+            "homograph_detected": homograph_detected,
+            "typosquat_distance": typosquat_distance,
+            "matched_technique": matched_technique,
             "is_partial_result": is_partial,
             "note": note,
         }

@@ -1,6 +1,10 @@
 from io import BytesIO
+import base64
+import json
+import os
 import re
-from typing import Optional, List, Tuple
+import urllib.request
+from typing import Any, Dict, Optional, List, Tuple
 from backend.app.schemas.verification import VietQRData
 
 try:
@@ -339,3 +343,232 @@ class VisionService:
                     right = pixels[row * 9 + col + 1]
                     bits = (bits << 1) | (1 if left > right else 0)
             return f"{bits:016x}"
+
+    MAX_IMAGE_BYTES = 5 * 1024 * 1024
+    EDITING_AND_AI_SIGNATURES = (
+        "photoshop", "adobe", "canva", "picsart", "gimp", "photopea", "figma",
+        "capcut", "midjourney", "stable diffusion", "comfyui", "dall-e", "dalle",
+        "firefly", "generative", "ai_generated", "c2pa", "lightroom", "snapseed",
+    )
+
+    @classmethod
+    def compute_ela_metrics(cls, image_bytes: bytes, quality: int = 90) -> Dict[str, float]:
+        if not image_bytes or Image is None:
+            raise ValueError("Invalid image bytes")
+        import numpy as np
+
+        with Image.open(BytesIO(image_bytes)) as img:
+            rgb = img.convert("RGB")
+            width, height = rgb.size
+            recompressed = BytesIO()
+            rgb.save(recompressed, format="JPEG", quality=quality)
+            recompressed.seek(0)
+            with Image.open(recompressed) as resaved:
+                orig_arr = np.asarray(rgb, dtype=np.float32)
+                comp_arr = np.asarray(resaved.convert("RGB"), dtype=np.float32)
+
+        diff = np.abs(orig_arr - comp_arr).mean(axis=2)
+        global_mean = float(diff.mean())
+        block = 16
+        bh = max(1, height // block)
+        bw = max(1, width // block)
+        cropped = diff[: bh * block, : bw * block]
+        if cropped.size >= block * block * 4:
+            blocks = cropped.reshape(bh, block, bw, block).mean(axis=(1, 3)).ravel()
+            median_block = float(np.median(blocks))
+            p98_block = float(np.percentile(blocks, 98))
+            max_block = float(blocks.max())
+        else:
+            median_block = global_mean
+            p98_block = float(np.percentile(diff, 98))
+            max_block = float(diff.max())
+
+        localize_ratio = p98_block / max(median_block, 0.45)
+        max_ratio = max_block / max(median_block, 0.45)
+        return {
+            "width": float(width),
+            "height": float(height),
+            "global_mean_ela": round(global_mean, 3),
+            "median_block_ela": round(median_block, 3),
+            "p98_block_ela": round(p98_block, 3),
+            "max_block_ela": round(max_block, 3),
+            "localized_splice_ratio": round(localize_ratio, 3),
+            "max_splice_ratio": round(max_ratio, 3),
+        }
+
+    @classmethod
+    def extract_metadata_signatures(cls, image_bytes: bytes) -> List[str]:
+        hits: List[str] = []
+        if not image_bytes or Image is None:
+            return hits
+        text_blobs: List[str] = []
+        try:
+            with Image.open(BytesIO(image_bytes)) as img:
+                for k, v in (img.info or {}).items():
+                    if isinstance(v, (str, bytes)):
+                        val_str = v.decode("utf-8", errors="ignore") if isinstance(v, bytes) else v
+                        text_blobs.append(f"{k}:{val_str[:500]}")
+                exif = img.getexif()
+                if exif:
+                    for tag_id, val in exif.items():
+                        text_blobs.append(f"{tag_id}:{str(val)[:300]}")
+        except Exception:
+            pass
+        header_sample = image_bytes[:8192].decode("latin-1", errors="ignore")
+        text_blobs.append(header_sample)
+        joined = " ".join(text_blobs).lower()
+        for sig in cls.EDITING_AND_AI_SIGNATURES:
+            if sig in joined and sig not in hits:
+                hits.append(sig)
+        return hits
+
+    @classmethod
+    def _analyze_receipt_with_gemini(cls, image_bytes: bytes, mime_type: str = "image/png") -> Dict[str, Any]:
+        from backend.app.core.config import settings
+        from backend.app.services.nlp_service import NLPService
+
+        keys = NLPService._next_gemini_keys()
+        if not keys or not image_bytes:
+            return {"available": False, "ocr_text": "", "inconsistencies": [], "extracted_account": None}
+        model_name = settings.GEMINI_MODEL or "gemini-3.1-flash-lite-preview"
+        encoded = base64.b64encode(image_bytes).decode("ascii")
+        prompt = (
+            "Kiểm tra ảnh chụp biên lai chuyển khoản/tin nhắn giao dịch tiếng Việt này. "
+            "Tìm các dấu hiệu bất thường của bill giả hoặc ảnh do AI/chỉnh sửa tạo ra: "
+            "font chữ lệch hàng hoặc khác kiểu nét ở số tiền/tên người nhận, thời gian hoặc mã giao dịch vô lý, "
+            "số tiền bằng số không khớp nội dung, giao diện ngân hàng sai lệch. "
+            "Trả về đúng JSON: "
+            '{"ocr_text": "nội dung chữ đọc được", "extracted_account": "STK nếu có hoặc null", '
+            '"inconsistencies": ["dấu hiệu bất thường cụ thể nếu có"]}'
+        )
+        payload = {
+            "contents": [
+                {
+                    "parts": [
+                        {"text": prompt},
+                        {"inline_data": {"mime_type": mime_type, "data": encoded}},
+                    ]
+                }
+            ]
+        }
+        body = json.dumps(payload).encode("utf-8")
+        for key in keys:
+            try:
+                endpoint = (
+                    "https://generativelanguage.googleapis.com/v1beta/models/"
+                    f"{model_name}:generateContent?key={key}"
+                )
+                req = urllib.request.Request(endpoint, data=body, headers={"Content-Type": "application/json"})
+                with urllib.request.urlopen(req, timeout=10.0) as resp:
+                    raw = json.loads(resp.read().decode("utf-8"))
+                answer = raw["candidates"][0]["content"]["parts"][0]["text"]
+                parsed = json.loads(answer[answer.find("{") : answer.rfind("}") + 1])
+                return {
+                    "available": True,
+                    "ocr_text": str(parsed.get("ocr_text") or "").strip(),
+                    "extracted_account": str(parsed["extracted_account"]).strip()
+                    if parsed.get("extracted_account")
+                    else None,
+                    "inconsistencies": [
+                        str(x) for x in (parsed.get("inconsistencies") or []) if str(x).strip()
+                    ][:5],
+                }
+            except Exception:
+                continue
+        return {"available": False, "ocr_text": "", "inconsistencies": [], "extracted_account": None}
+
+    @classmethod
+    def inspect_transfer_receipt(
+        cls,
+        image_bytes: bytes,
+        known_scam_hashes: List[str],
+        mime_type: str = "image/png",
+        caption_text: str = "",
+        max_phash_distance: int = 10,
+    ) -> Dict[str, Any]:
+        if not image_bytes:
+            raise ValueError("Tệp ảnh biên lai trống")
+        if len(image_bytes) > cls.MAX_IMAGE_BYTES:
+            raise ValueError("Tệp ảnh vượt quá giới hạn 5MB")
+
+        phash = cls.compute_phash(image_bytes)
+        phash_penalty, min_dist, matched_hash = cls.evaluate_image_similarity(phash, known_scam_hashes)
+        is_duplicate = min_dist <= max_phash_distance
+
+        ela = cls.compute_ela_metrics(image_bytes)
+        signatures = cls.extract_metadata_signatures(image_bytes)
+        anomalies: List[str] = []
+        anomaly_score = 0.0
+
+        if signatures:
+            anomalies.append(
+                f"Phát hiện dấu vết phần mềm chỉnh sửa / công cụ sinh ảnh trong metadata: {', '.join(signatures)}"
+            )
+            anomaly_score += 45.0
+
+        if ela["max_splice_ratio"] >= 11.5 and ela["max_block_ela"] >= 8.5:
+            anomalies.append(
+                f"Phân tích mức lỗi nén ELA phát hiện vùng cắt ghép cục bộ bất thường (tỷ lệ {ela['max_splice_ratio']}x)"
+            )
+            anomaly_score += 38.0
+
+        w, h = ela["width"], ela["height"]
+        if min(w, h) < 260:
+            anomalies.append("Độ phân giải ảnh biên lai quá thấp bất thường, dễ che giấu vết cắt ghép chữ số")
+            anomaly_score += 18.0
+
+        if is_duplicate:
+            anomalies.append(
+                f"Ảnh biên lai trùng khớp kho tang vật lừa đảo đã xác nhận (khoảng cách pHash Hamming = {min_dist})"
+            )
+            anomaly_score = max(anomaly_score, phash_penalty)
+
+        qr_payload = cls.decode_qr_image(image_bytes)
+        qr_info: Optional[Dict[str, Any]] = None
+        if qr_payload:
+            parsed_qr = cls.parse_vietqr_tlv(qr_payload)
+            qr_info = {
+                "raw_payload": qr_payload,
+                "is_valid_vietqr": parsed_qr.is_valid,
+                "bank_bin": parsed_qr.bank_bin,
+                "bank_name": cls.resolve_bank_name(parsed_qr.bank_bin) if parsed_qr.is_valid else None,
+                "account_number": parsed_qr.account_number,
+                "amount": parsed_qr.amount,
+            }
+            if not parsed_qr.is_valid:
+                anomalies.append("Mã QR nhúng trên ảnh biên lai sai chuẩn EMVCo / CRC-16")
+                anomaly_score += 30.0
+
+        vision_ai = cls._analyze_receipt_with_gemini(image_bytes, mime_type=mime_type)
+        for inc in vision_ai["inconsistencies"]:
+            anomalies.append(f"Bất thường thị giác: {inc}")
+            anomaly_score += 25.0
+
+        combined_text = " ".join(part for part in (caption_text.strip(), vision_ai["ocr_text"]) if part).strip()
+        anomaly_score = round(min(100.0, anomaly_score), 1)
+        if is_duplicate or anomaly_score >= 65.0:
+            verdict = "HIGH_RISK_FORGERY_OR_SCAM"
+        elif anomaly_score >= 25.0 or anomalies:
+            verdict = "SUSPICIOUS_ANOMALY"
+        else:
+            verdict = "NO_TECHNICAL_ANOMALY_DETECTED"
+
+        return {
+            "verdict": verdict,
+            "anomaly_score": anomaly_score,
+            "calculated_phash": phash,
+            "is_duplicate_scam_image": is_duplicate,
+            "min_hamming_distance": min_dist,
+            "matched_scam_phash": matched_hash if is_duplicate else None,
+            "metadata_signatures": signatures,
+            "ela_metrics": ela,
+            "embedded_qr": qr_info,
+            "ocr_text": combined_text,
+            "extracted_account": vision_ai["extracted_account"]
+            or (qr_info["account_number"] if qr_info else None),
+            "anomalies": anomalies,
+            "balance_check_warning": (
+                "Cảnh báo bắt buộc: Không giao hàng, hoàn tiền hoặc giải ngân chỉ dựa trên ảnh chụp màn hình biên lai. "
+                "Luôn đăng nhập ứng dụng ngân hàng chính thức để kiểm tra biến động số dư thực tế."
+            ),
+        }

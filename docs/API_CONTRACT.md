@@ -82,8 +82,12 @@ Tài liệu xác lập hợp đồng giao tiếp REST JSON giữa máy chủ Bac
 | `POST` | `/verify/post` | Nhánh phân tích sâu kết hợp trích xuất thực thể, VietQR, URL, pHash, NLP và đồ thị |
 | `POST` | `/verify/vietqr` | Giải mã chuỗi EMVCo Napas247 và đánh giá rủi ro tài khoản thụ hưởng |
 | `POST` | `/verify/qr-image` | Giải mã trực tiếp tệp ảnh QR tải lên qua `multipart/form-data` |
-| `POST` | `/verify/url` | Chuẩn hóa đường dẫn, đối chiếu bảng `malicious_domains` và Google Safe Browsing API v4 |
+| `POST` | `/verify/url` | Chuẩn hóa đường dẫn, phát hiện IDN homograph và typosquatting Levenshtein, đối chiếu `malicious_domains` và Google Safe Browsing API v4 |
 | `POST` | `/verify/image-phash` | Tính mã băm tri giác 64-bit và so khớp khoảng cách Hamming với kho ảnh vi phạm |
+| `POST` | `/verify/receipt` | Kiểm tra dấu hiệu bất thường ảnh biên lai chuyển khoản qua ELA, metadata, pHash, VietQR và cảnh báo kiểm tra số dư |
+| `POST` | `/verify/audio` | Phân tích tệp ghi âm, tin nhắn thoại hoặc luồng lời thoại cuộc gọi thời gian thực kết hợp phát hiện kịch bản đe dọa |
+| `POST` | `/verify/jobs` | Đẩy tác vụ phân tích nặng vào hàng đợi bất đồng bộ và trả về `job_id` |
+| `GET` | `/verify/jobs/{job_id}` | Truy vấn trạng thái và kết quả xử lý của tác vụ bất đồng bộ |
 | `GET` | `/verify/history` | Truy vấn lịch sử kiểm chứng theo `user_id` và `limit` |
 
 **Request `POST /verify/entity`:**
@@ -174,9 +178,10 @@ Trả về danh sách nút và cạnh định dạng chuẩn cho thư viện Cyt
 
 | Phương thức | Đường dẫn | Mô tả |
 | :---: | :--- | :--- |
-| `POST` | `/reports/submit` | Tiếp nhận tố cáo qua `multipart/form-data`, bắt buộc tệp `evidence_image`, tải lên Storage và tính `pHash` |
+| `POST` | `/reports/submit` | Tiếp nhận tố cáo qua `multipart/form-data`, tính điểm uy tín người gửi, tự động gắn cờ spam hoặc phá hoại và tính `pHash` |
 | `GET` | `/reports` | Lấy danh sách báo cáo gần đây |
-| `POST` | `/disputes/submit` | Tiếp nhận khiếu nại chính chủ, băm SHA-256 số CCCD và tính hạn 48 giờ làm việc |
+| `GET` | `/reports/reputation/{reporter_id}` | Truy vấn điểm uy tín và phân hạng tin cậy của người báo cáo |
+| `POST` | `/disputes/submit` | Tiếp nhận khiếu nại chính chủ, băm SHA-256 số CCCD, tự động xác minh gỡ cảnh báo khi đủ căn cứ và tính hạn 48 giờ làm việc |
 | `GET` | `/disputes` | Lấy danh sách hồ sơ khiếu nại |
 | `POST` | `/admin/reports/{report_id}/moderate` | Duyệt hoặc từ chối báo cáo, đồng bộ Neo4j theo mẫu Outbox và phát cảnh báo khu vực |
 | `POST` | `/admin/outbox/retry` | Đồng bộ lại các bản ghi Outbox trạng thái `FAILED` hoặc `PENDING` bằng `MERGE` luỹ đẳng |
@@ -185,6 +190,9 @@ Trả về danh sách nút và cạnh định dạng chuẩn cho thư viện Cyt
 | `GET` / `PUT` | `/admin/configs` | Đọc và cập nhật bộ 4 trọng số rủi ro với ràng buộc tổng bằng `1.00` |
 | `POST` | `/admin/users/{phone}/status` | Chuyển trạng thái tài khoản sang `active`, `suspended` hoặc `banned` và ghi kiểm toán |
 | `GET` | `/admin/audit-logs` | Truy vấn nhật ký thao tác quản trị |
+| `POST` | `/admin/threat-feeds/sync` | Đồng bộ tự động tên miền độc hại mới từ các nguồn công khai vào Supabase và Neo4j |
+| `GET` | `/admin/threat-feeds/status` | Xem báo cáo kết quả lần đồng bộ nguồn dữ liệu đe dọa gần nhất |
+| `GET` | `/admin/infra/metrics` | Giám sát tỷ lệ trúng bộ đệm tra cứu nóng, hồ kết nối PostgreSQL và hàng đợi tác vụ |
 
 *Lưu ý: Toàn bộ nhóm endpoint `/admin/*` kiểm tra quyền `role == "admin"` trong JWT khi `APP_ENV=production` hoặc khi có header `Authorization`.*
 
