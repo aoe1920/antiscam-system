@@ -12,6 +12,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("next/dynamic", () => ({ default: () => () => <div>đồ thị</div> }));
 vi.mock("@/lib/api", () => ({
   HISTORY_MAX: 100,
+  authApi: { login: async () => Promise.reject(new Error("x")), register: async () => Promise.reject(new Error("x")) },
   smartGuardApi: {
     fetchHistory: async () => [{ id: "1", entity_type: "bank_account", entity_value: "1029384756", credit_score: 12, risk_level: "CRITICAL", created_at: new Date().toISOString() }],
     verifyEntity: async () => ({
@@ -35,6 +36,8 @@ import OverviewPage from "@/app/page";
 import VerifyPage from "@/app/verify/page";
 import ReportPage from "@/app/report/page";
 import AdminPage from "@/app/admin/page";
+import LoginPage from "@/app/login/page";
+import { clearSession, saveSession } from "@/lib/auth";
 
 /**
  * Tên đọc phải chứa chữ hiển thị (WCAG 2.5.3), để người dùng điều khiển bằng giọng nói
@@ -117,19 +120,51 @@ describe("axe: không có vi phạm khả năng truy cập", () => {
     expect(await violations()).toEqual([]);
   });
 
-  for (const tab of ["reports", "disputes", "scoring", "audit"]) {
-    it(`Quản trị: tab ${tab}`, async () => {
-      h.search.current = new URLSearchParams(`tab=${tab}`);
-      render(<Shell><AdminPage /></Shell>);
-      await screen.findByRole("heading", { level: 2 });
+  it("Đăng nhập và Đăng ký có lỗi", async () => {
+    const user = userEvent.setup();
+    render(<Shell><LoginPage /></Shell>);
+    await user.click(screen.getByRole("button", { name: "Đăng nhập" }));
+    expect(await violations()).toEqual([]);
+    await user.click(screen.getByRole("radio", { name: "Đăng ký" }));
+    await user.click(screen.getByRole("button", { name: "Đăng ký" }));
+    expect(await violations()).toEqual([]);
+  });
+
+  it("Quản trị khi chưa đăng nhập", async () => {
+    render(<Shell><AdminPage /></Shell>);
+    await screen.findByRole("heading", { name: "Trang dành cho quản trị viên" });
+    expect(await violations()).toEqual([]);
+  });
+
+  describe("đã đăng nhập tài khoản quản trị", () => {
+    beforeEach(() => {
+      saveSession({ token: "t-admin", user: { user_id: "a-1", full_name: "Quản Trị", phone: "0900000000", role: "admin" }, expiresAt: Date.now() + 3_600_000 });
+    });
+    afterEach(() => {
+      clearSession();
+    });
+
+    it("Bảng tài khoản đang mở", async () => {
+      const user = userEvent.setup();
+      render(<Shell><LoginPage /></Shell>);
+      await user.click(screen.getByRole("button", { name: "Tài khoản" }));
       expect(await violations()).toEqual([]);
     });
-  }
 
-  it("Quản trị: bảng quyết định đang mở", async () => {
-    const user = userEvent.setup();
-    render(<Shell><AdminPage /></Shell>);
-    await user.click(await screen.findByRole("button", { name: /rep_1/ }));
-    expect(await violations()).toEqual([]);
+    for (const tab of ["reports", "disputes", "scoring", "audit"]) {
+      it(`Quản trị: tab ${tab}`, async () => {
+        h.search.current = new URLSearchParams(`tab=${tab}`);
+        render(<Shell><AdminPage /></Shell>);
+        await screen.findByRole("heading", { level: 2 });
+        expect(await violations()).toEqual([]);
+      });
+    }
+
+    it("Quản trị: bảng quyết định đang mở", async () => {
+      const user = userEvent.setup();
+      render(<Shell><AdminPage /></Shell>);
+      await user.click(await screen.findByRole("button", { name: /rep_1/ }));
+      expect(await violations()).toEqual([]);
+    });
   });
 });

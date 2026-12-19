@@ -1,9 +1,16 @@
+"use client";
+
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import TabDock from "./TabDock";
 import NotifyBell from "./NotifyBell";
+import AccountMenu from "./AccountMenu";
+import { isAdmin } from "@/lib/auth";
+import { navFor } from "@/lib/nav";
+import { useSession } from "@/lib/useSession";
 
 export default function TopBar() {
+  const session = useSession();
   return (
     <header className="tbar">
       <a href="#main" className="skip">
@@ -15,12 +22,10 @@ export default function TopBar() {
         </span>
         SmartGuard
       </Link>
-      <TabDock />
+      <TabDock items={navFor(isAdmin(session))} />
       <div className="tbar-end">
         <NotifyBell />
-        <Link href="/admin" className="btn btn-icon glass tbar-btn" data-drop data-trail aria-label="QT, trang quản trị">
-          QT
-        </Link>
+        <AccountMenu />
       </div>
     </header>
   );

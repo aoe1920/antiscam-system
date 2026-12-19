@@ -36,11 +36,24 @@
 | 7 | Quản trị | `/admin` kính dày cho bảng | Ánh xạ dữ liệu bảng |
 | 8 | Hoàn thiện | Kiểm tra trợ năng, hiệu năng (tối đa 3 lớp kính chồng nhau), mở PR | Chạy toàn bộ |
 
+## FE-1: Đăng nhập, lưu JWT và phân quyền giao diện
+
+> Nhánh: `feature/web-auth`. Việc FE-1 trong `docs/SPRINT_GUIDE.md`.
+> API: `POST /auth/register`, `POST /auth/login`, `GET /auth/me`. Lỗi trả về dạng `{"detail": {"code", "message"}}`.
+> Ở môi trường production, mọi API `/admin/*` bắt buộc Bearer token của tài khoản có vai trò `admin`.
+
+| # | Bước | Đầu ra chính | Test |
+| :---: | :--- | :--- | :--- |
+| 1 | Phiên đăng nhập | `src/lib/auth.ts`: lưu và đọc phiên trong `localStorage` (kiểm tra cấu trúc, hết hạn theo `expires_in`), kiểm tra biểu mẫu đăng nhập và đăng ký, lọc tham số `next` chỉ cho đường dẫn nội bộ; gắn `Authorization: Bearer` vào `apiClient`, gặp 401 thì xóa phiên | Dữ liệu hỏng hoặc hết hạn bị bỏ; interceptor gắn và không gắn token; 401 xóa phiên; chặn `next` trỏ ra ngoài |
+| 2 | Trang `/login` | Hai chế độ Đăng nhập và Đăng ký; đăng ký xong tự đăng nhập; chuyển về trang `next` | Gửi đúng dữ liệu, chuẩn hóa số điện thoại, hiển thị lỗi backend, focus ô lỗi đầu tiên |
+| 3 | Phân quyền giao diện | Thanh trên: nút tài khoản và đăng xuất; tab và nút Quản trị chỉ hiện với `admin`; `/admin` chặn tài khoản không phải admin; truyền `user_id` khi kiểm chứng | Ẩn hiện theo vai trò, đăng xuất xóa phiên, `user_id` có trong request kiểm chứng |
+
 ## Kiểm tra trước mỗi commit
 
 ```bash
 cd web
 npm run lint
+npm run typecheck
 npm test
 npm run build
 ```

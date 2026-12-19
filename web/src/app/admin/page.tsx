@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { RefreshCw } from "lucide-react";
 import Segmented from "@/components/ui/Segmented";
@@ -10,6 +11,8 @@ import ScoringForm from "@/components/admin/ScoringForm";
 import AuditTable from "@/components/admin/AuditTable";
 import { smartGuardApi } from "@/lib/api";
 import { apiErrorMessage } from "@/lib/apiError";
+import { isAdmin, type Session } from "@/lib/auth";
+import { useSession } from "@/lib/useSession";
 import { isPendingDispute, isPendingReport, rowsOf, type AuditRow, type DisputeRow, type ReportRow } from "@/lib/admin";
 
 type Tab = "reports" | "disputes" | "scoring" | "audit";
@@ -172,7 +175,34 @@ function AdminScreen() {
   );
 }
 
+/** Chặn trang khi chưa đăng nhập hoặc tài khoản không phải quản trị viên. API /admin cũng từ chối ở phía máy chủ. */
+function AdminGate({ session }: { session: Session | null }) {
+  return (
+    <section className="rp-card frost au-card" role="status">
+      <h1 className="rp-head">Trang dành cho quản trị viên</h1>
+      <p className="vf-muted">
+        {session
+          ? `Tài khoản ${session.user.full_name || session.user.phone} không có quyền quản trị.`
+          : "Đăng nhập bằng tài khoản quản trị để duyệt báo cáo, khiếu nại và chỉnh trọng số."}
+      </p>
+      <div className="vf-actions">
+        <Link href="/login?next=%2Fadmin" className="vf-go" data-drop>
+          {session ? "Đổi tài khoản" : "Đăng nhập"}
+        </Link>
+      </div>
+    </section>
+  );
+}
+
 export default function AdminPage() {
+  const session = useSession();
+  if (!isAdmin(session)) {
+    return (
+      <div className="vf-stage">
+        <AdminGate session={session} />
+      </div>
+    );
+  }
   return (
     <Suspense fallback={null}>
       <AdminScreen />
