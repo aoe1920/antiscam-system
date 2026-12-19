@@ -61,6 +61,42 @@ class VietnameseScamMLClassifier:
                 "Bước 3: Thu tiền giữ chỗ, viện cớ phát sinh phụ phí rồi xóa tài khoản liên lạc.",
             ],
         ),
+        "INVESTMENT_CRYPTO_RECOVERY": (
+            "Sàn đầu tư tài chính ảo / Giả mạo thu hồi vốn bị lừa",
+            82.0,
+            [
+                "Bước 1: Mời tham gia nhóm chuyên gia chứng khoán, ngoại hối, tiền số cam kết lãi ngày hoặc quảng cáo dịch vụ lấy lại tiền bị treo.",
+                "Bước 2: Cho rút lãi nhỏ ban đầu trên sàn giả, hoặc gửi ảnh lệnh hoàn tiền đã sẵn sàng trên hệ thống.",
+                "Bước 3: Ép nộp thuế thu nhập, phí đối ứng hoặc phí nâng cấp VIP để mở cổng rút tiền rồi khóa tài khoản.",
+            ],
+        ),
+        "ROMANCE_CUSTOMS_GIFT": (
+            "Lừa đảo tình cảm xuyên biên giới / Phí hải quan nhận quà",
+            79.0,
+            [
+                "Bước 1: Kết bạn làm quen qua mạng xã hội dưới vỏ bọc kỹ sư, quân nhân, Việt kiều và hứa gửi thùng quà, ngoại tệ giá trị lớn.",
+                "Bước 2: Giả danh nhân viên sân bay, hải quan hoặc công ty vận chuyển quốc tế thông báo kiện hàng bị tạm giữ.",
+                "Bước 3: Yêu cầu chuyển liên tiếp phí thông quan, phí chống rửa tiền vào tài khoản cá nhân để nhận bưu kiện không có thật.",
+            ],
+        ),
+        "MALWARE_APK_REMOTE_CONTROL": (
+            "Dụ cài ứng dụng APK giả mạo / Chiếm quyền điều khiển thiết bị",
+            88.0,
+            [
+                "Bước 1: Giả danh cán bộ thuế, bảo hiểm xã hội, điện lực hoặc công an hướng dẫn cập nhật hồ sơ trực tuyến.",
+                "Bước 2: Gửi tệp cài đặt .apk ngoài kho ứng dụng chính thức và hướng dẫn bật quyền Trợ năng (Accessibility).",
+                "Bước 3: Mã độc đọc trộm tin nhắn OTP, tự động điều khiển màn hình điện thoại từ xa để chuyển hết tiền trong tài khoản.",
+            ],
+        ),
+        "SHIPPER_SUBSCRIPTION_REFUND": (
+            "Giả danh giao hàng / Lừa hủy gói hội viên tự động trừ tiền",
+            77.0,
+            [
+                "Bước 1: Gọi báo đã để hàng ở cổng, xin chuyển khoản vài chục nghìn tiền ship rồi lập tức gọi lại báo gửi nhầm số tài khoản đăng ký hội viên.",
+                "Bước 2: Hù dọa tài khoản sẽ tự động bị trừ 3–5 triệu đồng mỗi tháng nếu không bấm đường dẫn hủy gói ngay.",
+                "Bước 3: Dẫn vào trang giả mạo chăm sóc khách hàng, dụ nhập thông tin ngân hàng và mã OTP để chiếm đoạt tiền.",
+            ],
+        ),
     }
 
     TRAINING_CORPUS: Tuple[Tuple[str, str], ...] = (
@@ -109,6 +145,21 @@ class VietnameseScamMLClassifier:
         ("TASK_COMMISSION_SCAM", "tuyển nhân viên gia công lắp ráp bút bi xâu vòng hạt tại nhà thu tiền cọc nguyên vật liệu rồi từ chối nghiệm thu"),
         ("AUTHORITY_THREAT_SCAM", "bạn đang sử dụng điện cao bất thường chúng tôi sẽ cắt điện trong thời gian tới vui lòng bấm phím liên hệ tổng đài viên"),
         ("AUTHORITY_THREAT_SCAM", "tự xưng cán bộ công an thông báo căn cước công dân liên quan đường dây rửa tiền yêu cầu chuyển tiền vào tài khoản tạm giữ xác minh"),
+        ("INVESTMENT_CRYPTO_RECOVERY", "tham gia nhóm chuyên gia đọc lệnh chứng khoán ngoại hối cam kết lợi nhuận mười phần trăm mỗi ngày bảo toàn vốn gốc một trăm phần trăm"),
+        ("INVESTMENT_CRYPTO_RECOVERY", "tài khoản sàn đầu tư tiền số của anh chị đã thắng lớn vui lòng nộp mười lăm phần trăm thuế thu nhập cá nhân để mở cổng rút tiền về ngân hàng"),
+        ("INVESTMENT_CRYPTO_RECOVERY", "văn phòng luật sư cục an ninh mạng hỗ trợ thu hồi tiền bị lừa đảo treo trên hệ thống chỉ cần đóng phí kích hoạt hồ sơ hoàn vốn"),
+        ("INVESTMENT_CRYPTO_RECOVERY", "sàn vàng quốc tế báo tài khoản bị khóa băng thông do rút vượt hạn mức cần nạp khoản ký quỹ xác thực chính chủ để giải tỏa"),
+        ("ROMANCE_CUSTOMS_GIFT", "anh đã gửi kiện quà trang sức và ngoại tệ từ nước ngoài về sân bay nội bài em liên hệ nhân viên hải quan nộp phí thông quan để nhận hàng"),
+        ("ROMANCE_CUSTOMS_GIFT", "công ty vận chuyển quốc tế thông báo bưu kiện từ mỹ gửi về cho quý khách phát hiện lượng lớn đô la cần đóng phí phạt chống rửa tiền"),
+        ("ROMANCE_CUSTOMS_GIFT", "chi cục hải quan cửa khẩu tạm giữ thùng quà biếu giá trị cao yêu cầu người nhận chuyển khoản lệ phí kiểm dịch và thuế nhập khẩu"),
+        ("MALWARE_APK_REMOTE_CONTROL", "cán bộ bảo hiểm xã hội hướng dẫn anh chị mở trình duyệt tải tệp chấm apk cổng dịch vụ và bật quyền trợ năng để đồng bộ quá trình đóng"),
+        ("MALWARE_APK_REMOTE_CONTROL", "vui lòng gỡ bản trên cửa hàng và cài đặt ứng dụng thuế điện tử qua tệp cài đặt riêng đồng thời bật chia sẻ màn hình để kỹ thuật viên hỗ trợ"),
+        ("MALWARE_APK_REMOTE_CONTROL", "cài phần mềm định danh mức hai từ đường dẫn ngoài cấp toàn bộ quyền điều khiển màn hình và nhìn thẳng camera quét khuôn mặt"),
+        ("SHIPPER_SUBSCRIPTION_REFUND", "chị ơi em gửi nhầm số tài khoản đăng ký thẻ thành viên shipper nếu không bấm link nhắn trung tâm hủy ngay mỗi tháng hệ thống tự trừ ba triệu rưỡi"),
+        ("SHIPPER_SUBSCRIPTION_REFUND", "bưu tá giao hàng thông báo kích hoạt nhầm gói bảo hiểm vận chuyển tự động khấu trừ hàng tháng yêu cầu vào trang hỗ trợ nhập mã xác nhận hủy"),
+        ("CLEAN", "công ty chứng khoán thông báo lịch nghỉ giao dịch dịp lễ quốc khánh khách hàng lưu ý quản lý danh mục trên ứng dụng chính thức"),
+        ("CLEAN", "bưu cục thông báo bưu phẩm quốc tế của quý khách đang làm thủ tục thông quan tra cứu trạng thái trên cổng thông tin bưu điện việt nam"),
+        ("CLEAN", "chỉ tải ứng dụng ngân hàng và dịch vụ công trực tiếp từ kho ứng dụng google play hoặc app store tuyệt đối không cài tệp apk lạ"),
         ("CLEAN", "đơn hàng của bạn đã được bàn giao cho bưu tá vui lòng chuẩn bị tiền mặt khi nhận hàng tại sảnh chung cư"),
         ("CLEAN", "ngân hàng thông báo lịch bảo trì hệ thống định kỳ từ không giờ đến hai giờ sáng chủ nhật không yêu cầu khách hàng cung cấp thông tin"),
         ("CLEAN", "phòng đào tạo trường đại học thông báo lịch thi cuối kỳ học kỳ một sinh viên xem phòng thi trên cổng thông tin chính thức"),
@@ -142,6 +193,61 @@ class VietnameseScamMLClassifier:
         decomposed = unicodedata.normalize("NFD", text.lower().replace("đ", "d"))
         return "".join(ch for ch in decomposed if unicodedata.category(ch) != "Mn")
 
+    SEMANTIC_CONCEPTS: Tuple[Tuple[str, re.Pattern], ...] = (
+        (
+            "sem:secret_harvest",
+            re.compile(
+                r"\b(?:mã\s*otp|smart\s*otp|mã\s*cvv|mã\s*pin|mật\s*khẩu|nhập\s*otp|cung\s*cấp\s*mã)\b",
+                re.IGNORECASE,
+            ),
+        ),
+        (
+            "sem:device_sideload",
+            re.compile(
+                r"(?:\.apk\b|tệp\s*apk|chấm\s*apk|quyền\s*trợ\s*năng|accessibility|chia\s*sẻ\s*màn\s*hình|điều\s*khiển\s*màn\s*hình)",
+                re.IGNORECASE,
+            ),
+        ),
+        (
+            "sem:isolation_secrecy",
+            re.compile(
+                r"(?:giữ\s*bí\s*mật|phòng\s*kín|không\s*(?:được\s*)?(?:tiết\s*lộ|báo|kể)[^.!?;]{0,25}(?:ai|người\s*nhà|gia\s*đình))",
+                re.IGNORECASE,
+            ),
+        ),
+        (
+            "sem:advance_fee_gate",
+            re.compile(
+                r"(?:phí\s*(?:bảo\s*lãnh|mở\s*băng|giải\s*ngân|thông\s*quan|hải\s*quan|kích\s*hoạt|xác\s*minh|rút\s*tiền)"
+                r"|khoản\s*(?:bảo\s*lãnh|đối\s*ứng|ký\s*quỹ)|nộp\s*thuế[^.!?;]{0,30}rút\s*tiền)",
+                re.IGNORECASE,
+            ),
+        ),
+        (
+            "sem:cutoff_or_deduct_threat",
+            re.compile(
+                r"(?:tự\s*(?:động\s*)?(?:trừ|khấu\s*trừ)[^.!?;]{0,35}mỗi\s*tháng|khóa\s*(?:thẻ|tài\s*khoản|sim\s*hai\s*chiều)"
+                r"|cắt\s*điện|ngừng\s*cấp\s*điện|cưỡng\s*chế\s*(?:thuế|mã\s*số\s*thuế)|phong\s*tỏa\s*tài\s*(?:khoản|sản))",
+                re.IGNORECASE,
+            ),
+        ),
+        (
+            "sem:unrealistic_yield_or_recovery",
+            re.compile(
+                r"(?:cam\s*kết\s*(?:lợi\s*nhuận|lãi|bảo\s*toàn\s*vốn)|hoàn\s*(?:tiền\s*|vốn\s*)?(?:cả\s*)?gốc\s*(?:lẫn|kèm)"
+                r"|(?:thu\s*hồi|lấy\s*lại)\s*(?:tiền|vốn)\s*bị\s*(?:lừa|treo|chiếm\s*đoạt))",
+                re.IGNORECASE,
+            ),
+        ),
+        (
+            "sem:security_education_guard",
+            re.compile(
+                r"(?:tuyệt\s*đối\s*không\s*(?:cung\s*cấp|cài|bấm|chuyển)|không\s*yêu\s*cầu\s*khách\s*hàng\s*cung\s*cấp)",
+                re.IGNORECASE,
+            ),
+        ),
+    )
+
     @classmethod
     def _extract_features(cls, text: str) -> Dict[str, float]:
         cleaned = re.sub(r"https?://\S+|www\.\S+", " __url__ ", text.lower())
@@ -163,6 +269,9 @@ class VietnameseScamMLClassifier:
         for i in range(len(ascii_words) - 1):
             abg = f"ab:{ascii_words[i]}_{ascii_words[i + 1]}"
             counts[abg] = counts.get(abg, 0.0) + 1.0
+        for concept_key, pattern in cls.SEMANTIC_CONCEPTS:
+            if pattern.search(text):
+                counts[concept_key] = 2.4
         return counts
 
     @classmethod

@@ -55,7 +55,11 @@ class GoogleSafeBrowsingAdapter:
 
 class UrlService:
 
-    SUSPICIOUS_TLDS = (".xyz", ".top", ".click", ".buzz", ".loan", ".work", ".icu", ".shop")
+    SUSPICIOUS_TLDS = (
+        ".xyz", ".top", ".click", ".buzz", ".loan", ".work", ".icu", ".shop",
+        ".cfd", ".sbs", ".cyou", ".vip", ".fun", ".monster", ".rest", ".cam",
+        ".pw", ".tk", ".ml", ".ga", ".cf",
+    )
     OFFICIAL_DOMAINS: Tuple[str, ...] = (
         "vietcombank.com.vn",
         "vietinbank.vn",
@@ -76,31 +80,81 @@ class UrlService:
         "lpbank.com.vn",
         "seabank.com.vn",
         "eximbank.com.vn",
+        "pvcombank.com.vn",
+        "namabank.com.vn",
+        "abbank.vn",
+        "bacabank.vn",
+        "kienlongbank.com",
+        "vietabank.com.vn",
+        "vietbank.com.vn",
+        "baovietbank.vn",
+        "ncb-bank.vn",
+        "pgbank.com.vn",
+        "saigonbank.com.vn",
+        "shinhan.com.vn",
+        "woori.com.vn",
+        "hsbc.com.vn",
+        "sc.com",
+        "uob.com.vn",
+        "cake.vn",
+        "timo.vn",
+        "tnex.com.vn",
         "vietqr.io",
         "vietqr.net",
         "napas.com.vn",
         "momo.vn",
         "zalopay.vn",
         "vnpay.vn",
+        "shopeepay.vn",
+        "viettelmoney.vn",
+        "vnptpay.vn",
+        "payoo.vn",
         "chinhphu.vn",
         "dichvucong.gov.vn",
         "vneid.gov.vn",
         "mps.gov.vn",
+        "baohiemxahoi.gov.vn",
+        "gdt.gov.vn",
+        "evn.com.vn",
+        "csgt.vn",
         "tinnhiemmang.vn",
         "khonggianmang.vn",
         "ncsc.gov.vn",
         "chongluadao.vn",
+        "viettel.com.vn",
+        "vietteltelecom.vn",
+        "viettelpost.com.vn",
+        "vnpt.com.vn",
+        "vinaphone.com.vn",
+        "mobifone.vn",
+        "ghtk.vn",
+        "giaohangtietkiem.vn",
+        "ghn.vn",
+        "vnpost.vn",
+        "jtexpress.vn",
+        "spx.vn",
         "shopee.vn",
         "lazada.vn",
         "tiki.vn",
         "sendo.vn",
+        "thegioididong.com",
+        "dienmayxanh.com",
+        "fptshop.com.vn",
+        "vietnamairlines.com",
+        "vietjetair.com",
         "hcmus.edu.vn",
         "vnuhcm.edu.vn",
         "google.com",
         "google.com.vn",
         "youtube.com",
         "facebook.com",
+        "fb.com",
+        "messenger.com",
         "zalo.me",
+        "zalopay.com.vn",
+        "tiktok.com",
+        "telegram.org",
+        "t.me",
         "github.com",
         "microsoft.com",
         "apple.com",
@@ -121,15 +175,67 @@ class UrlService:
         "vpbank": ("FAKE_BANK", "VPBANK"),
         "sacombank": ("FAKE_BANK", "SACOMBANK"),
         "acb": ("FAKE_BANK", "ACB"),
+        "hdbank": ("FAKE_BANK", "HDBANK"),
+        "vib": ("FAKE_BANK", "VIB"),
+        "ocb": ("FAKE_BANK", "OCB"),
+        "shb": ("FAKE_BANK", "SHB"),
+        "msb": ("FAKE_BANK", "MSB"),
+        "lpbank": ("FAKE_BANK", "LPBANK"),
+        "seabank": ("FAKE_BANK", "SEABANK"),
+        "eximbank": ("FAKE_BANK", "EXIMBANK"),
+        "pvcombank": ("FAKE_BANK", "PVCOMBANK"),
+        "namabank": ("FAKE_BANK", "NAMABANK"),
+        "abbank": ("FAKE_BANK", "ABBANK"),
+        "kienlongbank": ("FAKE_BANK", "KIENLONGBANK"),
+        "baovietbank": ("FAKE_BANK", "BAOVIETBANK"),
+        "shinhanbank": ("FAKE_BANK", "SHINHANBANK"),
+        "cakebank": ("FAKE_BANK", "CAKE"),
+        "timo": ("FAKE_BANK", "TIMO"),
+        "tnex": ("FAKE_BANK", "TNEX"),
         "vietqr": ("FAKE_BANK", "VIETQR"),
         "napas": ("FAKE_BANK", "NAPAS"),
+        "momo": ("FAKE_BANK", "MOMO"),
         "zalopay": ("FAKE_BANK", "ZALOPAY"),
         "vnpay": ("FAKE_BANK", "VNPAY"),
+        "shopeepay": ("FAKE_BANK", "SHOPEEPAY"),
+        "viettelmoney": ("FAKE_BANK", "VIETTELMONEY"),
+        "vnptmoney": ("FAKE_BANK", "VNPTMONEY"),
         "dichvucong": ("PHISHING", "DICHVUCONG"),
         "vneid": ("PHISHING", "VNEID"),
+        "baohiemxahoi": ("PHISHING", "BHXH"),
+        "vssid": ("PHISHING", "VSSID"),
+        "thuedientu": ("PHISHING", "THUEDIENTU"),
+        "etax": ("PHISHING", "ETAX"),
+        "chinhphu": ("PHISHING", "CHINHPHU"),
+        "tinnhiemmang": ("PHISHING", "TINNHIEMMANG"),
+        "viettelpost": ("PHISHING", "VIETTELPOST"),
+        "viettel": ("PHISHING", "VIETTEL"),
+        "vinaphone": ("PHISHING", "VINAPHONE"),
+        "mobifone": ("PHISHING", "MOBIFONE"),
+        "giaohangtietkiem": ("PHISHING", "GHTK"),
+        "ghtk": ("PHISHING", "GHTK"),
+        "giaohangnhanh": ("PHISHING", "GHN"),
+        "vietnampost": ("PHISHING", "VNPOST"),
+        "jtexpress": ("PHISHING", "JTEXPRESS"),
         "shopee": ("SCAM_ECOMMERCE", "SHOPEE"),
         "lazada": ("SCAM_ECOMMERCE", "LAZADA"),
+        "tiki": ("SCAM_ECOMMERCE", "TIKI"),
+        "sendo": ("SCAM_ECOMMERCE", "SENDO"),
+        "thegioididong": ("SCAM_ECOMMERCE", "THEGIOIDIDONG"),
+        "dienmayxanh": ("SCAM_ECOMMERCE", "DIENMAYXANH"),
+        "fptshop": ("SCAM_ECOMMERCE", "FPTSHOP"),
+        "vietnamairlines": ("PHISHING", "VIETNAMAIRLINES"),
+        "vietjetair": ("PHISHING", "VIETJETAIR"),
+        "zalo": ("PHISHING", "ZALO"),
+        "telegram": ("PHISHING", "TELEGRAM"),
     }
+    PHISHING_LURE_RE = re.compile(
+        r"(?:sinh[-_]?trac[-_]?hoc|xac[-_]?thuc[-_]?tai[-_]?khoan|mo[-_]?khoa[-_]?the"
+        r"|hoan[-_]?thue|phat[-_]?nguoi|huy[-_]?hoi[-_]?vien|huy[-_]?goi[-_]?cuoc"
+        r"|giai[-_]?ngan[-_]?vay|thu[-_]?hoi[-_]?von|nhan[-_]?qua[-_]?tri[-_]?an"
+        r"|cap[-_]?nhat[-_]?cccd|xac[-_]?minh[-_]?otp|cong[-_]?an[-_]?dieu[-_]?tra)",
+        flags=re.IGNORECASE,
+    )
     GENERIC_DOMAIN_TOKENS = {
         "com", "vn", "net", "org", "gov", "edu", "io", "co", "info", "biz",
         "xyz", "top", "click", "buzz", "loan", "work", "icu", "shop", "online",
@@ -301,9 +407,36 @@ class UrlService:
 
     @classmethod
     def _brand_matches_domain(cls, brand_token: str, domain: str) -> bool:
-        if len(brand_token) <= 3:
+        if len(brand_token) <= 4:
             return re.search(rf"(?<![a-z0-9]){re.escape(brand_token)}(?![a-z0-9])", domain) is not None
         return brand_token in domain
+
+    @classmethod
+    def detect_structural_url_risk(cls, domain: str, normalized_url: str) -> Optional[Dict[str, Any]]:
+        lowered_url = normalized_url.lower()
+        path = urllib.parse.urlsplit(lowered_url).path or "/"
+        if re.search(r"/[^/]+\.(?:apk|xapk|dex|msi|scr|bat)$", path):
+            return {
+                "is_malicious": True,
+                "threat_type": "MALWARE_APK_DROP",
+                "penalty": 96.0,
+                "matched_technique": "SIDELOAD_PACKAGE_URL",
+            }
+        if cls.PHISHING_LURE_RE.search(lowered_url):
+            return {
+                "is_malicious": True,
+                "threat_type": "PHISHING",
+                "penalty": 88.0,
+                "matched_technique": "PHISHING_LURE_SLUG",
+            }
+        if domain.count(".") >= 4 and domain.endswith(cls.SUSPICIOUS_TLDS):
+            return {
+                "is_malicious": True,
+                "threat_type": "PHISHING",
+                "penalty": 82.0,
+                "matched_technique": "DEEP_SUBDOMAIN_CHAIN",
+            }
+        return None
 
     @classmethod
     def normalize_url(cls, raw_url: str) -> Dict[str, Any]:
@@ -395,6 +528,13 @@ class UrlService:
                     homograph_detected = bool(spoof["homograph_detected"])
                     typosquat_distance = spoof["typosquat_distance"]
                     matched_technique = spoof["matched_technique"]
+            if not is_malicious:
+                structural = cls.detect_structural_url_risk(domain, normalized_url)
+                if structural is not None:
+                    is_malicious = bool(structural["is_malicious"])
+                    threat_type = structural["threat_type"]
+                    penalty = float(structural["penalty"])
+                    matched_technique = structural["matched_technique"]
             if not is_malicious and domain.endswith(cls.SUSPICIOUS_TLDS):
                 threat_type = "SUSPICIOUS_TLD"
                 penalty = 45.0

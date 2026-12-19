@@ -356,7 +356,56 @@ class VisionService:
         "photoshop", "adobe", "canva", "picsart", "gimp", "photopea", "figma",
         "capcut", "midjourney", "stable diffusion", "comfyui", "dall-e", "dalle",
         "firefly", "generative", "ai_generated", "c2pa", "lightroom", "snapseed",
+        "fotor", "remini", "flux", "imagen", "sora", "runway", "heygen", "elevenlabs",
+        "trainedalgorithmicmedia", "digitalsourcetype", "fakebill", "billfake", "taobill",
+        "meitu", "ibispaint", "procreate", "illustrator", "inkscape", "coreldraw",
     )
+
+    @classmethod
+    def check_receipt_semantic_consistency(cls, text: str) -> List[str]:
+        if not text or not text.strip():
+            return []
+        issues: List[str] = []
+        lowered = text.lower()
+
+        for m in re.finditer(r"\b(\d{1,2}):(\d{2})(?::(\d{2}))?\b", lowered):
+            hh, mm = int(m.group(1)), int(m.group(2))
+            ss = int(m.group(3)) if m.group(3) else 0
+            if hh > 23 or mm > 59 or ss > 59:
+                issues.append(f"Thời gian trên biên lai vô lý ({m.group(0)})")
+                break
+
+        for m in re.finditer(r"\b(\d{1,2})[/-](\d{1,2})[/-](20\d{2})\b", lowered):
+            day, month = int(m.group(1)), int(m.group(2))
+            max_days = {1: 31, 2: 29, 3: 31, 4: 30, 5: 31, 6: 30, 7: 31, 8: 31, 9: 30, 10: 31, 11: 30, 12: 31}
+            if month < 1 or month > 12 or day < 1 or day > max_days.get(month, 31):
+                issues.append(f"Ngày giao dịch trên biên lai không tồn tại ({m.group(0)})")
+                break
+
+        if re.search(r"chuyển\s*(?:tiền|khoản)\s*thành\s*công|giao\s*dịch\s*thành\s*công", lowered) and re.search(
+            r"tạm\s*giữ\s*chờ\s*phí|nộp\s*phí\s*giải\s*ngân|số\s*dư\s*không\s*đủ|giao\s*dịch\s*thất\s*bại|bị\s*đóng\s*băng",
+            lowered,
+        ):
+            issues.append("Trạng thái biên lai tự mâu thuẫn (báo thành công nhưng kèm thông báo treo/đòi phí)")
+
+        amt_matches = re.findall(r"\b(\d{1,3}(?:[.,]\d{3})+)\s*(?:vnd|vnđ|đ|đồng)\b", lowered)
+        if amt_matches:
+            digits_only = int(re.sub(r"[.,]", "", amt_matches[0]))
+            has_ty_word = bool(re.search(r"\b(?:một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười)\s+tỷ\b", lowered))
+            has_trieu_word = bool(re.search(r"\b(?:một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|mươi)\s+triệu\b", lowered))
+            has_only_nghin_word = (
+                bool(re.search(r"\b(?:trăm|mươi)\s+(?:nghìn|ngàn)\s+đồng\b", lowered))
+                and not has_trieu_word
+                and not has_ty_word
+            )
+            if digits_only >= 1_000_000 and has_only_nghin_word:
+                issues.append("Số tiền bằng số (hàng triệu/tỷ) không khớp dòng số tiền bằng chữ (hàng nghìn)")
+            elif digits_only < 1_000_000 and (has_trieu_word or has_ty_word):
+                issues.append("Số tiền bằng số (dưới 1 triệu) không khớp dòng số tiền bằng chữ (hàng triệu/tỷ)")
+            elif digits_only < 1_000_000_000 and has_ty_word:
+                issues.append("Số tiền bằng số không khớp đơn vị hàng tỷ trong phần chữ")
+
+        return issues
 
     @classmethod
     def compute_ela_metrics(cls, image_bytes: bytes, quality: int = 90) -> Dict[str, float]:
@@ -552,6 +601,10 @@ class VisionService:
             anomaly_score += 25.0
 
         combined_text = " ".join(part for part in (caption_text.strip(), vision_ai["ocr_text"]) if part).strip()
+        for sem_issue in cls.check_receipt_semantic_consistency(combined_text):
+            anomalies.append(f"Mâu thuẫn nội dung chứng từ: {sem_issue}")
+            anomaly_score += 40.0
+
         anomaly_score = round(min(100.0, anomaly_score), 1)
         if is_duplicate or anomaly_score >= 65.0:
             verdict = "HIGH_RISK_FORGERY_OR_SCAM"

@@ -390,6 +390,91 @@ def test_enterprise_security_headers_rate_limiter_jwt_sos_binding_and_pii_redact
         assert adm_disputes[0]["citizen_id_front_url"].startswith("https://")
 
 
+def test_generalized_scam_families_beyond_seed_examples():
+    from io import BytesIO
+    from PIL import Image
+    from backend.app.services.audio_service import AudioService
+    from backend.app.services.ml_text_classifier import VietnameseScamMLClassifier
+    from backend.app.services.url_service import UrlService
+    from backend.app.services.vision_service import VisionService
+
+    apk_drop = UrlService.inspect_url("https://cong-ho-tro-247.cfd/tai-ve/eTaxMobile_Update.apk")
+    assert apk_drop["is_malicious"] is True
+    assert apk_drop["threat_type"] == "MALWARE_APK_DROP"
+
+    lure_slug = UrlService.inspect_url("https://trung-tam-cskh.online/huy-hoi-vien/xac-nhan")
+    assert lure_slug["is_malicious"] is True
+    assert lure_slug["matched_technique"] == "PHISHING_LURE_SLUG"
+
+    for spoof_url, expected_brand in (
+        ("https://m0mo.vn/nhan-qua", "MOMO"),
+        ("https://v1ettelpost.vn/buu-pham", "VIETTELPOST"),
+        ("https://thued1entu.vn/hoan-thue", "THUEDIENTU"),
+        ("https://baohiemxah0i.vn/vssid", "BHXH"),
+    ):
+        res = UrlService.inspect_url(spoof_url)
+        assert res["is_malicious"] is True
+        assert res["target_brand"] == expected_brand
+
+    for clean_word_domain in (
+        "https://promotion.com/deals",
+        "https://cupcake.com/menu",
+        "https://viettelpost.com.vn/tra-cuu",
+        "https://baohiemxahoi.gov.vn",
+    ):
+        assert UrlService.inspect_url(clean_word_domain)["is_malicious"] is False
+
+    crypto_tax = VietnameseScamMLClassifier.predict(
+        "Tài khoản sàn đầu tư ngoại hối của anh đã có lãi lớn, vui lòng nộp 15% thuế thu nhập để mở cổng rút tiền về ngân hàng."
+    )
+    assert crypto_tax["is_scam"] is True
+    assert crypto_tax["predicted_category"] == "INVESTMENT_CRYPTO_RECOVERY"
+
+    customs_gift = VietnameseScamMLClassifier.predict(
+        "Nhân viên hải quan sân bay thông báo thùng quà từ Mỹ gửi về cho chị bị tạm giữ, yêu cầu đóng phí thông quan để nhận hàng."
+    )
+    assert customs_gift["is_scam"] is True
+    assert customs_gift["predicted_category"] == "ROMANCE_CUSTOMS_GIFT"
+
+    apk_remote = VietnameseScamMLClassifier.predict(
+        "Cán bộ thuế hướng dẫn anh tải tệp chấm apk qua đường dẫn riêng và bật quyền trợ năng kèm chia sẻ màn hình để đồng bộ hồ sơ."
+    )
+    assert apk_remote["is_scam"] is True
+    assert apk_remote["predicted_category"] == "MALWARE_APK_REMOTE_CONTROL"
+
+    shipper_sub = VietnameseScamMLClassifier.predict(
+        "Chị ơi em gửi nhầm số tài khoản đăng ký thẻ hội viên shipper, không bấm link hủy ngay là mỗi tháng tự động trừ 3 triệu rưỡi."
+    )
+    assert shipper_sub["is_scam"] is True
+    assert shipper_sub["predicted_category"] == "SHIPPER_SUBSCRIPTION_REFUND"
+
+    apk_call = AudioService.analyze_audio_or_stream(
+        transcript_text="Anh mở trình duyệt tải file chấm apk bên em gửi rồi cấp quyền trợ năng và bật chia sẻ màn hình nhé.",
+        is_realtime_call=True,
+    )
+    assert apk_call["immediate_hangup_alert"] is True
+    assert "CREDENTIAL_OR_DEVICE_HIJACK" in apk_call["coercion_families"]
+
+    sim_call = AudioService.analyze_audio_or_stream(
+        transcript_text="Thuê bao của bà sắp bị khóa sim hai chiều do liên đới chuyên án, yêu cầu ở một mình không báo cho người nhà.",
+        is_realtime_call=True,
+    )
+    assert sim_call["immediate_hangup_alert"] is True
+    assert len(sim_call["coercion_families"]) >= 2
+
+    img = Image.new("RGB", (450, 800), color=(250, 250, 252))
+    buf = BytesIO()
+    img.save(buf, format="PNG")
+    forged_bill = VisionService.inspect_transfer_receipt(
+        buf.getvalue(),
+        known_scam_hashes=[],
+        caption_text="Chuyển tiền thành công 50.000.000 VND - Bằng chữ: Năm trăm nghìn đồng - Lúc 25:40 ngày 31/02/2026 - Tạm giữ chờ phí giải ngân",
+    )
+    assert forged_bill["verdict"] == "HIGH_RISK_FORGERY_OR_SCAM"
+    assert len(forged_bill["anomalies"]) >= 3
+
+
+
 
 
 

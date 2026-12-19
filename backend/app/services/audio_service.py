@@ -29,12 +29,46 @@ class AudioService:
         ".mp4": "video/mp4",
         ".flac": "audio/flac",
     }
-    CRITICAL_VOICE_COERCION_RE = re.compile(
-        r"lệnh bắt(?:\s+tạm giam|\s+khẩn cấp)?|tài khoản tạm giữ|tài khoản an toàn"
-        r"|không được tiết lộ cho ai|vào phòng kín|đường dây rửa tiền"
-        r"|đọc mã otp|cung cấp mã otp|chuyển tiền xác minh|bắt tạm giam",
-        flags=re.IGNORECASE,
-    )
+    VISHING_SIGNAL_FAMILIES = {
+        "AUTHORITY_PRESSURE": re.compile(
+            r"lệnh bắt|bắt tạm giam|khởi tố|triệu tập|niêm phong|phong tỏa tài sản|phong tỏa tài khoản"
+            r"|chuyên án|đường dây rửa tiền|buôn lậu|ma túy|cưỡng chế thuế|nợ thuế|phạt nguội"
+            r"|khóa sim hai chiều|cắt điện|ngừng cấp điện|tạm đình chỉ thuê bao|cơ quan điều tra",
+            flags=re.IGNORECASE,
+        ),
+        "SECRECY_ISOLATION": re.compile(
+            r"không được tiết lộ|giữ bí mật|vào phòng kín|ở một mình|không báo cho người nhà"
+            r"|tuyệt đối không kể|làm việc riêng qua video|không ngắt kết nối|xóa lịch sử trò chuyện",
+            flags=re.IGNORECASE,
+        ),
+        "CREDENTIAL_OR_DEVICE_HIJACK": re.compile(
+            r"đọc mã otp|cung cấp mã otp|mã smart\s*otp|mã xác thực sáu số|mã cvv|mật khẩu ngân hàng"
+            r"|tải tệp apk|file chấm apk|cài ứng dụng ngoài|cấp quyền trợ năng|quyền accessibility"
+            r"|bật chia sẻ màn hình|quay khuôn mặt nhìn sang|đồng bộ sinh trắc học qua link",
+            flags=re.IGNORECASE,
+        ),
+        "COERCED_FUND_MOVEMENT": re.compile(
+            r"tài khoản tạm giữ|tài khoản an toàn|tài khoản giám định|chuyển tiền xác minh"
+            r"|kê khai toàn bộ sổ tiết kiệm|tất toán sổ tiết kiệm|phí bảo lãnh giải ngân|phí mở băng"
+            r"|hủy thẻ hội viên|tự động khấu trừ mỗi tháng|nạp phí rút tiền|thu hồi vốn bị treo",
+            flags=re.IGNORECASE,
+        ),
+        "EMERGENCY_OR_KIDNAP_PANIC": re.compile(
+            r"đang nằm cấp cứu|cần tiền mổ gấp|chuyển gấp viện phí|bị giữ người|bắt cóc"
+            r"|chuộc người|nghe tiếng con khóc|va chạm giao thông nghiêm trọng",
+            flags=re.IGNORECASE,
+        ),
+    }
+
+    @classmethod
+    def evaluate_vishing_coercion(cls, transcript: str) -> List[str]:
+        if not transcript or not transcript.strip():
+            return []
+        matched_families: List[str] = []
+        for family, pattern in cls.VISHING_SIGNAL_FAMILIES.items():
+            if pattern.search(transcript):
+                matched_families.append(family)
+        return matched_families
 
     @classmethod
     def resolve_mime_type(cls, filename: Optional[str], content_type: Optional[str]) -> str:
@@ -203,14 +237,29 @@ class AudioService:
             elif result_dict["credit_score"] < 85.0 and result_dict["risk_level"] == "SAFE":
                 result_dict["risk_level"] = "CAUTION"
 
+        coercion_families = cls.evaluate_vishing_coercion(transcript)
+        high_severity_voice = (
+            "CREDENTIAL_OR_DEVICE_HIJACK" in coercion_families
+            or "COERCED_FUND_MOVEMENT" in coercion_families
+            or "SECRECY_ISOLATION" in coercion_families
+            or len(coercion_families) >= 2
+        )
+        if coercion_families:
+            existing_patterns = list(result_dict.get("detected_patterns") or [])
+            existing_patterns.append(f"Tín hiệu thao túng cuộc gọi: {', '.join(coercion_families)}")
+            result_dict["detected_patterns"] = existing_patterns
+            if high_severity_voice and result_dict.get("risk_level") == "SAFE":
+                result_dict["risk_level"] = "HIGH_RISK"
+                result_dict["credit_score"] = min(float(result_dict["credit_score"]), 48.0)
+
         immediate_hangup = bool(
             transcript and (
-                cls.CRITICAL_VOICE_COERCION_RE.search(transcript)
+                high_severity_voice
                 or result_dict.get("risk_level") in ("HIGH_RISK", "CRITICAL")
             )
         )
         advisory = (
-            "CẢNH BÁO KHẨN: Phát hiện kịch bản đe dọa/thao túng qua cuộc gọi. Hãy cúp máy ngay và gọi trực tiếp số chính thức để kiểm chứng."
+            "CẢNH BÁO KHẨN: Phát hiện kịch bản thao túng, chiếm quyền thiết bị hoặc ép chuyển tiền qua cuộc gọi. Hãy cúp máy ngay và kiểm chứng qua kênh chính thức."
             if immediate_hangup
             else "Lưu ý: Cảnh báo giọng nói tổng hợp chỉ mang tính hỗ trợ; luôn gọi video hoặc gọi lại số quen thuộc khi có yêu cầu chuyển tiền."
         )
@@ -222,6 +271,7 @@ class AudioService:
             "duration_sec": acoustic_info["duration_sec"],
             "synthetic_voice_suspected": synthetic_voice_suspected,
             "voice_cues": voice_cues,
+            "coercion_families": coercion_families,
             "immediate_hangup_alert": immediate_hangup,
             "advisory": advisory,
             "verification": result_dict,
