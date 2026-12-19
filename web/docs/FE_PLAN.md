@@ -48,6 +48,18 @@
 | 2 | Trang `/login` | Hai chế độ Đăng nhập và Đăng ký; đăng ký xong tự đăng nhập; chuyển về trang `next` | Gửi đúng dữ liệu, chuẩn hóa số điện thoại, hiển thị lỗi backend, focus ô lỗi đầu tiên |
 | 3 | Phân quyền giao diện | Thanh trên: nút tài khoản và đăng xuất; tab và nút Quản trị chỉ hiện với `admin`; `/admin` chặn tài khoản không phải admin; truyền `user_id` khi kiểm chứng | Ẩn hiện theo vai trò, đăng xuất xóa phiên, `user_id` có trong request kiểm chứng |
 
+## FE-2: Bản đồ cảnh báo 3 km và bổ sung trang Quản trị
+
+> Nhánh: `feature/web-map-admin`, tách từ `feature/web-auth` vì các API `/admin/*` cần phiên admin của FE-1.
+> API: `GET /alerts/nearby`, `GET/POST/PUT /admin/banks`, `POST /admin/users/{phone}/status`. Backend không có API liệt kê người dùng nên khóa tài khoản theo số điện thoại nhập vào.
+
+| # | Bước | Đầu ra chính | Test |
+| :---: | :--- | :--- | :--- |
+| 1 | Bản đồ 3 km | `leaflet` + OpenStreetMap trên Tổng quan, hiện khi bật công tắc Cảnh báo 3 km: vòng tròn bán kính 3 km, ghim đỏ từng cảnh báo, danh sách chữ đi kèm; nút dùng vị trí hiện tại (chỉ hỏi quyền khi bấm). `src/lib/area.ts` dùng chung với chuông | Lọc dữ liệu cảnh báo hỏng; định dạng khoảng cách; bản đồ vẽ đúng tâm, bán kính, số ghim; công tắc tắt thì gỡ bản đồ; lỗi vị trí |
+| 2 | Ngân hàng | Tab Ngân hàng trong `/admin`: tìm theo tên, mã, BIN; thêm, sửa; bật tắt hoạt động | Kiểm tra biểu mẫu (BIN, biểu thức STK hợp lệ); tìm kiếm; gửi đúng dữ liệu khi bật tắt |
+| 3 | Tài khoản | Tab Tài khoản: mở khóa, khóa tạm có hạn, khóa vĩnh viễn theo số điện thoại, kèm lý do | Hạn khóa phải ở tương lai; lý do bắt buộc khi khóa; lỗi 404 |
+| 4 | Bố cục | Rà soát giao diện máy tính và điện thoại cho các phần mới | axe; không tràn ngang ở 390 px |
+
 ## Kiểm tra trước mỗi commit
 
 ```bash
