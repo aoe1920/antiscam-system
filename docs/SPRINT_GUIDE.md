@@ -11,12 +11,12 @@
 - **Backend API:** Triển khai trên Render Singapore với 7 nhóm endpoint gồm `auth`, `verify`, `graph`, `reports`, `disputes`, `sos` và `admin`; lưu trữ thật trên Supabase PostgreSQL, vận hành 24/7 qua UptimeRobot và vượt qua 65 ca kiểm thử tự động `pytest`.
 - **Cơ sở dữ liệu & Lưu trữ:** Supabase PostgreSQL 16 đã khởi tạo đủ 19 bảng chuẩn 3NF, bật RLS, có sẵn 77 ngân hàng Napas, 2.837 tên miền độc hại, 4 loại vụ việc, 14 tham số hệ thống, tài khoản quản trị/người dùng và bucket Storage `evidence`. Neo4j AuraDB đã đồng bộ 2.837 nút `Domain`.
 - **Dịch vụ ngoài:** Đã kết nối Gemini Flash-Lite xoay vòng 12 khóa qua 4 project, Google Safe Browsing API v4 và Firebase Cloud Messaging HTTP v1.
-- **Web Frontend:** Đã hợp nhất giao diện Liquid Water tại `web/` cho Tổng quan, Kiểm chứng, Tố cáo và Quản trị; vượt qua `vitest` và `npm run build`.
+- **Web Frontend:** Đã hợp nhất giao diện Liquid Water và `FE-1` (trang `/login`, lưu JWT, phân quyền menu `/admin`, gửi `user_id` khi kiểm chứng) tại `web/`; vượt qua `vitest` (275 test), `lint`, `typecheck` và `npm run build`.
 - **Mobile Android:** Đã hoàn tất `MB-1` với Gradle Wrapper, biên dịch `app-debug.apk` và cấu hình bí mật `GOOGLE_SERVICES_JSON` trên GitHub Actions.
 
 ### Điểm còn thiếu sót cần hoàn thiện
 - **Dữ liệu vụ việc thật:** Chưa có báo cáo `APPROVED` trong `scam_reports`, `phone_numbers`, `bank_accounts` và chưa có cạnh liên kết trên Neo4j AuraDB để kiểm thử đồ thị và quay video 2 máy thật.
-- **Web Frontend:** Thiếu trang `/login` xử lý JWT và phân quyền menu quản trị, thiếu bản đồ cảnh báo bán kính 3 km bằng Leaflet, thiếu giao diện quản lý danh mục ngân hàng và khóa tài khoản trên `/admin`, và chưa triển khai lên Vercel.
+- **Web Frontend:** Thiếu bản đồ cảnh báo bán kính 3 km bằng Leaflet, thiếu giao diện quản lý danh mục ngân hàng và khóa tài khoản trên `/admin` (đang có trên nhánh `origin/feature/web-map-admin`, chờ mở PR), và chưa triển khai lên Vercel.
 - **Mobile Android:** Chưa xuất bản `SmartGuard-release.apk` đã ký số và chưa quay video kiểm thử thực tế trên hai máy Android thật.
 - **Kiểm thử & Bàn giao:** Nhánh `origin/qa-data` chưa cập nhật kết quả chạy lại trên bản Backend `bc0511a` và chưa mở Pull Request; chưa hoàn tất nghiệm thu `QA-2`, slide bảo vệ và video demo.
 
@@ -77,14 +77,14 @@
 
 ### 4.2. Hoàng Khang (`24120334`) — Web Frontend
 
-#### ⬜ Việc FE-1: Trang `/login`, Lưu JWT & Phân quyền giao diện
+#### ✅ Việc FE-1: Trang `/login`, Lưu JWT & Phân quyền giao diện
 - **Chờ:** Không
 - **Deadline:** `16/12`
 - **Input:** API `/auth/register`, `/auth/login`, `/auth/me` trong `docs/API_CONTRACT.md`; `web/src/lib/api.ts`, `web/src/app/layout.tsx`.
 - **Công việc:**
-  - [ ] 1. Tạo `web/src/app/login/page.tsx` gồm hai chế độ Đăng nhập và Đăng ký để tạo tài khoản thật trên Supabase.
-  - [ ] 2. Lưu `access_token` và thông tin người dùng vào `localStorage`; gắn `Authorization: Bearer <access_token>` vào `apiClient` cho mọi request.
-  - [ ] 3. Cập nhật thanh điều hướng ở `web/src/app/layout.tsx`: chỉ hiển thị liên kết `/admin` khi tài khoản có vai trò `admin`, đồng thời truyền `user_id` khi gọi kiểm chứng.
+  - [x] 1. Tạo `web/src/app/login/page.tsx` gồm hai chế độ Đăng nhập và Đăng ký để tạo tài khoản thật trên Supabase.
+  - [x] 2. Lưu `access_token` và thông tin người dùng vào `localStorage`; gắn `Authorization: Bearer <access_token>` vào `apiClient` cho mọi request.
+  - [x] 3. Cập nhật thanh điều hướng ở `web/src/app/layout.tsx`: chỉ hiển thị liên kết `/admin` khi tài khoản có vai trò `admin`, đồng thời truyền `user_id` khi gọi kiểm chứng.
 - **Output:** Luồng đăng ký, đăng nhập và ẩn/hiện menu quản trị hoạt động với Supabase.
 
 #### ⬜ Việc FE-2: Bản đồ cảnh báo 3 km & Bổ sung chức năng `/admin`
@@ -162,7 +162,7 @@
 | Trạng thái | Deadline | Đầu việc | Chờ | Phụ trách |
 | :---: | :---: | :--- | :--- | :--- |
 | ✅ | `14/12` | `BE-1`: Cronjob 24/7 & nạp tên miền độc hại thật | Không | Đặng Quang Tiến |
-| ⬜ | `16/12` | `FE-1`: Trang `/login` & phân quyền JWT | Không | Hoàng Khang |
+| ✅ | `16/12` | `FE-1`: Trang `/login` & phân quyền JWT | Không | Hoàng Khang |
 | ✅ | `16/12` | `MB-1`: Đồng bộ Gradle & build `app-debug.apk` | `google-services.json` | Trương Bảo Nguyên |
 | ⬜ | `18/12` | `QA-1`: Thu thập mẫu thật, nạp DB & đo `NFR-2` | Không | Sỉn Thăng Quyền |
 | ⬜ | `20/12` | `FE-2`: Bản đồ 3 km & bổ sung trang `/admin` | Không | Hoàng Khang |
