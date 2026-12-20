@@ -53,7 +53,7 @@ def test_url_homograph_no_false_positives_on_clean_and_official_domains():
 
 def test_ml_text_classifier_catches_novel_paraphrased_scams_and_spares_clean_messages():
     from backend.app.schemas.verification import VerifyPostRequest
-    from backend.app.services.ml_text_classifier import VietnameseScamMLClassifier
+    from backend.app.services.ml_classifier_service import VietnameseScamMLClassifier
     from backend.app.services.verification_service import VerificationService
 
     paraphrased_loan_scam = (
@@ -394,7 +394,7 @@ def test_generalized_scam_families_beyond_seed_examples():
     from io import BytesIO
     from PIL import Image
     from backend.app.services.audio_service import AudioService
-    from backend.app.services.ml_text_classifier import VietnameseScamMLClassifier
+    from backend.app.services.ml_classifier_service import VietnameseScamMLClassifier
     from backend.app.services.url_service import UrlService
     from backend.app.services.vision_service import VisionService
 

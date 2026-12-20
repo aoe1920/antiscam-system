@@ -103,7 +103,7 @@ class NLPService:
 
         total_penalty = min(100.0, total_penalty)
 
-        from backend.app.services.ml_text_classifier import VietnameseScamMLClassifier
+        from backend.app.services.ml_classifier_service import VietnameseScamMLClassifier
         ml_pred = VietnameseScamMLClassifier.predict(text)
         if ml_pred["is_scam"] and not cls.NEGATED_DEPOSIT_RE.search(text_lower):
             ml_label = f"ML: {ml_pred['label_name']} ({int(round(ml_pred['scam_probability'] * 100))}%)"

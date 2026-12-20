@@ -248,7 +248,7 @@ Mười ca kiểm thử trọng tâm đại diện cho toàn bộ các phân h�
 
 | Hạng mục | Nội dung |
 |:---|:---|
-| Test case | TC-01: Đăng ký, đăng nhập và phân quyền theo vai trò (`test_auth.py`, `test_pa03_pa04_full.py`) |
+| Test case | TC-01: Đăng ký, đăng nhập và phân quyền theo vai trò (`test_auth.py`, `test_system_flows.py`) |
 | Related Use case | U016, FR-0.1 |
 | Context | Máy chủ FastAPI hoạt động bình thường; người dùng chưa đăng nhập thực hiện đăng ký tài khoản vai trò `user`, đăng nhập, truy xuất hồ sơ cá nhân và kiểm tra phân quyền truy cập nhóm API quản trị `/api/v1/admin/*`. |
 | Input Data | 1) Đăng ký: `full_name="Trần Thị B"`, `phone="0987654321"`, `password="SecurePassword123"`, `role="user"`.<br>2) Đăng nhập hợp lệ: `phone="0912345678"`, `password="Password123@"`.<br>3) Đăng nhập sai mật khẩu: `password="WrongPassword"`.<br>4) Gọi `/api/v1/auth/me` không kèm header hoặc kèm token không hợp lệ.<br>5) Gọi `/api/v1/admin/configs` lần lượt bằng JWT vai trò `user` và JWT vai trò `admin`. |
@@ -282,7 +282,7 @@ Mười ca kiểm thử trọng tâm đại diện cho toàn bộ các phân h�
 
 | Hạng mục | Nội dung |
 |:---|:---|
-| Test case | TC-10: Liên kết người bảo hộ và kích hoạt SOS khẩn cấp (`test_endpoints_extra.py`) |
+| Test case | TC-10: Liên kết người bảo hộ và kích hoạt SOS khẩn cấp (`test_extra_endpoints.py`) |
 | Related Use case | U003, U016, FR-1.4, FR-4.2 |
 | Context | Người dùng đã liên kết tài khoản người bảo hộ; phát sinh sự kiện nguy hiểm với điểm tín nhiệm `credit_score = 15.0 < 25` tại tọa độ TP.HCM. Tín hiệu `POST /api/v1/sos/trigger` được gửi ngay khi cờ `trigger_sos = true`. |
 | Input Data | 1) `POST /api/v1/sos/link-guardian`: `user_phone="0912345678"`, `guardian_phone="0988776655"`, `relationship="Con trai"`.<br>2) `POST /api/v1/sos/trigger`: `user_id="0912345678"`, `suspicious_entity="1029384756"`, `credit_score=15.0`, `lat=10.762622`, `lng=106.682333`. |
@@ -333,7 +333,7 @@ Mười ca kiểm thử trọng tâm đại diện cho toàn bộ các phân h�
 
 | Hạng mục | Nội dung |
 |:---|:---|
-| Test case | TC-17: Tính khoảng cách Hamming pHash 64-bit tại các giá trị biên $d = 10$ và $d = 11$ (`test_vision.py`, `test_pa03_pa04_full.py`, `test_endpoints_extra.py`) |
+| Test case | TC-17: Tính khoảng cách Hamming pHash 64-bit tại các giá trị biên $d = 10$ và $d = 11$ (`test_vision.py`, `test_system_flows.py`, `test_extra_endpoints.py`) |
 | Related Use case | U005, FR-2.2, NFR-2 |
 | Context | So sánh mã băm tri giác 64-bit (16 ký tự hex) của ảnh tải lên với kho ảnh lừa đảo theo ngưỡng biên khoảng cách Hamming $d \le 10$ (độ tương đồng $\ge 84,4\%$) và kiểm tra từ chối tệp hỏng. |
 | Input Data | 1) Cặp giống nhau ($d = 0$): `"a1b2c3d4e5f60718"` vs `"a1b2c3d4e5f60718"`.<br>2) Cặp sai 1 bit ($d = 1$): `"0000000000000001"` vs `"0000000000000000"` (`test_hamming_distance_one_bit`) và `"a1b2c3d4e5f60719"` vs `["a1b2c3d4e5f60718"]` (`test_evaluate_image_similarity_match`).<br>3) Cặp giá trị biên trùng ($d = 10$): `"00000000000003ff"` vs `["0000000000000000"]`.<br>4) Cặp giá trị biên không trùng ($d = 11$): `"00000000000007ff"` vs `["0000000000000000"]`.<br>5) Cặp khác hoàn toàn ($d = 64$): `"ffffffffffffffff"` vs `["0000000000000000"]`.<br>6) Tải ảnh PNG hợp lệ và tệp giả `b"not-an-image"` lên `POST /api/v1/verify/image-phash`. |
@@ -350,7 +350,7 @@ Mười ca kiểm thử trọng tâm đại diện cho toàn bộ các phân h�
 
 | Hạng mục | Nội dung |
 |:---|:---|
-| Test case | TC-18: Nhận diện 4 nhãn đòn tâm lý tiếng Việt, cộng điểm tổ hợp và sinh kịch bản What-If (`test_nlp.py`, `test_pa04_alignment.py`) |
+| Test case | TC-18: Nhận diện 4 nhãn đòn tâm lý tiếng Việt, cộng điểm tổ hợp và sinh kịch bản What-If (`test_nlp.py`, `test_risk_rules.py`) |
 | Related Use case | U004, U006, FR-2.4, FR-2.5 |
 | Context | Bộ phân tích `NLPService` kiểm tra văn bản an toàn và các mẫu đại diện cho đầy đủ 4 nhóm đòn tâm lý (`URGENCY`, `DEPOSIT`, `COMMISSION`, `AUTHORITY`), đồng thời sinh chuỗi kịch bản giả định What-If tối thiểu 3 bước. |
 | Input Data | 1) Văn bản thông thường không chứa dấu hiệu thúc ép hay chuyển tiền.<br>2) Mẫu thúc ép thời gian (`URGENCY`): *"Khẩn cấp trong 15 phút nữa tài khoản sẽ bị khóa..."*<br>3) Mẫu yêu cầu đặt cọc (`DEPOSIT`): *"Chuyển cọc giữ chỗ phòng trọ 1 triệu trước kẻo hết..."*<br>4) Mẫu hoa hồng nhiệm vụ (`COMMISSION`): *"Tuyển cộng tác viên việc nhẹ lương cao, nạp tiền làm nhiệm vụ nhận hoa hồng 20%..."*<br>5) Mẫu mạo danh quyền lực (`AUTHORITY`): *"Cơ quan công an thông báo lệnh bắt giữ liên quan vụ rửa tiền..."* |
@@ -367,7 +367,7 @@ Mười ca kiểm thử trọng tâm đại diện cho toàn bộ các phân h�
 
 | Hạng mục | Nội dung |
 |:---|:---|
-| Test case | TC-22: Truy vấn liên kết trực tiếp, gián tiếp và xuất cây đồ thị thực thể (`test_graph.py`, `test_endpoints_extra.py`) |
+| Test case | TC-22: Truy vấn liên kết trực tiếp, gián tiếp và xuất cây đồ thị thực thể (`test_graph.py`, `test_extra_endpoints.py`) |
 | Related Use case | U008, U009, FR-3.2, FR-3.4, NFR-1 |
 | Context | Truy vấn đường đi từ số điện thoại hoặc số tài khoản tới nút vi phạm trong phạm vi tối đa 3 bước trên đồ thị thực thể và trả cấu trúc nút/cạnh cho giao diện trực quan hóa Cytoscape.js. |
 | Input Data | 1) SĐT vi phạm trực tiếp (1 bước): `"0987654321"`.<br>2) SĐT rác liên kết gián tiếp (2 bước): `"0909112233"`.<br>3) SĐT sạch (0 liên kết): `"0911999888"`.<br>4) API `GET /api/v1/graph/entity-tree` cho STK `"1029384756"` (`max_depth=3`) và SĐT lạ `"0999888777"`. |
@@ -401,7 +401,7 @@ Mười ca kiểm thử trọng tâm đại diện cho toàn bộ các phân h�
 
 | Hạng mục | Nội dung |
 |:---|:---|
-| Test case | TC-26: Gửi báo cáo tố cáo kèm ảnh minh chứng và truy vấn lại danh sách (`test_endpoints_extra.py`) |
+| Test case | TC-26: Gửi báo cáo tố cáo kèm ảnh minh chứng và truy vấn lại danh sách (`test_extra_endpoints.py`) |
 | Related Use case | U010, FR-5.1 |
 | Context | Người dùng gửi tố cáo một số tài khoản ngân hàng lừa đảo cọc phòng trọ kèm ảnh biên lai PNG qua biểu mẫu multipart. |
 | Input Data | `POST /api/v1/reports/submit`: `entity_type="bank_account"`, `entity_value="1029384756"`, `incident_type="DEPOSIT_SCAM"`, `description="Thuê phòng trọ chuyển cọc xong chặn Zalo"`, `files={"evidence_image": ("receipt.png", png_bytes, "image/png")}`. |

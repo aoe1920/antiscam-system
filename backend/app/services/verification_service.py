@@ -95,7 +95,7 @@ class VerificationService:
                 s_i = p_img
                 detected_patterns.append(f"Phát hiện ảnh căn hộ trùng lặp với kho lừa đảo (Hamming distance: {dist})")
 
-        from backend.app.services.ml_text_classifier import VietnameseScamMLClassifier
+        from backend.app.services.ml_classifier_service import VietnameseScamMLClassifier
         ml_res = VietnameseScamMLClassifier.predict(request.content)
         s_p, nlp_patterns, what_if_scenarios = NLPService.analyze_deep_with_gemini_fallback(
             request.content, api_key=settings.GEMINI_API_KEY
