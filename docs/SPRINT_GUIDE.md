@@ -8,17 +8,16 @@
 ## 1. Đồ án hiện tại
 
 ### Đang có và hoạt động
-- **Backend API:** Triển khai trên Render Singapore với 7 nhóm endpoint gồm `auth`, `verify`, `graph`, `reports`, `disputes`, `sos` và `admin`; lưu trữ thật trên Supabase PostgreSQL, vận hành 24/7 qua UptimeRobot và vượt qua 74 ca kiểm thử tự động `pytest`.
-- **Cơ sở dữ liệu & Lưu trữ:** Supabase PostgreSQL 16 đã khởi tạo đủ 19 bảng chuẩn 3NF, bật RLS, có sẵn 77 ngân hàng Napas, 2.837 tên miền độc hại, 4 loại vụ việc, 14 tham số hệ thống, tài khoản quản trị/người dùng và bucket Storage `evidence`. Neo4j AuraDB đã đồng bộ 2.837 nút `Domain`.
+- **Backend API:** Triển khai trên Render Singapore với 7 nhóm endpoint gồm `auth`, `verify`, `graph`, `reports`, `disputes`, `sos` và `admin`; lưu trữ thật trên Supabase PostgreSQL, vận hành 24/7 qua UptimeRobot và vượt qua 84 ca kiểm thử tự động `pytest`.
+- **Cơ sở dữ liệu & Lưu trữ:** Supabase PostgreSQL 16 đã khởi tạo đủ 19 bảng chuẩn 3NF, bật RLS, có sẵn 77 ngân hàng Napas, 2.837 tên miền độc hại, 4 loại vụ việc, 14 tham số hệ thống, 4 báo cáo `APPROVED` (`image_hashes`=4, `evidence_attachments`=4, `area_alerts`=4), tài khoản quản trị/người dùng và bucket Storage `evidence`. Neo4j AuraDB đã đồng bộ 2.837 nút `Domain`, 4 nút `ScamReport` và 4 cạnh `TARGETS_DOMAIN`.
 - **Dịch vụ ngoài:** Đã kết nối Gemini Flash-Lite xoay vòng 12 khóa qua 4 project, Google Safe Browsing API v4 và Firebase Cloud Messaging HTTP v1.
 - **Web Frontend:** Đã hợp nhất giao diện Liquid Water và `FE-1` (trang `/login`, lưu JWT, phân quyền menu `/admin`, gửi `user_id` khi kiểm chứng) tại `web/`; vượt qua `vitest` (275 test), `lint`, `typecheck` và `npm run build`.
 - **Mobile Android:** Đã hoàn tất `MB-1` với Gradle Wrapper, biên dịch `app-debug.apk` và cấu hình bí mật `GOOGLE_SERVICES_JSON` trên GitHub Actions.
 
 ### Điểm còn thiếu sót cần hoàn thiện
-- **Dữ liệu vụ việc thật:** Chưa có báo cáo `APPROVED` trong `scam_reports`, `phone_numbers`, `bank_accounts` và chưa có cạnh liên kết trên Neo4j AuraDB để kiểm thử đồ thị và quay video 2 máy thật.
 - **Web Frontend:** Thiếu bản đồ cảnh báo bán kính 3 km bằng Leaflet, thiếu giao diện quản lý danh mục ngân hàng và khóa tài khoản trên `/admin` (đang có trên nhánh `origin/feature/web-map-admin`, chờ mở PR), và chưa triển khai lên Vercel.
 - **Mobile Android:** Chưa xuất bản `SmartGuard-release.apk` đã ký số và chưa quay video kiểm thử thực tế trên hai máy Android thật.
-- **Kiểm thử & Bàn giao:** Nhánh `origin/qa-data` chưa cập nhật kết quả chạy lại trên bản Backend `bc0511a` và chưa mở Pull Request; chưa hoàn tất nghiệm thu `QA-2`, slide bảo vệ và video demo.
+- **Kiểm thử & Bàn giao:** Đã hoàn tất `QA-1` trên `main` (đo `NFR-2` đạt 100%, nạp 4 báo cáo thật đồng bộ Neo4j AuraDB); còn chờ nghiệm thu `QA-2`, slide bảo vệ và video demo.
 
 ---
 
@@ -131,14 +130,14 @@
 
 ### 4.4. Sỉn Thăng Quyền (`24120425`) — QA & Data
 
-#### ⬜ Việc QA-1: Thu thập dữ liệu thật, Nạp hồ sơ mẫu & Đo độ chính xác `NFR-2`
+#### ✅ Việc QA-1: Thu thập dữ liệu thật, Nạp hồ sơ mẫu & Đo độ chính xác `NFR-2`
 - **Chờ:** Không
 - **Deadline:** `18/12`
 - **Input:** Nguồn `tinnhiemmang.vn`, `chongluadao.vn`, Bộ Công An; Swagger UI trên Render.
 - **Công việc:**
-  - [x] 1. Thu thập tối thiểu 20 mẫu kịch bản văn bản lừa đảo và tin nhắn sạch đối chứng, 10 mã thanh toán VietQR kiểm thử và 5 ảnh chứng từ mẫu lưu vào `scripts/demo_samples/` (đã đẩy trên nhánh `origin/qa-data`, chờ mở PR vào `main`).
-  - [ ] 2. Đăng ký tài khoản trên hệ thống thật, gửi báo cáo qua `/reports/submit` và phối hợp duyệt `APPROVED` để hình thành đồ thị liên kết thật trên Neo4j AuraDB phục vụ kiểm thử Web và Mobile.
-  - [ ] 3. Đối chiếu kết quả trích xuất thực thể và giải mã QR qua `/verify/post` và `/verify/vietqr`, lập bảng tỷ lệ chính xác theo tiêu chí `>= 90%` của `PA04`.
+  - [x] 1. Thu thập tối thiểu 20 mẫu kịch bản văn bản lừa đảo và tin nhắn sạch đối chứng, 10 mã thanh toán VietQR kiểm thử và 5 ảnh chứng từ mẫu lưu vào `scripts/demo_samples/` (đã hợp nhất vào `main`).
+  - [x] 2. Gửi báo cáo qua `/reports/submit` và duyệt `APPROVED` 4 báo cáo tên miền độc hại thật kèm ảnh biên lai đã ẩn PII để đồng bộ 4 nút `ScamReport`, 4 cạnh `TARGETS_DOMAIN` trên Neo4j AuraDB, 4 `image_hashes` và 4 `area_alerts`.
+  - [x] 3. Đối chiếu kết quả trên Render `2d5f58c` (`scripts/demo_samples/nfr2_accuracy_report.md`): tactic 32/32 (100%), NER 16/16 (micro F1 100%), VietQR 10/10, QR-image khớp 100%, pHash khoảng cách 0.
 - **Output:** Bộ dữ liệu `scripts/demo_samples/`, đồ thị dữ liệu thật và bảng đo `NFR-2`.
 
 #### ⬜ Việc QA-2: Kiểm thử nghiệm thu toàn trình trên Web Vercel & APK
@@ -164,7 +163,7 @@
 | ✅ | `14/12` | `BE-1`: Cronjob 24/7 & nạp tên miền độc hại thật | Không | Đặng Quang Tiến |
 | ✅ | `16/12` | `FE-1`: Trang `/login` & phân quyền JWT | Không | Hoàng Khang |
 | ✅ | `16/12` | `MB-1`: Đồng bộ Gradle & build `app-debug.apk` | `google-services.json` | Trương Bảo Nguyên |
-| ⬜ | `18/12` | `QA-1`: Thu thập mẫu thật, nạp DB & đo `NFR-2` | Không | Sỉn Thăng Quyền |
+| ✅ | `18/12` | `QA-1`: Thu thập mẫu thật, nạp DB & đo `NFR-2` | Không | Sỉn Thăng Quyền |
 | ⬜ | `20/12` | `FE-2`: Bản đồ 3 km & bổ sung trang `/admin` | Không | Hoàng Khang |
 | ⬜ | `23/12` | `FE-3`: Triển khai Web lên Vercel HTTPS | `FE-1`, `FE-2` | Hoàng Khang |
 | ⬜ | `23/12` | `MB-2`: Xuất `SmartGuard-release.apk` & quay clip 2 máy | `MB-1`, `QA-1`/`BE-1` | Trương Bảo Nguyên |

@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0",
+  "dataset_name": "smartguard_qa1_ner_controlled_eval",
+  "purpose_note": "Bo mau NER kiem soat tong hop, dung rieng de danh gia entity extraction. Khong phai du lieu that, khong dung de lien he, giao dich hay gui bao cao that. Khong tron vao text_samples.json de tranh lam thay doi diem tactic.",
+  "source_type": "SYNTHETIC_CONTROLLED",
+  "entity_types": ["phone_numbers", "bank_accounts", "urls", "social_profiles"],
+  "normalization": {
+    "phone_numbers": "So dien thoai +84 neu duoc nhan dien se duoc chuan hoa thanh dau 0 theo implementation hien tai.",
+    "bank_accounts": "So tai khoan duoc so sanh dung chuoi so; bo test co chuoi so ma don hang de do false positive.",
+    "urls": "URL ky vong la URL da loai bo dau cau ket thuc.",
+    "social_profiles": "URL thuoc facebook.com, fb.com, zalo.me, t.me hoac tiktok.com; gia tri ky vong giu nguyen URL."
+  },
+  "samples": [
+    {
+      "id": "NER-P01",
+      "label": "POSITIVE_PHONE_DOMESTIC",
+      "content": "Lien he bo phan ho tro QA qua so 0912345678 de xac nhan thong tin.",
+      "expected_entities": {"phone_numbers": ["0912345678"], "bank_accounts": [], "urls": [], "social_profiles": []}
+    },
+    {
+      "id": "NER-P02",
+      "label": "POSITIVE_PHONE_DOMESTIC",
+      "content": "So dien thoai tiep nhan ho so la 0387654321.",
+      "expected_entities": {"phone_numbers": ["0387654321"], "bank_accounts": [], "urls": [], "social_profiles": []}
+    },
+    {
+      "id": "NER-P03",
+      "label": "POSITIVE_PHONE_PLUS84",
+      "content": "Nhan vien dung so +84912345678 de lien he khi can.",
+      "expected_entities": {"phone_numbers": ["0912345678"], "bank_accounts": [], "urls": [], "social_profiles": []}
+    },
+    {
+      "id": "NER-P04",
+      "label": "POSITIVE_PHONE_FIXED_LINE",
+      "content": "Tong dai noi bo kiem thu la 0281234567.",
+      "expected_entities": {"phone_numbers": ["0281234567"], "bank_accounts": [], "urls": [], "social_profiles": []}
+    },
+    {
+      "id": "NER-B01",
+      "label": "POSITIVE_BANK_ACCOUNT_8_DIGITS",
+      "content": "So tai khoan kiem thu: 12345678.",
+      "expected_entities": {"phone_numbers": [], "bank_accounts": ["12345678"], "urls": [], "social_profiles": []}
+    },
+    {
+      "id": "NER-B02",
+      "label": "POSITIVE_BANK_ACCOUNT_12_DIGITS",
+      "content": "Tai khoan nhan tien mau la 222233334444.",
+      "expected_entities": {"phone_numbers": [], "bank_accounts": ["222233334444"], "urls": [], "social_profiles": []}
+    },
+    {
+      "id": "NER-B03",
+      "label": "POSITIVE_BANK_ACCOUNT_16_DIGITS",
+      "content": "Ma tai khoan dai mau: 1234567890123456.",
+      "expected_entities": {"phone_numbers": [], "bank_accounts": ["1234567890123456"], "urls": [], "social_profiles": []}
+    },
+    {
+      "id": "NER-B04",
+      "label": "POSITIVE_BANK_ACCOUNT_7_DIGITS_BOUNDARY",
+      "content": "So tai khoan mau ngan: 1234567.",
+      "expected_entities": {"phone_numbers": [], "bank_accounts": ["1234567"], "urls": [], "social_profiles": []}
+    },
+    {
+      "id": "NER-U01",
+      "label": "POSITIVE_URL_SCHEME",
+      "content": "Kiem tra thong tin tai https://example.com/qa1/report/123",
+      "expected_entities": {"phone_numbers": [], "bank_accounts": [], "urls": ["https://example.com/qa1/report/123"], "social_profiles": []}
+    },
+    {
+      "id": "NER-U02",
+      "label": "POSITIVE_URL_TRAILING_PERIOD",
+      "content": "Trang thong tin kiem thu: https://example.org/qa1/check.",
+      "expected_entities": {"phone_numbers": [], "bank_accounts": [], "urls": ["https://example.org/qa1/check"], "social_profiles": []}
+    },
+    {
+      "id": "NER-U03",
+      "label": "POSITIVE_URL_WITHOUT_SCHEME",
+      "content": "Dia chi trang kiem thu la www.example.net/qa1/help",
+      "expected_entities": {"phone_numbers": [], "bank_accounts": [], "urls": ["www.example.net/qa1/help"], "social_profiles": []}
+    },
+    {
+      "id": "NER-S01",
+      "label": "POSITIVE_SOCIAL_FACEBOOK",
+      "content": "Ho so lien lac mau: https://facebook.com/qa1_test_profile",
+      "expected_entities": {"phone_numbers": [], "bank_accounts": [], "urls": ["https://facebook.com/qa1_test_profile"], "social_profiles": ["https://facebook.com/qa1_test_profile"]}
+    },
+    {
+      "id": "NER-S02",
+      "label": "POSITIVE_SOCIAL_ZALO",
+      "content": "Lien ket Zalo mau: https://zalo.me/qa1_test_contact",
+      "expected_entities": {"phone_numbers": [], "bank_accounts": [], "urls": ["https://zalo.me/qa1_test_contact"], "social_profiles": ["https://zalo.me/qa1_test_contact"]}
+    },
+    {
+      "id": "NER-S03",
+      "label": "POSITIVE_SOCIAL_TELEGRAM",
+      "content": "Kenh Telegram mau: https://t.me/qa1_test_channel",
+      "expected_entities": {"phone_numbers": [], "bank_accounts": [], "urls": ["https://t.me/qa1_test_channel"], "social_profiles": ["https://t.me/qa1_test_channel"]}
+    },
+    {
+      "id": "NER-C01",
+      "label": "NEGATIVE_ORDER_ID_CONTROL",
+      "content": "Don hang mau QA-1 co ma 202612180945 va da hoan tat, khong co thong tin tai khoan hay lien he.",
+      "expected_entities": {"phone_numbers": [], "bank_accounts": [], "urls": [], "social_profiles": []}
+    },
+    {
+      "id": "NER-M01",
+      "label": "MIXED_ENTITIES",
+      "content": "Lien he 0900000001, chuyen vao tai khoan mau 333344445555; ho so cong khai tai https://example.com/qa1 va kenh https://tiktok.com/@qa1_demo",
+      "expected_entities": {"phone_numbers": ["0900000001"], "bank_accounts": ["333344445555"], "urls": ["https://example.com/qa1", "https://tiktok.com/@qa1_demo"], "social_profiles": ["https://tiktok.com/@qa1_demo"]}
+    }
+  ]
+}
