@@ -21,13 +21,13 @@ npm install
 npm run dev
 ```
 
-Mặc định giao diện gọi tới máy chủ Render production. Khi cần trỏ về máy chủ cục bộ, tạo tệp `web/.env.local`:
+Mặc định giao diện gọi tới máy chủ Render production (`https://smartguard-hcmus-api.onrender.com/api/v1`). Khi cần trỏ về máy chủ cục bộ, tạo tệp `web/.env.local`:
 
 ```env
 NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
 ```
 
-Chạy kiểm tra chất lượng mã nguồn, kiểm thử đơn vị và biên dịch sản xuất:
+Chạy kiểm tra chất lượng mã nguồn, **275 ca kiểm thử** Vitest và biên dịch sản xuất:
 
 ```bash
 npm run lint

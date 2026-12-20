@@ -200,6 +200,10 @@ npm run build
 | [docs/NFR2_ACCURACY_REPORT.md](docs/NFR2_ACCURACY_REPORT.md) | Báo cáo đo thực tế độ chính xác NER, tactic, VietQR, QR-image, pHash và đồng bộ Neo4j |
 | [docs/API_CONTRACT.md](docs/API_CONTRACT.md) | Đặc tả giao thức REST JSON giữa Backend, Web Frontend và Android |
 | [docs/SPRINT_GUIDE.md](docs/SPRINT_GUIDE.md) | Phân công công việc chi tiết và quy tắc làm việc nhóm trên Git |
+| [backend/README.md](backend/README.md) | Hướng dẫn cài đặt, cấu trúc mã nguồn và kiểm thử Backend API |
+| [web/README.md](web/README.md) | Hướng dẫn chạy, các tuyến chức năng và kiểm thử Web Frontend |
+| [mobile/README.md](mobile/README.md) | Kiến trúc dịch vụ Android, cấu trúc dự án và hướng dẫn biên dịch APK |
+| [scripts/qa/README.md](scripts/qa/README.md) | Hướng dẫn chạy công cụ kiểm tra dataset và đánh giá chất lượng QA |
 
 ---
 
