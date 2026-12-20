@@ -101,7 +101,7 @@ antiscam-system/
 │   │   ├── services/             — Lớp nghiệp vụ kiểm chứng, đồ thị, NLP, ML tiếng Việt, URL homograph, âm thanh, thị giác ELA, uy tín
 │   │   └── main.py               — Khởi tạo FastAPI, CORS, tiêu đề bảo mật OWASP và đo độ trễ
 │   ├── init-db/01-init.sql       — Lược đồ DDL 19 bảng PostgreSQL, chỉ mục và cấu hình mặc định
-│   ├── tests/                    — 74 ca kiểm thử đơn vị và tích hợp Backend
+│   ├── tests/                    — 84 ca kiểm thử đơn vị và tích hợp Backend
 │   ├── Dockerfile
 │   └── requirements.txt
 ├── web/
@@ -116,8 +116,9 @@ antiscam-system/
 │   └── build.gradle.kts
 ├── scripts/
 │   ├── init_postgres.py          — Khởi tạo lược đồ 19 bảng và dữ liệu danh mục lên PostgreSQL / Supabase
-│   └── init_neo4j.py             — Khởi tạo ràng buộc duy nhất và chỉ mục đồ thị Neo4j
-├── docs/                         — Hồ sơ PA01–PA04, đặc tả hợp đồng API và phân công công việc
+│   ├── init_neo4j.py             — Khởi tạo ràng buộc duy nhất và chỉ mục đồ thị Neo4j
+│   └── qa/                       — Bộ dữ liệu mẫu (samples/) và công cụ đánh giá NER, tactic, VietQR, pHash
+├── docs/                         — Hồ sơ PA01–PA04, báo cáo NFR-2, đặc tả hợp đồng API và phân công công việc
 ├── docker-compose.yml
 └── render.yaml
 ```
@@ -170,7 +171,7 @@ Mở thư mục `mobile/` bằng **Android Studio** với JDK 17 và Android SDK
 
 ### 6.5. Chạy bộ kiểm thử tự động
 
-Bộ kiểm thử Backend gồm **74 ca kiểm thử** đơn vị và tích hợp chạy độc lập dưới 3 giây mà không làm thay đổi dữ liệu trên Cloud DB:
+Bộ kiểm thử Backend gồm **84 ca kiểm thử** đơn vị và tích hợp chạy độc lập dưới 3 giây mà không làm thay đổi dữ liệu trên Cloud DB:
 
 ```bash
 python -m pytest backend/tests/ -v
@@ -196,8 +197,13 @@ npm run build
 | [docs/PA02_ANALYSIS.md](docs/PA02_ANALYSIS.md) | Đặc tả yêu cầu phần mềm, sơ đồ ngữ cảnh, Use Case và giao diện khung dây |
 | [docs/PA03_DESIGN.md](docs/PA03_DESIGN.md) | Thiết kế kiến trúc, mô hình EER, sơ đồ lớp/tuần tự, đặc tả 19 bảng PostgreSQL và đồ thị Neo4j |
 | [docs/PA04_TEST_REPORT.md](docs/PA04_TEST_REPORT.md) | Kế hoạch kiểm thử, danh mục 34 ca kiểm thử hệ thống và kết quả thực thi chi tiết |
+| [docs/NFR2_ACCURACY_REPORT.md](docs/NFR2_ACCURACY_REPORT.md) | Báo cáo đo thực tế độ chính xác NER, tactic, VietQR, QR-image, pHash và đồng bộ Neo4j |
 | [docs/API_CONTRACT.md](docs/API_CONTRACT.md) | Đặc tả giao thức REST JSON giữa Backend, Web Frontend và Android |
 | [docs/SPRINT_GUIDE.md](docs/SPRINT_GUIDE.md) | Phân công công việc chi tiết và quy tắc làm việc nhóm trên Git |
+| [backend/README.md](backend/README.md) | Hướng dẫn cài đặt, cấu trúc mã nguồn và kiểm thử Backend API |
+| [web/README.md](web/README.md) | Hướng dẫn chạy, các tuyến chức năng và kiểm thử Web Frontend |
+| [mobile/README.md](mobile/README.md) | Kiến trúc dịch vụ Android, cấu trúc dự án và hướng dẫn biên dịch APK |
+| [scripts/qa/README.md](scripts/qa/README.md) | Hướng dẫn chạy công cụ kiểm tra dataset và đánh giá chất lượng QA |
 
 ---
 
@@ -205,7 +211,7 @@ npm run build
 
 | MSSV | Họ và tên | Vai trò | Phụ trách chính |
 | :---: | :--- | :--- | :--- |
-| `24120149` | Đặng Quang Tiến | Nhóm trưởng / Backend & Cloud | Kiến trúc hệ thống, REST API, bảo mật, PostgreSQL, Neo4j và tích hợp dịch vụ lõi |
+| `24120149` | Đặng Quang Tiến | Backend & Cloud | Kiến trúc hệ thống, REST API, bảo mật, PostgreSQL, Neo4j và tích hợp dịch vụ lõi |
 | `24120334` | Hoàng Khang | Frontend Developer | Ứng dụng Web Next.js 14, trực quan hóa đồ thị Cytoscape.js và trang quản trị |
 | `24120397` | Trương Bảo Nguyên | Mobile Developer | Ứng dụng Android Kotlin, lọc cuộc gọi, giám sát thông báo và SOS gia đình |
 | `24120425` | Sỉn Thăng Quyền | QA & Data | Bộ dữ liệu kiểm thử thực tế, kiểm thử nghiệm thu toàn trình và tư liệu báo cáo |

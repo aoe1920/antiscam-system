@@ -17,7 +17,7 @@
 ---
 
 ### 3. Checklist tự kiểm tra
-- [ ] Đã chạy test cục bộ thành công (`pytest backend/tests/`).
-- [ ] Đã pull code mới nhất từ nhánh chính (`main`/`develop`) trước khi tạo PR.
-- [ ] Không chứa file rác, file `.env`, keystore hoặc thư viện phụ thuộc.
-- [ ] Đã cập nhật `API_CONTRACT.md` hoặc tài liệu liên quan (nếu đổi API/Schema).
+- [ ] Đã chạy kiểm thử cục bộ thành công (`pytest backend/tests/`, `npm test`, `./gradlew testDebugUnitTest` tùy phân hệ).
+- [ ] Đã pull code mới nhất từ nhánh `main` trước khi tạo PR.
+- [ ] Không chứa comment thừa, file rác, `.env`, keystore hoặc `google-services.json`.
+- [ ] Đã cập nhật `docs/API_CONTRACT.md` hoặc tài liệu liên quan (nếu đổi API/Schema).

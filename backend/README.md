@@ -55,7 +55,7 @@ backend/
 │   │   ├── audio_service.py        — Phân tích tệp ghi âm, tin nhắn thoại và lời thoại cuộc gọi thời gian thực
 │   │   ├── fcm_service.py          — Chuyển phát đẩy khẩn cấp dữ liệu ưu tiên cao qua Firebase Cloud Messaging HTTP v1
 │   │   ├── graph_service.py        — Duyệt đường đi ngắn nhất tối đa 3 bước trên Neo4j
-│   │   ├── ml_text_classifier.py   — Mô hình phân loại lừa đảo tiếng Việt TF-IDF N-gram kết hợp Multinomial NB gọn nhẹ
+│   │   ├── ml_classifier_service.py — Mô hình phân loại lừa đảo tiếng Việt TF-IDF N-gram kết hợp Multinomial NB gọn nhẹ
 │   │   ├── nlp_service.py          — Nhận diện 4 nhóm đòn tâm lý, trích xuất thực thể tiếng Việt và sinh kịch bản What-If
 │   │   ├── repositories.py         — Kho cấu hình, lịch sử tra cứu, ngân hàng Napas, nhật ký kiểm toán và đồng bộ Outbox
 │   │   ├── reputation_service.py   — Hệ thống điểm uy tín người báo cáo, chống đánh phá dữ liệu và tự động kiểm chứng khiếu nại
@@ -67,5 +67,5 @@ backend/
 │   │   └── vision_service.py       — Giải mã VietQR EMVCo kèm CRC-16, tính pHash 64-bit và kiểm định biên lai chuyển khoản bằng ELA
 │   └── main.py                     — Khởi tạo FastAPI, CORS, tiêu đề bảo mật OWASP, RateLimitGuard và đo X-Process-Time-Ms
 ├── init-db/01-init.sql             — Lược đồ DDL 19 bảng PostgreSQL 16
-└── tests/                          — 74 ca kiểm thử đơn vị và tích hợp chạy độc lập
+└── tests/                          — 84 ca kiểm thử đơn vị và tích hợp chạy độc lập
 ```
