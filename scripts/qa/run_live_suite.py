@@ -21,9 +21,9 @@ from urllib.request import Request, urlopen
 DEFAULT_API_BASE = "https://smartguard-hcmus-api.onrender.com/api/v1"
 SCRIPT_DIR = Path(__file__).resolve().parent
 ROOT = SCRIPT_DIR.parents[1]
-TEXT_FILE = ROOT / "scripts" / "demo_samples" / "text_samples.json"
-QR_FILE = ROOT / "scripts" / "demo_samples" / "vietqr_samples.json"
-IMAGE_DIR = ROOT / "scripts" / "demo_samples" / "images"
+TEXT_FILE = ROOT / "scripts" / "qa" / "samples" / "text_samples.json"
+QR_FILE = ROOT / "scripts" / "qa" / "samples" / "vietqr_samples.json"
+IMAGE_DIR = ROOT / "scripts" / "qa" / "samples" / "images"
 EXPECTED_IMAGES = [
     "receipt_rental_scam.png",
     "receipt_task_scam.png",
@@ -227,10 +227,10 @@ def main() -> int:
     qr_path = QR_FILE
     image_dir = IMAGE_DIR
     if not args.skip_text and not text_path.is_file():
-        print(f"Không tìm thấy {text_path}. Kiểm tra lại cấu trúc scripts/demo_samples trong repository.")
+        print(f"Không tìm thấy {text_path}. Kiểm tra lại cấu trúc scripts/qa/samples trong repository.")
         return 2
     if not args.skip_vietqr and not qr_path.is_file():
-        print(f"Không tìm thấy {qr_path}. Kiểm tra lại cấu trúc scripts/demo_samples trong repository.")
+        print(f"Không tìm thấy {qr_path}. Kiểm tra lại cấu trúc scripts/qa/samples trong repository.")
         return 2
 
     timestamp = datetime.now().astimezone().strftime("%Y%m%d_%H%M%S")

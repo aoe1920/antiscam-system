@@ -20,5 +20,5 @@ Bộ dữ liệu mẫu dùng cho kiểm thử nhận diện thủ đoạn lừa 
 
 ## Chạy kiểm tra & xem báo cáo
 
-- Hướng dẫn chạy toàn bộ runner: [scripts/qa/README.md](../qa/README.md).
-- Báo cáo đo mới nhất: [docs/NFR2_ACCURACY_REPORT.md](../../docs/NFR2_ACCURACY_REPORT.md).
+- Hướng dẫn chạy toàn bộ runner: [scripts/qa/README.md](../README.md).
+- Báo cáo đo mới nhất: [docs/NFR2_ACCURACY_REPORT.md](../../../docs/NFR2_ACCURACY_REPORT.md).

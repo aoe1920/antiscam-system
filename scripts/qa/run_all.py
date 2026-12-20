@@ -1,7 +1,7 @@
 """Run the existing SmartGuard QA-1 Render API suites in one command.
 
 Place this file in scripts/qa/ in the antiscam-system repository. The child
-runners are in the same folder; datasets are in scripts/demo_samples/.
+runners are in the same folder; datasets are in scripts/qa/samples/.
 
 No third-party Python packages are required. The child test runners write their
 own timestamped JSON/CSV/TXT evidence under scripts/qa/results/ (git-ignored).
@@ -66,10 +66,10 @@ def main() -> int:
     full_runner = script_dir / "run_live_suite.py"
     ner_runner = script_dir / "eval_ner_live.py"
     datasets = [
-        root / "scripts" / "demo_samples" / "text_samples.json",
-        root / "scripts" / "demo_samples" / "vietqr_samples.json",
-        root / "scripts" / "demo_samples" / "ner_eval_samples.json",
-        root / "scripts" / "demo_samples" / "images" / "vietqr_sample_01.png",
+        root / "scripts" / "qa" / "samples" / "text_samples.json",
+        root / "scripts" / "qa" / "samples" / "vietqr_samples.json",
+        root / "scripts" / "qa" / "samples" / "ner_eval_samples.json",
+        root / "scripts" / "qa" / "samples" / "images" / "vietqr_sample_01.png",
     ]
     required = [full_runner, ner_runner, *datasets]
     missing = [str(p.relative_to(root)) for p in required if not p.is_file()]
@@ -77,7 +77,7 @@ def main() -> int:
         print("Không tìm thấy các file cần thiết:")
         for item in missing:
             print(f"  - {item}")
-        print("Kiểm tra lại scripts/qa và scripts/demo_samples trong repository.")
+        print("Kiểm tra lại scripts/qa và scripts/qa/samples trong repository.")
         return 2
 
     print("SMARTGUARD QA-1 – AUTOMATED RENDER TEST RUN")

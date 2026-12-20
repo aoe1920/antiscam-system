@@ -1,6 +1,6 @@
 """Run the controlled QA-1 NER dataset against the deployed SmartGuard API.
 
-Reads scripts/demo_samples/ner_eval_samples.json and calls POST /verify/post.
+Reads scripts/qa/samples/ner_eval_samples.json and calls POST /verify/post.
 This creates lookup_history entries on the backend and may invoke Gemini or
 Google Safe Browsing depending on the server configuration. Both acknowledgments
 are required before the script sends requests.
@@ -22,7 +22,7 @@ from urllib.request import Request, urlopen
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 ROOT = SCRIPT_DIR.parents[1]
-DATASET = ROOT / "scripts" / "demo_samples" / "ner_eval_samples.json"
+DATASET = ROOT / "scripts" / "qa" / "samples" / "ner_eval_samples.json"
 OUT_DIR = SCRIPT_DIR / "results"
 ENTITY_TYPES = ("phone_numbers", "bank_accounts", "urls", "social_profiles")
 DEFAULT_API_BASE = "https://smartguard-hcmus-api.onrender.com/api/v1"

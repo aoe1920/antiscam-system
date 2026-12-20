@@ -1,6 +1,6 @@
 # SmartGuard – QA Evaluation Tools
 
-Thư mục này chứa các công cụ kiểm tra cấu trúc dữ liệu mẫu (`scripts/demo_samples/`) và đo chất lượng thật trên môi trường local hoặc Render. Chạy mọi lệnh từ thư mục gốc repository.
+Thư mục này chứa dữ liệu mẫu (`scripts/qa/samples/`) và các công cụ kiểm tra cấu trúc, đo chất lượng thật trên môi trường local hoặc Render. Chạy mọi lệnh từ thư mục gốc repository.
 
 ## 1. Kiểm tra cấu trúc dataset (offline)
 

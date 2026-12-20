@@ -17,7 +17,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 ROOT = SCRIPT_DIR.parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-DATA_PATH = ROOT / "scripts" / "demo_samples" / "ner_eval_samples.json"
+DATA_PATH = ROOT / "scripts" / "qa" / "samples" / "ner_eval_samples.json"
 ENTITY_TYPES = ("phone_numbers", "bank_accounts", "urls", "social_profiles")
 
 
