@@ -201,7 +201,7 @@ def main() -> int:
     for kind, m in metrics.items():
         print(f"  {kind}: P/R/F1={m['precision']:.2f}%/{m['recall']:.2f}%/{m['f1']:.2f}%")
     print(f"Saved: {json_path}\n       {csv_path}\n       {txt_path}")
-    return 0 if api_failures == 0 else 1
+    return 0 if (api_failures == 0 and f1 >= 90.0) else 1
 
 
 if __name__ == "__main__":

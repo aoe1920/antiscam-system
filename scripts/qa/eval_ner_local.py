@@ -1,7 +1,7 @@
 """Evaluate SmartGuard's local NLPService NER against controlled synthetic labels.
 
 Run from the SmartGuard repository root:
-    python scripts/qa1/evaluate_ner_local.py
+    python scripts/qa/eval_ner_local.py
 
 This imports local source code and does not call Render, Gemini, Safe Browsing,
 PostgreSQL, Supabase, Neo4j, or any external service.
@@ -139,7 +139,7 @@ def main() -> int:
     }
     out_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"\nSaved: {out_path}")
-    return 0
+    return 0 if f1 >= 0.90 else 1
 
 
 if __name__ == "__main__":

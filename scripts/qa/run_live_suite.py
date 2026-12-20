@@ -350,13 +350,25 @@ def main() -> int:
     save_outputs(results, out_dir, timestamp)
     print_summary(results)
     print(f"\nĐã lưu kết quả vào: {out_dir.resolve()}")
-    return 0
+    text_rows = results.get("text_tests", [])
+    text_tp = sum(len(x.get("tp", [])) for x in text_rows)
+    text_fp = sum(len(x.get("fp", [])) for x in text_rows)
+    text_fn = sum(len(x.get("fn", [])) for x in text_rows)
+    text_f1 = (2 * text_tp) / (2 * text_tp + text_fp + text_fn) if (2 * text_tp + text_fp + text_fn) else 1.0
+    text_ok = all(x.get("http_status") == 200 for x in text_rows) and text_f1 >= 0.90
+    qr_rows = results.get("vietqr_tests", [])
+    qr_ok = all(bool(x.get("correct")) for x in qr_rows)
+    img_row = results.get("qr_image_test") or {}
+    img_ok = (img_row.get("raw_payload_exact_match") is not False) and (img_row.get("validity_match") is not False) and ("error" not in img_row)
+    ph_rows = results.get("phash_tests", [])
+    ph_ok = all(x.get("http_status") == 200 and bool(x.get("calculated_phash")) for x in ph_rows)
+    return 0 if (text_ok and qr_ok and img_ok and ph_ok) else 1
 
 
 def save_outputs(results: dict[str, Any], out_dir: Path, timestamp: str) -> None:
-    json_path = out_dir / f"qa1_api_results_{timestamp}.json"
-    csv_path = out_dir / f"qa1_api_results_{timestamp}.csv"
-    txt_path = out_dir / f"qa1_api_summary_{timestamp}.txt"
+    json_path = out_dir / f"api_results_{timestamp}.json"
+    csv_path = out_dir / f"api_results_{timestamp}.csv"
+    txt_path = out_dir / f"api_summary_{timestamp}.txt"
     json_path.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
 
     rows: list[dict[str, Any]] = []

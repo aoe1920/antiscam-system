@@ -1,10 +1,10 @@
 """Run the existing SmartGuard QA-1 Render API suites in one command.
 
-Place this file in scripts/qa1/ in the antiscam-system repository. The child
+Place this file in scripts/qa/ in the antiscam-system repository. The child
 runners are in the same folder; datasets are in scripts/demo_samples/.
 
 No third-party Python packages are required. The child test runners write their
-own timestamped JSON/CSV/TXT evidence under scripts/qa1/results/ (git-ignored).
+own timestamped JSON/CSV/TXT evidence under scripts/qa/results/ (git-ignored).
 
 Important: this runner deliberately asks for one explicit confirmation because
 POST /verify/post may create lookup_history records and the deployed backend
@@ -63,8 +63,8 @@ def main() -> int:
 
     script_dir = Path(__file__).resolve().parent
     root = script_dir.parents[1]
-    full_runner = script_dir / "run_qa1_full_tests.py"
-    ner_runner = script_dir / "run_qa1_ner_render.py"
+    full_runner = script_dir / "run_live_suite.py"
+    ner_runner = script_dir / "eval_ner_live.py"
     datasets = [
         root / "scripts" / "demo_samples" / "text_samples.json",
         root / "scripts" / "demo_samples" / "vietqr_samples.json",
@@ -77,7 +77,7 @@ def main() -> int:
         print("Không tìm thấy các file cần thiết:")
         for item in missing:
             print(f"  - {item}")
-        print("Kiểm tra lại scripts/qa1 và scripts/demo_samples trong repository.")
+        print("Kiểm tra lại scripts/qa và scripts/demo_samples trong repository.")
         return 2
 
     print("SMARTGUARD QA-1 – AUTOMATED RENDER TEST RUN")
@@ -96,17 +96,17 @@ def main() -> int:
 
     if not args.yes:
         try:
-            answer = input("\nĐã hiểu và chấp nhận các tác động trên? Gõ CHAY QA1 để bắt đầu: ").strip()
+            answer = input("\nĐã hiểu và chấp nhận các tác động trên? Gõ CHAY QA để bắt đầu: ").strip()
         except (EOFError, KeyboardInterrupt):
             print("\nĐã hủy. Chưa gửi request nào.")
             return 2
-        if answer != "CHAY QA1":
+        if answer != "CHAY QA":
             print("Không xác nhận. Đã hủy và chưa gửi request nào.")
             return 2
 
     out_dir = script_dir / "results"
     out_dir.mkdir(exist_ok=True)
-    before_api = set(out_dir.glob("qa1_api_results_*.json"))
+    before_api = set(out_dir.glob("api_results_*.json"))
     before_ner = set(out_dir.glob("ner_render_results_*.json"))
     started = datetime.now().astimezone()
 
@@ -123,7 +123,7 @@ def main() -> int:
     api_exit = run_child("SUITE 1/2 – TEXT + VIETQR + QR IMAGE + PHASH", api_command, root)
     ner_exit = run_child("SUITE 2/2 – NER EVALUATION", ner_command, root)
 
-    api_path = latest_file(out_dir, "qa1_api_results_*.json", before_api)
+    api_path = latest_file(out_dir, "api_results_*.json", before_api)
     ner_path = latest_file(out_dir, "ner_render_results_*.json", before_ner)
     api = read_json(api_path)
     ner = read_json(ner_path)
@@ -180,7 +180,7 @@ def main() -> int:
         }
 
     stamp = datetime.now().astimezone().strftime("%Y%m%d_%H%M%S")
-    combined_path = out_dir / f"qa1_all_render_summary_{stamp}.json"
+    combined_path = out_dir / f"qa_all_live_summary_{stamp}.json"
     combined_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
 
     print("\n" + "=" * 72)
