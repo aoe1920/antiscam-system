@@ -67,5 +67,5 @@ backend/
 │   │   └── vision_service.py       — Giải mã VietQR EMVCo kèm CRC-16, tính pHash 64-bit và kiểm định biên lai chuyển khoản bằng ELA
 │   └── main.py                     — Khởi tạo FastAPI, CORS, tiêu đề bảo mật OWASP, RateLimitGuard và đo X-Process-Time-Ms
 ├── init-db/01-init.sql             — Lược đồ DDL 19 bảng PostgreSQL 16
-└── tests/                          — 74 ca kiểm thử đơn vị và tích hợp chạy độc lập
+└── tests/                          — 84 ca kiểm thử đơn vị và tích hợp chạy độc lập
 ```
