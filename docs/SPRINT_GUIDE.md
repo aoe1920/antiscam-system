@@ -28,7 +28,7 @@
 | Đặng Quang Tiến | `24120149` | Backend & Cloud | `backend/`, `scripts/`, `render.yaml`, `docs/` | `feature/backend-*` |
 | Hoàng Khang | `24120334` | Web Frontend | `web/` | `feature/web-*` |
 | Trương Bảo Nguyên | `24120397` | Mobile Android | `mobile/` | `feature/mobile-*` |
-| Sỉn Thăng Quyền | `24120425` | QA & Data | `scripts/demo_samples/`, tài liệu kiểm thử | `feature/qa-*` |
+| Sỉn Thăng Quyền | `24120425` | QA & Data | `scripts/qa/`, tài liệu kiểm thử | `feature/qa-*` |
 
 **Quy tắc bắt buộc:**
 1. Không sửa chéo thư mục của thành viên khác; khi cần đổi định dạng JSON của API, báo trước để cập nhật `docs/API_CONTRACT.md`.
@@ -135,10 +135,10 @@
 - **Deadline:** `18/12`
 - **Input:** Nguồn `tinnhiemmang.vn`, `chongluadao.vn`, Bộ Công An; Swagger UI trên Render.
 - **Công việc:**
-  - [x] 1. Thu thập tối thiểu 20 mẫu kịch bản văn bản lừa đảo và tin nhắn sạch đối chứng, 10 mã thanh toán VietQR kiểm thử và 5 ảnh chứng từ mẫu lưu vào `scripts/demo_samples/` (đã hợp nhất vào `main`).
+  - [x] 1. Thu thập tối thiểu 20 mẫu kịch bản văn bản lừa đảo và tin nhắn sạch đối chứng, 10 mã thanh toán VietQR kiểm thử và 5 ảnh chứng từ mẫu lưu vào `scripts/qa/samples/` (đã hợp nhất vào `main`).
   - [x] 2. Gửi báo cáo qua `/reports/submit` và duyệt `APPROVED` 4 báo cáo tên miền độc hại thật kèm ảnh biên lai đã ẩn PII để đồng bộ 4 nút `ScamReport`, 4 cạnh `TARGETS_DOMAIN` trên Neo4j AuraDB, 4 `image_hashes` và 4 `area_alerts`.
-  - [x] 3. Đối chiếu kết quả trên Render `2d5f58c` (`scripts/demo_samples/nfr2_accuracy_report.md`): tactic 32/32 (100%), NER 16/16 (micro F1 100%), VietQR 10/10, QR-image khớp 100%, pHash khoảng cách 0.
-- **Output:** Bộ dữ liệu `scripts/demo_samples/`, đồ thị dữ liệu thật và bảng đo `NFR-2`.
+  - [x] 3. Đối chiếu kết quả trên Render `2d5f58c` (`docs/NFR2_ACCURACY_REPORT.md`): tactic 32/32 (100%), NER 16/16 (micro F1 100%), VietQR 10/10, QR-image khớp 100%, pHash khoảng cách 0.
+- **Output:** Bộ dữ liệu `scripts/qa/samples/`, đồ thị dữ liệu thật và bảng đo `NFR-2`.
 
 #### ⬜ Việc QA-2: Kiểm thử nghiệm thu toàn trình trên Web Vercel & APK
 - **Chờ:** `FE-3`, `MB-2`, `QA-1`
