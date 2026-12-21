@@ -62,21 +62,48 @@ class VietnameseScamMLClassifier:
             ],
         ),
         "INVESTMENT_CRYPTO_RECOVERY": (
-            "Sàn đầu tư tài chính ảo / Giả mạo thu hồi vốn bị lừa",
+            "Sàn đầu tư tài chính ảo / Khóa học làm giàu siêu tốc & thu hồi vốn giả",
             82.0,
             [
-                "Bước 1: Mời tham gia nhóm chuyên gia chứng khoán, ngoại hối, tiền số cam kết lãi ngày hoặc quảng cáo dịch vụ lấy lại tiền bị treo.",
-                "Bước 2: Cho rút lãi nhỏ ban đầu trên sàn giả, hoặc gửi ảnh lệnh hoàn tiền đã sẵn sàng trên hệ thống.",
-                "Bước 3: Ép nộp thuế thu nhập, phí đối ứng hoặc phí nâng cấp VIP để mở cổng rút tiền rồi khóa tài khoản.",
+                "Bước 1: Khoe lối sống hào nhoáng hoặc mời vào nhóm đọc lệnh Crypto, Forex, quyền chọn nhị phân cam kết x2/x3 tài khoản, bao lỗ hoặc rủi ro bằng 0.",
+                "Bước 2: Cho thắng ảo và rút lãi nhỏ ban đầu trên sàn giả với tài khoản chim mồi tung hô để dụ nạp vốn lớn.",
+                "Bước 3: Ép nộp thuế, phí mở cổng rút tiền hoặc đánh sập sàn; rời nhóm ngay, không chuyển tiền vào sàn không phép.",
             ],
         ),
         "ROMANCE_CUSTOMS_GIFT": (
-            "Lừa đảo tình cảm xuyên biên giới / Phí hải quan nhận quà",
-            79.0,
+            "Lừa đảo tình cảm dẫn dụ tài chính (Pig Butchering) / Phí hải quan nhận quà",
+            80.0,
             [
-                "Bước 1: Kết bạn làm quen qua mạng xã hội dưới vỏ bọc kỹ sư, quân nhân, Việt kiều và hứa gửi thùng quà, ngoại tệ giá trị lớn.",
-                "Bước 2: Giả danh nhân viên sân bay, hải quan hoặc công ty vận chuyển quốc tế thông báo kiện hàng bị tạm giữ.",
-                "Bước 3: Yêu cầu chuyển liên tiếp phí thông quan, phí chống rửa tiền vào tài khoản cá nhân để nhận bưu kiện không có thật.",
+                "Bước 1: Tạo dựng hình tượng hoàn hảo qua mạng xã hội hoặc ứng dụng hẹn hò, chăm sóc liên tục để tạo gắn kết cảm xúc nhanh chóng.",
+                "Bước 2: Dẫn dắt sang chuyện tài chính, rủ đầu tư lo tương lai, nhờ thao tác hộ tài khoản rồi dụ mở tài khoản nạp tiền (hoặc báo quà tặng bị giữ ở hải quan).",
+                "Bước 3: Thúc ép nạp vốn ngày càng lớn hoặc đóng phí thông quan rồi cắt liên lạc; tuyệt đối không gắn chuyện tình cảm với chuyển tiền qua người chưa xác minh.",
+            ],
+        ),
+        "MLM_SELF_IMPROVEMENT_SCAM": (
+            "Đa cấp biến tướng núp bóng phát triển bản thân nhắm vào sinh viên",
+            76.0,
+            [
+                "Bước 1: Tiếp cận quan tâm bất thường, rủ đi CLB kỹ năng mềm hoặc sự kiện thể thao kín để tạo thiện cảm rồi hẹn riêng nói về mentor và nỗi sợ thất nghiệp.",
+                "Bước 2: Tạo uy tín giả bằng giấy khen, bài báo và dụ cô lập ý kiến gia đình để ép chốt gói khởi nghiệp hoặc ôm hàng giá cao.",
+                "Bước 3: Khi thua lỗ lại bị cuốn vào việc tuyển người mới; ngừng mua hàng ngay, giữ khoảng cách với nhóm mentor và trao đổi với gia đình.",
+            ],
+        ),
+        "FAKE_RECRUITMENT_FEE_SCAM": (
+            "Mạo danh tuyển dụng / Phỏng vấn online thu phí hoặc dụ cài tệp lạ",
+            80.0,
+            [
+                "Bước 1: Gửi lời mời hấp dẫn và kéo ứng viên sang Telegram, Zalo hoặc WhatsApp thay vì email doanh nghiệp chính thức.",
+                "Bước 2: Duyệt hồ sơ quá dễ dàng rồi yêu cầu tải tệp .apk để kiểm tra năng lực hoặc đóng trước phí đồng phục, giữ chỗ, thẻ nhân viên.",
+                "Bước 3: Chiếm đoạt tiền phí hoặc quyền điều khiển thiết bị; không cài tệp lạ và kiểm tra tuyển dụng trên kênh chính thức của công ty.",
+            ],
+        ),
+        "LOAN_SHARK_BLACK_CREDIT": (
+            "Tín dụng đen núp bóng app vay nóng & bẫy đáo hạn",
+            84.0,
+            [
+                "Bước 1: Đánh vào lúc cần tiền gấp với quảng cáo vay chỉ cần CCCD, duyệt 5 phút, không thẩm định, lãi suất 0%.",
+                "Bước 2: Ép cấp quyền danh bạ, hình ảnh, vị trí khi cài app rồi giải ngân thấp hơn hợp đồng (trừ phí ẩn) với kỳ hạn cực ngắn 7–14 ngày.",
+                "Bước 3: Khi trễ hạn sẽ ghép ảnh bôi nhọ và khủng bố người thân đòi nợ; gỡ app, thu hồi quyền ngay và báo cơ quan công an nếu bị đe dọa.",
             ],
         ),
         "MALWARE_APK_REMOTE_CONTROL": (
@@ -157,6 +184,26 @@ class VietnameseScamMLClassifier:
         ("MALWARE_APK_REMOTE_CONTROL", "cài phần mềm định danh mức hai từ đường dẫn ngoài cấp toàn bộ quyền điều khiển màn hình và nhìn thẳng camera quét khuôn mặt"),
         ("SHIPPER_SUBSCRIPTION_REFUND", "chị ơi em gửi nhầm số tài khoản đăng ký thẻ thành viên shipper nếu không bấm link nhắn trung tâm hủy ngay mỗi tháng hệ thống tự trừ ba triệu rưỡi"),
         ("SHIPPER_SUBSCRIPTION_REFUND", "bưu tá giao hàng thông báo kích hoạt nhầm gói bảo hiểm vận chuyển tự động khấu trừ hàng tháng yêu cầu vào trang hỗ trợ nhập mã xác nhận hủy"),
+        ("TASK_COMMISSION_SCAM", "tuyển cộng tác viên làm việc online tại nhà giật đơn hàng hoàn tiền báo lỗi sai cú pháp đóng băng tài khoản bắt nạp thêm để rút vốn"),
+        ("TASK_COMMISSION_SCAM", "viec nhe luong cao tai nha thu nhap mot trieu moi ngay lam nhiem vu tha tim xem video giat don hang hoan tien"),
+        ("INVESTMENT_CRYPTO_RECOVERY", "khóa học làm giàu siêu tốc nhóm đọc lệnh crypto forex quyền chọn nhị phân cam kết x2 x3 tài khoản sau một tuần bao lỗ rủi ro bằng 0"),
+        ("INVESTMENT_CRYPTO_RECOVERY", "nhom doc lenh telegram cam ket x2 tai khoan bao lo khong rui ro nap tien vao san giao dich ngoai hoi"),
+        ("ROMANCE_CUSTOMS_GIFT", "anh quen em qua ứng dụng hẹn hò đang đầu tư kênh tài chính này để lo cho tương lai hai đứa em thao tác giúp trên tài khoản rồi tự mở tài khoản nạp tiền theo"),
+        ("ROMANCE_CUSTOMS_GIFT", "làm quen mạng xã hội nói chuyện ngọt ngào rồi rủ mở tài khoản đầu tư chung nạp vốn lớn để kiếm tiền xây dựng tương lai"),
+        ("ROMANCE_CUSTOMS_GIFT", "quen nhau qua app hen ho mot thoi gian thi ru nap tien dau tu tai chinh chung tren san la lo cho tuong lai"),
+        ("MLM_SELF_IMPROVEMENT_SCAM", "em ơi ra nhà văn hóa sinh viên gặp mentor định hướng cuộc sống ngành này dễ thất nghiệp bằng đại học mất giá học kim tứ đồ và chốt gói khởi nghiệp ôm hàng"),
+        ("MLM_SELF_IMPROVEMENT_SCAM", "rủ tham gia câu lạc bộ kỹ năng mềm phát triển bản thân nghe mentor kể chuyện cho đi là nhận lại ép mua gói sản phẩm giá cao để phân phối"),
+        ("MLM_SELF_IMPROVEMENT_SCAM", "bạn bè gia đình không hiểu đâu em cứ tự google kem đánh răng tốt nhất thế giới rồi vay tiền chốt gói khởi nghiệp phân phối cùng anh"),
+        ("MLM_SELF_IMPROVEMENT_SCAM", "gap mentor dinh huong kim tu do day con lam giau bao bang dai hoc mat gia ep chot goi khoi nghiep om hang"),
+        ("MLM_SELF_IMPROVEMENT_SCAM", "mô hình đa cấp núp bóng khóa phát triển bản thân cô lập nạn nhân với gia đình và ép tuyển dụng người mới để gỡ lỗ"),
+        ("FAKE_RECRUITMENT_FEE_SCAM", "thư mời phỏng vấn online qua telegram không cần kinh nghiệm vui lòng tải tệp apk để test năng lực và đóng phí giữ chỗ trước khi nhận việc"),
+        ("FAKE_RECRUITMENT_FEE_SCAM", "chúc mừng bạn trúng tuyển phỏng vấn qua zalo vui lòng chuyển khoản phí đồng phục phí làm thẻ nhân viên và phí bảo lãnh trước khi đi làm"),
+        ("FAKE_RECRUITMENT_FEE_SCAM", "bên nhân sự duyệt hồ sơ ngay nhắn qua whatsapp yêu cầu nộp lệ phí đồng phục trước ngày nhận việc và cài phần mềm điền hồ sơ lạ"),
+        ("FAKE_RECRUITMENT_FEE_SCAM", "moi phong van qua telegram yeu cau tai file apk test nang luc va dong phi dong phuc giu cho truoc khi di lam"),
+        ("LOAN_SHARK_BLACK_CREDIT", "quảng cáo vay tiền nhanh chỉ cần cccd duyệt năm phút lãi suất không phần trăm không thẩm định yêu cầu cấp quyền danh bạ và hình ảnh điện thoại"),
+        ("LOAN_SHARK_BLACK_CREDIT", "app vay nóng kỳ hạn bảy đến mười bốn ngày giải ngân trừ phí ẩn trễ hạn là ghép ảnh bôi nhọ và gọi điện khủng bố người thân đòi nợ"),
+        ("LOAN_SHARK_BLACK_CREDIT", "cần tiền gấp hãy cài ứng dụng vay đáo hạn cho phép truy cập danh bạ album ảnh duyệt tự động không cần gặp mặt"),
+        ("LOAN_SHARK_BLACK_CREDIT", "app vay nong chi can cccd ky han 7 ngay bat cap quyen danh ba tre han ghep anh boi nho khung bo nguoi than"),
         ("CLEAN", "công ty chứng khoán thông báo lịch nghỉ giao dịch dịp lễ quốc khánh khách hàng lưu ý quản lý danh mục trên ứng dụng chính thức"),
         ("CLEAN", "bưu cục thông báo bưu phẩm quốc tế của quý khách đang làm thủ tục thông quan tra cứu trạng thái trên cổng thông tin bưu điện việt nam"),
         ("CLEAN", "chỉ tải ứng dụng ngân hàng và dịch vụ công trực tiếp từ kho ứng dụng google play hoặc app store tuyệt đối không cài tệp apk lạ"),
@@ -178,6 +225,12 @@ class VietnameseScamMLClassifier:
         ("CLEAN", "cửa hàng sách xác nhận đơn đặt trước tiểu thuyết mới sách sẽ có mặt tại quầy vào tuần sau mời bạn ghé nhận"),
         ("CLEAN", "khuyến cáo an toàn bảo mật tuyệt đối không cung cấp mật khẩu hay mã otp cho bất kỳ ai kể cả nhân viên ngân hàng"),
         ("CLEAN", "thư viện thông báo hạn trả sách mượn là ngày hai mươi lăm tháng mười hai sinh viên có thể gia hạn trên trang web trường"),
+        ("CLEAN", "sáng mai sáu giờ câu lạc bộ chạy bộ tập trung tại sân trường anh em mang giày thể thao và nước uống nhé"),
+        ("CLEAN", "mình vừa đọc xong cuốn sách dạy con làm giàu thấy góc nhìn quản lý tài chính cá nhân khá thú vị cuối tuần mình gửi bạn mượn"),
+        ("CLEAN", "phòng nhân sự gửi thư mời phỏng vấn qua email chính thức của công ty ứng viên mang theo cv bản cứng và không cần đóng bất kỳ khoản phí nào"),
+        ("CLEAN", "ngân hàng chính thức triển khai gói vay mua nhà ưu đãi có hợp đồng thế chấp minh bạch và lịch trả góp rõ ràng tại quầy giao dịch"),
+        ("CLEAN", "cuối tuần này hai đứa mình đi xem phim rồi ăn tối nhé anh đặt bàn ở quán gần công viên rồi"),
+        ("CLEAN", "trung tâm ngoại ngữ công bố học phí khóa luyện thi chứng chỉ rõ ràng kèm biên lai điện tử và thời khóa biểu cố định"),
     )
 
     _trained: bool = False
@@ -235,7 +288,33 @@ class VietnameseScamMLClassifier:
             "sem:unrealistic_yield_or_recovery",
             re.compile(
                 r"(?:cam\s*kết\s*(?:lợi\s*nhuận|lãi|bảo\s*toàn\s*vốn)|hoàn\s*(?:tiền\s*|vốn\s*)?(?:cả\s*)?gốc\s*(?:lẫn|kèm)"
-                r"|(?:thu\s*hồi|lấy\s*lại)\s*(?:tiền|vốn)\s*bị\s*(?:lừa|treo|chiếm\s*đoạt))",
+                r"|(?:thu\s*hồi|lấy\s*lại)\s*(?:tiền|vốn)\s*bị\s*(?:lừa|treo|chiếm\s*đoạt)"
+                r"|\bx[2345]\s*tài\s*khoản\b|rủi\s*ro\s*bằng\s*(?:0|không)|bao\s*lỗ|nhóm\s*đọc\s*lệnh)",
+                re.IGNORECASE,
+            ),
+        ),
+        (
+            "sem:mlm_recruitment",
+            re.compile(
+                r"(?:gói\s*khởi\s*nghiệp|ôm\s*hàng|chốt\s*đơn\s*phân\s*phối"
+                r"|(?:mentor|kim\s*tứ\s*đồ)[^.!?;]{0,60}(?:thất\s*nghiệp|mất\s*giá|khởi\s*nghiệp|ôm\s*hàng|phân\s*phối|gia\s*đình))",
+                re.IGNORECASE,
+            ),
+        ),
+        (
+            "sem:recruitment_fee",
+            re.compile(
+                r"(?:phí\s*(?:đồng\s*phục|giữ\s*chỗ|làm\s*thẻ\s*nhân\s*viên)"
+                r"|(?:phỏng\s*vấn|trúng\s*tuyển)[^.!?;]{0,60}(?:telegram|whatsapp|tải\s*(?:tệp|file)\s*\.?apk|đóng\s*phí))",
+                re.IGNORECASE,
+            ),
+        ),
+        (
+            "sem:predatory_loan_app",
+            re.compile(
+                r"(?:(?:quyền\s*truy\s*cập|cấp\s*quyền)\s*danh\s*bạ[^.!?;]{0,60}(?:vay|cccd|giải\s*ngân|đáo\s*hạn)"
+                r"|(?:vay\s*nóng|app\s*vay)[^.!?;]{0,60}(?:7|bảy)[^.!?;]{0,12}(?:14|mười\s*bốn)\s*ngày"
+                r"|ghép\s*ảnh\s*bôi\s*nhọ[^.!?;]{0,40}(?:đòi\s*nợ|người\s*thân|khủng\s*bố))",
                 re.IGNORECASE,
             ),
         ),

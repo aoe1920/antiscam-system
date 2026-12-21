@@ -101,7 +101,7 @@ antiscam-system/
 │   │   ├── services/             — Lớp nghiệp vụ kiểm chứng, đồ thị, NLP, ML tiếng Việt, URL homograph, âm thanh, thị giác ELA, uy tín
 │   │   └── main.py               — Khởi tạo FastAPI, CORS, tiêu đề bảo mật OWASP và đo độ trễ
 │   ├── init-db/01-init.sql       — Lược đồ DDL 19 bảng PostgreSQL, chỉ mục và cấu hình mặc định
-│   ├── tests/                    — 84 ca kiểm thử đơn vị và tích hợp Backend
+│   ├── tests/                    — 95 ca kiểm thử đơn vị và tích hợp Backend
 │   ├── Dockerfile
 │   └── requirements.txt
 ├── web/
@@ -171,7 +171,7 @@ Mở thư mục `mobile/` bằng **Android Studio** với JDK 17 và Android SDK
 
 ### 6.5. Chạy bộ kiểm thử tự động
 
-Bộ kiểm thử Backend gồm **84 ca kiểm thử** đơn vị và tích hợp chạy độc lập dưới 3 giây mà không làm thay đổi dữ liệu trên Cloud DB:
+Bộ kiểm thử Backend gồm **95 ca kiểm thử** đơn vị và tích hợp chạy độc lập dưới 3 giây mà không làm thay đổi dữ liệu trên Cloud DB:
 
 ```bash
 python -m pytest backend/tests/ -v
