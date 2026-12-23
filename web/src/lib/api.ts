@@ -1,4 +1,5 @@
 import axios from "axios";
+import type { BankRow } from "./banks";
 import { installAuth, loadSession, sessionFromLogin, type Role, type Session } from "./auth";
 
 export const API_BASE_URL =
@@ -170,6 +171,19 @@ export const smartGuardApi = {
         sync_status: string;
       },
     saveConfigs: async (updates: Record<string, number>) => (await apiClient.put("/admin/configs", updates)).data.data as Record<string, unknown>,
+    banks: async () => (await apiClient.get("/admin/banks", { params: { include_inactive: true } })).data.data as unknown,
+
+    saveBank: async (bank: BankRow, editingBin?: string) =>
+      (editingBin
+        ? await apiClient.put(`/admin/banks/${encodeURIComponent(editingBin)}`, bank)
+        : await apiClient.post("/admin/banks", bank)
+      ).data.data as unknown,
+    setUserStatus: async (phone: string, body: { status: string; suspended_until: string | null; reason: string }) =>
+      (await apiClient.post(`/admin/users/${encodeURIComponent(phone)}/status`, body)).data.data as {
+        phone: string;
+        status: string;
+        suspended_until: string | null;
+      },
     retryOutbox: async () => (await apiClient.post("/admin/outbox/retry")).data.data as { retried_count: number },
   },
   fetchNearbyAlerts: async (lat = 10.762622, lng = 106.682333, radius_km = 3) => {

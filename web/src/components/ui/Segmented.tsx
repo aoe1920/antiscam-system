@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type KeyboardEvent } from "react";
+import { useLayoutEffect, useRef, type KeyboardEvent } from "react";
 
 interface Props<T extends string> {
   options: { id: T; label: string }[];
@@ -12,6 +12,31 @@ interface Props<T extends string> {
 
 export default function Segmented<T extends string>({ options, value, onChange, label, disabled }: Props<T>) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const box = useRef<HTMLDivElement>(null);
+  const current = options.findIndex((o) => o.id === value);
+
+
+  const labelsKey = options.map((o) => o.label).join("|");
+
+
+  useLayoutEffect(() => {
+    const reveal = () => {
+      const el = refs.current[current];
+      const wrap = box.current;
+      if (!el || !wrap || wrap.scrollWidth <= wrap.clientWidth) return;
+      const b = wrap.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      const pad = 8;
+      if (r.left < b.left) wrap.scrollLeft -= b.left - r.left + pad;
+      else if (r.right > b.right) wrap.scrollLeft += r.right - b.right + pad;
+    };
+    reveal();
+    let alive = true;
+    document.fonts?.ready.then(() => alive && reveal());
+    return () => {
+      alive = false;
+    };
+  }, [current, labelsKey]);
 
   const onKey = (e: KeyboardEvent, i: number) => {
     const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
@@ -23,7 +48,7 @@ export default function Segmented<T extends string>({ options, value, onChange, 
   };
 
   return (
-    <div className="seg" role="radiogroup" aria-label={label}>
+    <div ref={box} className="seg" role="radiogroup" aria-label={label}>
       {options.map((o, i) => {
         const on = o.id === value;
         return (

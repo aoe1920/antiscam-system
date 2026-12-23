@@ -3,7 +3,12 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 const fetchHistory = vi.fn();
-vi.mock("@/lib/api", () => ({ HISTORY_MAX: 100, smartGuardApi: { fetchHistory: (...a: unknown[]) => fetchHistory(...a) } }));
+const fetchNearbyAlerts = vi.fn(async () => [{ id: "rep_1", title: "Lừa cọc phòng Q.5", lat: 10.76, lng: 106.68, distance_meters: 420, risk_level: "CRITICAL" }]);
+vi.mock("@/lib/api", () => ({
+  HISTORY_MAX: 100,
+  smartGuardApi: { fetchHistory: (...a: unknown[]) => fetchHistory(...a), fetchNearbyAlerts: () => fetchNearbyAlerts() },
+}));
+vi.mock("next/dynamic", () => ({ default: () => () => <div data-testid="area-map" /> }));
 vi.mock("next/link", () => ({ default: ({ children, ...p }: { children: React.ReactNode; href: string }) => <a {...p}>{children}</a> }));
 
 import OverviewPage from "./page";
@@ -59,7 +64,11 @@ describe("Trang Tổng quan", () => {
     render(<OverviewPage />);
     const sw = screen.getByRole("switch", { name: "Cảnh báo 3 km" });
     expect(sw).toHaveAttribute("aria-checked", "true");
+    expect(await screen.findByRole("region", { name: "Bản đồ cảnh báo 3 km" })).toBeInTheDocument();
+    expect(await screen.findByText("Lừa cọc phòng Q.5")).toBeInTheDocument();
     await user.click(sw);
     expect(sw).toHaveAttribute("aria-checked", "false");
+    expect(screen.queryByRole("region", { name: "Bản đồ cảnh báo 3 km" })).toBeNull();
+    expect(screen.queryByTestId("area-map")).toBeNull();
   });
 });

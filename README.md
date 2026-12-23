@@ -108,7 +108,7 @@ antiscam-system/
 │   ├── docs/                     — Đặc tả hệ thống thiết kế giao diện Liquid Water
 │   ├── src/app/                  — Các tuyến Next.js: /, /verify, /report, /admin, /login
 │   ├── src/components/           — Thành phần giao diện kính lỏng, đồ thị Cytoscape.js và bảng quản trị
-│   ├── src/lib/                  — Trình khách API gắn Bearer JWT, quản lý phiên và xử lý dữ liệu kèm 275 ca kiểm thử Vitest
+│   ├── src/lib/                  — Trình khách API gắn Bearer JWT, quản lý phiên và xử lý dữ liệu kèm 370 ca kiểm thử Vitest
 │   └── package.json
 ├── mobile/
 │   ├── app/src/main/java/        — CallScreeningService, NotificationListenerService, FcmService, RedAlertOverlayManager, Compose UI
@@ -177,7 +177,7 @@ Bộ kiểm thử Backend gồm **95 ca kiểm thử** đơn vị và tích hợ
 python -m pytest backend/tests/ -v
 ```
 
-Bộ kiểm thử và biên dịch sản xuất cho giao diện Web gồm **275 ca kiểm thử** Vitest:
+Bộ kiểm thử và biên dịch sản xuất cho giao diện Web gồm **370 ca kiểm thử** Vitest:
 
 ```bash
 cd web
