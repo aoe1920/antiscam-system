@@ -75,7 +75,8 @@ data class VerificationDto(
     val risk_level: String,
     val trigger_sos: Boolean,
     val graph_depth: Int,
-    val message: String
+    val message: String,
+    val detected_patterns: List<String?>? = null
 )
 
 data class ApiEnvelope<T>(

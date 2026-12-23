@@ -9,9 +9,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -23,23 +27,31 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import vn.edu.hcmus.smartguard.alert.AlertOverlayState
 import vn.edu.hcmus.smartguard.alert.RedAlertOverlayManager
@@ -50,11 +62,13 @@ import vn.edu.hcmus.smartguard.data.remote.ConfirmGuardianPayload
 import vn.edu.hcmus.smartguard.data.remote.EntityVerifier
 import vn.edu.hcmus.smartguard.data.remote.LinkGuardianPayload
 import vn.edu.hcmus.smartguard.data.remote.SmartGuardNetwork
-import vn.edu.hcmus.smartguard.data.remote.SosTriggerPayload
 import vn.edu.hcmus.smartguard.data.remote.VietQrPayload
+import vn.edu.hcmus.smartguard.domain.AlertReason
 import vn.edu.hcmus.smartguard.domain.EntityTypeGuesser
 import vn.edu.hcmus.smartguard.domain.PhoneValidator
 import vn.edu.hcmus.smartguard.domain.RiskPolicy
+import vn.edu.hcmus.smartguard.domain.SosSender
+import vn.edu.hcmus.smartguard.domain.SosStatus
 import vn.edu.hcmus.smartguard.domain.VietQrDetector
 import vn.edu.hcmus.smartguard.ui.MainActivity
 import vn.edu.hcmus.smartguard.ui.qr.VietQrScannerDialog
@@ -63,11 +77,17 @@ import vn.edu.hcmus.smartguard.ui.theme.OkGreen
 
 private const val INVALID_PHONE_MESSAGE = "SĐT không hợp lệ. Nhập số di động Việt Nam gồm 10 chữ số."
 
+private val sosSender by lazy {
+    SosSender(CoroutineScope(SupervisorJob() + Dispatchers.Main)) { SmartGuardNetwork.sosApi.triggerSos(it) }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(activity: MainActivity) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val lifecycleOwner = LocalLifecycleOwner.current
+    val focusManager = LocalFocusManager.current
 
     var permState by remember { mutableStateOf(PermissionChecker.read(context)) }
     var userPhone by remember { mutableStateOf(UserPrefs.getUserPhone(context).orEmpty()) }
@@ -77,9 +97,15 @@ fun HomeScreen(activity: MainActivity) {
     var statusText by remember { mutableStateOf("Sẵn sàng bảo vệ cuộc gọi và thông báo thanh toán.") }
     var banner by remember { mutableStateOf(AlertOverlayState.latestBannerMessage) }
     var loading by remember { mutableStateOf(false) }
+    val sos by sosSender.status.collectAsState()
     var showQrScanner by remember { mutableStateOf(false) }
     var history by remember { mutableStateOf<List<Map<String, Any>>>(emptyList()) }
     var runtimePermanentlyDenied by remember { mutableStateOf(false) }
+
+    val beginAction: () -> Unit = {
+        focusManager.clearFocus()
+        sosSender.clearResult()
+    }
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -144,13 +170,7 @@ fun HomeScreen(activity: MainActivity) {
         )
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
+    ScreenWithResultBar(resultText = if (loading) "Đang xử lý…" else statusText, loading = loading, sos = sos) {
         Text(
             text = "SmartGuard",
             style = MaterialTheme.typography.headlineSmall,
@@ -223,8 +243,12 @@ fun HomeScreen(activity: MainActivity) {
                     label = { Text("SĐT / Số tài khoản / Đường dẫn / Chuỗi VietQR") },
                     modifier = Modifier.fillMaxWidth()
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     Button(enabled = !loading && query.isNotBlank(), onClick = {
+                        beginAction()
                         val value = query.trim()
                         if (VietQrDetector.looksLikeVietQr(value)) {
                             verifyVietQr(value)
@@ -236,14 +260,16 @@ fun HomeScreen(activity: MainActivity) {
                                     rawValue = value,
                                     userId = UserPrefs.getUserPhone(context)
                                 )
+                                val dangerous = RiskPolicy.isDangerous(verdict.risk_level, verdict.credit_score, verdict.trigger_sos)
+                                val reason = if (dangerous) AlertReason.of(verdict) else verdict.message
                                 statusText = if (RiskPolicy.isUnverified(verdict.risk_level)) {
 
                                     "Chưa xác thực được (mất kết nối hoặc máy chủ đang khởi động). Thử lại sau ít phút."
                                 } else {
-                                    "Điểm tín nhiệm: ${verdict.credit_score}/100 (${verdict.risk_level}) — ${verdict.message}"
+                                    "Điểm tín nhiệm: ${verdict.credit_score}/100 (${verdict.risk_level}) — $reason"
                                 }
-                                if (RiskPolicy.isDangerous(verdict.risk_level, verdict.credit_score, verdict.trigger_sos)) {
-                                    RedAlertOverlayManager.show(context, verdict.entity_value, verdict.credit_score, verdict.message)
+                                if (dangerous) {
+                                    RedAlertOverlayManager.show(context, verdict.entity_value, verdict.credit_score, reason)
                                     banner = AlertOverlayState.latestBannerMessage
                                 }
                                 loading = false
@@ -253,47 +279,23 @@ fun HomeScreen(activity: MainActivity) {
                         Text("Tra cứu")
                     }
 
-                    Button(enabled = !loading, onClick = { showQrScanner = true }) {
+                    Button(enabled = !loading, onClick = {
+                        beginAction()
+                        showQrScanner = true
+                    }) {
                         Text("Quét QR")
                     }
 
                     Button(
-                        enabled = !loading,
+                        enabled = !sos.sending,
                         colors = ButtonDefaults.buttonColors(containerColor = AlertRed),
                         onClick = {
-                            val savedPhone = UserPrefs.getUserPhone(context)
-                            if (savedPhone == null) {
-                                statusText = "Hãy nhập và lưu SĐT của bạn ở mục 3 trước khi phát SOS."
-                            } else {
-                                val location = LocationHelper.lastKnown(context)
-                                loading = true
-                                scope.launch {
-                                    runCatching {
-                                        SmartGuardNetwork.api.triggerSos(
-                                            SosTriggerPayload(
-                                                user_id = savedPhone,
-                                                suspicious_entity = query.trim().ifEmpty { "Không rõ" },
-                                                credit_score = 10.0,
-                                                incident_type = "MANUAL_BUTTON",
-                                                lat = location?.first,
-                                                lng = location?.second
-                                            )
-                                        )
-                                    }.onSuccess {
-                                        statusText = "Đã phát tín hiệu SOS khẩn cấp tới người bảo hộ qua FCM!"
-                                    }.onFailure {
-                                        statusText = "Phát SOS thất bại. Kiểm tra kết nối mạng và thử lại."
-                                    }
-                                    loading = false
-                                }
-                            }
+                            focusManager.clearFocus()
+                            sosSender.send(UserPrefs.getUserPhone(context), query, LocationHelper.lastKnown(context))
                         }
                     ) {
                         Text("SOS")
                     }
-                }
-                if (loading) {
-                    CircularProgressIndicator(modifier = Modifier.size(24.dp))
                 }
             }
         }
@@ -308,6 +310,7 @@ fun HomeScreen(activity: MainActivity) {
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedButton(enabled = !loading, onClick = {
+                    beginAction()
                     if (!PhoneValidator.isValid(userPhone)) {
                         statusText = INVALID_PHONE_MESSAGE
                     } else {
@@ -326,6 +329,7 @@ fun HomeScreen(activity: MainActivity) {
                     modifier = Modifier.fillMaxWidth()
                 )
                 Button(enabled = !loading, onClick = {
+                    beginAction()
                     if (!PhoneValidator.isValid(userPhone) || !PhoneValidator.isValid(guardianPhone)) {
                         statusText = INVALID_PHONE_MESSAGE
                     } else {
@@ -357,6 +361,7 @@ fun HomeScreen(activity: MainActivity) {
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedButton(enabled = !loading, onClick = {
+                    beginAction()
                     val myPhone = UserPrefs.getUserPhone(context)
                     if (myPhone == null || !PhoneValidator.isValid(protectedPhone)) {
                         statusText = "Hãy lưu SĐT của bạn và nhập đúng SĐT người nhờ bảo hộ."
@@ -385,6 +390,7 @@ fun HomeScreen(activity: MainActivity) {
             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("4. Lịch sử kiểm chứng", fontWeight = FontWeight.SemiBold)
                 OutlinedButton(enabled = !loading, onClick = {
+                    beginAction()
                     loading = true
                     scope.launch {
                         runCatching {
@@ -408,14 +414,58 @@ fun HomeScreen(activity: MainActivity) {
                 }
             }
         }
+    }
+}
 
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Text(
-                text = statusText,
-                modifier = Modifier.padding(12.dp),
-                style = MaterialTheme.typography.bodyMedium
-            )
+@Composable
+private fun ScreenWithResultBar(
+    resultText: String,
+    loading: Boolean,
+    sos: SosStatus,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val barScroll = rememberScrollState()
+    LaunchedEffect(sos) { barScroll.scrollTo(0) }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            content = content
+        )
+        Surface(modifier = Modifier.fillMaxWidth(), shadowElevation = 8.dp) {
+            Column(
+                modifier = Modifier
+                    .heightIn(max = 200.dp)
+                    .verticalScroll(barScroll)
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                sos.text?.let { ResultLine(it, inProgress = sos.sending, fontWeight = FontWeight.SemiBold) }
+                ResultLine(resultText, inProgress = loading)
+            }
         }
+    }
+}
+
+@Composable
+private fun ResultLine(text: String, inProgress: Boolean, fontWeight: FontWeight? = null) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (inProgress) CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+        Text(
+            text,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = fontWeight
+        )
     }
 }
 
@@ -424,7 +474,7 @@ private fun PermissionRow(label: String, granted: Boolean, actionLabel: String, 
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = (if (granted) "✔ " else "✖ ") + label,

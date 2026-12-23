@@ -70,6 +70,8 @@ object SmartGuardNetwork {
 
     val api: SmartGuardApiService by lazy { buildApi(buildClient(10_000, 30_000)) }
 
+    val sosApi: SmartGuardApiService by lazy { buildApi(buildClient(10_000, 90_000)) }
+
     val fastApi: SmartGuardApiService by lazy { buildApi(buildClient(1_500, 2_000)) }
 
     private const val WARM_UP_INTERVAL_MS = 5 * 60 * 1000L

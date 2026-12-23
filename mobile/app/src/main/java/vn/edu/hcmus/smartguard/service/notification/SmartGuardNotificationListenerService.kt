@@ -13,6 +13,7 @@ import kotlinx.coroutines.launch
 import vn.edu.hcmus.smartguard.alert.RedAlertOverlayManager
 import vn.edu.hcmus.smartguard.data.device.ContactsHelper
 import vn.edu.hcmus.smartguard.data.remote.EntityVerifier
+import vn.edu.hcmus.smartguard.domain.AlertReason
 import vn.edu.hcmus.smartguard.domain.EntityExtractor
 import vn.edu.hcmus.smartguard.domain.RiskPolicy
 
@@ -85,7 +86,7 @@ class SmartGuardNotificationListenerService : NotificationListenerService() {
                         context = this@SmartGuardNotificationListenerService,
                         entity = entityValue,
                         creditScore = verdict.credit_score,
-                        reason = verdict.message
+                        reason = AlertReason.of(verdict)
                     )
                 }
             }
