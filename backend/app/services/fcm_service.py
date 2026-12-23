@@ -79,7 +79,7 @@ class FcmAdapter:
             return pg_devices
         if phone in cls.DEVICE_REGISTRY:
             return cls.DEVICE_REGISTRY[phone]
-        return [{"fcm_token": f"fcm_default_{phone}", "device_state": "ONLINE"}]
+        return []
 
     @classmethod
     def dispatch_sos(
@@ -93,10 +93,24 @@ class FcmAdapter:
         fb_app = None if os.getenv("PYTEST_CURRENT_TEST") else cls.get_firebase_app()
 
         for guardian in guardians:
+            if not guardian.get("is_confirmed", False):
+                continue
             if not guardian.get("can_receive_sos", True):
                 continue
             g_phone = guardian["guardian_phone"]
             devices = cls.get_registered_devices(g_phone)
+            if not devices:
+                deliveries.append(
+                    {
+                        "alert_id": alert_id,
+                        "guardian_phone": g_phone,
+                        "fcm_message_id": None,
+                        "delivery_status": "FAILED",
+                        "delivered_at": None,
+                        "note": "Người bảo hộ chưa đăng ký thiết bị nhận cảnh báo SOS",
+                    }
+                )
+                continue
             for dev in devices:
                 state = dev.get("device_state", "ONLINE")
                 token = dev.get("fcm_token", "")
@@ -122,9 +136,20 @@ class FcmAdapter:
                             "note": "Thiết bị người bảo hộ ngoại tuyến; FCM lưu giữ để phát lại khi kết nối mạng",
                         }
                     )
-                elif fb_app is not None and messaging is not None and not token.startswith("fcm_default_"):
+                elif not token or token.startswith("fcm_default_"):
+                    deliveries.append(
+                        {
+                            "alert_id": alert_id,
+                            "guardian_phone": g_phone,
+                            "fcm_message_id": None,
+                            "delivery_status": "FAILED",
+                            "delivered_at": None,
+                            "note": "Thiết bị người bảo hộ chưa có FCM token hợp lệ",
+                        }
+                    )
+                elif fb_app is not None and messaging is not None:
                     try:
-                        data_payload = {k: str(v) for k, v in payload.items()}
+                        data_payload = {k: str(v) for k, v in payload.items() if v is not None}
                         data_payload.setdefault(
                             "message",
                             f"Người thân ({payload.get('user_id')}) tiếp xúc thực thể nguy hiểm: {payload.get('suspicious_entity')}",
@@ -162,10 +187,10 @@ class FcmAdapter:
                         {
                             "alert_id": alert_id,
                             "guardian_phone": g_phone,
-                            "fcm_message_id": f"fcm_msg_{uuid.uuid4().hex[:10]}",
-                            "delivery_status": "SENT",
-                            "delivered_at": now_iso,
-                            "note": "Đã đẩy cảnh báo khẩn cấp qua FCM",
+                            "fcm_message_id": None,
+                            "delivery_status": "PENDING",
+                            "delivered_at": None,
+                            "note": "Dịch vụ FCM chưa được cấu hình để gửi cảnh báo",
                         }
                     )
         return deliveries
