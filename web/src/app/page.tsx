@@ -5,6 +5,7 @@ import OrbNews from "@/components/overview/OrbNews";
 import StatCircles from "@/components/overview/StatCircles";
 import QuickDock from "@/components/overview/QuickDock";
 import DetailSheet from "@/components/overview/DetailSheet";
+import AreaPanel from "@/components/area/AreaPanel";
 import { HISTORY_MAX, smartGuardApi } from "@/lib/api";
 import { NEWS, formatDayLabel } from "@/lib/news";
 import { RISK, RISK_ORDER } from "@/lib/risk";
@@ -45,6 +46,7 @@ export default function OverviewPage() {
         onOpenDetail={openSheet}
       />
       <QuickDock />
+      {areaAlert && <AreaPanel />}
       {load.state === "error" && (
         <p className="ov-note" role="status">
           Chưa tải được số liệu hôm nay. Kiểm tra kết nối tới máy chủ rồi tải lại trang.

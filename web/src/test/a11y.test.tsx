@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 
@@ -26,6 +26,7 @@ vi.mock("@/lib/api", () => ({
       reports: async () => [{ report_id: "rep_1", entity_type: "bank_account", entity_value: "1029384756", incident_type: "DEPOSIT_SCAM", description: "x", status: "PENDING_VERIFICATION" }],
       disputes: async () => [{ dispute_id: "dsp_1", report_id: "rep_1", applicant_name: "A", applicant_phone: "0987", reason: "r", status: "PROCESSING", deadline_at: new Date().toISOString() }],
       configs: async () => ({ w_graph: 0.4, w_payment: 0.25, w_script: 0.2, w_image: 0.15, threshold_safe: 80, threshold_caution: 50, threshold_high_risk: 25 }),
+      banks: async () => [{ bin: "970436", code: "VCB", short_name: "Vietcombank", name: "NH Ngoại Thương", account_no_regex: "^[0-9]{10,13}$", is_napas_supported: true, is_active: true }],
       auditLogs: async () => [{ id: "l1", action: "MODERATE_REPORT", target_table: "scam_reports", target_id: "rep_1", created_at: new Date().toISOString() }],
     },
   },
@@ -80,7 +81,8 @@ describe("axe: không có vi phạm khả năng truy cập", () => {
     render(<Shell><OverviewPage /></Shell>);
     await screen.findByRole("button", { name: /Nguy hiểm 1 / });
     await user.click(screen.getByRole("button", { name: "Thông báo" }));
-    await screen.findByText("Lừa cọc phòng Q.5");
+    await screen.findByRole("list", { name: "Danh sách cảnh báo" });
+    await within(screen.getByRole("region", { name: "Bản đồ cảnh báo 3 km" })).findByText("Lừa cọc phòng Q.5");
     expect(await violations()).toEqual([]);
   });
 
@@ -146,7 +148,7 @@ describe("axe: không có vi phạm khả năng truy cập", () => {
       expect(await violations()).toEqual([]);
     });
 
-    for (const tab of ["reports", "disputes", "scoring", "audit"]) {
+    for (const tab of ["reports", "disputes", "scoring", "banks", "users", "audit"]) {
       it(`Quản trị: tab ${tab}`, async () => {
         h.search.current = new URLSearchParams(`tab=${tab}`);
         render(<Shell><AdminPage /></Shell>);
@@ -154,6 +156,24 @@ describe("axe: không có vi phạm khả năng truy cập", () => {
         expect(await violations()).toEqual([]);
       });
     }
+
+    it("Quản trị: tab Tài khoản có lỗi, đang chọn khóa vĩnh viễn", async () => {
+      h.search.current = new URLSearchParams("tab=users");
+      const user = userEvent.setup();
+      render(<Shell><AdminPage /></Shell>);
+      await user.click(await screen.findByRole("radio", { name: "Khóa vĩnh viễn" }));
+      await user.click(screen.getByRole("button", { name: "Khóa vĩnh viễn" }));
+      expect(await violations()).toEqual([]);
+    });
+
+    it("Quản trị: bảng sửa ngân hàng đang mở", async () => {
+      h.search.current = new URLSearchParams("tab=banks");
+      const user = userEvent.setup();
+      render(<Shell><AdminPage /></Shell>);
+      await user.click(await screen.findByRole("button", { name: /Vietcombank/ }));
+      await user.click(screen.getByRole("button", { name: "Lưu ngân hàng" }));
+      expect(await violations()).toEqual([]);
+    });
 
     it("Quản trị: bảng quyết định đang mở", async () => {
       const user = userEvent.setup();

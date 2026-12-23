@@ -11,11 +11,11 @@
 - **Backend API:** Triển khai trên Render Singapore với 7 nhóm endpoint gồm `auth`, `verify`, `graph`, `reports`, `disputes`, `sos` và `admin`; lưu trữ thật trên Supabase PostgreSQL, vận hành 24/7 qua UptimeRobot và vượt qua 95 ca kiểm thử tự động `pytest`.
 - **Cơ sở dữ liệu & Lưu trữ:** Supabase PostgreSQL 16 đã khởi tạo đủ 19 bảng chuẩn 3NF, bật RLS, có sẵn 77 ngân hàng Napas, 2.837 tên miền độc hại, 4 loại vụ việc, 14 tham số hệ thống, 4 báo cáo `APPROVED` (`image_hashes`=4, `evidence_attachments`=4, `area_alerts`=4), tài khoản quản trị/người dùng và bucket Storage `evidence`. Neo4j AuraDB đã đồng bộ 2.837 nút `Domain`, 4 nút `ScamReport` và 4 cạnh `TARGETS_DOMAIN`.
 - **Dịch vụ ngoài:** Đã kết nối Gemini Flash-Lite xoay vòng 12 khóa qua 4 project, Google Safe Browsing API v4 và Firebase Cloud Messaging HTTP v1.
-- **Web Frontend:** Đã hợp nhất giao diện Liquid Water và `FE-1` (trang `/login`, lưu JWT, phân quyền menu `/admin`, gửi `user_id` khi kiểm chứng) tại `web/`; vượt qua `vitest` (275 test), `lint`, `typecheck` và `npm run build`.
+- **Web Frontend:** Đã hợp nhất giao diện Liquid Water, `FE-1` (`/login`, JWT, phân quyền `/admin`) và `FE-2` (bản đồ cảnh báo 3 km Leaflet, quản lý ngân hàng Napas, khóa/mở khóa tài khoản) tại `web/`; vượt qua `vitest` (370 test), `lint`, `typecheck` và `npm run build`.
 - **Mobile Android:** Đã hoàn tất `MB-1` với Gradle Wrapper, biên dịch `app-debug.apk` và cấu hình bí mật `GOOGLE_SERVICES_JSON` trên GitHub Actions.
 
 ### Điểm còn thiếu sót cần hoàn thiện
-- **Web Frontend:** Thiếu bản đồ cảnh báo bán kính 3 km bằng Leaflet, thiếu giao diện quản lý danh mục ngân hàng và khóa tài khoản trên `/admin` (đang có trên nhánh `origin/feature/web-map-admin`, chờ mở PR), và chưa triển khai lên Vercel.
+- **Web Frontend:** Chưa triển khai lên Vercel (`FE-3`).
 - **Mobile Android:** Chưa xuất bản `SmartGuard-release.apk` đã ký số và chưa quay video kiểm thử thực tế trên hai máy Android thật.
 - **Kiểm thử & Bàn giao:** Đã hoàn tất `QA-1` trên `main` (đo `NFR-2` đạt 100%, nạp 4 báo cáo thật đồng bộ Neo4j AuraDB); còn chờ nghiệm thu `QA-2`, slide bảo vệ và video demo.
 
@@ -86,14 +86,14 @@
   - [x] 3. Cập nhật thanh điều hướng ở `web/src/app/layout.tsx`: chỉ hiển thị liên kết `/admin` khi tài khoản có vai trò `admin`, đồng thời truyền `user_id` khi gọi kiểm chứng.
 - **Output:** Luồng đăng ký, đăng nhập và ẩn/hiện menu quản trị hoạt động với Supabase.
 
-#### ⬜ Việc FE-2: Bản đồ cảnh báo 3 km & Bổ sung chức năng `/admin`
+#### ✅ Việc FE-2: Bản đồ cảnh báo 3 km & Bổ sung chức năng `/admin`
 - **Chờ:** Không
 - **Deadline:** `20/12`
 - **Input:** API `/alerts/nearby`, `/admin/banks`, `/admin/users/{phone}/status`; `web/src/app/page.tsx`, `web/src/app/admin/page.tsx`.
 - **Công việc:**
-  - [ ] 1. Cài đặt thư viện `leaflet` nền OpenStreetMap, nhúng bản đồ vẽ vòng tròn bán kính 3 km và ghim đỏ vị trí cảnh báo tại `web/src/app/page.tsx`.
-  - [ ] 2. Bổ sung vào `web/src/app/admin/page.tsx` phần quản lý danh mục ngân hàng Napas và thao tác khóa/mở khóa tài khoản người dùng.
-  - [ ] 3. Hoàn thiện bố cục hiển thị trên màn hình máy tính và điện thoại.
+  - [x] 1. Cài đặt thư viện `leaflet` nền OpenStreetMap, nhúng bản đồ vẽ vòng tròn bán kính 3 km và ghim đỏ vị trí cảnh báo tại `web/src/app/page.tsx`.
+  - [x] 2. Bổ sung vào `web/src/app/admin/page.tsx` phần quản lý danh mục ngân hàng Napas và thao tác khóa/mở khóa tài khoản người dùng.
+  - [x] 3. Hoàn thiện bố cục hiển thị trên màn hình máy tính và điện thoại.
 - **Output:** Giao diện Web đủ chức năng và chạy `npm run build` không lỗi.
 
 #### ⬜ Việc FE-3: Triển khai Web lên Vercel
@@ -164,7 +164,7 @@
 | ✅ | `16/12` | `FE-1`: Trang `/login` & phân quyền JWT | Không | Hoàng Khang |
 | ✅ | `16/12` | `MB-1`: Đồng bộ Gradle & build `app-debug.apk` | `google-services.json` | Trương Bảo Nguyên |
 | ✅ | `18/12` | `QA-1`: Thu thập mẫu thật, nạp DB & đo `NFR-2` | Không | Sỉn Thăng Quyền |
-| ⬜ | `20/12` | `FE-2`: Bản đồ 3 km & bổ sung trang `/admin` | Không | Hoàng Khang |
+| ✅ | `20/12` | `FE-2`: Bản đồ 3 km & bổ sung trang `/admin` | Không | Hoàng Khang |
 | ⬜ | `23/12` | `FE-3`: Triển khai Web lên Vercel HTTPS | `FE-1`, `FE-2` | Hoàng Khang |
 | ⬜ | `23/12` | `MB-2`: Xuất `SmartGuard-release.apk` & quay clip 2 máy | `MB-1`, `QA-1`/`BE-1` | Trương Bảo Nguyên |
 | ⬜ | `25/12` | `QA-2`: Kiểm thử toàn trình Web + APK & đóng lỗi | `FE-3`, `MB-2`, `QA-1` | Sỉn Thăng Quyền |
