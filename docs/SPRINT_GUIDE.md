@@ -1,6 +1,7 @@
 # Phân công công việc chi tiết
 
-- **API Production:** `https://smartguard-hcmus-api.onrender.com/api/v1`
+- **Web Production (Vercel):** `https://antiscam-system.vercel.app`
+- **API Production (Render):** `https://smartguard-hcmus-api.onrender.com/api/v1`
 - **Swagger UI:** `https://smartguard-hcmus-api.onrender.com/docs`
 
 ---
@@ -11,7 +12,7 @@
 - **Backend API:** Triển khai trên Render Singapore với 7 nhóm endpoint gồm `auth`, `verify`, `graph`, `reports`, `disputes`, `sos` và `admin`; lưu trữ thật trên Supabase PostgreSQL, vận hành 24/7 qua UptimeRobot và vượt qua 95 ca kiểm thử tự động `pytest`.
 - **Cơ sở dữ liệu & Lưu trữ:** Supabase PostgreSQL 16 đã khởi tạo đủ 19 bảng chuẩn 3NF, bật RLS, có sẵn 77 ngân hàng Napas, 2.837 tên miền độc hại, 4 loại vụ việc, 14 tham số hệ thống, 4 báo cáo `APPROVED` (`image_hashes`=4, `evidence_attachments`=4, `area_alerts`=4), tài khoản quản trị/người dùng và bucket Storage `evidence`. Neo4j AuraDB đã đồng bộ 2.837 nút `Domain`, 4 nút `ScamReport` và 4 cạnh `TARGETS_DOMAIN`.
 - **Dịch vụ ngoài:** Đã kết nối Gemini Flash-Lite xoay vòng 12 khóa qua 4 project, Google Safe Browsing API v4 và Firebase Cloud Messaging HTTP v1.
-- **Web Frontend:** Đã hợp nhất giao diện Liquid Water, `FE-1` (`/login`, JWT, phân quyền `/admin`) và `FE-2` (bản đồ cảnh báo 3 km Leaflet, quản lý ngân hàng Napas, khóa/mở khóa tài khoản) tại `web/`; vượt qua `vitest` (370 test), `lint`, `typecheck` và `npm run build`.
+- **Web Frontend:** Đã hợp nhất Liquid Water, `FE-1`, `FE-2` và triển khai công khai tại `https://antiscam-system.vercel.app` (`FE-3`); vượt qua `vitest` (370 test), `lint`, `typecheck` và `npm run build`.
 - **Mobile Android:** Đã hoàn tất `MB-1` với Gradle Wrapper, biên dịch `app-debug.apk` và cấu hình bí mật `GOOGLE_SERVICES_JSON` trên GitHub Actions.
 
 ### Điểm còn thiếu sót cần hoàn thiện
@@ -96,12 +97,12 @@
   - [x] 3. Hoàn thiện bố cục hiển thị trên màn hình máy tính và điện thoại.
 - **Output:** Giao diện Web đủ chức năng và chạy `npm run build` không lỗi.
 
-#### ⬜ Việc FE-3: Triển khai Web lên Vercel
+#### ✅ Việc FE-3: Triển khai Web lên Vercel
 - **Chờ:** `FE-1`, `FE-2`
 - **Deadline:** `23/12`
 - **Input:** Nhánh `main` đã hợp nhất `FE-1` và `FE-2`.
 - **Công việc:** Kết nối thư mục `web` lên Vercel, cấu hình biến `NEXT_PUBLIC_API_URL=https://smartguard-hcmus-api.onrender.com/api/v1` và triển khai.
-- **Output:** Đường dẫn Web HTTPS công khai gửi nhóm kiểm thử.
+- **Output:** `https://antiscam-system.vercel.app` (đã kiểm chứng HTTP `200` trên cả 5 tuyến `/`, `/verify`, `/report`, `/login`, `/admin`).
 
 ---
 
@@ -165,7 +166,7 @@
 | ✅ | `16/12` | `MB-1`: Đồng bộ Gradle & build `app-debug.apk` | `google-services.json` | Trương Bảo Nguyên |
 | ✅ | `18/12` | `QA-1`: Thu thập mẫu thật, nạp DB & đo `NFR-2` | Không | Sỉn Thăng Quyền |
 | ✅ | `20/12` | `FE-2`: Bản đồ 3 km & bổ sung trang `/admin` | Không | Hoàng Khang |
-| ⬜ | `23/12` | `FE-3`: Triển khai Web lên Vercel HTTPS | `FE-1`, `FE-2` | Hoàng Khang |
+| ✅ | `23/12` | `FE-3`: Triển khai Web lên Vercel HTTPS | `FE-1`, `FE-2` | Hoàng Khang |
 | ⬜ | `23/12` | `MB-2`: Xuất `SmartGuard-release.apk` & quay clip 2 máy | `MB-1`, `QA-1`/`BE-1` | Trương Bảo Nguyên |
 | ⬜ | `25/12` | `QA-2`: Kiểm thử toàn trình Web + APK & đóng lỗi | `FE-3`, `MB-2`, `QA-1` | Sỉn Thăng Quyền |
 | ⬜ | `26/12` | `BE-2`: Phát hành GitHub Release `v1.0.0` kèm APK | `MB-2`, `QA-2` | Đặng Quang Tiến |

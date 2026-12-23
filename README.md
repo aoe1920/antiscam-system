@@ -14,6 +14,9 @@
 - **Trường:** Khoa Công nghệ Thông tin, Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM
 - **Giảng viên hướng dẫn:** ThS. Ngô Ngọc Đăng Khoa
 - **Nhóm thực hiện:** Nhóm 03
+- **Web Production:** https://antiscam-system.vercel.app
+- **API Production:** https://smartguard-hcmus-api.onrender.com/api/v1
+- **Release Android:** https://github.com/aoe1920/antiscam-system/releases/latest
 
 ---
 
