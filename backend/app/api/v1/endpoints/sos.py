@@ -44,8 +44,8 @@ class SosTriggerRequest(BaseModel):
     risk_score: Optional[float] = None
     credit_score: Optional[float] = None
     incident_type: str = Field("HIGH_RISK_CALL_OR_TRANSFER", max_length=80)
-    lat: float = Field(10.762622, ge=-90.0, le=90.0)
-    lng: float = Field(106.682333, ge=-180.0, le=180.0)
+    lat: Optional[float] = Field(None, ge=-90.0, le=90.0)
+    lng: Optional[float] = Field(None, ge=-180.0, le=180.0)
 
 
 _RECENT_SOS_COOLDOWN: Dict[str, float] = {}
@@ -272,12 +272,12 @@ async def trigger_sos(payload: SosTriggerRequest, authorization: Optional[str] =
         "deliveries": deliveries,
     }
     SOS_EVENTS_LOG.append(event_record)
-    notified_count = max(1, len(guardians))
+    notified_count = sum(1 for d in deliveries if d.get("delivery_status") == "SENT")
     return {
         "success": True,
         "alert_id": alert_id,
         "deliveries": deliveries,
-        "message": f"Đã phát tín hiệu SOS đến {notified_count} người bảo hộ liên kết thành công",
+        "message": f"Đã gửi thành công cảnh báo SOS đến {notified_count}/{len(deliveries)} thiết bị người bảo hộ",
         "sent_time": now_iso,
     }
 

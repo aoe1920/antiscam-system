@@ -107,7 +107,7 @@ def test_fcm_dispatch_uses_data_only_high_priority_android_payload(monkeypatch):
     monkeypatch.setattr(fcm_service.messaging, "send", fake_send)
     deliveries = FcmAdapter.dispatch_sos(
         alert_id="sos_test01",
-        guardians=[{"guardian_phone": "0977888999", "can_receive_sos": True}],
+        guardians=[{"guardian_phone": "0977888999", "is_confirmed": True, "can_receive_sos": True}],
         payload={"user_id": "0911222333", "suspicious_entity": "0987654321", "credit_score": 10.0},
     )
     assert deliveries[0]["delivery_status"] == "SENT"
@@ -439,3 +439,37 @@ def test_security_blocks_admin_self_registration_and_validates_report_inputs():
     nearby = client.get("/api/v1/alerts/nearby", params={"lat": 10.762622, "lng": 106.682333, "radius_km": 3}).json()["data"]
     assert len(nearby) >= 1
     assert "lat" in nearby[0] and "lng" in nearby[0]
+
+
+def test_fcm_skips_unconfirmed_and_reports_failed_without_registered_device():
+    from backend.app.services.fcm_service import FcmAdapter
+
+    FcmAdapter.DEVICE_REGISTRY.clear()
+    unconfirmed = FcmAdapter.dispatch_sos(
+        alert_id="sos_unconf",
+        guardians=[{"guardian_phone": "0999000111", "is_confirmed": False, "can_receive_sos": True}],
+        payload={"user_id": "0911222333", "suspicious_entity": "0987654321", "credit_score": 10.0},
+    )
+    assert unconfirmed == []
+
+    no_device = FcmAdapter.dispatch_sos(
+        alert_id="sos_nodev",
+        guardians=[{"guardian_phone": "0999000222", "is_confirmed": True, "can_receive_sos": True}],
+        payload={"user_id": "0911222333", "suspicious_entity": "0987654321", "credit_score": 10.0},
+    )
+    assert len(no_device) == 1
+    assert no_device[0]["delivery_status"] == "FAILED"
+    assert no_device[0]["fcm_message_id"] is None
+
+
+def test_sos_trigger_preserves_missing_coordinates():
+    from backend.app.api.v1.endpoints.sos import SOS_EVENTS_LOG
+
+    SOS_EVENTS_LOG.clear()
+    res = client.post(
+        "/api/v1/sos/trigger",
+        json={"user_id": "0911222333", "suspicious_entity": "0987654321", "credit_score": 10.0},
+    )
+    assert res.status_code == 200
+    assert SOS_EVENTS_LOG[-1]["lat"] is None
+    assert SOS_EVENTS_LOG[-1]["lng"] is None
