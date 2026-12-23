@@ -30,6 +30,7 @@ import vn.edu.hcmus.smartguard.ui.MainActivity
 object RedAlertOverlayManager {
     const val CHANNEL_ID = "smartguard_critical_alerts"
     private const val AUTO_DISMISS_MS = 30_000L
+    private const val OVERLAY_TOP_PERCENT = 28
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private var currentOverlayView: View? = null
@@ -70,7 +71,7 @@ object RedAlertOverlayManager {
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-            y = dp(32)
+            y = context.resources.displayMetrics.heightPixels * OVERLAY_TOP_PERCENT / 100
         }
 
         val container = LinearLayout(context).apply {
