@@ -7,9 +7,14 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag (e.g. v1.0.0-preview)"
+        description: "Release tag (e.g. v1.0.0)"
         required: true
         default: "v1.0.0-preview"
+        type: string
+      notes:
+        description: "Optional user-facing release notes (leave empty to read CHANGELOG.md)"
+        required: false
+        default: ""
         type: string
 
 permissions:
@@ -67,6 +72,17 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Resolve release tag
+        id: meta
+        working-directory: .
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.tag }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
       - name: Write google-services.json
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
@@ -83,6 +99,7 @@ jobs:
       - name: Build APK
         id: build_apk
         env:
+          TAG: ${{ steps.meta.outputs.tag }}
           KS_B64: ${{ secrets.SMARTGUARD_KEYSTORE_BASE64 }}
           KS_PASS: ${{ secrets.SMARTGUARD_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.SMARTGUARD_KEY_ALIAS }}
@@ -96,38 +113,66 @@ jobs:
             SMARTGUARD_KEY_ALIAS="$KEY_ALIAS" \
             SMARTGUARD_KEY_PASSWORD="$KEY_PASS" \
             ./gradlew assembleRelease --console=plain
-            cp app/build/outputs/apk/release/app-release.apk "${{ runner.temp }}/SmartGuard-release.apk"
-            echo "apk_path=${{ runner.temp }}/SmartGuard-release.apk" >> "$GITHUB_OUTPUT"
+            APK_FILE="${{ runner.temp }}/SmartGuard-${TAG}.apk"
+            cp app/build/outputs/apk/release/app-release.apk "$APK_FILE"
+            echo "apk_path=${APK_FILE}" >> "$GITHUB_OUTPUT"
             echo "is_prerelease=false" >> "$GITHUB_OUTPUT"
           else
             ./gradlew assembleDebug --console=plain
-            cp app/build/outputs/apk/debug/app-debug.apk "${{ runner.temp }}/SmartGuard-preview-debug.apk"
-            echo "apk_path=${{ runner.temp }}/SmartGuard-preview-debug.apk" >> "$GITHUB_OUTPUT"
+            APK_FILE="${{ runner.temp }}/SmartGuard-${TAG}-debug.apk"
+            cp app/build/outputs/apk/debug/app-debug.apk "$APK_FILE"
+            echo "apk_path=${APK_FILE}" >> "$GITHUB_OUTPUT"
             echo "is_prerelease=true" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Build user-facing release notes
+        working-directory: .
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+          CUSTOM_NOTES: ${{ inputs.notes }}
+        run: |
+          python3 - <<'PY'
+          import os, pathlib, re
+
+          tag = os.environ["TAG"].strip()
+          custom = os.environ.get("CUSTOM_NOTES", "").strip()
+          out = pathlib.Path(os.environ["RUNNER_TEMP"]) / "release_notes.md"
+
+          if custom:
+              out.write_text(custom + "\n", encoding="utf-8")
+              raise SystemExit(0)
+
+          changelog = pathlib.Path("CHANGELOG.md")
+          if changelog.is_file():
+              text = changelog.read_text(encoding="utf-8")
+              pattern = rf"^## \[{re.escape(tag)}\][^\n]*\n(.*?)(?=^## \[|\Z)"
+              match = re.search(pattern, text, flags=re.MULTILINE | re.DOTALL)
+              if match and match.group(1).strip():
+                  out.write_text(match.group(1).strip() + "\n", encoding="utf-8")
+                  raise SystemExit(0)
+
+          fallback = (
+              f"### Có gì mới trong SmartGuard {tag}\n\n"
+              "- Cải thiện độ chính xác cảnh báo lừa đảo và tính ổn định của ứng dụng.\n"
+              "- Hỗ trợ kiểm tra số điện thoại, số tài khoản, đường dẫn, mã VietQR và phát SOS khẩn cấp.\n\n"
+              "### Hướng dẫn cài đặt\n"
+              "- Tải tệp APK đính kèm bên dưới và cài đặt trên Android 8.0 trở lên.\n"
+          )
+          out.write_text(fallback, encoding="utf-8")
+          PY
 
       - name: Remove decoded keystore
         if: always()
         working-directory: ${{ runner.temp }}
         run: rm -f smartguard-release.jks
 
-      - name: Resolve release tag
-        id: meta
-        working-directory: .
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            TAG="${{ inputs.tag }}"
-          else
-            TAG="${GITHUB_REF_NAME}"
-          fi
-          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
-
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
           name: SmartGuard ${{ steps.meta.outputs.tag }}
+          body_path: ${{ runner.temp }}/release_notes.md
           prerelease: ${{ steps.build_apk.outputs.is_prerelease == 'true' }}
           make_latest: ${{ steps.build_apk.outputs.is_prerelease == 'false' && 'true' || 'false' }}
-          generate_release_notes: true
+          generate_release_notes: false
           files: ${{ steps.build_apk.outputs.apk_path }}
