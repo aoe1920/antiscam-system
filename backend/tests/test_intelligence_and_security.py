@@ -511,3 +511,39 @@ def test_vishing_coercion_spares_benign_and_warning_calls(transcript):
     from backend.app.services.audio_service import AudioService
 
     assert AudioService.evaluate_vishing_coercion(transcript) == []
+
+
+@pytest.mark.parametrize(
+    "text,expected_category",
+    [
+        ("Bạn ơi ra nhà văn hóa sinh viên gặp mentor định hướng, ngành này dễ thất nghiệp, phải mua gói khởi nghiệp ôm hàng mới đổi đời", "MLM_SELF_IMPROVEMENT_SCAM"),
+        ("Mời phỏng vấn online qua Telegram, vui lòng tải file .apk để test năng lực và chuyển phí giữ chỗ đồng phục trước khi nhận việc", "FAKE_RECRUITMENT_FEE_SCAM"),
+        ("App vay tiền nhanh chỉ cần CCCD duyệt 5 phút, yêu cầu cấp quyền danh bạ và ảnh, kỳ hạn 7 ngày, trễ hạn ghép ảnh bôi nhọ người thân", "LOAN_SHARK_BLACK_CREDIT"),
+        ("Nhóm đọc lệnh Crypto Telegram bao lỗ, cam kết x2 tài khoản sau một tuần rủi ro bằng 0", "INVESTMENT_CRYPTO_RECOVERY"),
+        ("Quen nhau qua app hẹn hò, anh đang đầu tư kênh tài chính để lo cho tương lai hai đứa, em tự mở tài khoản nạp tiền theo nhé", "ROMANCE_CUSTOMS_GIFT"),
+        ("Tuyển CTV làm tại nhà giật đơn hàng hoàn tiền, báo sai cú pháp đóng băng tài khoản bắt nạp thêm để rút", "TASK_COMMISSION_SCAM"),
+    ],
+)
+def test_expanded_vietnamese_scam_scenarios(text, expected_category):
+    from backend.app.services.ml_classifier_service import VietnameseScamMLClassifier
+
+    result = VietnameseScamMLClassifier.predict(text)
+    assert result["is_scam"] is True
+    assert result["predicted_category"] == expected_category
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Sáng mai 6 giờ câu lạc bộ chạy bộ tập trung tại sân trường anh em mang nước uống nhé",
+        "Mình vừa đọc xong cuốn Dạy con làm giàu thấy góc nhìn quản lý tài chính khá hay",
+        "Phòng nhân sự gửi thư mời phỏng vấn qua email công ty, ứng viên không đóng bất kỳ khoản phí nào",
+        "Ngân hàng thông báo gói vay mua nhà có hợp đồng minh bạch và lịch trả góp rõ ràng",
+        "Cuối tuần này hai đứa mình đi xem phim rồi ăn tối ở quán gần công viên nhé",
+    ],
+)
+def test_expanded_scam_scenarios_spare_clean_student_and_hiring_messages(text):
+    from backend.app.services.ml_classifier_service import VietnameseScamMLClassifier
+
+    result = VietnameseScamMLClassifier.predict(text)
+    assert result["is_scam"] is False

@@ -1,7 +1,7 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { ShieldCheck } from "lucide-react";
 import TabDock from "./TabDock";
 import NotifyBell from "./NotifyBell";
 import AccountMenu from "./AccountMenu";
@@ -18,7 +18,7 @@ export default function TopBar() {
       </a>
       <Link href="/" className="glass logo focus-ring" data-trail aria-label="SmartGuard, về Tổng quan">
         <span className="logo-orb" aria-hidden="true">
-          <ShieldCheck size={18} strokeWidth={2} />
+          <Image src="/images/smartguard-icon.png" alt="" width={28} height={28} className="h-7 w-7 rounded-full object-cover" priority />
         </span>
         SmartGuard
       </Link>

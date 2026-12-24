@@ -1177,8 +1177,8 @@ class SupabasePgStore:
         suspicious_entity: str,
         risk_score: float,
         incident_type: str,
-        lat: float,
-        lng: float,
+        lat: Optional[float],
+        lng: Optional[float],
         deliveries: List[Dict[str, Any]],
     ) -> None:
         dsn = cls.dsn()
@@ -1201,7 +1201,14 @@ class SupabasePgStore:
                         VALUES (%s::uuid, %s, %s, %s, %s, %s, 'ACTIVE')
                         RETURNING id::text;
                         """,
-                        (uid, trigger_source, suspicious_entity[:100], float(risk_score), float(lat), float(lng)),
+                        (
+                            uid,
+                            trigger_source,
+                            suspicious_entity[:100],
+                            float(risk_score),
+                            float(lat) if lat is not None else None,
+                            float(lng) if lng is not None else None,
+                        ),
                     )
                     alert_row = cur.fetchone()
                     if not alert_row:
