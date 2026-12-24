@@ -11,7 +11,7 @@ const news: NewsItem[] = [
 ];
 
 const setup = (props: Partial<Parameters<typeof OrbNews>[0]> = {}) =>
-  render(<OrbNews total={1284} dayLabel="Thứ Bảy 12" news={news} onOpenDetail={() => {}} {...props} />);
+  render(<OrbNews total={1284} dayLabel="Thứ Bảy 12" news={news} now={new Date()} onOpenDetail={() => {}} {...props} />);
 
 describe("OrbNews", () => {
   afterEach(() => {

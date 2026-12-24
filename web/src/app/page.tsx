@@ -17,7 +17,11 @@ export default function OverviewPage() {
   const [load, setLoad] = useState<Load>({ state: "loading" });
   const [sheet, setSheet] = useState(false);
   const [areaAlert, setAreaAlert] = useState(true);
-  const [now] = useState(() => new Date());
+  const [now, setNow] = useState<Date | null>(null);
+
+  useEffect(() => {
+    setNow(new Date());
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -37,7 +41,7 @@ export default function OverviewPage() {
   return (
     <div className="ov-stage">
       <h1 className="sr-only">Tổng quan</h1>
-      <OrbNews total={summary?.total ?? null} dayLabel={formatDayLabel(now)} news={NEWS} now={now} onOpenDetail={openSheet} />
+      <OrbNews total={summary?.total ?? null} dayLabel={now ? formatDayLabel(now) : "hôm nay"} news={NEWS} now={now} onOpenDetail={openSheet} />
       <StatCircles
         dangerous={summary?.dangerous ?? null}
         safePercent={summary?.safePercent ?? null}
@@ -53,7 +57,7 @@ export default function OverviewPage() {
         </p>
       )}
 
-      <DetailSheet open={sheet} onClose={closeSheet} title="Kiểm chứng hôm nay" subtitle={formatDayLabel(now)}>
+      <DetailSheet open={sheet} onClose={closeSheet} title="Kiểm chứng hôm nay" subtitle={now ? formatDayLabel(now) : "Hôm nay"}>
         {summary && summary.total > 0 ? (
           <ul className="grid gap-3" aria-label="Số lượt theo mức rủi ro">
             {RISK_ORDER.map((lv) => {
