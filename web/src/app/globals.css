@@ -436,7 +436,11 @@ body {
     white-space: nowrap;
   }
   .site-foot {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
     margin: 0;
     padding: 6px 14px;
     border-radius: 999px;
@@ -445,6 +449,25 @@ body {
     background: rgba(20, 28, 42, 0.5);
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
+  }
+  .site-foot-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #fff;
+    font-weight: 500;
+    text-decoration: none;
+    transition: opacity 0.18s var(--ease);
+  }
+  .site-foot-link:hover {
+    opacity: 0.82;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .site-foot-link:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+    border-radius: 6px;
   }
 
   @media (max-width: 900px) {
