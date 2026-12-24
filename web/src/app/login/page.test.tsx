@@ -196,12 +196,20 @@ describe("Trang Đăng nhập", () => {
     expect(screen.getByLabelText("Số điện thoại")).not.toHaveAttribute("aria-invalid");
   });
 
-  it("ô Hiện mật khẩu đổi kiểu ô nhập", async () => {
+  it("nút con mắt MorphIcon trong khung mật khẩu bật/tắt hiển thị mật khẩu", async () => {
     const u = userEvent.setup();
     render(<LoginPage />);
-    expect(screen.getByLabelText("Mật khẩu")).toHaveAttribute("type", "password");
-    await u.click(screen.getByLabelText("Hiện mật khẩu"));
-    expect(screen.getByLabelText("Mật khẩu")).toHaveAttribute("type", "text");
+    const pw = screen.getByLabelText("Mật khẩu");
+    const toggle = screen.getByRole("button", { name: "Hiện mật khẩu" });
+    expect(pw).toHaveAttribute("type", "password");
+    expect(toggle).toHaveAttribute("aria-pressed", "false");
+    expect(pw.parentElement).toContainElement(toggle);
+    await u.click(toggle);
+    expect(pw).toHaveAttribute("type", "text");
+    expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await u.click(toggle);
+    expect(pw).toHaveAttribute("type", "password");
+    expect(toggle).toHaveAttribute("aria-pressed", "false");
   });
 
   it("đã đăng nhập thì hiện tài khoản, đăng xuất xong quay lại biểu mẫu", async () => {

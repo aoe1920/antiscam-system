@@ -4,6 +4,7 @@ import { Suspense, useCallback, useEffect, useRef, useState, type FormEvent } fr
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { isAxiosError } from "axios";
+import { MorphIcon, type IconNode } from "morphicons/react";
 import Field from "@/components/ui/Field";
 import Segmented from "@/components/ui/Segmented";
 import { authApi } from "@/lib/api";
@@ -40,6 +41,18 @@ declare global {
     };
   }
 }
+
+const EYE_ICON: IconNode = [
+  ["path", { d: "M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" }],
+  ["circle", { cx: "12", cy: "12", r: "3" }],
+];
+
+const EYE_OFF_ICON: IconNode = [
+  ["path", { d: "M9.88 9.88a3 3 0 1 0 4.24 4.24" }],
+  ["path", { d: "M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" }],
+  ["path", { d: "M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" }],
+  ["line", { x1: "2", x2: "22", y1: "2", y2: "22" }],
+];
 
 type Mode = "login" | "register";
 const MODES: { id: Mode; label: string }[] = [
@@ -116,6 +129,7 @@ function LoginScreen() {
         ux_mode: "popup",
       });
       if (googleHostRef.current) {
+        const btnWidth = Math.min(392, Math.max(240, googleHostRef.current.clientWidth || 392));
         googleHostRef.current.innerHTML = "";
         gsi.renderButton(googleHostRef.current, {
           type: "standard",
@@ -124,7 +138,7 @@ function LoginScreen() {
           shape: "pill",
           text: "continue_with",
           locale: "vi",
-          width: 360,
+          width: btnWidth,
         });
       }
     };
@@ -236,8 +250,42 @@ function LoginScreen() {
       {(a) => <input {...a} {...extra} className="vf-field" value={d[k]} onChange={(e) => set(k, e.target.value)} />}
     </Field>
   );
+
   const pwType = reveal ? "text" : "password";
   const isReg = mode === "register";
+
+  const passwordInput = (k: "password" | "confirm", label: string, toggleLabel: string, autoComplete: string, hint?: string) => (
+    <Field id={`au-${k}`} label={label} error={errors[k]} hint={hint}>
+      {(a) => (
+        <div className="vf-pw-wrap">
+          <input
+            {...a}
+            type={pwType}
+            autoComplete={autoComplete}
+            className="vf-field vf-field-pw"
+            value={d[k]}
+            onChange={(e) => set(k, e.target.value)}
+          />
+          <button
+            type="button"
+            className="vf-pw-btn"
+            onClick={() => setReveal((r) => !r)}
+            aria-label={toggleLabel}
+            aria-pressed={reveal}
+            disabled={busy}
+          >
+            <MorphIcon
+              icon={reveal ? EYE_OFF_ICON : EYE_ICON}
+              size={19}
+              strokeWidth={2}
+              spring="snappy"
+              reducedMotion="user"
+            />
+          </button>
+        </div>
+      )}
+    </Field>
+  );
 
   return (
     <form className="rp-card frost au-card" onSubmit={submit} noValidate aria-busy={busy}>
@@ -251,24 +299,21 @@ function LoginScreen() {
       {isReg && input("fullName", "Họ và tên", { autoComplete: "name" })}
       {input("phone", "Số điện thoại", { inputMode: "tel", autoComplete: "tel" })}
       {isReg && input("email", "Email (không bắt buộc)", { type: "email", autoComplete: "email" })}
-      {input(
+      {passwordInput(
         "password",
         "Mật khẩu",
-        { type: pwType, autoComplete: isReg ? "new-password" : "current-password" },
+        "Hiện mật khẩu",
+        isReg ? "new-password" : "current-password",
         isReg ? `Ít nhất ${PASSWORD_MIN} ký tự.` : undefined,
       )}
-      {isReg && input("confirm", "Nhập lại mật khẩu", { type: pwType, autoComplete: "new-password" })}
-      <label className="rp-agree">
-        <input type="checkbox" checked={reveal} onChange={(e) => setReveal(e.target.checked)} />
-        Hiện mật khẩu
-      </label>
+      {isReg && passwordInput("confirm", "Nhập lại mật khẩu", "Hiện mật khẩu nhập lại", "new-password")}
       {failure && (
         <p className="vf-err" role="alert">
           {failure}
         </p>
       )}
-      <div className="vf-actions">
-        <button type="submit" className="vf-go" disabled={busy} data-drop>
+      <div className="vf-actions au-actions">
+        <button type="submit" className="vf-go au-submit" disabled={busy} data-drop>
           {busy ? "Đang xử lý…" : isReg ? "Đăng ký" : "Đăng nhập"}
         </button>
       </div>
