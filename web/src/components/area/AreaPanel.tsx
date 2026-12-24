@@ -22,6 +22,7 @@ export default function AreaPanel({ autoLocate = false }: { autoLocate?: boolean
   const [locating, setLocating] = useState(false);
   const [locErr, setLocErr] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
+  const [focusAlert, setFocusAlert] = useState<{ id: string; seq: number } | null>(null);
 
   useEffect(() => {
     if (!autoLocate || typeof window === "undefined" || typeof navigator === "undefined" || !navigator.geolocation) return;
@@ -56,7 +57,7 @@ export default function AreaPanel({ autoLocate = false }: { autoLocate?: boolean
     };
   }, [center, tick]);
 
-  const useMine = async () => {
+  const locateMe = async () => {
     if (locating) return;
     setLocating(true);
     setLocErr(null);
@@ -81,7 +82,7 @@ export default function AreaPanel({ autoLocate = false }: { autoLocate?: boolean
           </h2>
           <p className="area-sub">{mine ? "Quanh vị trí hiện tại của bạn" : "Quanh ĐH Khoa học Tự nhiên, Q.5 (mặc định)"}</p>
         </div>
-        <button type="button" className="area-btn" onClick={useMine} disabled={locating} data-drop>
+        <button type="button" className="area-btn" onClick={locateMe} disabled={locating} data-drop>
           <LocateFixed size={16} aria-hidden="true" />
           {locating ? "Đang lấy vị trí…" : "Dùng vị trí của tôi"}
         </button>
@@ -93,7 +94,7 @@ export default function AreaPanel({ autoLocate = false }: { autoLocate?: boolean
       )}
       <div className="area-mapwrap" role="group" aria-label={`Bản đồ: vòng tròn ${AREA_RADIUS_KM} km và ${items.filter((a) => a.lat !== null).length} điểm cảnh báo`}>
         <MapBoundary>
-          <AreaMap center={center} alerts={items} />
+          <AreaMap center={center} alerts={items} focusAlert={focusAlert} onLocate={mine ? undefined : () => void locateMe()} />
         </MapBoundary>
       </div>
       {load.state === "loading" && <p className="area-note">Đang tải cảnh báo…</p>}
@@ -108,16 +109,34 @@ export default function AreaPanel({ autoLocate = false }: { autoLocate?: boolean
       {load.state === "ready" && items.length === 0 && <p className="area-note">Chưa có cảnh báo nào trong khu vực này.</p>}
       {items.length > 0 && (
         <ul className="area-list" aria-label="Danh sách cảnh báo">
-          {items.map((a) => (
-            <li key={a.id}>
-              <span className="bell-dot" style={{ background: riskOf(a.level).color }} aria-hidden="true" />
-              <span className="area-text">
-                {a.title}
-                <span className="sr-only">, mức {riskOf(a.level).label}</span>
-              </span>
-              <span className="area-dist">{formatDistance(a.distance_meters)}</span>
-            </li>
-          ))}
+          {items.map((a) => {
+            const hasCoords = a.lat !== null && a.lng !== null;
+            const inner = (
+              <>
+                <span className="bell-dot" style={{ background: riskOf(a.level).color }} aria-hidden="true" />
+                <span className="area-text">
+                  {a.title}
+                  <span className="sr-only">, mức {riskOf(a.level).label}</span>
+                </span>
+                <span className="area-dist">{formatDistance(a.distance_meters)}</span>
+              </>
+            );
+            return (
+              <li key={a.id} className={hasCoords ? "area-li-pin" : undefined}>
+                {hasCoords ? (
+                  <button
+                    type="button"
+                    className="area-item-btn"
+                    onClick={() => setFocusAlert((prev) => ({ id: a.id, seq: (prev?.seq ?? 0) + 1 }))}
+                  >
+                    {inner}
+                  </button>
+                ) : (
+                  inner
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>

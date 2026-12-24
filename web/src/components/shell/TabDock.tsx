@@ -25,15 +25,21 @@ export default function TabDock({ items = NAV_ITEMS }: { items?: NavItem[] }) {
     place();
     if (first.current) first.current = false;
     else setStretch((n) => n + 1);
-  }, [active, place]);
+    let alive = true;
+    document.fonts?.ready.then(() => alive && place());
+    return () => {
+      alive = false;
+    };
+  }, [active, items.length, place]);
 
   useLayoutEffect(() => {
     const dock = dockRef.current;
     if (!dock || typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(() => place());
     ro.observe(dock);
+    dock.querySelectorAll<HTMLElement>("a").forEach((a) => ro.observe(a));
     return () => ro.disconnect();
-  }, [place]);
+  }, [items.length, place]);
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const links = Array.from(dockRef.current?.querySelectorAll<HTMLAnchorElement>("a") ?? []);
