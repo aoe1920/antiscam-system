@@ -47,6 +47,18 @@ describe("fromVerification", () => {
     });
     expect(v.entities).toEqual([{ label: "Đường dẫn", values: ["http://x.vn"] }]);
   });
+  it("mặc định SAFE chưa xác minh thì gắn nhãn Chưa có dữ liệu ghi nhận; thuộc whitelist mới báo An toàn", () => {
+    const unverified = fromVerification({ ...base, entity_type: "phone_number", entity_value: "0365862273" });
+    expect(unverified.risk.label).toBe("Chưa có dữ liệu ghi nhận");
+    expect(unverified.isWhitelisted).toBe(false);
+    expect(unverified.subject).toBe("0365 862 273");
+    expect(unverified.phoneMeta?.kind).toBe("Thuê bao di động Viettel");
+
+    const official = fromVerification({ ...base, entity_type: "phone_number", entity_value: "1900545413", is_whitelisted: true });
+    expect(official.risk.label).toBe("An toàn");
+    expect(official.isWhitelisted).toBe(true);
+    expect(official.subject).toBe("1900 545 413");
+  });
 });
 
 describe("fromVietQR", () => {

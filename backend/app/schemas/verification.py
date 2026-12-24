@@ -52,6 +52,7 @@ class VerificationResult(BaseModel):
     extracted_entities: Dict[str, List[str]] = Field(default_factory=dict, description="Thực thể trích xuất tự động từ văn bản/bài đăng")
     what_if_scenarios: List[str] = Field(default_factory=list)
     trigger_sos: bool = False
+    is_whitelisted: bool = False
     graph_depth: int = 0
     ml_scam_probability: Optional[float] = None
     ml_category: Optional[str] = None

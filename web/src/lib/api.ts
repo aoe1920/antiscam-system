@@ -1,6 +1,7 @@
 import axios from "axios";
 import type { BankRow } from "./banks";
 import { installAuth, loadSession, sessionFromLogin, type Role, type Session } from "./auth";
+import { formatPhone } from "./phone";
 
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "https://smartguard-hcmus-api.onrender.com/api/v1";
@@ -41,6 +42,7 @@ export interface VerificationResponseData {
   };
   what_if_scenarios: string[];
   trigger_sos: boolean;
+  is_whitelisted?: boolean;
   graph_depth: number;
   message: string;
 }
@@ -65,6 +67,43 @@ export interface RegisterPayload {
   password: string;
 }
 
+const GRAPH_NODE_LABELS: Record<string, string> = {
+  PhoneNumber: "Số điện thoại",
+  BankAccount: "Tài khoản ngân hàng",
+  Domain: "Tên miền",
+  SocialProfile: "Mạng xã hội",
+  ScamReport: "Báo cáo vi phạm",
+  ImageHash: "Ảnh biên lai trùng",
+  Entity: "Thực thể",
+};
+
+const GRAPH_EDGE_LABELS: Record<string, string> = {
+  TARGETS_DOMAIN: "Liên kết tên miền",
+  LINKED_DOMAIN: "Liên kết tên miền",
+  TARGETS_PHONE: "Sử dụng SĐT",
+  USES_PHONE: "Sử dụng SĐT",
+  TARGETS_ACCOUNT: "Nhận tiền qua STK",
+  USES_ACCOUNT: "Nhận tiền qua STK",
+  TARGETS_SOCIAL: "Tài khoản MXH",
+  HAS_EVIDENCE_HASH: "Trùng ảnh bằng chứng",
+  LINKED: "Liên kết",
+};
+
+function cleanGraphValue(rawType: string, rawVal: string): string {
+  const prefixes = [rawType, ...Object.keys(GRAPH_NODE_LABELS)];
+  let v = (rawVal || "").trim();
+  for (const p of prefixes) {
+    if (p && v.startsWith(`${p}:`)) {
+      v = v.slice(p.length + 1).trim();
+      break;
+    }
+  }
+  if (rawType === "PhoneNumber" || /^0\d{9,10}$/.test(v)) {
+    return formatPhone(v);
+  }
+  return v;
+}
+
 export const authApi = {
   login: async (phone: string, password: string): Promise<Session> => {
     const res = await apiClient.post("/auth/login", { phone, password });
@@ -74,6 +113,19 @@ export const authApi = {
   register: async (p: RegisterPayload) => {
     const res = await apiClient.post("/auth/register", { ...p, role: "user" });
     return res.data.data as { user_id: string; full_name: string; phone: string; role: Role };
+  },
+
+  oauthConfig: async () => {
+    const res = await apiClient.get("/auth/oauth-config");
+    return (res.data?.data ?? { google_enabled: false, google_client_id: null }) as {
+      google_enabled: boolean;
+      google_client_id: string | null;
+    };
+  },
+
+  loginWithGoogle: async (credential: string): Promise<Session> => {
+    const res = await apiClient.post("/auth/google", { credential });
+    return sessionFromLogin(res.data?.data);
   },
 };
 
@@ -124,19 +176,22 @@ export const smartGuardApi = {
     const elements = res.data?.data?.elements || { nodes: [], edges: [] };
     const nodes: GraphNodeItem[] = (elements.nodes || []).map((n: any) => {
       const d = n.data || n;
+      const rawType = String(d.type || "Entity");
+      const rawVal = String(d.value || d.label || d.id || "");
       return {
         id: d.id,
-        label: d.type || d.label || "Entity",
-        value: d.label || d.value || d.id,
+        label: GRAPH_NODE_LABELS[rawType] ?? rawType,
+        value: cleanGraphValue(rawType, rawVal),
         is_violation: Boolean(d.is_violation),
       };
     });
     const edges: GraphEdgeItem[] = (elements.edges || []).map((e: any) => {
       const d = e.data || e;
+      const rawRel = String(d.label || d.relationship || "LINKED");
       return {
         source: d.source,
         target: d.target,
-        relationship: d.label || d.relationship || "LINKED",
+        relationship: GRAPH_EDGE_LABELS[rawRel] ?? rawRel,
       };
     });
     return { nodes, edges };

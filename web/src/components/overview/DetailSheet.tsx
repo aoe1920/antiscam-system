@@ -57,8 +57,8 @@ export default function DetailSheet({ open, title, subtitle, onClose, children }
       <div ref={ref} className="ov-sheet glass" role="dialog" aria-modal="true" aria-labelledby={titleId}>
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 id={titleId} className="font-display text-[28px] leading-tight">{title}</h2>
-            {subtitle && <p className="mt-1 text-sm text-[var(--ink3)]">{subtitle}</p>}
+            <h2 id={titleId} className="text-[24px] font-semibold leading-tight tracking-tight">{title}</h2>
+            {subtitle && <p className="mt-1 text-sm text-[var(--ink3)]" suppressHydrationWarning>{subtitle}</p>}
           </div>
           <button type="button" className="btn btn-icon btn-out" onClick={onClose} aria-label="Đóng">
             <X size={18} aria-hidden="true" />

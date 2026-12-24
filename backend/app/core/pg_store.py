@@ -79,6 +79,23 @@ class SupabasePgStore:
             return None
 
     @classmethod
+    def get_user_by_email(cls, email: str) -> Optional[Dict[str, Any]]:
+        dsn = cls.dsn()
+        clean_email = (email or "").strip().lower()
+        if not dsn or not clean_email:
+            return None
+        try:
+            with psycopg.connect(dsn, row_factory=dict_row) as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        "SELECT id::text AS user_id, full_name, phone, email, hashed_password, role, status, suspended_until::text AS suspended_until, created_at::text FROM users WHERE lower(email) = %s LIMIT 1;",
+                        (clean_email,),
+                    )
+                    return cur.fetchone()
+        except Exception:
+            return None
+
+    @classmethod
     def update_user_status(cls, phone: str, status: str, suspended_until: Optional[str] = None) -> Optional[Dict[str, Any]]:
         dsn = cls.dsn()
         if not dsn:

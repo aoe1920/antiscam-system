@@ -39,7 +39,9 @@ export function checkInput(mode: VerifyMode, raw: string): Checked {
       return { ok: true, value: text };
     case "phone": {
       const v = normalizePhone(text);
-      if (!/^0\d{9,10}$/.test(v)) return { ok: false, error: "Số điện thoại phải có 10 hoặc 11 chữ số, bắt đầu bằng 0 hoặc +84." };
+      if (!/^(0\d{9,10}|069\d{6,8}|(1800|1900)(\d{4}|\d{6})|11[1345])$/.test(v)) {
+        return { ok: false, error: "Số điện thoại phải có 10 hoặc 11 chữ số (bắt đầu bằng 0, +84 hoặc tổng đài 1800/1900)." };
+      }
       return { ok: true, value: v };
     }
     case "bank": {

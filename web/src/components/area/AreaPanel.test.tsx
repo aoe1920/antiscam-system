@@ -98,4 +98,14 @@ describe("AreaPanel", () => {
     expect(screen.getByText(/Không hiển thị được bản đồ/)).toBeInTheDocument();
     expect(await screen.findByRole("list", { name: "Danh sách cảnh báo" })).toBeInTheDocument();
   });
+
+  it("autoLocate=true tự xin vị trí một lần khi vừa vào trang", async () => {
+    sessionStorage.clear();
+    const get = vi.fn((ok: PositionCallback) => ok({ coords: { latitude: 10.77, longitude: 106.69 } } as GeolocationPosition));
+    stubGeo(get);
+    render(<AreaPanel autoLocate />);
+    await screen.findByText("Quanh vị trí hiện tại của bạn");
+    expect(get).toHaveBeenCalledTimes(1);
+    expect(h.fetchNearbyAlerts).toHaveBeenLastCalledWith(10.77, 106.69, 3);
+  });
 });

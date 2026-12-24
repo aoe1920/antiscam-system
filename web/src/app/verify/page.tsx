@@ -10,6 +10,7 @@ import HistoryList, { type HistoryState } from "@/components/verify/HistoryList"
 import DetailSheet from "@/components/overview/DetailSheet";
 import { smartGuardApi } from "@/lib/api";
 import { apiErrorMessage } from "@/lib/apiError";
+import { formatPhoneAsTyped } from "@/lib/phone";
 import { MODES, POST_MAX, checkInput, parseMode, type VerifyMode } from "@/lib/verifyInput";
 import { fromVerification, fromVietQR, type ResultView } from "@/lib/verifyResult";
 
@@ -147,7 +148,8 @@ function VerifyScreen() {
   const info = MODES.find((m) => m.id === mode)!;
   const value = drafts[mode];
   const setValue = (v: string) => {
-    setDrafts((d) => ({ ...d, [mode]: v }));
+    const formatted = mode === "phone" && !/[a-zA-Z]/.test(v) ? formatPhoneAsTyped(v) : v;
+    setDrafts((d) => ({ ...d, [mode]: formatted }));
     if (error) setError(null);
   };
   const fieldProps = {

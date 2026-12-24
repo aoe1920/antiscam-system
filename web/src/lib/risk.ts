@@ -46,6 +46,20 @@ export const RISK: Record<RiskLevel, RiskInfo> = {
   },
 };
 
+export const UNVERIFIED_RISK: RiskInfo = {
+  level: "SAFE",
+  label: "Chưa có dữ liệu ghi nhận",
+  range: "Cần cảnh giác",
+  color: "#9ec5e8",
+  drop: ["#647c9c", "#3b506e", "#1e2d42"],
+  glow: "rgba(130,175,220,.45)",
+};
+
+export const VERIFIED_SAFE_RISK: RiskInfo = {
+  ...RISK.SAFE,
+  range: "Đã xác minh chính thức",
+};
+
 export const RISK_ORDER: RiskLevel[] = ["SAFE", "CAUTION", "HIGH_RISK", "CRITICAL"];
 
 const isLevel = (v: unknown): v is RiskLevel =>
@@ -63,6 +77,14 @@ export function riskOf(level?: string | null, score?: number): RiskInfo {
   if (isLevel(level)) return RISK[level];
   if (typeof score === "number") return RISK[levelFromScore(score)];
   return RISK.CAUTION;
+}
+
+export function verifiedRiskOf(level?: string | null, score?: number, isWhitelisted?: boolean): RiskInfo {
+  const base = riskOf(level, score);
+  if (base.level === "SAFE") {
+    return isWhitelisted ? VERIFIED_SAFE_RISK : UNVERIFIED_RISK;
+  }
+  return base;
 }
 
 export function formatScore(score: number): string {

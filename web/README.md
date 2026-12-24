@@ -27,7 +27,7 @@ Mặc định giao diện gọi tới máy chủ Render production (`https://sma
 NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
 ```
 
-Chạy kiểm tra chất lượng mã nguồn, **370 ca kiểm thử** Vitest và biên dịch sản xuất:
+Chạy kiểm tra chất lượng mã nguồn, **376 ca kiểm thử** Vitest và biên dịch sản xuất:
 
 ```bash
 npm run lint

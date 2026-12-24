@@ -12,14 +12,17 @@ export default function QuickDock() {
         <span className="ov-dico" aria-hidden="true"><CreditCard size={15} /></span>
         Tra STK
       </Link>
-      <Link href="/verify?type=qr" className="ov-dcircle" data-drop aria-label="Quét mã QR">
-        <QrCode size={16} aria-hidden="true" />
+      <Link href="/verify?type=qr" className="ov-dpill" data-drop>
+        <span className="ov-dico" aria-hidden="true"><QrCode size={15} /></span>
+        Quét QR
       </Link>
-      <Link href="/report" className="ov-dcircle" data-drop aria-label="Gửi tố cáo">
-        <Flag size={16} aria-hidden="true" />
+      <Link href="/report" className="ov-dpill" data-drop>
+        <span className="ov-dico" aria-hidden="true"><Flag size={15} /></span>
+        Tố cáo
       </Link>
-      <Link href="/verify#history" className="ov-dcircle" data-drop aria-label="Lịch sử kiểm chứng">
-        <History size={16} aria-hidden="true" />
+      <Link href="/verify#history" className="ov-dpill" data-drop>
+        <span className="ov-dico" aria-hidden="true"><History size={15} /></span>
+        Lịch sử
       </Link>
     </nav>
   );

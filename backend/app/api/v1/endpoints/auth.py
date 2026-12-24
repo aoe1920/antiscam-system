@@ -1,3 +1,7 @@
+import hashlib
+import json
+import urllib.parse
+import urllib.request
 import uuid
 from datetime import datetime, timezone
 from typing import Dict, Any, Optional
@@ -5,6 +9,7 @@ from fastapi import APIRouter, HTTPException, Header, status
 from backend.app.schemas.auth import (
     UserRegisterRequest,
     UserLoginRequest,
+    GoogleAuthRequest,
     GenericAuthResponse
 )
 from backend.app.core.security import (
@@ -19,6 +24,115 @@ from backend.app.core.pg_store import SupabasePgStore
 router = APIRouter()
 
 USER_STORE: Dict[str, Dict[str, Any]] = {}
+
+
+def verify_google_id_token(credential: str) -> Dict[str, Any]:
+    url = "https://oauth2.googleapis.com/tokeninfo?" + urllib.parse.urlencode({"id_token": credential.strip()})
+    try:
+        req = urllib.request.Request(url, headers={"Accept": "application/json"})
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            info = json.loads(resp.read().decode("utf-8"))
+    except Exception:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"code": "INVALID_GOOGLE_TOKEN", "message": "Không xác thực được phiên đăng nhập Google"},
+        )
+    if info.get("iss") not in ("accounts.google.com", "https://accounts.google.com"):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"code": "INVALID_GOOGLE_ISSUER", "message": "Nguồn phát hành token Google không hợp lệ"},
+        )
+    if str(info.get("email_verified", "")).lower() != "true" or not info.get("email"):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"code": "UNVERIFIED_GOOGLE_EMAIL", "message": "Tài khoản Google chưa xác thực địa chỉ email"},
+        )
+    expected_client = (settings.GOOGLE_CLIENT_ID or "").strip()
+    if expected_client and info.get("aud") != expected_client:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"code": "GOOGLE_AUDIENCE_MISMATCH", "message": "Token Google không thuộc ứng dụng SmartGuard"},
+        )
+    return info
+
+
+@router.get("/oauth-config", response_model=GenericAuthResponse)
+async def get_oauth_config():
+    cid = (settings.GOOGLE_CLIENT_ID or "").strip()
+    return GenericAuthResponse(
+        success=True,
+        data={"google_enabled": bool(cid), "google_client_id": cid or None},
+    )
+
+
+@router.post("/google", response_model=GenericAuthResponse)
+async def login_with_google(payload: GoogleAuthRequest):
+    info = verify_google_id_token(payload.credential)
+    email = str(info["email"]).strip().lower()[:100]
+    sub = str(info.get("sub") or email)
+    full_name = str(info.get("name") or email.split("@", 1)[0]).strip()[:100] or "Người dùng Google"
+
+    user = next((u for u in USER_STORE.values() if str(u.get("email") or "").lower() == email), None)
+    if not user:
+        user = SupabasePgStore.get_user_by_email(email)
+        if user:
+            USER_STORE[user["phone"]] = user
+
+    if not user:
+        synthetic_phone = "gg_" + hashlib.sha256(sub.encode("utf-8")).hexdigest()[:12]
+        existing_by_key = USER_STORE.get(synthetic_phone) or SupabasePgStore.get_user_by_phone(synthetic_phone)
+        if existing_by_key:
+            user = existing_by_key
+            USER_STORE[user["phone"]] = user
+        else:
+            now_iso = datetime.now(timezone.utc).isoformat()
+            user = {
+                "user_id": str(uuid.uuid4()),
+                "full_name": full_name,
+                "phone": synthetic_phone,
+                "email": email,
+                "hashed_password": "google_oauth_account",
+                "role": "user",
+                "status": "active",
+                "suspended_until": None,
+                "created_at": now_iso,
+            }
+            USER_STORE[synthetic_phone] = user
+            SupabasePgStore.upsert_user(user)
+            persisted = SupabasePgStore.get_user_by_phone(synthetic_phone)
+            if persisted:
+                user = persisted
+                USER_STORE[synthetic_phone] = user
+
+    if user.get("status") in ("suspended", "banned"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={
+                "code": f"ACCOUNT_{user['status'].upper()}",
+                "message": "Tài khoản đang bị tạm khóa hoặc cấm truy cập do vi phạm quy định",
+            },
+        )
+
+    token = create_access_token(
+        data={"sub": user["user_id"], "phone": user["phone"], "role": user["role"]},
+        expires_delta=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+    )
+    return GenericAuthResponse(
+        success=True,
+        data={
+            "access_token": token,
+            "token_type": "bearer",
+            "expires_in": settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+            "user": {
+                "user_id": user["user_id"],
+                "full_name": user["full_name"],
+                "phone": user["phone"],
+                "email": user.get("email"),
+                "role": user["role"],
+            },
+        },
+        message="Đăng nhập Google thành công",
+    )
 
 @router.post("/register", status_code=status.HTTP_201_CREATED, response_model=GenericAuthResponse)
 async def register(payload: UserRegisterRequest):

@@ -12,6 +12,9 @@ class UserLoginRequest(BaseModel):
     phone: str = Field(..., description="Số điện thoại đăng nhập")
     password: str = Field(..., description="Mật khẩu đăng nhập")
 
+class GoogleAuthRequest(BaseModel):
+    credential: str = Field(..., min_length=20, max_length=4096, description="Google OAuth ID token")
+
 class UserResponseData(BaseModel):
     user_id: str
     full_name: str

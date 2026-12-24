@@ -88,16 +88,23 @@ describe("Trang Kiểm tra", () => {
     expect(api.fetchHistory).toHaveBeenCalledTimes(2);
   });
 
-  it("kết quả an toàn thì không hiện cảnh báo dừng lại", async () => {
+  it("chưa có dữ liệu ghi nhận thì hiện nhãn trung tính và vẫn cho phép tố cáo; thuộc whitelist chính thức thì hiện An toàn", async () => {
     h.search.current = new URLSearchParams("type=bank");
-    api.verifyEntity.mockResolvedValue(resp({ entity_type: "bank_account", entity_value: "1029384756" }));
+    api.verifyEntity.mockResolvedValueOnce(resp({ entity_type: "bank_account", entity_value: "1029384756", is_whitelisted: false }));
     const user = userEvent.setup();
     render(<VerifyPage />);
     await user.type(screen.getByLabelText(/Số tài khoản/), "1029 3847 56");
     await user.click(screen.getByRole("button", { name: "Kiểm tra" }));
     expect(api.verifyEntity).toHaveBeenCalledWith("bank_account", "1029384756");
-    await screen.findByTestId("result-score");
+    expect(await screen.findByTestId("result-score")).toHaveTextContent("–");
+    expect(screen.getByText(/Chưa có dữ liệu ghi nhận · Cần cảnh giác/)).toBeInTheDocument();
     expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByRole("link", { name: "Tố cáo tài khoản này" })).toBeInTheDocument();
+
+    api.verifyEntity.mockResolvedValueOnce(resp({ entity_type: "bank_account", entity_value: "1029384756", is_whitelisted: true, credit_score: 100 }));
+    await user.click(screen.getByRole("button", { name: "Kiểm tra" }));
+    expect(await screen.findByTestId("result-score")).toHaveTextContent("100");
+    expect(screen.getByText(/An toàn · Đã xác minh chính thức/)).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Tố cáo/ })).toBeNull();
   });
 

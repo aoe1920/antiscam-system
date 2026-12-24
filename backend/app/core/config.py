@@ -71,6 +71,7 @@ class Settings(BaseSettings):
     GEMINI_API_KEY: str = ""
     GEMINI_API_KEYS: str = ""
     GOOGLE_SAFE_BROWSING_KEY: str = ""
+    GOOGLE_CLIENT_ID: str = ""
 
     @property
     def GEMINI_KEY_POOL(self) -> list[str]:

@@ -38,7 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             {children}
           </main>
           <footer className="py-4 text-center">
-            <p className="site-foot">SmartGuard · Nhóm 03 (24_31) · Khoa CNTT, ĐH Khoa học Tự nhiên, ĐHQG-HCM</p>
+            <p className="site-foot">SmartGuard · Nền tảng Kiểm chứng &amp; Cảnh báo Lừa đảo Trực tuyến</p>
           </footer>
         </div>
       </body>

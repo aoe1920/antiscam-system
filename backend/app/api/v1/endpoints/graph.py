@@ -54,7 +54,8 @@ async def get_entity_tree(
                             nodes_map[nid] = {
                                 "data": {
                                     "id": nid,
-                                    "label": f"{ntype}: {label_text}",
+                                    "label": str(label_text),
+                                    "value": str(label_text),
                                     "type": ntype,
                                     "is_violation": is_viol,
                                 }
@@ -88,7 +89,7 @@ async def get_entity_tree(
     entity_type = "PhoneNumber" if val.startswith("0") and len(val) in (10, 11) else "BankAccount"
     is_bad = val in GraphService.OFFLINE_REGISTRY
     fallback_elements = {
-        "nodes": [{"data": {"id": f"node_{val}", "label": f"{entity_type}: {val}", "type": entity_type, "is_violation": is_bad}}],
+        "nodes": [{"data": {"id": f"node_{val}", "label": val, "value": val, "type": entity_type, "is_violation": is_bad}}],
         "edges": [],
     }
     return {

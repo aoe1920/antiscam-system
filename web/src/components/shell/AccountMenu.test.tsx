@@ -44,7 +44,7 @@ describe("AccountMenu", () => {
     expect(btn).toHaveAttribute("aria-expanded", "true");
     const panel = screen.getByRole("region", { name: "Tài khoản" });
     expect(panel).toHaveTextContent("Nguyễn Văn An");
-    expect(panel).toHaveTextContent("0912345678 · Người dùng");
+    expect(panel).toHaveTextContent("0912 345 678 · Người dùng");
     expect(screen.queryByRole("link", { name: "Trang quản trị" })).toBeNull();
   });
 
