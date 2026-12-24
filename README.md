@@ -104,14 +104,14 @@ antiscam-system/
 │   │   ├── services/             — Lớp nghiệp vụ kiểm chứng, đồ thị, NLP, ML tiếng Việt, URL homograph, âm thanh, thị giác ELA, uy tín
 │   │   └── main.py               — Khởi tạo FastAPI, CORS, tiêu đề bảo mật OWASP và đo độ trễ
 │   ├── init-db/01-init.sql       — Lược đồ DDL 19 bảng PostgreSQL, chỉ mục và cấu hình mặc định
-│   ├── tests/                    — 95 ca kiểm thử đơn vị và tích hợp Backend
+│   ├── tests/                    — 98 ca kiểm thử đơn vị và tích hợp Backend
 │   ├── Dockerfile
 │   └── requirements.txt
 ├── web/
 │   ├── docs/                     — Đặc tả hệ thống thiết kế giao diện Liquid Water
 │   ├── src/app/                  — Các tuyến Next.js: /, /verify, /report, /admin, /login
 │   ├── src/components/           — Thành phần giao diện kính lỏng, đồ thị Cytoscape.js và bảng quản trị
-│   ├── src/lib/                  — Trình khách API gắn Bearer JWT, quản lý phiên và xử lý dữ liệu kèm 370 ca kiểm thử Vitest
+│   ├── src/lib/                  — Trình khách API gắn Bearer JWT, quản lý phiên và xử lý dữ liệu kèm 376 ca kiểm thử Vitest
 │   └── package.json
 ├── mobile/
 │   ├── app/src/main/java/        — CallScreeningService, NotificationListenerService, FcmService, RedAlertOverlayManager, Compose UI
@@ -174,13 +174,13 @@ Mở thư mục `mobile/` bằng **Android Studio** với JDK 17 và Android SDK
 
 ### 6.5. Chạy bộ kiểm thử tự động
 
-Bộ kiểm thử Backend gồm **95 ca kiểm thử** đơn vị và tích hợp chạy độc lập dưới 3 giây mà không làm thay đổi dữ liệu trên Cloud DB:
+Bộ kiểm thử Backend gồm **98 ca kiểm thử** đơn vị và tích hợp chạy độc lập dưới 3 giây mà không làm thay đổi dữ liệu trên Cloud DB:
 
 ```bash
 python -m pytest backend/tests/ -v
 ```
 
-Bộ kiểm thử và biên dịch sản xuất cho giao diện Web gồm **370 ca kiểm thử** Vitest:
+Bộ kiểm thử và biên dịch sản xuất cho giao diện Web gồm **376 ca kiểm thử** Vitest:
 
 ```bash
 cd web

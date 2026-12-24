@@ -15,13 +15,34 @@ const AreaMap = dynamic(() => import("./AreaMap"), {
 
 type Load = { state: "loading" } | { state: "error" } | { state: "ready"; items: AreaAlert[] };
 
-export default function AreaPanel() {
+export default function AreaPanel({ autoLocate = false }: { autoLocate?: boolean }) {
   const [center, setCenter] = useState<LatLng>(DEFAULT_CENTER);
   const [mine, setMine] = useState(false);
   const [load, setLoad] = useState<Load>({ state: "loading" });
   const [locating, setLocating] = useState(false);
   const [locErr, setLocErr] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    if (!autoLocate || typeof window === "undefined" || typeof navigator === "undefined" || !navigator.geolocation) return;
+    try {
+      if (window.sessionStorage.getItem("sg.geo_prompted")) return;
+      window.sessionStorage.setItem("sg.geo_prompted", "1");
+    } catch {
+      return;
+    }
+    let alive = true;
+    locate()
+      .then((coords) => {
+        if (!alive) return;
+        setCenter(coords);
+        setMine(true);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [autoLocate]);
 
   useEffect(() => {
     let alive = true;

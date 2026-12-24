@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { UserRound } from "lucide-react";
 import { ROLE_LABEL, clearSession, initialsOf, isAdmin } from "@/lib/auth";
+import { formatAccountIdentifier } from "@/lib/phone";
 import { useDismiss } from "@/lib/useDismiss";
 import { useSession } from "@/lib/useSession";
 
@@ -27,7 +28,8 @@ export default function AccountMenu() {
     );
   }
 
-  const { full_name, phone, role } = session.user;
+  const { full_name, phone, email, role } = session.user;
+  const displayId = formatAccountIdentifier(phone, email);
   const initials = initialsOf(full_name);
 
   return (
@@ -47,9 +49,9 @@ export default function AccountMenu() {
       </button>
       {open && (
         <div id={panelId} className="bell-panel glass acct-panel" role="region" aria-label="Tài khoản">
-          <p className="bell-title">{full_name || phone}</p>
+          <p className="bell-title">{full_name || displayId}</p>
           <p className="bell-muted">
-            {phone} · {ROLE_LABEL[role]}
+            {displayId} · {ROLE_LABEL[role]}
           </p>
           <div className="acct-actions">
             {isAdmin(session) && (

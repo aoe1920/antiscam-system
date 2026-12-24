@@ -1,6 +1,7 @@
 "use client";
 
-import { formatScore, riskOf } from "@/lib/risk";
+import { formatPhone } from "@/lib/phone";
+import { formatScore, verifiedRiskOf } from "@/lib/risk";
 
 export type HistoryState = { state: "loading" } | { state: "error" } | { state: "ready"; items: unknown[] };
 
@@ -18,6 +19,7 @@ interface Row {
   value: string;
   score: number | null;
   level: string | null;
+  whitelisted: boolean;
   at: Date | null;
 }
 
@@ -33,6 +35,7 @@ function toRows(items: unknown[]): Row[] {
       value: typeof r.entity_value === "string" ? r.entity_value : "",
       score: typeof r.credit_score === "number" && Number.isFinite(r.credit_score) ? r.credit_score : null,
       level: typeof r.risk_level === "string" ? r.risk_level : null,
+      whitelisted: r.is_whitelisted === true,
       at: at && !Number.isNaN(at.getTime()) ? at : null,
     });
   });
@@ -64,16 +67,18 @@ export default function HistoryList({ history, onRetry }: { history: HistoryStat
           return (
             <ul className="vf-rows">
               {rows.map((r) => {
-                const risk = riskOf(r.level, r.score ?? undefined);
+                const risk = verifiedRiskOf(r.level, r.score ?? undefined, r.whitelisted);
+                const displayVal = r.type === "phone_number" ? formatPhone(r.value) : r.value;
+                const unverified = risk.level === "SAFE" && !r.whitelisted;
                 return (
                   <li key={r.id} className="vf-row">
                     <span className="vf-dot" style={{ background: risk.drop[2] }} aria-hidden="true" />
                     <span className="vf-type">{TYPE_LABEL[r.type] ?? (r.type || "Khác")}</span>
-                    <span className="vf-val" title={r.value}>
-                      {r.value || "—"}
+                    <span className="vf-val" title={displayVal}>
+                      {displayVal || "—"}
                     </span>
                     <span className="vf-score">
-                      {r.score === null ? "–" : formatScore(r.score)}
+                      {unverified || r.score === null ? "Chưa rõ" : `${formatScore(r.score)}/100`}
                       <span className="sr-only">
                         {" "}
                         điểm, {risk.label}

@@ -8,6 +8,7 @@ export interface SessionUser {
   user_id: string;
   full_name: string;
   phone: string;
+  email?: string;
   role: Role;
 }
 
@@ -31,7 +32,8 @@ function asUser(v: unknown): SessionUser | null {
   const u = v as Record<string, unknown>;
   if (!isText(u.user_id) || !isText(u.phone) || typeof u.full_name !== "string") return null;
   if (!ROLES.includes(u.role as Role)) return null;
-  return { user_id: u.user_id, full_name: u.full_name, phone: u.phone, role: u.role as Role };
+  const email = isText(u.email) ? u.email : undefined;
+  return { user_id: u.user_id, full_name: u.full_name, phone: u.phone, ...(email ? { email } : {}), role: u.role as Role };
 }
 
 export function parseSession(raw: string | null, now = Date.now()): Session | null {

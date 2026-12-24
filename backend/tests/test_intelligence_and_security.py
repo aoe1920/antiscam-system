@@ -547,3 +547,47 @@ def test_expanded_scam_scenarios_spare_clean_student_and_hiring_messages(text):
 
     result = VietnameseScamMLClassifier.predict(text)
     assert result["is_scam"] is False
+
+
+def test_whitelist_vs_unverified_and_google_oauth_flow(monkeypatch):
+    from fastapi.testclient import TestClient
+    from backend.app.main import app
+    from backend.app.api.v1.endpoints import auth as auth_ep
+
+    client = TestClient(app)
+
+    unverified_res = client.post(
+        "/api/v1/verify/entity",
+        json={"entity_type": "phone_number", "value": "0365862273"},
+    )
+    assert unverified_res.status_code == 200
+    u_data = unverified_res.json()["data"]
+    assert u_data["is_whitelisted"] is False
+    assert "Chưa có dữ liệu" in u_data["message"]
+
+    official_res = client.post(
+        "/api/v1/verify/entity",
+        json={"entity_type": "phone_number", "value": "1900545413"},
+    )
+    assert official_res.status_code == 200
+    o_data = official_res.json()["data"]
+    assert o_data["is_whitelisted"] is True
+    assert "Vietcombank" in o_data["message"]
+
+    monkeypatch.setattr(
+        auth_ep,
+        "verify_google_id_token",
+        lambda cred: {
+            "iss": "https://accounts.google.com",
+            "sub": "google_uid_998877",
+            "email": "student.smartguard@gmail.com",
+            "email_verified": "true",
+            "name": "Sinh Viên SmartGuard",
+        },
+    )
+    g_res = client.post("/api/v1/auth/google", json={"credential": "x" * 32})
+    assert g_res.status_code == 200
+    g_data = g_res.json()["data"]
+    assert g_data["access_token"]
+    assert g_data["user"]["email"] == "student.smartguard@gmail.com"
+    assert g_data["user"]["phone"].startswith("gg_")

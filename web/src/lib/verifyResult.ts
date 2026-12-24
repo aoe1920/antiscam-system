@@ -1,5 +1,6 @@
 import type { PenaltyBreakdown, VerificationResponseData } from "./api";
-import { riskOf, type RiskInfo } from "./risk";
+import { describePhone, formatPhone, type PhoneMeta } from "./phone";
+import { riskOf, verifiedRiskOf, type RiskInfo } from "./risk";
 
 export const TACTICS: Record<string, string> = {
   URGENCY: "Hối thúc, tạo khan hiếm giả",
@@ -32,12 +33,14 @@ export interface QrInfo {
 export interface ResultView {
   risk: RiskInfo;
   score: number | null;
+  isWhitelisted: boolean;
   subject: string;
   message: string;
   tactics: { code: string; label: string }[];
   penalties: PenaltyBreakdown | null;
   whatIf: string[];
   entities: { label: string; values: string[] }[];
+  phoneMeta: PhoneMeta | null;
   qr: QrInfo | null;
 
   graphKey: string | null;
@@ -55,34 +58,53 @@ const strList = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is
 
 export function fromVerification(d: VerificationResponseData): ResultView {
   const score = num(d.credit_score);
+  const isWhitelisted = d.is_whitelisted === true;
   const entities = Object.entries(d.extracted_entities ?? {})
-    .map(([k, v]) => ({ label: ENTITY_LABELS[k] ?? k, values: strList(v) }))
+    .map(([k, v]) => {
+      const vals = strList(v);
+      return {
+        label: ENTITY_LABELS[k] ?? k,
+        values: k === "phone_numbers" ? vals.map(formatPhone) : vals,
+      };
+    })
     .filter((e) => e.values.length > 0);
-  const graphKey = d.extracted_entities?.bank_accounts?.[0] || d.extracted_entities?.phone_numbers?.[0] || null;
-  const isEntity = d.entity_type === "phone_number" || d.entity_type === "bank_account";
+  const firstPhone = d.extracted_entities?.phone_numbers?.[0] ?? null;
+  const graphKey = d.extracted_entities?.bank_accounts?.[0] || firstPhone || null;
+  const isPhone = d.entity_type === "phone_number";
+  const isEntity = isPhone || d.entity_type === "bank_account";
+  const rawEntityVal = str(d.entity_value);
   return {
-    risk: riskOf(d.risk_level, score ?? undefined),
+    risk: verifiedRiskOf(d.risk_level, score ?? undefined, isWhitelisted),
     score,
-    subject: str(d.entity_value) ?? "",
+    isWhitelisted,
+    subject: isPhone && rawEntityVal ? formatPhone(rawEntityVal) : (rawEntityVal ?? ""),
     message: str(d.message) ?? "",
     tactics: strList(d.detected_tactics).map((code) => ({ code, label: TACTICS[code] ?? code })),
     penalties: d.penalties ?? null,
     whatIf: strList(d.what_if_scenarios),
     entities,
+    phoneMeta: isPhone && rawEntityVal ? describePhone(rawEntityVal) : (firstPhone ? describePhone(firstPhone) : null),
     qr: null,
-    graphKey: graphKey || (isEntity ? str(d.entity_value) : null),
+    graphKey: graphKey || (isEntity ? rawEntityVal : null),
     sos: d.trigger_sos === true,
-    reportHref: isEntity ? reportLink(d.entity_type as "phone_number" | "bank_account", str(d.entity_value)) : null,
+    reportHref: isEntity ? reportLink(d.entity_type as "phone_number" | "bank_account", rawEntityVal) : null,
   };
 }
 
 export function fromVietQR(d: Record<string, unknown>): ResultView {
-  const check = (d.account_verification ?? null) as { credit_score?: unknown; risk_level?: unknown; trigger_sos?: unknown } | null;
+  const check = (d.account_verification ?? null) as {
+    credit_score?: unknown;
+    risk_level?: unknown;
+    trigger_sos?: unknown;
+    is_whitelisted?: unknown;
+  } | null;
   const account = str(d.account_number);
   const score = check ? num(check.credit_score) : null;
+  const isWhitelisted = check?.is_whitelisted === true;
   return {
-    risk: check ? riskOf(str(check.risk_level), score ?? undefined) : riskOf(null),
+    risk: check ? verifiedRiskOf(str(check.risk_level), score ?? undefined, isWhitelisted) : riskOf(null),
     score,
+    isWhitelisted,
     subject: account ?? "Mã VietQR",
     message: check
       ? "Đã đọc mã VietQR và kiểm tra số tài khoản nhận tiền."
@@ -91,6 +113,7 @@ export function fromVietQR(d: Record<string, unknown>): ResultView {
     penalties: null,
     whatIf: [],
     entities: [],
+    phoneMeta: null,
     qr: {
       bankName: str(d.bank_name),
       account,

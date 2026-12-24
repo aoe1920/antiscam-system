@@ -7,6 +7,7 @@ import Field from "@/components/ui/Field";
 import Segmented from "@/components/ui/Segmented";
 import { smartGuardApi } from "@/lib/api";
 import { apiErrorMessage } from "@/lib/apiError";
+import { formatPhone, formatPhoneAsTyped } from "@/lib/phone";
 import {
   DESC_MAX,
   INCIDENTS,
@@ -28,6 +29,13 @@ const FIELD_ID: Record<ReportField, string> = {
   description: "rp-desc",
   evidence: "rp-evidence",
   agreed: "rp-agree",
+};
+
+const TARGET_HINT_PLACEHOLDER: Record<TargetType, string> = {
+  bank_account: "Ví dụ: 1903 8129 4010 18",
+  phone_number: "Ví dụ: 0365 862 273",
+  domain: "Ví dụ: vietcombank-xacthuc.com",
+  social_profile: "Ví dụ: https://facebook.com/tai.khoan.la",
 };
 
 interface Props {
@@ -170,7 +178,21 @@ export default function ReportWizard({ initialType, initialValue }: Props) {
         <>
           <Segmented options={TARGETS} value={draft.targetType} onChange={(v) => set("targetType", v)} label="Loại đối tượng" />
           <Field id="rp-target" label={target.placeholder} error={errors.targetValue}>
-            {(a) => <input {...a} className="vf-field" value={draft.targetValue} onChange={(e) => set("targetValue", e.target.value)} autoComplete="off" />}
+            {(a) => (
+              <input
+                {...a}
+                className="vf-field"
+                placeholder={TARGET_HINT_PLACEHOLDER[draft.targetType]}
+                inputMode={draft.targetType === "phone_number" ? "tel" : draft.targetType === "bank_account" ? "numeric" : "text"}
+                value={draft.targetValue}
+                onChange={(e) => {
+                  const raw = e.target.value;
+                  const val = draft.targetType === "phone_number" && !/[a-zA-Z]/.test(raw) ? formatPhoneAsTyped(raw) : raw;
+                  set("targetValue", val);
+                }}
+                autoComplete="off"
+              />
+            )}
           </Field>
         </>
       )}
@@ -244,7 +266,10 @@ export default function ReportWizard({ initialType, initialValue }: Props) {
           <dl className="rp-summary" aria-label="Tóm tắt">
             <dt>Đối tượng</dt>
             <dd>
-              {target.label}: {normalizeTarget(draft.targetType, draft.targetValue) ?? draft.targetValue}
+              {target.label}:{" "}
+              {draft.targetType === "phone_number"
+                ? formatPhone(normalizeTarget(draft.targetType, draft.targetValue) ?? draft.targetValue)
+                : (normalizeTarget(draft.targetType, draft.targetValue) ?? draft.targetValue)}
             </dd>
             <dt>Loại</dt>
             <dd>{incident?.label ?? "—"}</dd>

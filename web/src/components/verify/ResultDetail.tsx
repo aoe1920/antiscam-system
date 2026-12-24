@@ -31,6 +31,20 @@ export default function ResultDetail({ view, graph }: { view: ResultView; graph:
     <div className="grid gap-6">
       {view.message && <p className="text-[15px] leading-relaxed text-[var(--ink2)]">{view.message}</p>}
 
+      {view.phoneMeta && (
+        <Block title="Nhận diện đầu số & vùng">
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+            <dt className="text-[var(--ink3)]">Định dạng</dt>
+            <dd>{view.phoneMeta.formatted}</dd>
+            <dt className="text-[var(--ink3)]">Loại thuê bao</dt>
+            <dd>{view.phoneMeta.kind}</dd>
+            <dt className="text-[var(--ink3)]">Khu vực / Đầu số</dt>
+            <dd>{view.phoneMeta.origin}</dd>
+          </dl>
+          {view.phoneMeta.advisory && <p className="text-xs leading-relaxed text-[var(--ink2)]">{view.phoneMeta.advisory}</p>}
+        </Block>
+      )}
+
       {view.qr && (
         <Block title="Thông tin trong mã QR">
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">

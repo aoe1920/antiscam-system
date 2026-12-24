@@ -4,7 +4,12 @@ import userEvent from "@testing-library/user-event";
 import { AxiosError, AxiosHeaders } from "axios";
 
 const h = vi.hoisted(() => ({
-  api: { login: vi.fn(), register: vi.fn() },
+  api: {
+    login: vi.fn(),
+    register: vi.fn(),
+    oauthConfig: vi.fn(async () => ({ google_enabled: false, google_client_id: null })),
+    loginWithGoogle: vi.fn(),
+  },
   search: { current: new URLSearchParams() },
   replace: vi.fn(),
 }));
@@ -207,5 +212,12 @@ describe("Trang Đăng nhập", () => {
     await u.click(screen.getByRole("button", { name: "Đăng xuất" }));
     expect(loadSession()).toBeNull();
     expect(screen.getByLabelText("Số điện thoại")).toBeInTheDocument();
+  });
+
+  it("có nút Tiếp tục với Google; chưa cấu hình client id thì báo hướng dẫn rõ ràng", async () => {
+    const u = userEvent.setup();
+    render(<LoginPage />);
+    await u.click(screen.getByRole("button", { name: "Tiếp tục với Google" }));
+    expect(screen.getByRole("status")).toHaveTextContent(/GOOGLE_CLIENT_ID/);
   });
 });

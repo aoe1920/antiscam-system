@@ -15,11 +15,32 @@ from backend.app.services.graph_service import GraphService
 from backend.app.core.config import settings
 
 class VerificationService:
+    OFFICIAL_HOTLINES = {
+        "111": "Tổng đài Quốc gia bảo vệ trẻ em",
+        "113": "Cảnh sát phản ứng nhanh",
+        "114": "Cứu hỏa & cứu nạn cứu hộ",
+        "115": "Cấp cứu y tế",
+        "0692342593": "Đường dây nóng Bộ Công an",
+        "1900545413": "Tổng đài Vietcombank",
+        "19009247": "Tổng đài BIDV",
+        "1900558868": "Tổng đài VietinBank",
+        "1900558818": "Tổng đài Agribank",
+        "1800588822": "Tổng đài Techcombank",
+        "1900545426": "Tổng đài MBBank",
+        "1900545486": "Tổng đài ACB",
+        "1900545415": "Tổng đài VPBank",
+        "1800585888": "Tổng đài Sacombank",
+        "1900585885": "Tổng đài TPBank",
+        "1900545441": "Tổng đài MoMo",
+        "1900545436": "Tổng đài ZaloPay",
+    }
+
     def __init__(self, graph_service: Optional[GraphService] = None):
         self.graph_service = graph_service or GraphService()
 
     def verify_single_entity(self, request: VerifyEntityRequest) -> VerificationResult:
         val = request.entity_value.strip()
+        normalized_digits = re.sub(r"[\s.\-()]", "", val)
         e_type = request.entity_type
 
         s_g, depth, reason = self.graph_service.query_entity_risk(val)
@@ -33,13 +54,25 @@ class VerificationService:
             s_i=0.0
         )
 
-        patterns = [reason] if reason else []
+        is_whitelisted = False
+        official_name = self.OFFICIAL_HOTLINES.get(normalized_digits)
+        if level == RiskLevel.SAFE and e_type == EntityType.PHONE and official_name:
+            is_whitelisted = True
+
+        patterns = [reason] if reason else ([] if not official_name else [f"Danh bạ chính thức: {official_name}"])
         scenarios = []
         if level in (RiskLevel.HIGH_RISK, RiskLevel.CRITICAL):
             scenarios = [
                 f"Cảnh báo: Thực thể {val} liên kết với mạng lưới lừa đảo (khoảng cách {depth} bước).",
                 "Hệ thống khuyến cáo: Tuyệt đối không nghe máy, không thực hiện chuyển khoản đến số tài khoản này."
             ]
+
+        if is_whitelisted:
+            msg = f"Đã xác minh thuộc danh mục chính thức ({official_name})."
+        elif level == RiskLevel.SAFE:
+            msg = "Chưa có dữ liệu vi phạm được ghi nhận trong hệ thống. Vẫn cần cảnh giác và tự xác minh danh tính trước khi giao dịch."
+        else:
+            msg = "Thẩm định nhanh hoàn tất"
 
         return VerificationResult(
             success=True,
@@ -51,8 +84,9 @@ class VerificationService:
             detected_patterns=patterns,
             what_if_scenarios=scenarios,
             trigger_sos=trigger_sos,
+            is_whitelisted=is_whitelisted,
             graph_depth=depth,
-            message="Thẩm định nhanh hoàn tất"
+            message=msg
         )
 
     def verify_post(self, request: VerifyPostRequest) -> VerificationResult:
@@ -77,6 +111,7 @@ class VerificationService:
         from backend.app.services.repositories import OutboxSyncService
         from backend.app.core.pg_store import SupabasePgStore
         url_penalty = 0.0
+        whitelisted_url_count = 0
         for raw_url in extracted["urls"]:
             try:
                 u_res = UrlService.inspect_url(raw_url)
@@ -84,6 +119,8 @@ class VerificationService:
                     url_penalty = float(u_res["url_penalty"])
                 if u_res["is_malicious"]:
                     detected_patterns.append(f"Tên miền nguy hiểm: {u_res['domain']} ({u_res['threat_type']})")
+                elif UrlService.is_whitelisted_domain(u_res["domain"]):
+                    whitelisted_url_count += 1
             except ValueError:
                 pass
 
@@ -138,6 +175,21 @@ class VerificationService:
         extracted["phone_numbers"] = sorted(set(all_phone_numbers))
         extracted["bank_accounts"] = sorted(set(all_bank_accounts))
 
+        all_urls_official = bool(extracted["urls"]) and whitelisted_url_count == len(extracted["urls"])
+        no_unverified_targets = not extracted["bank_accounts"] and all(
+            re.sub(r"[\s.\-()]", "", p) in self.OFFICIAL_HOTLINES for p in extracted["phone_numbers"]
+        )
+        post_whitelisted = bool(level == RiskLevel.SAFE and all_urls_official and no_unverified_targets)
+        post_msg = (
+            "Nội dung trỏ tới cổng thông tin chính thức đã xác minh."
+            if post_whitelisted
+            else (
+                "Chưa ghi nhận dấu hiệu lừa đảo rõ ràng, nhưng vẫn cần cảnh giác trước khi chuyển tiền hoặc cung cấp mã OTP."
+                if level == RiskLevel.SAFE
+                else "Thẩm định đa kênh bài đăng hoàn tất"
+            )
+        )
+
         return VerificationResult(
             success=True,
             entity_type="post_content",
@@ -150,8 +202,9 @@ class VerificationService:
             extracted_entities=extracted,
             what_if_scenarios=what_if_scenarios,
             trigger_sos=trigger_sos,
+            is_whitelisted=post_whitelisted,
             graph_depth=max_depth,
             ml_scam_probability=ml_res["scam_probability"],
             ml_category=ml_res["predicted_category"],
-            message="Thẩm định đa kênh bài đăng hoàn tất"
+            message=post_msg
         )

@@ -17,9 +17,10 @@ export default function OverviewPage() {
   const [load, setLoad] = useState<Load>({ state: "loading" });
   const [sheet, setSheet] = useState(false);
   const [areaAlert, setAreaAlert] = useState(true);
-  const [now] = useState(() => new Date());
+  const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
+    setNow(new Date());
     let alive = true;
     smartGuardApi
       .fetchHistory(HISTORY_MAX)
@@ -46,7 +47,7 @@ export default function OverviewPage() {
         onOpenDetail={openSheet}
       />
       <QuickDock />
-      {areaAlert && <AreaPanel />}
+      {areaAlert && <AreaPanel autoLocate />}
       {load.state === "error" && (
         <p className="ov-note" role="status">
           Chưa tải được số liệu hôm nay. Kiểm tra kết nối tới máy chủ rồi tải lại trang.

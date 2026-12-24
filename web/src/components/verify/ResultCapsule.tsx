@@ -11,10 +11,11 @@ interface Props {
 }
 
 export default function ResultCapsule({ view, onOpenDetail }: Props) {
-  const { risk, score } = view;
+  const { risk, score, isWhitelisted, phoneMeta } = view;
   const [hi, mid, low] = risk.drop;
   const danger = risk.level === "CRITICAL" || risk.level === "HIGH_RISK" || view.sos;
-  const scoreText = score === null ? "–" : formatScore(score);
+  const unverified = risk.level === "SAFE" && !isWhitelisted;
+  const scoreText = unverified || score === null ? "–" : formatScore(score);
 
   return (
     <section className="vf-result" aria-labelledby="vf-result-title" aria-live="polite">
@@ -40,7 +41,7 @@ export default function ResultCapsule({ view, onOpenDetail }: Props) {
             <span className="ov-digits" data-testid="result-score">
               {scoreText}
             </span>{" "}
-            <span className="ov-date">trên 100 điểm</span>
+            <span className="ov-date">{unverified ? "chưa có ghi nhận" : "trên 100 điểm"}</span>
             <span className="sr-only">, mức {risk.label}. Mở chi tiết</span>
           </button>
         </div>
@@ -49,6 +50,11 @@ export default function ResultCapsule({ view, onOpenDetail }: Props) {
           <h2 id="vf-result-title" className="ov-title vf-subject" title={view.subject}>
             {view.subject || "Nội dung đã dán"}
           </h2>
+          {phoneMeta && (
+            <p className="vf-phone-meta">
+              {phoneMeta.kind} · {phoneMeta.origin}
+            </p>
+          )}
           <p className="vf-level" data-level={risk.level}>
             <span className="vf-dot" style={{ background: low }} aria-hidden="true" />
             {risk.label} · {risk.range}
@@ -64,9 +70,9 @@ export default function ResultCapsule({ view, onOpenDetail }: Props) {
             <button type="button" className="vf-more" onClick={onOpenDetail}>
               Xem chi tiết
             </button>
-            {view.reportHref && risk.level !== "SAFE" && (
+            {view.reportHref && !(risk.level === "SAFE" && isWhitelisted) && (
               <Link href={view.reportHref} className="vf-more">
-                Tố cáo {view.qr ? "tài khoản" : "số"} này
+                Tố cáo {view.qr || view.reportHref.includes("type=bank_account") ? "tài khoản" : "số"} này
               </Link>
             )}
           </div>

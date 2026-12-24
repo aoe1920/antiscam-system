@@ -33,7 +33,12 @@ export default function OrbNews({ total, dayLabel, news, now, onOpenDetail }: Pr
           onClick={onOpenDetail}
         >
           <span className="ov-digits">{totalText}</span>{" "}
-          <span className="ov-date">lượt kiểm chứng · {dayLabel}</span>
+          <span className="ov-date">
+            lượt kiểm chứng
+            <span className="block whitespace-nowrap" suppressHydrationWarning>
+              {dayLabel}
+            </span>
+          </span>
           <span className="sr-only">, mở chi tiết</span>
         </button>
       </div>
@@ -71,7 +76,7 @@ export default function OrbNews({ total, dayLabel, news, now, onOpenDetail }: Pr
             </div>
             <div key={`t-${item.id}`} className="ov-when">
               <Clock size={13} aria-hidden="true" />
-              <span>{formatPublished(item.publishedAt, now)}</span>
+              <span suppressHydrationWarning>{formatPublished(item.publishedAt, now)}</span>
             </div>
             {news.length > 1 && (
               <div className="ov-dots" role="group" aria-label="Chọn bản tin">
