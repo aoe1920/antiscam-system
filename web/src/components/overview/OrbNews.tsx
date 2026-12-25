@@ -9,7 +9,7 @@ interface Props {
   total: number | null;
   dayLabel: string;
   news: NewsItem[];
-  now?: Date;
+  now: Date | null;
   onOpenDetail: () => void;
 }
 
@@ -76,7 +76,7 @@ export default function OrbNews({ total, dayLabel, news, now, onOpenDetail }: Pr
             </div>
             <div key={`t-${item.id}`} className="ov-when">
               <Clock size={13} aria-hidden="true" />
-              <span suppressHydrationWarning>{formatPublished(item.publishedAt, now)}</span>
+              <span>{now ? formatPublished(item.publishedAt, now) : ""}</span>
             </div>
             {news.length > 1 && (
               <div className="ov-dots" role="group" aria-label="Chọn bản tin">
