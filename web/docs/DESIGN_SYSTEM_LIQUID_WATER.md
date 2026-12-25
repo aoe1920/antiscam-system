@@ -13,7 +13,7 @@ Tài liệu quy định vật liệu kính lỏng, hệ màu ngữ nghĩa, thang
 
 Năm nguyên tắc:
 
-1. **Nền là thật, không bị che.** Ảnh mặt nước sáng `/images/bg-drop.jpg` hiển thị nguyên vẹn. Mọi khối nội dung là kính nhìn xuyên nền, không dùng khối màu đặc che nền trừ các ngoại lệ ở mục 9.
+1. **Nền là thật, không bị che.** Ảnh hồ nước trời sáng `/images/bg-lake.jpg` hiển thị nguyên vẹn. Mọi khối nội dung là kính nhìn xuyên nền, không dùng khối màu đặc che nền trừ các ngoại lệ ở mục 9.
 2. **Không có hình phẳng tô màu.** Mỗi nút và mỗi tab phải có **ít nhất 3 lớp vật liệu**: lớp nền màu, lớp phản chiếu ánh sáng, và lớp viền hoặc bóng tạo độ nổi (xem mục 3).
 3. **Hiện điều cần thiết, chạm để xem chi tiết.** Màn hình chính chỉ có con số chính, nhãn và trạng thái. Danh sách, biểu đồ và giải thích nằm trong bảng chi tiết mở ra khi chạm.
 4. **Chuyển động như nước.** Chậm, êm, có quán tính, không giật, không nảy gắt. Mỗi chuyển động phải có lý do: phản hồi khi chạm, chỉ hướng, hoặc nhấn vào trạng thái.
@@ -395,6 +395,6 @@ Vòng vạch quanh nút tròn: 56 vạch SVG, vạch sáng `rgba(222,234,252,.92
 
 ## 10. Tài nguyên hình ảnh và kiểm định
 
-- **Ảnh nền:** `/images/bg-drop.jpg` kích thước 2400×1600 theo giấy phép Pixabay Content License, ghi nhận tại `web/public/images/CREDITS.md`.
+- **Ảnh nền:** `/images/bg-lake.jpg` kích thước 1440×1080, do Hoàng Khang tự tạo bằng công cụ AI cho đồ án, ghi nhận tại `web/public/images/CREDITS.md`. Ảnh dự phòng `/images/bg-drop.jpg` (Pixabay Content License) vẫn giữ trong thư mục.
 - **Vân bề mặt:** `/textures/noise.svg` tạo độ nhám vi mô cho lớp kính.
 - **Kiểm định trợ năng và hiệu năng:** Toàn bộ trang giao diện vượt qua bộ kiểm thử tự động `vitest` cùng `axe-core`, hỗ trợ đầy đủ `prefers-reduced-motion` và `prefers-reduced-transparency`.
