@@ -1235,6 +1235,65 @@ body {
     }
   }
 
+  .ov-main {
+    display: contents;
+  }
+  @media (min-width: 1100px) {
+    .ov-stage:has(> .area) {
+      max-width: 1180px;
+      min-height: calc(100vh - 230px);
+      margin-top: 8px;
+      padding: 0 32px;
+      display: grid;
+      grid-template-columns: 548px minmax(0, 1fr);
+      column-gap: 40px;
+      align-items: center;
+      align-content: center;
+    }
+    .ov-stage:has(> .area) > .ov-main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .ov-stage:has(> .area) .ov-dock {
+      flex-wrap: nowrap;
+    }
+    .ov-stage:has(> .area) .ov-dock > :nth-child(n + 3) {
+      width: 46px;
+      padding: 5px;
+      justify-content: center;
+    }
+    .ov-stage:has(> .area) .ov-dock > :nth-child(n + 3) .ov-dlabel {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+    .ov-stage:has(> .area) > .area {
+      margin-top: 0;
+    }
+    .ov-stage:has(> .area) .area-head {
+      flex-wrap: nowrap;
+    }
+    .ov-stage:has(> .area) .area-btn {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+    .ov-stage:has(> .area) .area-map {
+      height: 250px;
+    }
+    .ov-stage:has(> .area) .area-list {
+      max-height: 158px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .ov-stage:has(> .area) > .ov-note {
+      grid-column: 1 / -1;
+    }
+  }
+
   .vf-stage {
     --ov-ink: #1d2536;
     --ov-t: 260ms var(--ease);

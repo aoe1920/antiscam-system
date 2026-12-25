@@ -38,15 +38,17 @@ export default function OverviewPage() {
   return (
     <div className="ov-stage">
       <h1 className="sr-only">Tổng quan</h1>
-      <OrbNews total={summary?.total ?? null} dayLabel={now ? formatDayLabel(now) : "hôm nay"} tips={SCAM_TIPS} onOpenDetail={openSheet} />
-      <StatCircles
-        dangerous={summary?.dangerous ?? null}
-        safePercent={summary?.safePercent ?? null}
-        areaAlert={areaAlert}
-        onToggleArea={setAreaAlert}
-        onOpenDetail={openSheet}
-      />
-      <QuickDock />
+      <div className="ov-main">
+        <OrbNews total={summary?.total ?? null} dayLabel={now ? formatDayLabel(now) : "hôm nay"} tips={SCAM_TIPS} onOpenDetail={openSheet} />
+        <StatCircles
+          dangerous={summary?.dangerous ?? null}
+          safePercent={summary?.safePercent ?? null}
+          areaAlert={areaAlert}
+          onToggleArea={setAreaAlert}
+          onOpenDetail={openSheet}
+        />
+        <QuickDock />
+      </div>
       {areaAlert && <AreaPanel autoLocate />}
       {load.state === "error" && (
         <p className="ov-note" role="status">
