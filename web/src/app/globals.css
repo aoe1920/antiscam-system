@@ -482,12 +482,21 @@ body {
     }
   }
   @media (max-width: 640px) {
+    body {
+      padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    }
     .tbar > nav {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      z-index: 45;
       justify-self: stretch;
     }
     .tbar > nav .dock {
       width: 100%;
       justify-content: space-between;
+      box-shadow: 0 14px 36px rgba(10, 18, 34, 0.32), inset 0 1px 1.5px rgba(255, 255, 255, 0.2);
     }
     .logo {
       min-height: 46px;
@@ -1198,45 +1207,171 @@ body {
   }
   @media (max-width: 540px) {
     .ov-capsule {
-      flex-direction: column;
-      gap: 16px;
-      padding: 28px 20px 22px;
-      border-radius: 44px;
-      text-align: center;
+      min-height: 0;
+      padding: 10px 16px 10px 10px;
+      gap: 12px;
     }
     .ov-halo {
-      width: 172px;
-      height: 172px;
-      padding: 16px;
+      width: 128px;
+      height: 128px;
+      padding: 11px;
     }
     .ov-digits {
-      font-size: 34px;
+      margin-top: 2px;
+      font-size: 30px;
+    }
+    .ov-date {
+      max-width: 88px;
+      margin-top: 5px;
+      font-size: 9.5px;
     }
     .ov-panel {
-      width: 100%;
-      align-items: center;
-      padding: 0 0 30px;
+      padding: 6px 0 24px;
     }
-    .ov-meta {
-      width: 100%;
-      padding: 0 8px;
+    .ov-sub {
+      font-size: 10.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ov-title {
+      font-size: 15.5px;
+      -webkit-line-clamp: 2;
     }
     .ov-tip {
-      display: block;
-      text-align: center;
+      margin-top: 6px;
+      gap: 5px;
+      font-size: 12px;
+    }
+    .ov-tip span {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
     .ov-tip svg {
-      display: inline;
-      margin: 0 6px 0 0;
-      vertical-align: -2px;
+      width: 12px;
+      height: 12px;
+    }
+    .ov-dots {
+      bottom: 0;
+      gap: 0;
+    }
+    .ov-dots button {
+      width: 18px;
     }
     .ov-widgets {
       gap: 12px;
     }
+    .ov-wlabel {
+      font-size: 10.5px;
+    }
+    .ov-wicon {
+      margin: 6px 0 4px;
+    }
+    .ov-dock {
+      gap: 5px;
+    }
+    .ov-dpill {
+      height: 40px;
+      gap: 6px;
+      padding: 4px 10px 4px 4px;
+      font-size: 12px;
+    }
+    .ov-dico {
+      width: 30px;
+      height: 30px;
+    }
+    .ov-dock > :nth-child(n + 3) {
+      width: 40px;
+      padding: 4px;
+      justify-content: center;
+    }
+    .ov-dock > :nth-child(n + 3) .ov-dlabel {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
   }
 
+  .ov-mapbtn {
+    margin-top: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.62);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 10px 26px rgba(10, 18, 34, 0.18);
+    color: var(--ov-ink);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform var(--ov-t), background-color var(--ov-t);
+  }
+  .ov-mapbtn:hover {
+    transform: translateY(-1px);
+    background: rgba(255, 255, 255, 0.74);
+  }
+  .ov-mapbtn:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+  }
+  .area-mapwrap:has(.area-gm-expanded) {
+    z-index: 95;
+  }
+  .area:has(.area-gm-expanded) {
+    position: relative;
+    z-index: 100;
+  }
+  .area:has(.area-gm-expanded),
+  .ov-sheet-map:has(.area-gm-expanded) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    transform: none;
+    animation: none;
+  }
+  .area-embedded {
+    margin-top: 0;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  @media (max-width: 640px) {
+    .ov-sheet.ov-sheet-map {
+      max-height: 86vh;
+      max-height: 86svh;
+      padding: 20px 16px 18px;
+    }
+    .ov-sheet-map > .mt-5 {
+      margin-top: 6px;
+    }
+    .ov-sheet-map .area-gm:not(.area-gm-expanded) .area-map {
+      height: 300px;
+    }
+  }
   .ov-main {
     display: contents;
+  }
+  @media (max-width: 640px) {
+    .ov-stage > .ov-main {
+      width: 100%;
+      min-height: calc(100vh - 230px);
+      min-height: calc(100svh - 230px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
   }
   @media (min-width: 1100px) {
     .ov-stage:has(> .area) {
@@ -1281,7 +1416,7 @@ body {
       flex: 0 0 auto;
       white-space: nowrap;
     }
-    .ov-stage:has(> .area) .area-map {
+    .ov-stage:has(> .area) .area-gm:not(.area-gm-expanded) .area-map {
       height: 250px;
     }
     .ov-stage:has(> .area) .area-list {

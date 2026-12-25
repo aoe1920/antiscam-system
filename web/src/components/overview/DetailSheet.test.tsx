@@ -86,4 +86,19 @@ describe("DetailSheet", () => {
     await user.tab({ shift: true });
     expect(link).toHaveFocus();
   });
+
+  it("className thêm vào sau lớp gốc để từng bảng chỉnh cỡ riêng", () => {
+    const { rerender } = render(
+      <DetailSheet open title="Bản đồ" onClose={() => {}} className="ov-sheet-map">
+        <p>nội dung</p>
+      </DetailSheet>,
+    );
+    expect(screen.getByRole("dialog", { name: "Bản đồ" })).toHaveAttribute("class", "ov-sheet glass ov-sheet-map");
+    rerender(
+      <DetailSheet open title="Bản đồ" onClose={() => {}}>
+        <p>nội dung</p>
+      </DetailSheet>,
+    );
+    expect(screen.getByRole("dialog", { name: "Bản đồ" })).toHaveAttribute("class", "ov-sheet glass");
+  });
 });

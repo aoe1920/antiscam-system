@@ -6,6 +6,9 @@ import StatCircles from "@/components/overview/StatCircles";
 import QuickDock from "@/components/overview/QuickDock";
 import DetailSheet from "@/components/overview/DetailSheet";
 import AreaPanel from "@/components/area/AreaPanel";
+import { Map as MapIcon } from "lucide-react";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { AREA_RADIUS_KM } from "@/lib/area";
 import { HISTORY_MAX, smartGuardApi } from "@/lib/api";
 import { SCAM_TIPS, formatDayLabel } from "@/lib/tips";
 import { RISK, RISK_ORDER } from "@/lib/risk";
@@ -18,6 +21,8 @@ export default function OverviewPage() {
   const [sheet, setSheet] = useState(false);
   const [areaAlert, setAreaAlert] = useState(true);
   const [now, setNow] = useState<Date | null>(null);
+  const [mapOpen, setMapOpen] = useState(false);
+  const narrow = useMediaQuery("(max-width: 640px)");
 
   useEffect(() => {
     setNow(new Date());
@@ -33,6 +38,7 @@ export default function OverviewPage() {
 
   const openSheet = useCallback(() => setSheet(true), []);
   const closeSheet = useCallback(() => setSheet(false), []);
+  const closeMap = useCallback(() => setMapOpen(false), []);
   const summary = load.state === "ready" ? load.summary : null;
 
   return (
@@ -48,8 +54,19 @@ export default function OverviewPage() {
           onOpenDetail={openSheet}
         />
         <QuickDock />
+        {areaAlert && narrow && (
+          <button type="button" className="ov-mapbtn" onClick={() => setMapOpen(true)} aria-haspopup="dialog" data-drop>
+            <MapIcon size={16} aria-hidden="true" />
+            Xem bản đồ cảnh báo {AREA_RADIUS_KM} km
+          </button>
+        )}
       </div>
-      {areaAlert && <AreaPanel autoLocate />}
+      {areaAlert && narrow === false && <AreaPanel autoLocate />}
+      {narrow && (
+        <DetailSheet open={mapOpen} onClose={closeMap} title={`Bản đồ cảnh báo ${AREA_RADIUS_KM} km`} className="ov-sheet-map">
+          <AreaPanel autoLocate embedded />
+        </DetailSheet>
+      )}
       {load.state === "error" && (
         <p className="ov-note" role="status">
           Chưa tải được số liệu hôm nay. Kiểm tra kết nối tới máy chủ rồi tải lại trang.

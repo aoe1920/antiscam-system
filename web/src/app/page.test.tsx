@@ -71,4 +71,61 @@ describe("Trang Tổng quan", () => {
     expect(screen.queryByRole("region", { name: "Bản đồ cảnh báo 3 km" })).toBeNull();
     expect(screen.queryByTestId("area-map")).toBeNull();
   });
+
+  describe("trên điện thoại", () => {
+    const original = window.matchMedia;
+    const narrow = () => {
+      window.matchMedia = vi.fn((q: string) => ({
+        matches: q === "(max-width: 640px)",
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      })) as unknown as typeof window.matchMedia;
+    };
+    afterEach(() => {
+      window.matchMedia = original;
+    });
+
+    it("bản đồ không nằm trên trang mà thành nút mở bảng", async () => {
+      fetchNearbyAlerts.mockClear();
+      narrow();
+      fetchHistory.mockResolvedValue([]);
+      render(<OverviewPage />);
+      const btn = await screen.findByRole("button", { name: "Xem bản đồ cảnh báo 3 km" });
+      expect(screen.queryByRole("region", { name: "Bản đồ cảnh báo 3 km" })).toBeNull();
+      expect(screen.queryByTestId("area-map")).toBeNull();
+      expect(fetchNearbyAlerts).not.toHaveBeenCalled();
+      expect(btn).toHaveAttribute("aria-haspopup", "dialog");
+    });
+
+    it("bấm nút thì mở bảng có bản đồ và danh sách, đóng được", async () => {
+      const user = userEvent.setup();
+      narrow();
+      fetchHistory.mockResolvedValue([]);
+      render(<OverviewPage />);
+      await user.click(await screen.findByRole("button", { name: "Xem bản đồ cảnh báo 3 km" }));
+      const dialog = screen.getByRole("dialog", { name: "Bản đồ cảnh báo 3 km" });
+      expect(dialog).toContainElement(screen.getByTestId("area-map"));
+      expect(await screen.findByText("Lừa cọc phòng Q.5")).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Đóng" }));
+      expect(screen.queryByRole("dialog")).toBeNull();
+      expect(screen.queryByTestId("area-map")).toBeNull();
+    });
+
+    it("tắt công tắc cảnh báo thì ẩn luôn nút xem bản đồ", async () => {
+      const user = userEvent.setup();
+      narrow();
+      fetchHistory.mockResolvedValue([]);
+      render(<OverviewPage />);
+      await screen.findByRole("button", { name: "Xem bản đồ cảnh báo 3 km" });
+      await user.click(screen.getByRole("switch", { name: "Cảnh báo 3 km" }));
+      expect(screen.queryByRole("button", { name: "Xem bản đồ cảnh báo 3 km" })).toBeNull();
+    });
+  });
+
+  it("màn rộng không có nút xem bản đồ vì bản đồ đã hiện sẵn", async () => {
+    fetchHistory.mockResolvedValue([]);
+    render(<OverviewPage />);
+    expect(await screen.findByRole("region", { name: "Bản đồ cảnh báo 3 km" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Xem bản đồ cảnh báo 3 km" })).toBeNull();
+  });
 });
