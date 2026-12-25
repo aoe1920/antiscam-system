@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import WaterFx from "@/components/water/WaterFx";
 import WaterShimmer from "@/components/water/WaterShimmer";
@@ -40,6 +41,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <footer className="py-4 text-center">
             <p className="site-foot">
               <span>&copy; 2026 SmartGuard. All rights reserved.</span>
+              <span aria-hidden="true">&middot;</span>
+              <Link href="/privacy" className="site-foot-link">
+                Chính sách bảo mật
+              </Link>
               <span aria-hidden="true">&middot;</span>
               <a
                 href="https://github.com/aoe1920/antiscam-system"
