@@ -2670,6 +2670,70 @@ body {
     white-space: pre-line;
     background: rgba(255, 255, 255, 0.07);
   }
+  .dp-muted {
+    font-size: 13px;
+    color: var(--ink3);
+  }
+  .dp-quote {
+    display: block;
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--ink3);
+    white-space: pre-line;
+  }
+  .dp-docs {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+  }
+  .dp-check {
+    display: grid;
+    gap: 10px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .dp-check-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+  }
+  .dp-tier {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .dp-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 6px;
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+  .dp-list li {
+    position: relative;
+    padding-left: 16px;
+  }
+  .dp-list li::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 0.55em;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #7fd6a4;
+  }
+  .dp-list[data-tone="no"] li::before {
+    background: #ff9a8f;
+  }
   .ad-dl {
     margin: 0;
     display: grid;

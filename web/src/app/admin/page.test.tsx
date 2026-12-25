@@ -136,6 +136,7 @@ describe("Trang Quản trị", () => {
     const table = await screen.findByRole("table");
     const rows = within(table).getAllByRole("row").slice(1);
     expect(rows[0]).toHaveTextContent("dsp_over");
+    expect(rows[0]).toHaveTextContent("STK 1029384756");
     expect(within(rows[0]).getByText(/Quá hạn/)).toHaveAttribute("data-state", "over");
     expect(admin.reports).toHaveBeenCalledTimes(1);
     await user.click(within(rows[0]).getByRole("button"));

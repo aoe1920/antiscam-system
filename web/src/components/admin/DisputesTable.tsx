@@ -5,22 +5,42 @@ import Segmented from "@/components/ui/Segmented";
 import DecisionSheet from "./DecisionSheet";
 import StatusTag from "./StatusTag";
 import { smartGuardApi } from "@/lib/api";
-import { DISPUTE_STATUS, deadlineText, isPendingDispute, sortDisputes, statusOf, type DisputeRow } from "@/lib/admin";
+import {
+  DISPUTE_STATUS,
+  INCIDENT_LABEL,
+  REPORT_STATUS,
+  TARGET_LABEL,
+  deadlineText,
+  isPendingDispute,
+  sortDisputes,
+  statusOf,
+  type DisputeRow,
+  type ReportRow,
+} from "@/lib/admin";
+import { disputeDocs, verificationOf } from "@/lib/dispute";
+
+const targetOf = (r: ReportRow) => `${TARGET_LABEL[r.entity_type] ?? r.entity_type} ${r.entity_value}`;
 
 type Filter = "pending" | "all";
 
 interface Props {
   rows: DisputeRow[];
+  reports: ReportRow[];
   now: Date;
   onChanged: (id: string, status: string, message: string) => void;
 }
 
-export default function DisputesTable({ rows, now, onChanged }: Props) {
+export default function DisputesTable({ rows, reports, now, onChanged }: Props) {
   const [filter, setFilter] = useState<Filter>("pending");
   const [openId, setOpenId] = useState<string | null>(null);
   const pending = rows.filter(isPendingDispute).length;
   const shown = useMemo(() => sortDisputes(filter === "pending" ? rows.filter(isPendingDispute) : rows), [rows, filter]);
   const open = rows.find((d) => d.dispute_id === openId) ?? null;
+  const reportOf = (id: string) => reports.find((r) => r.report_id === id) ?? null;
+  const source = open ? reportOf(open.report_id) : null;
+  const docs = open ? disputeDocs(open) : [];
+  const idImagesReal = ["citizen_id_front_url", "citizen_id_back_url"].every((k) => docs.some((d) => d.key === k));
+  const check = open ? verificationOf(open.auto_verification, idImagesReal) : null;
 
   return (
     <section className="ad-panel" aria-labelledby="ad-disputes-title">
@@ -48,7 +68,7 @@ export default function DisputesTable({ rows, now, onChanged }: Props) {
               <tr>
                 <th scope="col">Mã</th>
                 <th scope="col">Người khiếu nại</th>
-                <th scope="col">Báo cáo</th>
+                <th scope="col">Đối tượng</th>
                 <th scope="col">Hạn xử lý</th>
                 <th scope="col">Trạng thái</th>
               </tr>
@@ -56,6 +76,7 @@ export default function DisputesTable({ rows, now, onChanged }: Props) {
             <tbody>
               {shown.map((d) => {
                 const dl = isPendingDispute(d) ? deadlineText(d.deadline_at, now) : null;
+                const src = reportOf(d.report_id);
                 return (
                   <tr key={d.dispute_id}>
                     <th scope="row">
@@ -65,7 +86,7 @@ export default function DisputesTable({ rows, now, onChanged }: Props) {
                       </button>
                     </th>
                     <td>{d.applicant_name}</td>
-                    <td className="ad-num">{d.report_id}</td>
+                    <td className="ad-num">{src ? targetOf(src) : d.report_id}</td>
                     <td>
                       {dl ? (
                         <span className="ad-due" data-state={dl.overdue ? "over" : dl.urgent ? "soon" : undefined}>
@@ -94,7 +115,7 @@ export default function DisputesTable({ rows, now, onChanged }: Props) {
         warning="Chấp nhận sẽ gỡ nhãn cảnh báo khỏi đối tượng trong báo cáo gốc."
         choices={[
           { decision: "ACCEPTED", label: "Chấp nhận, gỡ nhãn", tone: "ok" },
-          { decision: "REJECTED", label: "Bác bỏ", tone: "no" },
+          { decision: "REJECTED", label: "Giữ nguyên nhãn", tone: "no" },
         ]}
         onClose={() => setOpenId(null)}
         onDecide={async (decision, note) => {
@@ -105,16 +126,87 @@ export default function DisputesTable({ rows, now, onChanged }: Props) {
         }}
       >
         {open && (
-          <dl className="ad-dl">
-            <dt>Người khiếu nại</dt>
-            <dd>{open.applicant_name}</dd>
-            <dt>Điện thoại</dt>
-            <dd>{open.applicant_phone}</dd>
-            <dt>Hạn xử lý</dt>
-            <dd>{deadlineText(open.deadline_at, now)?.text ?? "—"}</dd>
-            <dt>Lý do</dt>
-            <dd className="whitespace-pre-line">{open.reason || "—"}</dd>
-          </dl>
+          <>
+            <dl className="ad-dl">
+              <dt>Đối tượng</dt>
+              <dd>
+                {source ? (
+                  <>
+                    {targetOf(source)} <StatusTag {...statusOf(REPORT_STATUS, source.status)} />
+                  </>
+                ) : (
+                  "Không có trong danh sách báo cáo"
+                )}
+              </dd>
+              {source && (
+                <>
+                  <dt>Bị tố cáo vì</dt>
+                  <dd>
+                    {INCIDENT_LABEL[source.incident_type] ?? source.incident_type}
+                    {source.description ? <span className="dp-quote">{source.description}</span> : null}
+                  </dd>
+                </>
+              )}
+              <dt>Người khiếu nại</dt>
+              <dd>{open.applicant_name}</dd>
+              <dt>Điện thoại</dt>
+              <dd>{open.applicant_phone}</dd>
+              <dt>Hạn xử lý</dt>
+              <dd>{deadlineText(open.deadline_at, now)?.text ?? "—"}</dd>
+              <dt>Lý do</dt>
+              <dd className="whitespace-pre-line">{open.reason || "—"}</dd>
+              <dt>Giấy tờ</dt>
+              <dd>
+                {docs.length > 0 ? (
+                  <ul className="dp-docs" aria-label="Giấy tờ chính chủ">
+                    {docs.map((d) => (
+                      <li key={d.key}>
+                        <a href={d.url} target="_blank" rel="noopener noreferrer" className="underline">
+                          {d.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <span className="dp-muted">Chưa có ảnh giấy tờ, người khiếu nại mới nhập số CCCD.</span>
+                )}
+              </dd>
+            </dl>
+            {check && (
+              <section className="dp-check" aria-labelledby="dp-check-title">
+                <div className="dp-check-head">
+                  <h3 id="dp-check-title" className="rc-title">
+                    Hệ thống tự xác minh
+                  </h3>
+                  <span className="dp-muted">
+                    Đạt {check.passed.length}/{check.passed.length + check.failed.length} điều kiện
+                  </span>
+                </div>
+                <p className="dp-tier">{check.tier}</p>
+                {check.approvedReports !== null && (
+                  <p className="dp-muted">
+                    {check.approvedReports === 0
+                      ? "Chưa có báo cáo nào được duyệt với đối tượng này."
+                      : `Có ${check.approvedReports} báo cáo đã duyệt với đối tượng này.`}
+                  </p>
+                )}
+                {check.passed.length > 0 && (
+                  <ul className="dp-list" data-tone="ok" aria-label="Điều kiện đạt">
+                    {check.passed.map((t) => (
+                      <li key={t}>{t}</li>
+                    ))}
+                  </ul>
+                )}
+                {check.failed.length > 0 && (
+                  <ul className="dp-list" data-tone="no" aria-label="Điều kiện chưa đạt">
+                    {check.failed.map((t) => (
+                      <li key={t}>{t}</li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            )}
+          </>
         )}
       </DecisionSheet>
     </section>

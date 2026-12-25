@@ -18,6 +18,10 @@ export interface DisputeRow {
   status: string;
   deadline_at?: string;
   created_at?: string;
+  citizen_id_front_url?: string | null;
+  citizen_id_back_url?: string | null;
+  bank_confirmation_url?: string | null;
+  auto_verification?: unknown;
 }
 
 export interface AuditRow {
@@ -42,7 +46,7 @@ export const REPORT_STATUS: Record<string, { label: string; tone: Tone }> = {
 export const DISPUTE_STATUS: Record<string, { label: string; tone: Tone }> = {
   PROCESSING: { label: "Đang xử lý", tone: "wait" },
   ACCEPTED: { label: "Đã gỡ nhãn", tone: "ok" },
-  REJECTED: { label: "Bác bỏ", tone: "no" },
+  REJECTED: { label: "Giữ nguyên nhãn", tone: "no" },
 };
 
 export const statusOf = (map: Record<string, { label: string; tone: Tone }>, s: string) =>
