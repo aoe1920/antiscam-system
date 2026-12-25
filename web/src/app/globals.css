@@ -674,16 +674,22 @@ body {
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
+    text-wrap: balance;
   }
   .ov-tip {
-    margin: 8px 0 0;
+    margin: 10px 0 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
     font-size: 13.5px;
-    line-height: 1.45;
+    line-height: 1.4;
     color: #4a566c;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    text-wrap: balance;
+  }
+  .ov-tip svg {
+    flex: 0 0 auto;
+    margin-top: 2px;
+    color: #6a7790;
   }
   .ov-dots {
     position: absolute;
@@ -1214,6 +1220,15 @@ body {
     .ov-meta {
       width: 100%;
       padding: 0 8px;
+    }
+    .ov-tip {
+      display: block;
+      text-align: center;
+    }
+    .ov-tip svg {
+      display: inline;
+      margin: 0 6px 0 0;
+      vertical-align: -2px;
     }
     .ov-widgets {
       gap: 12px;

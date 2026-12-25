@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Lightbulb } from "lucide-react";
 import { useCarousel } from "@/hooks/useCarousel";
 import type { ScamTip } from "@/lib/tips";
 
@@ -56,7 +57,10 @@ export default function OrbNews({ total, dayLabel, tips, onOpenDetail }: Props) 
             <div key={item.id} className="ov-meta" aria-live={hover || focus ? "polite" : "off"}>
               <div className="ov-sub">Mẹo phòng tránh · {item.tag}</div>
               <h2 className="ov-title">{item.title}</h2>
-              <p className="ov-tip">{item.tip}</p>
+              <p className="ov-tip">
+                <Lightbulb size={14} aria-hidden="true" />
+                <span>{item.tip}</span>
+              </p>
             </div>
             {tips.length > 1 && (
               <div className="ov-dots" role="group" aria-label="Chọn mẹo">

@@ -21,10 +21,10 @@ describe("SCAM_TIPS", () => {
     }
   });
 
-  it("đủ ngắn để không bị cắt trên khung", () => {
+  it("ngắn gọn, đọc lướt được trên thẻ", () => {
     for (const t of SCAM_TIPS) {
-      expect(t.title.length).toBeLessThanOrEqual(70);
-      expect(t.tip.length).toBeLessThanOrEqual(120);
+      expect(t.title.length).toBeLessThanOrEqual(42);
+      expect(t.tip.length).toBeLessThanOrEqual(50);
     }
   });
 });
