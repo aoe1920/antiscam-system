@@ -7,7 +7,7 @@ import QuickDock from "@/components/overview/QuickDock";
 import DetailSheet from "@/components/overview/DetailSheet";
 import AreaPanel from "@/components/area/AreaPanel";
 import { HISTORY_MAX, smartGuardApi } from "@/lib/api";
-import { NEWS, formatDayLabel } from "@/lib/news";
+import { SCAM_TIPS, formatDayLabel } from "@/lib/tips";
 import { RISK, RISK_ORDER } from "@/lib/risk";
 import { summarizeHistory, type DaySummary } from "@/lib/stats";
 
@@ -38,7 +38,7 @@ export default function OverviewPage() {
   return (
     <div className="ov-stage">
       <h1 className="sr-only">Tổng quan</h1>
-      <OrbNews total={summary?.total ?? null} dayLabel={now ? formatDayLabel(now) : "hôm nay"} news={NEWS} now={now} onOpenDetail={openSheet} />
+      <OrbNews total={summary?.total ?? null} dayLabel={now ? formatDayLabel(now) : "hôm nay"} tips={SCAM_TIPS} onOpenDetail={openSheet} />
       <StatCircles
         dangerous={summary?.dangerous ?? null}
         safePercent={summary?.safePercent ?? null}

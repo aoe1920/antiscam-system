@@ -38,6 +38,6 @@ describe("Trang Tổng quan khi hydrate", () => {
 
     expect(errors).toEqual([]);
     expect(host.querySelector(".ov-date")?.textContent).toContain("Thứ Năm 24");
-    expect(host.querySelector(".ov-when")?.textContent).toMatch(/^Đăng /);
+    expect(host.querySelector(".ov-tip")?.textContent).not.toBe("");
   });
 });
