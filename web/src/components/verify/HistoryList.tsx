@@ -1,7 +1,13 @@
 "use client";
 
+import { useId, useState } from "react";
+import { Search, X } from "lucide-react";
 import { formatPhone } from "@/lib/phone";
 import { formatScore, verifiedRiskOf } from "@/lib/risk";
+import { matchesQuery } from "@/lib/historySearch";
+
+/** Khi không tìm kiếm chỉ hiện chừng này lượt gần nhất; khi tìm thì lọc trên toàn bộ lịch sử đã tải. */
+export const HISTORY_SHOWN = 10;
 
 export type HistoryState = { state: "loading" } | { state: "error" } | { state: "ready"; items: unknown[] };
 
@@ -11,6 +17,8 @@ const TYPE_LABEL: Record<string, string> = {
   qr_code: "QR",
   content_text: "Nội dung",
   post_content: "Nội dung",
+  text: "Nội dung",
+  url: "Link",
 };
 
 interface Row {
@@ -46,11 +54,50 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const when = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
 
 export default function HistoryList({ history, onRetry }: { history: HistoryState; onRetry: () => void }) {
+  const [query, setQuery] = useState("");
+  const searchId = useId();
+  const rows = history.state === "ready" ? toRows(history.items) : [];
+  const q = query.trim();
+  const view = rows.map((r) => {
+    const risk = verifiedRiskOf(r.level, r.score ?? undefined, r.whitelisted);
+    const displayVal = r.type === "phone_number" ? formatPhone(r.value) : r.value;
+    const typeLabel = TYPE_LABEL[r.type] ?? (r.type || "Khác");
+    const unverified = risk.level === "SAFE" && !r.whitelisted;
+    const scoreText = unverified || r.score === null ? "Chưa rõ" : `${formatScore(r.score)}/100`;
+    return { r, risk, displayVal, typeLabel, scoreText, label: unverified ? "Chưa rõ" : risk.label };
+  });
+  const shown = q ? view.filter((v) => matchesQuery([v.r.value, v.displayVal, v.typeLabel, v.label], q)) : view.slice(0, HISTORY_SHOWN);
+
   return (
     <section id="history" className="vf-hist frost" aria-labelledby="vf-hist-title">
-      <h2 id="vf-hist-title" className="vf-hist-title">
-        Lịch sử kiểm tra
-      </h2>
+      <div className="vf-hist-head">
+        <h2 id="vf-hist-title" className="vf-hist-title">
+          Lịch sử kiểm tra
+        </h2>
+        {rows.length > 0 && (
+          <div className="vf-search">
+            <Search size={15} aria-hidden="true" />
+            <label htmlFor={searchId} className="sr-only">
+              Tìm trong lịch sử kiểm tra
+            </label>
+            <input
+              id={searchId}
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => e.key === "Escape" && setQuery("")}
+              placeholder="Tìm số, nội dung, mức rủi ro…"
+              autoComplete="off"
+              enterKeyHint="search"
+            />
+            {query && (
+              <button type="button" className="vf-search-clear" onClick={() => setQuery("")} aria-label="Xoá từ khóa tìm kiếm">
+                <X size={14} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        )}
+      </div>
       {history.state === "loading" && <p className="vf-muted">Đang tải…</p>}
       {history.state === "error" && (
         <p className="vf-muted">
@@ -60,37 +107,33 @@ export default function HistoryList({ history, onRetry }: { history: HistoryStat
           </button>
         </p>
       )}
-      {history.state === "ready" &&
-        (() => {
-          const rows = toRows(history.items);
-          if (rows.length === 0) return <p className="vf-muted">Chưa có lượt kiểm tra nào.</p>;
-          return (
-            <ul className="vf-rows">
-              {rows.map((r) => {
-                const risk = verifiedRiskOf(r.level, r.score ?? undefined, r.whitelisted);
-                const displayVal = r.type === "phone_number" ? formatPhone(r.value) : r.value;
-                const unverified = risk.level === "SAFE" && !r.whitelisted;
-                return (
-                  <li key={r.id} className="vf-row">
-                    <span className="vf-dot" style={{ background: risk.drop[2] }} aria-hidden="true" />
-                    <span className="vf-type">{TYPE_LABEL[r.type] ?? (r.type || "Khác")}</span>
-                    <span className="vf-val" title={displayVal}>
-                      {displayVal || "—"}
-                    </span>
-                    <span className="vf-score">
-                      {unverified || r.score === null ? "Chưa rõ" : `${formatScore(r.score)}/100`}
-                      <span className="sr-only">
-                        {" "}
-                        điểm, {risk.label}
-                      </span>
-                    </span>
-                    {r.at && <time dateTime={r.at.toISOString()}>{when(r.at)}</time>}
-                  </li>
-                );
-              })}
-            </ul>
-          );
-        })()}
+      {history.state === "ready" && rows.length === 0 && <p className="vf-muted">Chưa có lượt kiểm tra nào.</p>}
+      {q && (
+        <p className="vf-hist-count" role="status">
+          {shown.length > 0 ? `Tìm thấy ${shown.length} lượt khớp “${q}”` : `Không có lượt nào khớp “${q}”.`}
+        </p>
+      )}
+      {shown.length > 0 && (
+        <ul className={q ? "vf-rows vf-rows-found" : "vf-rows"}>
+          {shown.map(({ r, risk, displayVal, typeLabel, scoreText }) => (
+            <li key={r.id} className="vf-row">
+              <span className="vf-dot" style={{ background: risk.drop[2] }} aria-hidden="true" />
+              <span className="vf-type">{typeLabel}</span>
+              <span className="vf-val" title={displayVal}>
+                {displayVal || "—"}
+              </span>
+              <span className="vf-score">
+                {scoreText}
+                <span className="sr-only">
+                  {" "}
+                  điểm, {risk.label}
+                </span>
+              </span>
+              {r.at && <time dateTime={r.at.toISOString()}>{when(r.at)}</time>}
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

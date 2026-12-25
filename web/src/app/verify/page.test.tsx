@@ -16,7 +16,7 @@ const h = vi.hoisted(() => ({
   replace: vi.fn(),
 }));
 const { api, replace } = h;
-vi.mock("@/lib/api", () => ({ smartGuardApi: h.api }));
+vi.mock("@/lib/api", () => ({ HISTORY_MAX: 100, smartGuardApi: h.api }));
 vi.mock("next/navigation", () => ({
   useSearchParams: () => h.search.current,
   useRouter: () => ({ replace: h.replace }),
@@ -86,6 +86,7 @@ describe("Trang Kiểm tra", () => {
     expect(api.fetchEntityGraph).toHaveBeenCalledWith("0987654321", 3);
     expect(screen.getByRole("link", { name: "Tố cáo số này" })).toHaveAttribute("href", "/report?type=phone_number&value=0987654321");
     expect(api.fetchHistory).toHaveBeenCalledTimes(2);
+    expect(api.fetchHistory).toHaveBeenLastCalledWith(100);
   });
 
   it("chưa có dữ liệu ghi nhận thì hiện nhãn trung tính và vẫn cho phép tố cáo; thuộc whitelist chính thức thì hiện An toàn", async () => {

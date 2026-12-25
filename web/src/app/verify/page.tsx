@@ -8,7 +8,7 @@ import ResultCapsule from "@/components/verify/ResultCapsule";
 import ResultDetail, { type GraphState } from "@/components/verify/ResultDetail";
 import HistoryList, { type HistoryState } from "@/components/verify/HistoryList";
 import DetailSheet from "@/components/overview/DetailSheet";
-import { smartGuardApi } from "@/lib/api";
+import { HISTORY_MAX, smartGuardApi } from "@/lib/api";
 import { apiErrorMessage } from "@/lib/apiError";
 import { formatPhoneAsTyped } from "@/lib/phone";
 import { MODES, POST_MAX, checkInput, parseMode, type VerifyMode } from "@/lib/verifyInput";
@@ -46,7 +46,7 @@ function VerifyScreen() {
 
   const loadHistory = useCallback(() => {
     smartGuardApi
-      .fetchHistory(10)
+      .fetchHistory(HISTORY_MAX)
       .then((items: unknown) => setHistory({ state: "ready", items: Array.isArray(items) ? items : [] }))
       .catch(() => setHistory({ state: "error" }));
   }, []);
