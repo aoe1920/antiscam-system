@@ -77,6 +77,7 @@ describe("Trang Quản trị", () => {
     const sheet = screen.getByRole("dialog");
     expect(within(sheet).getByText("Bị dụ nạp tiền làm nhiệm vụ")).toBeInTheDocument();
     expect(within(sheet).getByText(/bán kính 3 km/)).toBeInTheDocument();
+    expect(within(sheet).getByRole("region", { name: "Phân tích biên lai" })).toBeInTheDocument();
     await user.type(within(sheet).getByLabelText(/Ghi chú/), "  Biên lai khớp  ");
     await user.click(within(sheet).getByRole("button", { name: "Duyệt, gắn nhãn" }));
     expect(admin.moderate).toHaveBeenCalledWith("rep_new", "APPROVED", "Biên lai khớp");

@@ -2532,6 +2532,144 @@ body {
     background: #b9c9ec;
   }
 
+  .rc {
+    display: grid;
+    gap: 10px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .rc-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+  }
+  .rc-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .rc-muted,
+  .rc-note {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--ink3);
+  }
+  .rc-note {
+    font-size: 12px;
+  }
+  .rc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .rc-go,
+  .rc-file {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #fff;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    transition: transform 0.2s var(--ease), background-color 0.2s;
+  }
+  .rc-file {
+    border-style: dashed;
+    font-weight: 500;
+  }
+  .rc-go:hover,
+  .rc-file:hover {
+    transform: translateY(-1px);
+    background: rgba(255, 255, 255, 0.15);
+  }
+  .rc-go:disabled {
+    opacity: 0.6;
+    cursor: progress;
+    transform: none;
+  }
+  .rc-go:focus-visible,
+  .rc-file:focus-within {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+  .rc-file input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .rc-body {
+    display: grid;
+    gap: 12px;
+  }
+  .rc-score {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--ink2);
+  }
+  .rc-score b {
+    font-size: 18px;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+  .rc-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 6px;
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+  .rc-list li {
+    position: relative;
+    padding-left: 16px;
+  }
+  .rc-list li::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 0.55em;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #ff9a8f;
+  }
+  .rc-mono {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+  }
+  .rc-risk {
+    color: var(--ink2);
+  }
+  .rc-ocr summary {
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--ink2);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .rc-ocr p {
+    margin: 8px 0 0;
+    padding: 10px 12px;
+    border-radius: 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: pre-line;
+    background: rgba(255, 255, 255, 0.07);
+  }
   .ad-dl {
     margin: 0;
     display: grid;

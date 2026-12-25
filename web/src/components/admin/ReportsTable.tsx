@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Segmented from "@/components/ui/Segmented";
 import DecisionSheet from "./DecisionSheet";
+import ReceiptCheck from "./ReceiptCheck";
 import StatusTag from "./StatusTag";
 import { smartGuardApi } from "@/lib/api";
 import { INCIDENT_LABEL, REPORT_STATUS, TARGET_LABEL, isPendingReport, shortTime, sortReports, statusOf, type ReportRow } from "@/lib/admin";
@@ -103,26 +104,29 @@ export default function ReportsTable({ rows, onChanged }: Props) {
         }}
       >
         {open && (
-          <dl className="ad-dl">
-            <dt>Loại lừa đảo</dt>
-            <dd>{INCIDENT_LABEL[open.incident_type] ?? open.incident_type}</dd>
-            <dt>Trạng thái</dt>
-            <dd>
-              <StatusTag {...statusOf(REPORT_STATUS, open.status)} />
-            </dd>
-            <dt>Mô tả</dt>
-            <dd className="whitespace-pre-line">{open.description || "—"}</dd>
-            <dt>Biên lai</dt>
-            <dd>
-              {open.evidence_url ? (
-                <a href={open.evidence_url} target="_blank" rel="noopener noreferrer" className="underline">
-                  Mở ảnh biên lai
-                </a>
-              ) : (
-                "Không có ảnh"
-              )}
-            </dd>
-          </dl>
+          <>
+            <dl className="ad-dl">
+              <dt>Loại lừa đảo</dt>
+              <dd>{INCIDENT_LABEL[open.incident_type] ?? open.incident_type}</dd>
+              <dt>Trạng thái</dt>
+              <dd>
+                <StatusTag {...statusOf(REPORT_STATUS, open.status)} />
+              </dd>
+              <dt>Mô tả</dt>
+              <dd className="whitespace-pre-line">{open.description || "—"}</dd>
+              <dt>Biên lai</dt>
+              <dd>
+                {open.evidence_url ? (
+                  <a href={open.evidence_url} target="_blank" rel="noopener noreferrer" className="underline">
+                    Mở ảnh biên lai
+                  </a>
+                ) : (
+                  "Không có ảnh"
+                )}
+              </dd>
+            </dl>
+            <ReceiptCheck key={open.report_id} evidenceUrl={open.evidence_url} />
+          </>
         )}
       </DecisionSheet>
     </section>
