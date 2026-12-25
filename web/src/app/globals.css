@@ -1843,6 +1843,8 @@ body {
     max-width: 100%;
   }
   .rp-preview {
+    width: auto;
+    height: auto;
     max-height: 180px;
     max-width: 100%;
     justify-self: start;
