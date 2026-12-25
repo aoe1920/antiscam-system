@@ -7,6 +7,7 @@ import ModeTabs from "@/components/verify/ModeTabs";
 import ResultCapsule from "@/components/verify/ResultCapsule";
 import ResultDetail, { type GraphState } from "@/components/verify/ResultDetail";
 import HistoryList, { type HistoryState } from "@/components/verify/HistoryList";
+import PasteButton from "@/components/verify/PasteButton";
 import DetailSheet from "@/components/overview/DetailSheet";
 import { HISTORY_MAX, smartGuardApi } from "@/lib/api";
 import { apiErrorMessage } from "@/lib/apiError";
@@ -41,6 +42,7 @@ function VerifyScreen() {
 
   const req = useRef(0);
   const fileRef = useRef<HTMLInputElement>(null);
+  const fieldRef = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
   const inputId = useId();
   const errId = useId();
 
@@ -152,7 +154,13 @@ function VerifyScreen() {
     setDrafts((d) => ({ ...d, [mode]: formatted }));
     if (error) setError(null);
   };
+  const pasted = (text: string) => {
+    setValue(text);
+    setNote(null);
+    fieldRef.current?.focus();
+  };
   const fieldProps = {
+    ref: fieldRef,
     id: inputId,
     value,
     onChange: (e: { target: { value: string } }) => setValue(e.target.value),
@@ -169,9 +177,12 @@ function VerifyScreen() {
       <ModeTabs mode={mode} onChange={changeMode} />
 
       <form className="vf-form frost" onSubmit={submit} noValidate aria-busy={busy}>
-        <label htmlFor={inputId} className="vf-label">
-          {info.hint}
-        </label>
+        <div className="vf-labelrow">
+          <label htmlFor={inputId} className="vf-label">
+            {info.hint}
+          </label>
+          <PasteButton onPaste={pasted} onFail={setNote} />
+        </div>
         {mode === "post" || mode === "qr" ? (
           <textarea {...fieldProps} rows={mode === "post" ? 5 : 3} maxLength={mode === "post" ? POST_MAX + 1 : undefined} />
         ) : (

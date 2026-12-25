@@ -231,4 +231,40 @@ describe("Trang Kiểm tra", () => {
     expect(targets[0]).toBe(document.getElementById("history"));
     window.history.replaceState(null, "", "/verify");
   });
+
+  it("nút Dán đưa số trong bộ nhớ tạm vào ô, tự định dạng và đặt con trỏ vào ô", async () => {
+    h.search.current = new URLSearchParams("type=phone");
+    const user = userEvent.setup();
+    await navigator.clipboard.writeText("+84 365 862 273");
+    render(<VerifyPage />);
+    await user.click(await screen.findByRole("button", { name: "Dán từ bộ nhớ tạm" }));
+    const field = screen.getByLabelText(/Số điện thoại cần kiểm tra/);
+    await waitFor(() => expect(field).toHaveValue("0365 862 273"));
+    expect(field).toHaveFocus();
+    expect(api.verifyEntity).not.toHaveBeenCalled();
+  });
+
+  it("dán nội dung rồi bấm Kiểm tra: hai lần chạm là gửi được", async () => {
+    const user = userEvent.setup();
+    api.verifyPost.mockResolvedValue({ ...resp(), entity_type: "text" });
+    await navigator.clipboard.writeText("Chuyển cọc giữ phòng gấp trong 30 phút vào STK 1903812940");
+    render(<VerifyPage />);
+    await user.click(await screen.findByRole("button", { name: "Dán từ bộ nhớ tạm" }));
+    await waitFor(() => expect(screen.getByRole("textbox")).toHaveValue("Chuyển cọc giữ phòng gấp trong 30 phút vào STK 1903812940"));
+    await user.click(screen.getByRole("button", { name: "Kiểm tra" }));
+    await waitFor(() => expect(api.verifyPost).toHaveBeenCalled());
+    expect(JSON.stringify(api.verifyPost.mock.calls[0])).toContain("Chuyển cọc giữ phòng gấp trong 30 phút");
+  });
+
+  it("bộ nhớ tạm trống thì báo rõ và giữ nguyên nội dung đang gõ", async () => {
+    h.search.current = new URLSearchParams("type=bank");
+    const user = userEvent.setup();
+    await navigator.clipboard.writeText("   ");
+    render(<VerifyPage />);
+    const field = screen.getByRole("textbox");
+    await user.type(field, "1903");
+    await user.click(await screen.findByRole("button", { name: "Dán từ bộ nhớ tạm" }));
+    expect(await screen.findByText(/Bộ nhớ tạm đang trống/)).toBeInTheDocument();
+    expect(field).toHaveValue("1903");
+  });
 });

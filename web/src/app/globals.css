@@ -1519,6 +1519,42 @@ body {
     font-weight: 600;
     color: #29364d;
   }
+  .vf-labelrow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .vf-paste {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 14px 0 11px;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: #29364d;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    box-shadow: 0 4px 12px rgba(18, 30, 56, 0.08), inset 0 1px 2px rgba(255, 255, 255, 0.9);
+    transition: transform var(--ov-t), background-color var(--ov-t);
+  }
+  .vf-paste:hover {
+    transform: translateY(-1px);
+    background: rgba(255, 255, 255, 0.8);
+  }
+  .vf-paste:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  .vf-paste:focus-visible {
+    outline: 2px solid var(--ov-ink);
+    outline-offset: 2px;
+  }
   .vf-field {
     width: 100%;
     resize: vertical;
