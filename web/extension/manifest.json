@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "SmartGuard – Cảnh báo trang lừa đảo",
+  "short_name": "SmartGuard",
+  "version": "0.1.0",
+  "description": "Kiểm tra tên miền của trang bạn đang mở và cảnh báo khi đó là trang lừa đảo hoặc giả mạo.",
+  "minimum_chrome_version": "116",
+  "permissions": ["storage", "tabs"],
+  "host_permissions": ["https://smartguard-hcmus-api.onrender.com/*"],
+  "background": { "service_worker": "dist/background.js", "type": "module" },
+  "action": {
+    "default_title": "SmartGuard",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png" }
+  },
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+}
