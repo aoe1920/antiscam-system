@@ -30,7 +30,8 @@ data class VietQrPayload(
 data class VietQrRiskDto(
     val credit_score: Double,
     val risk_level: String,
-    val trigger_sos: Boolean
+    val trigger_sos: Boolean,
+    val is_whitelisted: Boolean? = null
 )
 
 data class VietQrDataDto(
@@ -76,7 +77,8 @@ data class VerificationDto(
     val trigger_sos: Boolean,
     val graph_depth: Int,
     val message: String,
-    val detected_patterns: List<String?>? = null
+    val detected_patterns: List<String?>? = null,
+    val is_whitelisted: Boolean? = null
 )
 
 data class ApiEnvelope<T>(

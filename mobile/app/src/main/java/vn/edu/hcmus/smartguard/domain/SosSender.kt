@@ -28,7 +28,7 @@ class SosSender(
     fun send(userPhone: String?, entity: String, location: Pair<Double, Double>?) {
         if (_status.value.sending) return
         if (userPhone == null) {
-            _status.value = SosStatus(message = "Hãy nhập và lưu SĐT của bạn ở mục 3 trước khi phát SOS.")
+            _status.value = SosStatus(message = "Hãy nhập và lưu SĐT của bạn ở tab Gia đình trước khi phát SOS.")
             return
         }
         _status.value = SosStatus(sending = true, message = "Đang gửi SOS… Nếu gấp, hãy gọi trực tiếp cho người thân.")
