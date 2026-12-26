@@ -54,6 +54,9 @@ class Settings(BaseSettings):
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24
     SOS_REQUIRE_AUTH: bool = False
+    VAPID_PUBLIC_KEY: str = ""
+    VAPID_PRIVATE_KEY: str = ""
+    VAPID_SUBJECT: str = "https://github.com/aoe1920/antiscam-system"
 
     @property
     def EFFECTIVE_SECRET_KEY(self) -> str:

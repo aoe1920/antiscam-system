@@ -12,7 +12,9 @@ from backend.app.api.v1.endpoints.auth import USER_STORE
 from backend.app.core.config import settings
 from backend.app.core.pg_store import SupabasePgStore
 from backend.app.core.security import decode_access_token
+from backend.app.services.family_service import FamilyError, family_service
 from backend.app.services.fcm_service import FcmAdapter
+from backend.app.services.web_push_service import WebPushService
 
 router = APIRouter(tags=["SOS & Alerts"])
 
@@ -119,6 +121,16 @@ def _resolve_guardians(user_phone: str) -> List[Dict[str, Any]]:
         GUARDIAN_LINKS[phone] = [dict(item) for item in pg_links]
         return GUARDIAN_LINKS[phone]
     return GUARDIAN_LINKS.get(phone, [])
+
+
+def _family_recipients(phone: str) -> tuple:
+    try:
+        recipients = family_service.recipients(phone)
+        family = family_service.view(phone)["family"]
+    except FamilyError:
+        return [], _registered_name(phone)
+    me = next((m for m in family["members"] if m["is_me"]), None) if family else None
+    return recipients, (me or {}).get("full_name") or _registered_name(phone)
 
 
 @router.post("/sos/link-guardian", summary="Liên kết tài khoản với người bảo hộ gia đình")
@@ -307,15 +319,36 @@ async def trigger_sos(payload: SosTriggerRequest, authorization: Optional[str] =
     alert_id = f"sos_{uuid.uuid4().hex[:8]}"
     effective_score = payload.credit_score if payload.credit_score is not None else (payload.risk_score or 0.0)
     guardians = _resolve_guardians(clean_uid)
+    family_phones, sender_name = _family_recipients(clean_uid)
+    linked = {g["guardian_phone"] for g in guardians}
+    extra = [{"guardian_phone": p, "is_confirmed": True, "can_receive_sos": True} for p in family_phones if p not in linked]
     deliveries = FcmAdapter.dispatch_sos(
         alert_id=alert_id,
-        guardians=guardians,
+        guardians=guardians + extra,
         payload={
             "user_id": clean_uid,
+            "sender_name": sender_name,
             "suspicious_entity": payload.suspicious_entity,
             "credit_score": effective_score,
             "lat": payload.lat,
             "lng": payload.lng,
+        },
+    )
+    web_targets = list(dict.fromkeys(
+        [g["guardian_phone"] for g in guardians if g.get("is_confirmed") and g.get("can_receive_sos", True)] + family_phones
+    ))
+    who = sender_name or clean_uid
+    deliveries += WebPushService.send(
+        web_targets,
+        {
+            "type": "SOS",
+            "alert_id": alert_id,
+            "title": "Người thân cần bạn hỗ trợ",
+            "body": f"{who} vừa gặp đối tượng nguy hiểm: {payload.suspicious_entity}. Hãy gọi hỏi thăm ngay.",
+            "url": "/family",
+            "user_phone": clean_uid,
+            "suspicious_entity": payload.suspicious_entity,
+            "credit_score": effective_score,
         },
     )
     SupabasePgStore.insert_sos_alert(
@@ -330,6 +363,7 @@ async def trigger_sos(payload: SosTriggerRequest, authorization: Optional[str] =
     event_record = {
         "alert_id": alert_id,
         "user_id": payload.user_id,
+        "user_phone": clean_uid,
         "suspicious_entity": payload.suspicious_entity,
         "credit_score": effective_score,
         "incident_type": payload.incident_type,
