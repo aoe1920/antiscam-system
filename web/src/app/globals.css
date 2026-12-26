@@ -3127,29 +3127,17 @@ html[data-intro="reveal"] #main {
   overflow: hidden;
   background: #3a2a2e url("/intro/peak.jpg") center / cover no-repeat;
 }
-.intro-clip {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform-origin: 50% 50%;
-  will-change: transform, opacity;
-  pointer-events: none;
-}
-.intro-gl {
+.intro-film {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   opacity: 0;
+  transition: opacity 0.6s var(--ease);
   pointer-events: none;
 }
-.intro-gl-on .intro-gl {
+.intro-film-on .intro-film {
   opacity: 1;
-}
-.intro-gl-on .intro-clip {
-  opacity: 0 !important;
 }
 .intro-scrim {
   position: absolute;
@@ -3319,8 +3307,19 @@ html[data-intro="reveal"] #main {
 }
 .intro-ui-score {
   margin-left: auto;
+  text-align: right;
   font-family: var(--font-disp), Georgia, serif;
   font-size: 26px;
+  line-height: 1.1;
+}
+.intro-ui-score small {
+  display: block;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.75);
 }
 .intro-ui-note {
   margin: 0;
@@ -3481,14 +3480,24 @@ html[data-intro="reveal"] #main {
   }
 }
 
+@media (orientation: portrait) {
+  html[data-intro="pending"] body::after,
+  .intro-stage {
+    background-image: url("/intro/peak-m.jpg");
+  }
+}
+
 @media (max-width: 760px) {
   .intro-mark {
     top: 24%;
     letter-spacing: 0.3em;
   }
+  .intro-mark span:first-child {
+    transform: translateX(calc(var(--i-spread) * -0.3vw));
+  }
   .intro-mark span:last-child {
     margin-right: -0.3em;
-    transform: translateX(calc(var(--i-spread) * 0.5vw + 0.3em));
+    transform: translateX(calc(var(--i-spread) * 0.3vw + 0.3em));
   }
   .intro-feat {
     grid-template-columns: minmax(0, 1fr);

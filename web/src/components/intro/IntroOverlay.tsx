@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { RISK } from "@/lib/risk";
-import { createIntroGl, type IntroGl } from "@/lib/introGl";
+import { createIntroRenderer, type IntroRenderer, type Layer, type Pic } from "@/lib/introGl";
+import { createFrameStore, loadImage, type FrameStore } from "@/lib/introFrames";
 import {
   CLIPS,
   CUTS,
@@ -13,14 +14,16 @@ import {
   INTRO_EVENT,
   approach,
   cutState,
+  frameUrl,
   hasSeenIntro,
   introFrame,
   markIntroSeen,
+  pickSet,
   revealMask,
   type IntroFrame,
 } from "@/lib/intro";
 
-type Videos = Record<string, HTMLVideoElement | null>;
+type Store = FrameStore<Pic>;
 
 function storage() {
   try {
@@ -34,38 +37,30 @@ function beatStyle(id: string) {
   return { "--a": `var(--b-${id})`, "--d": `var(--d-${id})` } as React.CSSProperties;
 }
 
-function drawGl(gl: IntroGl | null, stage: HTMLElement | null, videos: Videos, f: IntroFrame) {
-  if (!gl) return;
-  const a = f.clips[f.shot.from];
-  const b = f.shot.to === null ? null : f.clips[f.shot.to];
-  const ea = videos[a.id];
-  const eb = b ? videos[b.id] : null;
-  if (!ea) return;
-  const cut = b && eb ? CUTS[f.shot.mode - 1] : null;
-  const ok = gl.draw({
-    a: { el: ea, scale: a.scale, x: a.x, y: a.y },
-    b: b && eb ? { el: eb, scale: b.scale, x: b.x, y: b.y } : null,
-    t: f.shot.t,
-    cut: cut ? { ...cutState(cut, f.shot.t), shade: cut.shade, from: cut.from, dir: cut.dir, soft: cut.soft } : null,
-  });
-  if (ok) stage?.classList.add("intro-gl-on");
+function layer(store: Store, f: IntroFrame, i: number): Layer | null {
+  const c = f.clips[i];
+  const pair = store.pick(i, c.frame);
+  return pair && { f0: pair.a, f1: pair.b, mix: pair.mix, scale: c.scale, x: c.x, y: c.y };
 }
 
-function paint(root: HTMLElement | null, stage: HTMLElement | null, videos: Videos, f: IntroFrame, gl: IntroGl | null) {
-  for (const c of f.clips) {
-    const v = videos[c.id];
-    if (!v) continue;
-    v.style.visibility = c.on ? "visible" : "hidden";
-    v.style.opacity = String(c.alpha);
-    v.style.transform = `translate(${c.x}%, ${c.y}%) scale(${c.scale})`;
-    if (c.on && Math.abs(v.currentTime - c.time) > 0.02) {
-      try {
-        v.currentTime = c.time;
-      } catch {
-        continue;
-      }
-    }
-  }
+function film(r: IntroRenderer | null, store: Store | null, stage: HTMLElement | null, f: IntroFrame) {
+  if (!r || !store) return;
+  const { from, to, mode, t } = f.shot;
+  store.focus(from);
+  const a = layer(store, f, from);
+  if (!a) return;
+  const b = to === null ? null : layer(store, f, to);
+  const cut = b ? CUTS[mode - 1] : null;
+  const ok = r.draw({
+    a,
+    b,
+    t,
+    cut: cut ? { ...cutState(cut, t), from: cut.from, dir: cut.dir, soft: cut.soft } : null,
+  });
+  if (ok) stage?.classList.add("intro-film-on");
+}
+
+function paint(root: HTMLElement | null, stage: HTMLElement | null, f: IntroFrame, r: IntroRenderer | null, store: Store | null) {
   if (stage) {
     const vars: Record<string, number> = {
       mark: f.mark,
@@ -89,7 +84,7 @@ function paint(root: HTMLElement | null, stage: HTMLElement | null, videos: Vide
     root.style.setProperty("-webkit-mask-image", mask);
   }
   document.documentElement.dataset.intro = f.reveal > 0 ? "reveal" : "open";
-  drawGl(gl, stage, videos, f);
+  film(r, store, stage, f);
 }
 
 export default function IntroOverlay() {
@@ -98,9 +93,9 @@ export default function IntroOverlay() {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
-  const videos = useRef<Videos>({});
   const canvas = useRef<HTMLCanvasElement>(null);
-  const gl = useRef<IntroGl | null>(null);
+  const renderer = useRef<IntroRenderer | null>(null);
+  const store = useRef<Store | null>(null);
   const last = useRef<IntroFrame | null>(null);
   const frame = useRef(0);
   const cur = useRef(0);
@@ -120,6 +115,22 @@ export default function IntroOverlay() {
     setOpen(false);
   }, []);
 
+  const tick = useCallback(() => {
+    frame.current = 0;
+    cur.current = approach(cur.current, target.current);
+    last.current = introFrame(cur.current);
+    paint(root.current, stage.current, last.current, renderer.current, store.current);
+    if (cur.current >= INTRO_END) {
+      close();
+      return;
+    }
+    if (cur.current !== target.current) frame.current = requestAnimationFrame(tick);
+  }, [close]);
+
+  const kick = useCallback(() => {
+    if (!frame.current) frame.current = requestAnimationFrame(tick);
+  }, [tick]);
+
   useEffect(() => {
     if (!open) return;
     const html = document.documentElement;
@@ -128,9 +139,21 @@ export default function IntroOverlay() {
     cur.current = 0;
     target.current = 0;
     root.current?.focus({ preventScroll: true });
-    gl.current = canvas.current ? createIntroGl(canvas.current) : null;
+    renderer.current = canvas.current ? createIntroRenderer(canvas.current) : null;
+    if (renderer.current) {
+      const set = pickSet(window.innerWidth, window.innerHeight);
+      store.current = createFrameStore<Pic>(
+        (c, i) => frameUrl(set, CLIPS[c].id, i),
+        CLIPS.map((c) => c.count),
+        loadImage,
+        (c) => {
+          const shot = last.current?.shot;
+          if (shot && (c === shot.from || c === shot.to)) kick();
+        },
+      );
+    }
     last.current = introFrame(0);
-    paint(root.current, stage.current, videos.current, last.current, gl.current);
+    paint(root.current, stage.current, last.current, renderer.current, store.current);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
     };
@@ -139,36 +162,22 @@ export default function IntroOverlay() {
       window.removeEventListener("keydown", onKey);
       cancelAnimationFrame(frame.current);
       frame.current = 0;
-      gl.current?.dispose();
-      gl.current = null;
+      store.current?.dispose();
+      store.current = null;
+      renderer.current?.dispose();
+      renderer.current = null;
       html.style.overflow = prev;
       delete html.dataset.intro;
       document.getElementById("main")?.focus({ preventScroll: true });
     };
-  }, [open, close]);
-
-  const tick = useCallback(() => {
-    frame.current = 0;
-    cur.current = approach(cur.current, target.current);
-    last.current = introFrame(cur.current);
-    paint(root.current, stage.current, videos.current, last.current, gl.current);
-    if (cur.current >= INTRO_END) {
-      close();
-      return;
-    }
-    if (cur.current !== target.current) frame.current = requestAnimationFrame(tick);
-  }, [close]);
-
-  const redraw = useCallback(() => {
-    if (last.current) drawGl(gl.current, stage.current, videos.current, last.current);
-  }, []);
+  }, [open, close, kick]);
 
   const onScroll = useCallback(() => {
     const el = root.current;
     if (!el) return;
     target.current = el.scrollTop / (el.scrollHeight - el.clientHeight);
-    if (!frame.current) frame.current = requestAnimationFrame(tick);
-  }, [tick]);
+    kick();
+  }, [kick]);
 
   if (!open) return null;
 
@@ -184,27 +193,7 @@ export default function IntroOverlay() {
     >
       <div className="intro-track">
         <div ref={stage} className="intro-stage">
-          {!reduce &&
-            CLIPS.map((c, i) => (
-              <video
-                key={c.id}
-                ref={(el) => {
-                  videos.current[c.id] = el;
-                }}
-                className="intro-clip"
-                src={`/intro/${c.id}.mp4`}
-                poster={`/intro/${c.id}.jpg`}
-                muted
-                playsInline
-                preload="auto"
-                aria-hidden="true"
-                tabIndex={-1}
-                style={{ visibility: i === 0 ? "visible" : "hidden" }}
-                onSeeked={redraw}
-                onLoadedData={redraw}
-              />
-            ))}
-          {!reduce && <canvas ref={canvas} className="intro-gl" aria-hidden="true" />}
+          {!reduce && <canvas ref={canvas} className="intro-film" aria-hidden="true" />}
           <div className="intro-scrim" aria-hidden="true" />
           <div className="intro-lake" aria-hidden="true" />
           {[0, 1, 2].map((i) => (
@@ -224,10 +213,10 @@ export default function IntroOverlay() {
             Bình yên bắt đầu từ sự tỉnh táo.
           </p>
           <p className="intro-cap" style={beatStyle("t2")}>
-            Mỗi ngày, hàng nghìn cuộc gọi, tin nhắn và đường link được gửi đi chỉ để lấy đi niềm tin.
+            Có những cuộc gọi, tin nhắn, đường link được gửi đi chỉ để lấy đi niềm tin.
           </p>
           <p className="intro-cap intro-cap-ink" style={beatStyle("t3")}>
-            SmartGuard giúp bạn nhìn rõ trước khi tin.
+            SmartGuard kiểm chứng trước khi bạn tin.
           </p>
 
           <section className="intro-feat" style={beatStyle("f1")} aria-labelledby="intro-f1">
@@ -244,7 +233,10 @@ export default function IntroOverlay() {
               <div className="intro-ui-row">
                 <span className="intro-ui-dot" style={{ background: RISK.CRITICAL.color }} />
                 <b>{RISK.CRITICAL.label}</b>
-                <span className="intro-ui-score">18/100</span>
+                <span className="intro-ui-score">
+                  <small>Điểm tín nhiệm</small>
+                  18/100
+                </span>
               </div>
               <p className="intro-ui-note">12 báo cáo từ cộng đồng · liên kết với 3 số tài khoản bị tố cáo</p>
             </div>
@@ -252,26 +244,8 @@ export default function IntroOverlay() {
 
           <section className="intro-feat" style={beatStyle("f2")} aria-labelledby="intro-f2">
             <div className="intro-feat-text">
-              <p className="intro-eyebrow">02 · Cảnh báo quanh bạn</p>
-              <h2 id="intro-f2">Cả khu phố cùng cảnh giác.</h2>
-              <p>
-                Báo cáo lừa đảo trong bán kính 3 km hiện ngay trên bản đồ, để bạn biết chiêu nào đang nhắm tới nơi mình sống.
-              </p>
-            </div>
-            <div className="intro-ui intro-ui-map" aria-hidden="true">
-              <span className="intro-ui-radar" />
-              <span className="intro-ui-pin" style={{ left: "32%", top: "38%" }} />
-              <span className="intro-ui-pin" style={{ left: "61%", top: "30%" }} />
-              <span className="intro-ui-pin" style={{ left: "55%", top: "64%" }} />
-              <span className="intro-ui-me" />
-              <p className="intro-ui-note">3 km quanh bạn · 5 cảnh báo mới hôm nay</p>
-            </div>
-          </section>
-
-          <section className="intro-feat" style={beatStyle("f3")} aria-labelledby="intro-f3">
-            <div className="intro-feat-text">
-              <p className="intro-eyebrow">03 · Gia đình</p>
-              <h2 id="intro-f3">Không ai phải xoay xở một mình.</h2>
+              <p className="intro-eyebrow">02 · Gia đình</p>
+              <h2 id="intro-f2">Không ai phải xoay xở một mình.</h2>
               <p>
                 Kết nối người thân trong một nhóm gia đình. Khi ai đó gặp cuộc gọi đáng ngờ hoặc bấm SOS, cả nhà cùng nhận được
                 cảnh báo.
@@ -297,8 +271,26 @@ export default function IntroOverlay() {
             </div>
           </section>
 
+          <section className="intro-feat" style={beatStyle("f3")} aria-labelledby="intro-f3">
+            <div className="intro-feat-text">
+              <p className="intro-eyebrow">03 · Cộng đồng</p>
+              <h2 id="intro-f3">Cả khu phố cùng cảnh giác.</h2>
+              <p>
+                Báo cáo lừa đảo trong bán kính 3 km hiện ngay trên bản đồ, để bạn biết chiêu nào đang nhắm tới nơi mình sống.
+              </p>
+            </div>
+            <div className="intro-ui intro-ui-map" aria-hidden="true">
+              <span className="intro-ui-radar" />
+              <span className="intro-ui-pin" style={{ left: "32%", top: "38%" }} />
+              <span className="intro-ui-pin" style={{ left: "61%", top: "30%" }} />
+              <span className="intro-ui-pin" style={{ left: "55%", top: "64%" }} />
+              <span className="intro-ui-me" />
+              <p className="intro-ui-note">3 km quanh bạn · 5 cảnh báo mới hôm nay</p>
+            </div>
+          </section>
+
           <p className="intro-cap intro-cap-low" style={beatStyle("t4")}>
-            Mọi dòng chảy đều về nhà.
+            Và mọi dòng chảy đều về nhà.
           </p>
 
           {reduce ? (

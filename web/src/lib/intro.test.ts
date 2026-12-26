@@ -1,3 +1,5 @@
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   BEATS,
@@ -12,6 +14,8 @@ import {
   clipState,
   coverAt,
   cutState,
+  frameUrl,
+  pickSet,
   shotAt,
   hasSeenIntro,
   introFrame,
@@ -58,43 +62,39 @@ describe("chuỗi cảnh quay", () => {
     }
   });
 
-  it("không có khoảnh khắc nào màn hình trống cho tới lúc chuyển sang mặt hồ", () => {
-    for (const p of steps.filter((x) => x <= last.end)) {
-      const f = introFrame(p);
-      expect(f.clips.some((c) => c.on && c.alpha === 1)).toBe(true);
-    }
-  });
-
-  it("cảnh mới hiện dần lên trên cảnh cũ thay vì cắt ngang", () => {
-    const next = CLIPS[1];
-    const mid = introFrame(next.start + FADE / 2).clips[1];
-    expect(mid.on).toBe(true);
-    expect(mid.alpha).toBeGreaterThan(0);
-    expect(mid.alpha).toBeLessThan(1);
-    expect(introFrame(next.start + FADE).clips[1].alpha).toBe(1);
-    expect(introFrame(0).clips[0].alpha).toBe(1);
-  });
-
-  it("thời điểm tua video chạy tiến và không vượt quá độ dài clip", () => {
+  it("khung hình của mỗi cảnh chạy tiến từ khung đầu tới khung cuối, không vượt số khung đã cắt", () => {
     for (const c of CLIPS) {
       let prev = -1;
       for (const p of steps) {
-        const s = clipState(p, c, false);
-        expect(s.time).toBeGreaterThanOrEqual(0);
-        expect(s.time).toBeLessThan(c.dur);
-        expect(s.time).toBeGreaterThanOrEqual(prev);
-        prev = s.time;
+        const f = clipState(p, c).frame;
+        expect(f).toBeGreaterThanOrEqual(0);
+        expect(f).toBeLessThanOrEqual(c.count - 1);
+        expect(f).toBeGreaterThanOrEqual(prev);
+        prev = f;
       }
-      expect(clipState(c.start, c, false).time).toBe(0);
-      expect(clipState(c.end, c, false).time).toBeCloseTo(c.dur - 0.05);
-      expect(clipState((c.start + c.end) / 2, c, false).time).toBeCloseTo(c.dur / 2);
+      expect(clipState(c.start, c).frame).toBe(0);
+      expect(clipState(c.end, c).frame).toBe(c.count - 1);
     }
+    const f = CLIPS[3];
+    expect(clipState((f.start + f.end) / 2, f).frame).toBeCloseTo((f.count - 1) / 2);
+  });
+
+  it("giọt nước chỉ bắt đầu bung lên khi máy quay đã lia gần tới mặt hồ", () => {
+    const lead = last.lead!;
+    expect(lead).toBeGreaterThan(last.start + FADE / 2);
+    expect(lead).toBeLessThan(last.start + FADE);
+    expect(clipState(last.start + FADE / 2, last, true).frame).toBe(0);
+    expect(clipState(lead, last, true).frame).toBe(0);
+    expect(clipState(last.start + FADE, last, true).frame).toBeGreaterThan(0);
+    expect(clipState(last.end, last, true).frame).toBe(last.count - 1);
+    expect(clipState(last.start, last).scale).toBeCloseTo(last.zoom[0]);
+    expect(clipState(lead, last, true).scale).toBeGreaterThan(last.zoom[0]);
   });
 
   it("máy quay đẩy từ khung đầu tới khung cuối của mỗi cảnh", () => {
     for (const c of CLIPS) {
-      const a = clipState(c.start, c, false);
-      const b = clipState(c.end, c, false);
+      const a = clipState(c.start, c);
+      const b = clipState(c.end, c);
       expect(a.scale).toBeCloseTo(c.zoom[0]);
       expect(b.scale).toBeCloseTo(c.zoom[1]);
       expect(Math.abs(a.x) + Math.abs(a.y)).toBe(0);
@@ -105,12 +105,12 @@ describe("chuỗi cảnh quay", () => {
 
   it("cảnh chỉ bật trong khoảng của nó để trình duyệt khỏi giải mã thừa", () => {
     const c = CLIPS[3];
-    expect(clipState(c.start - 0.001, c, false).on).toBe(false);
-    expect(clipState(c.start, c, false).on).toBe(true);
-    expect(clipState(c.end, c, false).on).toBe(true);
-    expect(clipState(c.end + 0.001, c, false).on).toBe(false);
-    expect(clipState(last.end + 0.05, last, false, true).on).toBe(true);
-    expect(clipState(last.start - 0.001, last, false, true).on).toBe(false);
+    expect(clipState(c.start - 0.001, c).on).toBe(false);
+    expect(clipState(c.start, c).on).toBe(true);
+    expect(clipState(c.end, c).on).toBe(true);
+    expect(clipState(c.end + 0.001, c).on).toBe(false);
+    expect(clipState(last.end + 0.05, last, true).on).toBe(true);
+    expect(clipState(last.start - 0.001, last, true).on).toBe(false);
   });
 });
 
@@ -195,11 +195,21 @@ describe("lớp mây che chỗ nối", () => {
 
   it("sương dày chỉ phủ phẳng trong khoảnh khắc ngắn quanh lúc đổi cảnh", () => {
     const c = clouds[0];
-    const flat = ts.filter((t) => cutState(c, t).fog > 0).length / ts.length;
-    expect(flat).toBeGreaterThan(0.1);
-    expect(flat).toBeLessThan(0.35);
+    const any = ts.filter((t) => cutState(c, t).fog > 0).length / ts.length;
+    const flat = ts.filter((t) => cutState(c, t).fog === 1).length / ts.length;
+    expect(any).toBeGreaterThan(0.1);
+    expect(any).toBeLessThan(0.4);
+    expect(flat).toBeLessThan(0.15);
     expect(cutState(c, 0.3).fog).toBe(0);
     expect(cutState(c, 0.7).fog).toBe(0);
+  });
+
+  it("sương dày lên và tan đi từ từ chứ không bật tắt đột ngột", () => {
+    for (const c of clouds) {
+      for (let i = 10; i < ts.length; i++) {
+        expect(Math.abs(cutState(c, ts[i]).fog - cutState(c, ts[i - 10]).fog)).toBeLessThan(0.2);
+      }
+    }
   });
 
   it("máy quay luôn lao tới trước, không bao giờ lùi lại", () => {
@@ -215,12 +225,37 @@ describe("lớp mây che chỗ nối", () => {
     }
   });
 
-  it("màu mây đổi từ tông cảnh trước sang tông cảnh sau", () => {
+  it("màu sáng và màu bóng của mây đổi từ tông cảnh trước sang tông cảnh sau", () => {
     for (const c of CUTS) {
-      cutState(c, 0).light.forEach((v, i) => expect(v).toBeCloseTo(c.light[0][i], 10));
-      cutState(c, 1).light.forEach((v, i) => expect(v).toBeCloseTo(c.light[1][i], 10));
-      const mid = cutState(c, 0.5).light;
-      mid.forEach((v, i) => expect(v).toBeCloseTo((c.light[0][i] + c.light[1][i]) / 2));
+      for (const key of ["light", "shade"] as const) {
+        cutState(c, 0)[key].forEach((v, i) => expect(v).toBeCloseTo(c[key][0][i], 10));
+        cutState(c, 1)[key].forEach((v, i) => expect(v).toBeCloseTo(c[key][1][i], 10));
+        cutState(c, 0.5)[key].forEach((v, i) => expect(v).toBeCloseTo((c[key][0][i] + c[key][1][i]) / 2));
+      }
+    }
+  });
+
+  it("qua lúc đổi cảnh thì bóng mây đã ngả về tông cảnh sau", () => {
+    const dist = (x: number[], y: number[]) => x.reduce((s, v, i) => s + Math.abs(v - y[i]), 0);
+    for (const c of clouds) {
+      const shade = cutState(c, 0.75).shade;
+      expect(dist(shade, c.shade[1])).toBeLessThan(dist(shade, c.shade[0]));
+    }
+  });
+
+  it("màu mây chỉ đổi khi mây đã dày quá nửa khung hình và đổi dần từng chút", () => {
+    for (const c of clouds) {
+      for (let i = 1; i < ts.length; i++) {
+        const a = cutState(c, ts[i - 1]);
+        const b = cutState(c, ts[i]);
+        const moved = a.light.some((v, k) => v !== b.light[k]) || a.shade.some((v, k) => v !== b.shade[k]);
+        if (moved) expect(Math.min(a.cover, b.cover)).toBeGreaterThan(0.5);
+        if (i % 10 === 0) {
+          const back = cutState(c, ts[i - 10]);
+          b.light.forEach((v, k) => expect(Math.abs(v - back.light[k])).toBeLessThan(0.02));
+          b.shade.forEach((v, k) => expect(Math.abs(v - back.shade[k])).toBeLessThan(0.02));
+        }
+      }
     }
   });
 
@@ -228,6 +263,7 @@ describe("lớp mây che chỗ nối", () => {
     const tilt = CUTS[CUTS.length - 1];
     for (const t of ts) expect(cutState(tilt, t).cover).toBe(0);
     expect(cutState(tilt, 0.6)).toMatchObject({ kind: 2, fog: 0, showB: true, zoomA: 1, zoomB: 1 });
+    expect(cutState(tilt, 0.6).shade).toEqual([0, 0, 0]);
     expect(cutState(tilt, 0.4).showB).toBe(false);
   });
 
@@ -236,6 +272,31 @@ describe("lớp mây che chỗ nối", () => {
     expect(CUTS[1].dir).toEqual([0, 1]);
     expect(CUTS[3].from).toEqual([0, 1]);
     expect(CUTS[3].dir).toEqual([0, -1]);
+  });
+});
+
+describe("bộ khung hình", () => {
+  const root = join(process.cwd(), "public/intro/");
+
+  it("màn ngang dùng bộ ảnh ngang, màn dọc hoặc vuông dùng bộ ảnh dọc", () => {
+    expect(pickSet(1280, 800)).toBe("d");
+    expect(pickSet(390, 844)).toBe("m");
+    expect(pickSet(800, 800)).toBe("m");
+  });
+
+  it("đường dẫn khung có số thứ tự ba chữ số", () => {
+    expect(frameUrl("d", "peak", 7)).toBe("/intro/d/peak/007.webp");
+    expect(frameUrl("m", "splash", 47)).toBe("/intro/m/splash/047.webp");
+  });
+
+  it("số khung khai báo khớp đúng số ảnh đã xuất cho cả hai bộ", () => {
+    for (const set of ["d", "m"] as const) {
+      expect(readdirSync(`${root}${set}`).sort()).toEqual(CLIPS.map((c) => c.id).sort());
+      for (const c of CLIPS) {
+        const files = readdirSync(`${root}${set}/${c.id}`).sort();
+        expect(files).toEqual(Array.from({ length: c.count }, (_, i) => frameUrl(set, c.id, i).split("/").pop()));
+      }
+    }
   });
 });
 
