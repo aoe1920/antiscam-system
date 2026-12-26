@@ -163,6 +163,12 @@ export const smartGuardApi = {
     const res = await apiClient.post("/verify/url", { url });
     return res.data.data;
   },
+  verifyReceipt: async (file: Blob, filename = "bien-lai.png") => {
+    const form = new FormData();
+    form.append("image", file, filename);
+    const res = await apiClient.post("/verify/receipt", form);
+    return res.data.data;
+  },
   verifyImagePhash: async (file: File) => {
     const form = new FormData();
     form.append("image", file);

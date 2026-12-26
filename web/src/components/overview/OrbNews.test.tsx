@@ -2,26 +2,26 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import OrbNews from "./OrbNews";
 import TickRing from "./TickRing";
-import type { NewsItem } from "@/lib/news";
+import type { ScamTip } from "@/lib/tips";
 
-const news: NewsItem[] = [
-  { id: "a", tag: "A", title: "Tin thứ nhất", publishedAt: "2026-12-12T09:30:00+07:00" },
-  { id: "b", tag: "B", title: "Tin thứ hai", publishedAt: "2026-12-12T08:00:00+07:00" },
-  { id: "c", tag: "C", title: "Tin thứ ba", publishedAt: "2026-12-11T08:00:00+07:00" },
+const tips: ScamTip[] = [
+  { id: "a", tag: "Loại A", title: "Tin thứ nhất", tip: "Mẹo thứ nhất" },
+  { id: "b", tag: "Loại B", title: "Tin thứ hai", tip: "Mẹo thứ hai" },
+  { id: "c", tag: "Loại C", title: "Tin thứ ba", tip: "Mẹo thứ ba" },
 ];
 
 const setup = (props: Partial<Parameters<typeof OrbNews>[0]> = {}) =>
-  render(<OrbNews total={1284} dayLabel="Thứ Bảy 12" news={news} now={new Date()} onOpenDetail={() => {}} {...props} />);
+  render(<OrbNews total={1284} dayLabel="Thứ Bảy 12" tips={tips} onOpenDetail={() => {}} {...props} />);
 
 describe("OrbNews", () => {
   afterEach(() => {
     vi.useRealTimers();
   });
 
-  it("hiện số lượt kiểu Việt Nam và số chấm bằng số tin", () => {
+  it("hiện số lượt kiểu Việt Nam và số chấm bằng số mẹo", () => {
     setup();
     expect(screen.getByText("1.284")).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: /Bản tin \d trên 3/ })).toHaveLength(3);
+    expect(screen.getAllByRole("button", { name: /Mẹo \d trên 3/ })).toHaveLength(3);
   });
 
   it("chưa có số liệu thì hiện gạch, không hiện 0", () => {
@@ -31,10 +31,10 @@ describe("OrbNews", () => {
 
   it("bấm chấm thì đổi tin và đánh dấu chấm đó", () => {
     setup();
-    fireEvent.click(screen.getByRole("button", { name: "Bản tin 3 trên 3" }));
+    fireEvent.click(screen.getByRole("button", { name: "Mẹo 3 trên 3" }));
     expect(screen.getByRole("heading", { name: "Tin thứ ba" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Bản tin 3 trên 3" })).toHaveAttribute("aria-current", "true");
-    expect(screen.getByRole("button", { name: "Bản tin 1 trên 3" })).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("button", { name: "Mẹo 3 trên 3" })).toHaveAttribute("aria-current", "true");
+    expect(screen.getByRole("button", { name: "Mẹo 1 trên 3" })).not.toHaveAttribute("aria-current");
   });
 
   it("tự chuyển sau 6 giây, rê chuột vào thì dừng", () => {
@@ -50,13 +50,24 @@ describe("OrbNews", () => {
     expect(screen.getByRole("heading", { name: "Tin thứ ba" })).toBeInTheDocument();
   });
 
-  it("nút tim lưu riêng từng tin", () => {
+  it("mỗi thẻ hiện loại lừa đảo, mô tả và mẹo, đổi cùng nhau", () => {
     setup();
-    const fav = () => screen.getByRole("button", { name: "Lưu bản tin" });
-    fireEvent.click(fav());
-    expect(fav()).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(screen.getByRole("button", { name: "Bản tin 2 trên 3" }));
-    expect(fav()).toHaveAttribute("aria-pressed", "false");
+    const card = screen.getByRole("article", { name: "Mẹo phòng tránh lừa đảo" });
+    expect(card).toHaveTextContent("Mẹo phòng tránh · Loại A");
+    expect(card).toHaveTextContent("Mẹo thứ nhất");
+    fireEvent.click(screen.getByRole("button", { name: "Mẹo 2 trên 3" }));
+    expect(screen.getByRole("heading", { name: "Tin thứ hai" })).toBeInTheDocument();
+    expect(card).toHaveTextContent("Mẹo phòng tránh · Loại B");
+    expect(card).toHaveTextContent("Mẹo thứ hai");
+    expect(card).not.toHaveTextContent("Mẹo thứ nhất");
+  });
+
+  it("không còn nút lưu và không ghi ngày đăng", () => {
+    setup();
+    const card = screen.getByRole("article", { name: "Mẹo phòng tránh lừa đảo" });
+    expect(screen.queryByRole("button", { name: /Lưu/ })).not.toBeInTheDocument();
+    expect(card).not.toHaveTextContent(/Đăng/);
+    expect(card.querySelectorAll("button")).toHaveLength(3);
   });
 
   it("bấm mặt tròn mở chi tiết", () => {
@@ -67,11 +78,11 @@ describe("OrbNews", () => {
   });
 
   it("danh sách rỗng không lỗi, một tin thì không có chấm", () => {
-    const { unmount } = setup({ news: [] });
-    expect(screen.getByText("Chưa có bản tin.")).toBeInTheDocument();
+    const { unmount } = setup({ tips: [] });
+    expect(screen.getByText("Chưa có mẹo nào.")).toBeInTheDocument();
     unmount();
-    setup({ news: [news[0]] });
-    expect(screen.queryByRole("group", { name: "Chọn bản tin" })).not.toBeInTheDocument();
+    setup({ tips: [tips[0]] });
+    expect(screen.queryByRole("group", { name: "Chọn mẹo" })).not.toBeInTheDocument();
   });
 });
 

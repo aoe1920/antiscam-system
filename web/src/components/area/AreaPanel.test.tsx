@@ -108,4 +108,20 @@ describe("AreaPanel", () => {
     expect(get).toHaveBeenCalledTimes(1);
     expect(h.fetchNearbyAlerts).toHaveBeenLastCalledWith(10.77, 106.69, 3);
   });
+
+  it("embedded bỏ khung kính và ẩn tiêu đề khỏi mắt nhìn vì bảng chứa đã có tiêu đề", async () => {
+    render(<AreaPanel embedded />);
+    const region = screen.getByRole("region", { name: "Bản đồ cảnh báo 3 km" });
+    expect(region).toHaveClass("area-embedded");
+    expect(region).not.toHaveClass("glass");
+    expect(screen.getByRole("heading", { name: "Bản đồ cảnh báo 3 km" })).toHaveClass("sr-only");
+    expect(await screen.findByText("Lừa cọc phòng hẻm 227")).toBeInTheDocument();
+  });
+
+  it("mặc định vẫn là khung kính có tiêu đề hiện rõ", () => {
+    render(<AreaPanel />);
+    const region = screen.getByRole("region", { name: "Bản đồ cảnh báo 3 km" });
+    expect(region).toHaveClass("glass");
+    expect(screen.getByRole("heading", { name: "Bản đồ cảnh báo 3 km" })).not.toHaveClass("sr-only");
+  });
 });

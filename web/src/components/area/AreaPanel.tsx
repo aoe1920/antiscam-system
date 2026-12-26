@@ -15,7 +15,7 @@ const AreaMap = dynamic(() => import("./AreaMap"), {
 
 type Load = { state: "loading" } | { state: "error" } | { state: "ready"; items: AreaAlert[] };
 
-export default function AreaPanel({ autoLocate = false }: { autoLocate?: boolean }) {
+export default function AreaPanel({ autoLocate = false, embedded = false }: { autoLocate?: boolean; embedded?: boolean }) {
   const [center, setCenter] = useState<LatLng>(DEFAULT_CENTER);
   const [mine, setMine] = useState(false);
   const [load, setLoad] = useState<Load>({ state: "loading" });
@@ -74,10 +74,10 @@ export default function AreaPanel({ autoLocate = false }: { autoLocate?: boolean
   const items = load.state === "ready" ? load.items : [];
 
   return (
-    <section className="area glass" aria-labelledby="area-title">
+    <section className={embedded ? "area area-embedded" : "area glass"} aria-labelledby="area-title">
       <div className="area-head">
         <div>
-          <h2 id="area-title" className="area-title">
+          <h2 id="area-title" className={embedded ? "sr-only" : "area-title"}>
             Bản đồ cảnh báo {AREA_RADIUS_KM} km
           </h2>
           <p className="area-sub">{mine ? "Quanh vị trí hiện tại của bạn" : "Quanh ĐH Khoa học Tự nhiên, Q.5 (mặc định)"}</p>

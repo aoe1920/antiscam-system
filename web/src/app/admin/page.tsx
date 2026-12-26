@@ -169,7 +169,7 @@ function AdminScreen() {
         (reports.state === "ready" ? <ReportsTable rows={reports.data} onChanged={patchReport} /> : reports.state === "error" ? failed("báo cáo") : loading)}
       {tab === "disputes" &&
         (disputes.state === "ready" ? (
-          <DisputesTable rows={disputes.data} now={now} onChanged={patchDispute} />
+          <DisputesTable rows={disputes.data} reports={reports.state === "ready" ? reports.data : []} now={now} onChanged={patchDispute} />
         ) : disputes.state === "error" ? (
           failed("khiếu nại")
         ) : (

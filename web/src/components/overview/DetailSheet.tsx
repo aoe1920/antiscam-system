@@ -10,11 +10,12 @@ interface Props {
   subtitle?: string;
   onClose: () => void;
   children: ReactNode;
+  className?: string;
 }
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])';
 
-export default function DetailSheet({ open, title, subtitle, onClose, children }: Props) {
+export default function DetailSheet({ open, title, subtitle, onClose, children, className }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const titleId = useId();
@@ -54,7 +55,7 @@ export default function DetailSheet({ open, title, subtitle, onClose, children }
   return createPortal(
     <div className="ov-sheet-root">
       <div className="ov-scrim" data-testid="sheet-scrim" onClick={onClose} />
-      <div ref={ref} className="ov-sheet glass" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+      <div ref={ref} className={className ? `ov-sheet glass ${className}` : "ov-sheet glass"} role="dialog" aria-modal="true" aria-labelledby={titleId}>
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 id={titleId} className="text-[24px] font-semibold leading-tight tracking-tight">{title}</h2>

@@ -77,6 +77,7 @@ describe("Trang Quản trị", () => {
     const sheet = screen.getByRole("dialog");
     expect(within(sheet).getByText("Bị dụ nạp tiền làm nhiệm vụ")).toBeInTheDocument();
     expect(within(sheet).getByText(/bán kính 3 km/)).toBeInTheDocument();
+    expect(within(sheet).getByRole("region", { name: "Phân tích biên lai" })).toBeInTheDocument();
     await user.type(within(sheet).getByLabelText(/Ghi chú/), "  Biên lai khớp  ");
     await user.click(within(sheet).getByRole("button", { name: "Duyệt, gắn nhãn" }));
     expect(admin.moderate).toHaveBeenCalledWith("rep_new", "APPROVED", "Biên lai khớp");
@@ -135,6 +136,7 @@ describe("Trang Quản trị", () => {
     const table = await screen.findByRole("table");
     const rows = within(table).getAllByRole("row").slice(1);
     expect(rows[0]).toHaveTextContent("dsp_over");
+    expect(rows[0]).toHaveTextContent("STK 1029384756");
     expect(within(rows[0]).getByText(/Quá hạn/)).toHaveAttribute("data-state", "over");
     expect(admin.reports).toHaveBeenCalledTimes(1);
     await user.click(within(rows[0]).getByRole("button"));

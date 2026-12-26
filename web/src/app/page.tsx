@@ -6,8 +6,11 @@ import StatCircles from "@/components/overview/StatCircles";
 import QuickDock from "@/components/overview/QuickDock";
 import DetailSheet from "@/components/overview/DetailSheet";
 import AreaPanel from "@/components/area/AreaPanel";
+import { Map as MapIcon } from "lucide-react";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { AREA_RADIUS_KM } from "@/lib/area";
 import { HISTORY_MAX, smartGuardApi } from "@/lib/api";
-import { NEWS, formatDayLabel } from "@/lib/news";
+import { SCAM_TIPS, formatDayLabel } from "@/lib/tips";
 import { RISK, RISK_ORDER } from "@/lib/risk";
 import { summarizeHistory, type DaySummary } from "@/lib/stats";
 
@@ -18,6 +21,8 @@ export default function OverviewPage() {
   const [sheet, setSheet] = useState(false);
   const [areaAlert, setAreaAlert] = useState(true);
   const [now, setNow] = useState<Date | null>(null);
+  const [mapOpen, setMapOpen] = useState(false);
+  const narrow = useMediaQuery("(max-width: 640px)");
 
   useEffect(() => {
     setNow(new Date());
@@ -33,21 +38,35 @@ export default function OverviewPage() {
 
   const openSheet = useCallback(() => setSheet(true), []);
   const closeSheet = useCallback(() => setSheet(false), []);
+  const closeMap = useCallback(() => setMapOpen(false), []);
   const summary = load.state === "ready" ? load.summary : null;
 
   return (
     <div className="ov-stage">
       <h1 className="sr-only">Tổng quan</h1>
-      <OrbNews total={summary?.total ?? null} dayLabel={now ? formatDayLabel(now) : "hôm nay"} news={NEWS} now={now} onOpenDetail={openSheet} />
-      <StatCircles
-        dangerous={summary?.dangerous ?? null}
-        safePercent={summary?.safePercent ?? null}
-        areaAlert={areaAlert}
-        onToggleArea={setAreaAlert}
-        onOpenDetail={openSheet}
-      />
-      <QuickDock />
-      {areaAlert && <AreaPanel autoLocate />}
+      <div className="ov-main">
+        <OrbNews total={summary?.total ?? null} dayLabel={now ? formatDayLabel(now) : "hôm nay"} tips={SCAM_TIPS} onOpenDetail={openSheet} />
+        <StatCircles
+          dangerous={summary?.dangerous ?? null}
+          safePercent={summary?.safePercent ?? null}
+          areaAlert={areaAlert}
+          onToggleArea={setAreaAlert}
+          onOpenDetail={openSheet}
+        />
+        <QuickDock />
+        {areaAlert && narrow && (
+          <button type="button" className="ov-mapbtn" onClick={() => setMapOpen(true)} aria-haspopup="dialog" data-drop>
+            <MapIcon size={16} aria-hidden="true" />
+            Xem bản đồ cảnh báo {AREA_RADIUS_KM} km
+          </button>
+        )}
+      </div>
+      {areaAlert && narrow === false && <AreaPanel autoLocate />}
+      {narrow && (
+        <DetailSheet open={mapOpen} onClose={closeMap} title={`Bản đồ cảnh báo ${AREA_RADIUS_KM} km`} className="ov-sheet-map">
+          <AreaPanel autoLocate embedded />
+        </DetailSheet>
+      )}
       {load.state === "error" && (
         <p className="ov-note" role="status">
           Chưa tải được số liệu hôm nay. Kiểm tra kết nối tới máy chủ rồi tải lại trang.
