@@ -25,10 +25,6 @@ const VERDICT: Record<string, { verdict: ReceiptVerdict; label: string; tone: Re
 const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
 
-/**
- * Đọc kết quả `POST /verify/receipt`. Phản hồi thiếu hoặc lạ thì không đoán là "sạch":
- * verdict không nhận ra được coi là bất thường để admin xem kỹ lại.
- */
 export function toReceiptView(raw: unknown): ReceiptView {
   const r = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
   const v = VERDICT[String(r.verdict)] ?? VERDICT.SUSPICIOUS_ANOMALY;
@@ -53,7 +49,6 @@ export function toReceiptView(raw: unknown): ReceiptView {
   };
 }
 
-/** Số tiền trong VietQR là chuỗi số đồng; hiện theo kiểu Việt Nam "1.500.000 đ". */
 export function formatVnd(amount: string): string {
   const n = Number(amount);
   return Number.isFinite(n) && /^\d+(\.\d+)?$/.test(amount) ? `${Math.round(n).toLocaleString("vi-VN")} đ` : amount;

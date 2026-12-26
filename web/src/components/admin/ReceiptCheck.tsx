@@ -16,10 +16,6 @@ type State =
 
 export const FETCH_FAILED = "Không tải được ảnh chứng từ từ kho lưu trữ. Hãy mở ảnh, lưu về máy rồi chọn ảnh để phân tích.";
 
-/**
- * Phân tích ảnh biên lai cho admin trước khi duyệt tố cáo (FR-5.2): đọc chữ trên ảnh (OCR),
- * soát dấu vết chỉnh sửa, mã QR, trùng ảnh tang vật và tra STK thụ hưởng qua `POST /verify/receipt`.
- */
 export default function ReceiptCheck({ evidenceUrl }: { evidenceUrl: string | null | undefined }) {
   const [st, setSt] = useState<State>({ state: "idle" });
   const fileRef = useRef<HTMLInputElement>(null);

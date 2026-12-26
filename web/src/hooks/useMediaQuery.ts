@@ -1,9 +1,5 @@
 import { useEffect, useState } from "react";
 
-/**
- * Theo dõi một media query. Trả về null ở lần render đầu (kể cả trên server)
- * để HTML hai phía khớp nhau; trình duyệt không có matchMedia thì coi như false.
- */
 export function useMediaQuery(query: string): boolean | null {
   const [matches, setMatches] = useState<boolean | null>(null);
 

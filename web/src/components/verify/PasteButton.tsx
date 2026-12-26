@@ -11,7 +11,6 @@ interface Props {
   onFail: (message: string) => void;
 }
 
-/** Nút "Dán" đọc bộ nhớ tạm (FR-2.1). Chỉ hiện khi trình duyệt có Clipboard API, tức là sau khi gắn vào trang. */
 export default function PasteButton({ onPaste, onFail }: Props) {
   const [supported, setSupported] = useState(false);
   const [busy, setBusy] = useState(false);

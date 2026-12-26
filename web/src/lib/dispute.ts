@@ -1,6 +1,3 @@
-// Đọc các phần phụ của hồ sơ khiếu nại mà backend trả cho admin:
-// link giấy tờ chính chủ và kết quả tự xác minh (auto_verification).
-
 export type DocKey = (typeof DOC_FIELDS)[number][0];
 
 export interface DisputeDoc {
@@ -15,8 +12,6 @@ const DOC_FIELDS = [
   ["bank_confirmation_url", "Xác nhận ngân hàng"],
 ] as const;
 
-// Backend điền sẵn link mặc định ở storage.smartguard.vn khi người khiếu nại
-// không tải giấy tờ lên. Tên miền này không có ảnh thật nên không đưa ra.
 const PLACEHOLDER_HOST = "storage.smartguard.vn";
 
 export function realDocUrl(value: unknown): string | null {
@@ -74,8 +69,6 @@ export interface VerificationView {
   approvedReports: number | null;
 }
 
-// Backend coi link mặc định là "đã có ảnh CCCD". Nếu thực tế chưa có ảnh thật
-// thì chuyển điều kiện đó sang chưa đạt để admin không hiểu nhầm.
 export function verificationOf(raw: unknown, idImagesReal = true): VerificationView | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Record<string, unknown>;

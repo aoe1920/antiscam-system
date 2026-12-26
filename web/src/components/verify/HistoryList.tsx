@@ -6,7 +6,6 @@ import { formatPhone } from "@/lib/phone";
 import { formatScore, verifiedRiskOf } from "@/lib/risk";
 import { matchesQuery } from "@/lib/historySearch";
 
-/** Khi không tìm kiếm chỉ hiện chừng này lượt gần nhất; khi tìm thì lọc trên toàn bộ lịch sử đã tải. */
 export const HISTORY_SHOWN = 10;
 
 export type HistoryState = { state: "loading" } | { state: "error" } | { state: "ready"; items: unknown[] };

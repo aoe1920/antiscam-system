@@ -64,8 +64,7 @@ describe("useMediaQuery", () => {
   });
 
   it("trình duyệt không có matchMedia thì coi như không khớp", () => {
-    // @ts-expect-error giả lập trình duyệt cũ
-    window.matchMedia = undefined;
+    (window as unknown as { matchMedia?: typeof window.matchMedia }).matchMedia = undefined;
     const { result } = renderHook(() => useMediaQuery("(max-width: 640px)"));
     expect(result.current).toBe(false);
   });
