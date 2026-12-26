@@ -107,6 +107,25 @@ class ConfigRepository:
         return dict(cls.CONFIGS)
 
 
+_VN_PHONE_KEY = re.compile(r"(?:\+?84|0)\d{8,10}")
+
+
+def normalize_user_key(raw: Optional[str]) -> Optional[str]:
+    if raw is None:
+        return None
+    key = str(raw).strip()
+    if not key:
+        return None
+    compact = re.sub(r"[\s.\-()]", "", key)
+    if _VN_PHONE_KEY.fullmatch(compact):
+        if compact.startswith("+84"):
+            return "0" + compact[3:]
+        if compact.startswith("84"):
+            return "0" + compact[2:]
+        return compact
+    return key
+
+
 class LookupRepository:
 
     HISTORY: List[Dict[str, Any]] = []
@@ -125,7 +144,7 @@ class LookupRepository:
     ) -> Dict[str, Any]:
         record = {
             "id": str(uuid.uuid4()),
-            "user_id": user_id,
+            "user_id": normalize_user_key(user_id),
             "channel": channel,
             "entity_type": entity_type,
             "entity_value": entity_value,
@@ -141,6 +160,7 @@ class LookupRepository:
 
     @classmethod
     def list_history(cls, user_id: Optional[str] = None, limit: int = 20) -> List[Dict[str, Any]]:
+        user_id = normalize_user_key(user_id)
         pg_items = SupabasePgStore.list_lookup_history(user_id=user_id, limit=limit)
         if pg_items:
             return pg_items
