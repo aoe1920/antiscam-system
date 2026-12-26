@@ -16,7 +16,10 @@ export function installPush(opts: { permission?: NotificationPermission; ask?: N
   };
   const reg = { pushManager };
   let registered = !!opts.existing;
+  const bus = new EventTarget();
   const sw = {
+    addEventListener: vi.fn((type: string, fn: EventListener) => bus.addEventListener(type, fn)),
+    removeEventListener: vi.fn((type: string, fn: EventListener) => bus.removeEventListener(type, fn)),
     register: vi.fn(async () => {
       registered = true;
       return reg;
@@ -31,7 +34,8 @@ export function installPush(opts: { permission?: NotificationPermission; ask?: N
   Object.defineProperty(navigator, "serviceWorker", { value: sw, configurable: true });
   vi.stubGlobal("PushManager", function PushManager() {});
   vi.stubGlobal("Notification", N);
-  return { sub, pushManager, sw, N };
+  const message = (data: unknown) => bus.dispatchEvent(new MessageEvent("message", { data }));
+  return { sub, pushManager, sw, N, message };
 }
 
 export function uninstallPush() {

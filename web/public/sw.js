@@ -9,17 +9,19 @@ self.addEventListener("push", (event) => {
     data = { body: event.data ? event.data.text() : "" };
   }
   const sos = data.type === "SOS";
-  event.waitUntil(
-    self.registration.showNotification(data.title || "SmartGuard", {
-      body: data.body || "",
-      icon: "/images/smartguard-icon.png",
-      badge: "/images/smartguard-icon.png",
-      tag: data.alert_id || data.type || "smartguard",
-      renotify: sos,
-      requireInteraction: sos,
-      data: { url: data.url || "/family" },
-    }),
-  );
+  const tell = self.clients
+    .matchAll({ type: "window", includeUncontrolled: true })
+    .then((list) => list.forEach((c) => c.postMessage({ type: "sg-push", kind: data.type || "" })));
+  const show = self.registration.showNotification(data.title || "SmartGuard", {
+    body: data.body || "",
+    icon: "/images/smartguard-icon.png",
+    badge: "/images/smartguard-icon.png",
+    tag: data.alert_id || data.type || "smartguard",
+    renotify: sos,
+    requireInteraction: sos,
+    data: { url: data.url || "/family" },
+  });
+  event.waitUntil(Promise.all([show, tell]));
 });
 
 self.addEventListener("notificationclick", (event) => {

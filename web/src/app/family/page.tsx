@@ -4,17 +4,15 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import MemberList from "@/components/family/MemberList";
 import InviteForm from "@/components/family/InviteForm";
-import PushCard from "@/components/family/PushCard";
 import MoreMenu, { type MoreMenuHandle } from "@/components/ui/MoreMenu";
 import { smartGuardApi } from "@/lib/api";
 import { apiErrorMessage } from "@/lib/apiError";
-import { memberTitle, nextOwner, toFamilyAlerts, toFamilyView, type FamilyAlert, type FamilyInvite, type FamilyMember, type FamilyView } from "@/lib/family";
+import { memberTitle, nextOwner, toFamilyView, type FamilyInvite, type FamilyMember, type FamilyView } from "@/lib/family";
 import { formatPhone } from "@/lib/phone";
-import { formatScore } from "@/lib/risk";
 import { normalizePhone } from "@/lib/verifyInput";
 import { useSession } from "@/lib/useSession";
 
-type Load = { state: "loading" } | { state: "error"; message: string } | { state: "ready"; view: FamilyView; alerts: FamilyAlert[] | null };
+type Load = { state: "loading" } | { state: "error"; message: string } | { state: "ready"; view: FamilyView };
 
 const LOAD_FAILED = "Chưa tải được thông tin gia đình.";
 
@@ -24,8 +22,6 @@ function countText(members: FamilyMember[]): string {
   const pending = members.length - active;
   return pending > 0 ? `${active} thành viên · ${pending} lời mời đang chờ` : `${active} thành viên`;
 }
-const pad = (n: number) => String(n).padStart(2, "0");
-const when = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
 
 export default function FamilyPage() {
   const session = useSession();
@@ -42,12 +38,11 @@ export default function FamilyPage() {
 
   const refresh = useCallback(async () => {
     if (!me) return;
-    const [view, alerts] = await Promise.allSettled([smartGuardApi.family.get(me), smartGuardApi.family.alerts(me)]);
-    if (view.status === "rejected") {
-      setLoad({ state: "error", message: apiErrorMessage(view.reason, LOAD_FAILED) });
-      return;
+    try {
+      setLoad({ state: "ready", view: toFamilyView(await smartGuardApi.family.get(me)) });
+    } catch (err) {
+      setLoad({ state: "error", message: apiErrorMessage(err, LOAD_FAILED) });
     }
-    setLoad({ state: "ready", view: toFamilyView(view.value), alerts: alerts.status === "fulfilled" ? toFamilyAlerts(alerts.value) : null });
   }, [me]);
 
   useEffect(() => {
@@ -193,7 +188,7 @@ export default function FamilyPage() {
           </div>
           <p className="vf-muted">
             {family
-              ? "Khi một người gặp đối tượng lừa đảo nguy hiểm, tất cả thành viên còn lại đều nhận được cảnh báo."
+              ? "Khi một người gặp đối tượng lừa đảo nguy hiểm, tất cả thành viên còn lại đều nhận được cảnh báo. Xem cảnh báo và bật thông báo trên máy tính ở biểu tượng chuông góc trên."
               : "Bạn chưa có gia đình. Mời người thân bằng số điện thoại để tạo gia đình; khi một người gặp đối tượng nguy hiểm, cả nhà đều được báo."}
           </p>
           {family && panel === "leave" && (
@@ -255,28 +250,6 @@ export default function FamilyPage() {
         </section>
       )}
 
-      {view && family && (
-        <section className="rp-card frost" aria-labelledby="fm-alerts">
-          <h2 id="fm-alerts" className="rp-head">
-            Cảnh báo gần đây
-          </h2>
-          {load.state === "ready" && load.alerts === null && <p className="vf-muted">Chưa tải được cảnh báo gần đây.</p>}
-          {load.state === "ready" && load.alerts?.length === 0 && <p className="vf-muted">Chưa có cảnh báo nào từ người thân.</p>}
-          {load.state === "ready" && load.alerts && load.alerts.length > 0 && (
-            <ul className="fm-alerts" aria-label="Cảnh báo gần đây của gia đình">
-              {load.alerts.map((a) => (
-                <li key={a.id} className="fm-alert">
-                  <b>{display(a)}</b> gặp đối tượng nguy hiểm <span className="fm-entity">{/^0\d{9,10}$/.test(a.entity) ? formatPhone(a.entity) : a.entity}</span>
-                  {a.score !== null && <span className="fm-sub"> · điểm tín nhiệm {formatScore(a.score)}/100</span>}
-                  {a.at && <time dateTime={a.at.toISOString()}>{when(a.at)}</time>}
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
-
-      {view && <PushCard phone={me} />}
     </div>
   );
 }
