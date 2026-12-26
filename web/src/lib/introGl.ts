@@ -1,5 +1,18 @@
 export type GlLayer = { el: HTMLVideoElement; scale: number; x: number; y: number };
-export type GlShot = { a: GlLayer; b: GlLayer | null; t: number; mode: number };
+export type GlCut = {
+  kind: number;
+  cover: number;
+  fog: number;
+  showB: boolean;
+  zoomA: number;
+  zoomB: number;
+  light: [number, number, number];
+  shade: [number, number, number];
+  from: [number, number];
+  dir: [number, number];
+  soft: number;
+};
+export type GlShot = { a: GlLayer; b: GlLayer | null; t: number; cut: GlCut | null };
 export type IntroGl = { draw(s: GlShot): boolean; dispose(): void };
 
 const VERT = `
@@ -21,11 +34,21 @@ uniform vec2 uSB;
 uniform vec3 uCA;
 uniform vec3 uCB;
 uniform float uT;
-uniform int uMode;
+uniform int uKind;
+uniform float uCover;
+uniform float uFog;
+uniform float uShowB;
+uniform float uZA;
+uniform float uZB;
+uniform vec3 uLight;
+uniform vec3 uShade;
+uniform vec2 uDir;
+uniform vec2 uFrom;
+uniform float uSoft;
 
 const float PI = 3.14159265;
 
-vec2 cover(vec2 q, vec2 s, vec3 cam) {
+vec2 fit(vec2 q, vec2 s, vec3 cam) {
   float ra = uRes.x / uRes.y;
   float rs = s.x / s.y;
   vec2 k = ra > rs ? vec2(1.0, rs / ra) : vec2(ra / rs, 1.0);
@@ -44,98 +67,48 @@ float n(vec2 p) {
 
 float fbm(vec2 p) { return n(p) * 0.5 + n(p * 2.0) * 0.25 + n(p * 4.0) * 0.125 + n(p * 8.0) * 0.0625; }
 
-float lum(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+vec3 A(vec2 q) { return texture2D(uA, fit(q, uSA, uCA)).rgb; }
+vec3 B(vec2 q) { return texture2D(uB, fit(q, uSB, uCB)).rgb; }
 
-vec3 A(vec2 q) { return texture2D(uA, cover(q, uSA, uCA)).rgb; }
-vec3 B(vec2 q) { return texture2D(uB, cover(q, uSB, uCB)).rgb; }
-
-float key(float k, float t, float w) {
-  float th = mix(1.0 + w, -w, t);
-  return smoothstep(th - w, th + w, k);
-}
-
-vec3 blurA(vec2 q, float r) {
-  vec3 c = A(q);
-  for (int i = 0; i < 12; i++) {
-    float a = float(i) / 12.0 * 2.0 * PI;
-    c += A(q + vec2(cos(a), sin(a)) * r * (0.5 + 0.5 * mod(float(i), 2.0)));
-  }
-  return c / 13.0;
-}
-
-vec3 blurB(vec2 q, float r) {
-  vec3 c = B(q);
-  for (int i = 0; i < 12; i++) {
-    float a = float(i) / 12.0 * 2.0 * PI;
-    c += B(q + vec2(cos(a), sin(a)) * r * (0.5 + 0.5 * mod(float(i), 2.0)));
-  }
-  return c / 13.0;
-}
+vec2 zoom(vec2 q, float z) { return 0.5 + (q - 0.5) / z; }
 
 void main() {
   vec2 q = v;
-  float t = uT;
-  vec3 col;
 
-  if (uMode == 1) {
-    vec2 c = vec2(0.5, 0.42);
-    float z = 1.0 + t * t * 1.8;
-    vec3 a = vec3(0.0);
-    for (int i = 0; i < 8; i++) a += A(c + (q - c) / (z * (1.0 + float(i) * 0.018 * t)));
-    a /= 8.0;
-    vec3 b = B(c + (q - c) / (1.3 - 0.3 * t));
-    float m = key(lum(a) * 0.7 + fbm(q * 3.0 + t) * 0.3, t, 0.18);
-    col = mix(a, b, m) + vec3(sin(t * PI) * 0.12);
-  } else if (uMode == 2) {
-    vec3 a = A(q + vec2(0.0, t * 0.06));
-    vec3 b = B(q - vec2(0.0, (1.0 - t) * 0.04));
-    float m = key(lum(a) * 0.55 + fbm(q * 4.0 + vec2(t * 1.5, 0.0)) * 0.45, t, 0.16);
-    col = mix(a, b, m);
-  } else if (uMode == 3) {
-    vec3 a0 = A(q);
-    vec3 a = a0 * (1.0 + t * 2.4);
-    vec3 b = B(q) * (1.0 + (1.0 - t) * 2.4);
-    float m = key(lum(a0) * 0.8 + fbm(q * 2.0) * 0.2, t, 0.22);
-    col = min(mix(a, b, m), vec3(1.0));
-  } else if (uMode == 4) {
-    float N = 14.0;
-    float i = floor(q.x * N);
-    float d = h(vec2(i, 3.0)) * 0.45;
-    float lt = clamp((t - d) / 0.55, 0.0, 1.0);
-    lt = lt * lt * (3.0 - 2.0 * lt);
-    float off = lt * 1.15;
-    float y = q.y - off;
-    vec3 b = B(q + vec2(0.0, (1.0 - t) * 0.12));
-    if (y >= 0.0) {
-      col = A(vec2(q.x, y)) * (1.0 - 0.25 * lt);
-    } else {
-      float shade = 1.0 - 0.45 * exp(y * 18.0);
-      col = b * shade;
-    }
-  } else if (uMode == 5) {
-    vec2 w = vec2(fbm(q * 3.0 + t * 2.0), fbm(q * 3.0 + 7.3 - t * 2.0)) - 0.5;
-    vec3 a = A(q + w * t * 0.28);
-    vec3 b = B(q - w * (1.0 - t) * 0.28);
-    float m = smoothstep(0.35, 0.65, t + (fbm(q * 2.5) - 0.5) * 0.7);
-    col = mix(a, b, m);
-  } else if (uMode == 6) {
-    vec3 a = blurA(q, t * 0.03);
-    a += pow(a, vec3(3.0)) * t * 1.6;
-    vec3 b = blurB(q, (1.0 - t) * 0.03);
-    float m = smoothstep(0.3, 0.7, t);
-    col = min(mix(a, b, m), vec3(1.0));
-  } else if (uMode == 7) {
-    float e = t * t * (3.0 - 2.0 * t);
-    float s = sin(t * PI) * 0.05;
+  if (uKind == 2) {
+    float e = uT * uT * (3.0 - 2.0 * uT);
+    float s = sin(uT * PI) * 0.05;
     vec3 c = vec3(0.0);
     for (int i = 0; i < 8; i++) {
-      float dy = (float(i) / 7.0 - 0.5) * s;
-      float y = q.y + dy - e;
+      float y = q.y + (float(i) / 7.0 - 0.5) * s - e;
       c += mix(B(vec2(q.x, y + 1.0)), A(vec2(q.x, y)), smoothstep(-0.07, 0.07, y));
     }
-    col = c / 8.0;
-  } else {
-    col = A(q);
+    gl_FragColor = vec4(c / 8.0, 1.0);
+    return;
+  }
+
+  vec3 col = uShowB > 0.5 ? B(zoom(q, uZB)) : A(zoom(q, uZA));
+
+  if (uKind == 1) {
+    float aspect = uRes.x / uRes.y;
+    vec2 cq = q - 0.5;
+    float r = length(cq * vec2(aspect, 1.0)) / aspect - 0.3;
+    float g = uT < 0.5 && dot(uFrom, uFrom) > 0.0 ? dot(cq, normalize(uFrom)) : r;
+    float th = mix(0.95, 0.2, uCover) - g * 0.8 * (1.0 - uCover);
+    for (int i = 0; i < 5; i++) {
+      float fi = float(i);
+      float d = fract(fi / 5.0 + 0.13 - uT * 1.5);
+      float s = 0.3 + d * 2.2;
+      vec2 ctr = 0.5 + uDir * (1.0 - d) * 0.6;
+      vec2 p = (q - ctr) * vec2(aspect, 1.0) * s + vec2(fi * 3.7, fi * 1.9);
+      float dens = fbm(p * 1.7 + n(p * 0.9 + fi) * 1.3);
+      float soft = uSoft * (1.0 + (1.0 - d));
+      float a = 0.92 * smoothstep(th - soft, th + soft, dens) * smoothstep(1.0, 0.7, d) * smoothstep(0.0, 0.2, d);
+      vec3 cc = mix(uShade, uLight, clamp(0.45 + (dens - 0.5) * 1.2 + (q.y - 0.5) * 0.3, 0.0, 1.0));
+      col = mix(col, cc, a);
+    }
+    vec3 fogc = uLight * (0.9 + 0.1 * fbm(q * vec2(aspect, 1.0) * 2.0 + uT));
+    col = mix(col, fogc, uFog);
   }
 
   gl_FragColor = vec4(col, 1.0);
@@ -189,7 +162,17 @@ export function createIntroGl(canvas: HTMLCanvasElement): IntroGl | null {
     ca: u("uCA"),
     cb: u("uCB"),
     t: u("uT"),
-    mode: u("uMode"),
+    kind: u("uKind"),
+    cover: u("uCover"),
+    fog: u("uFog"),
+    showB: u("uShowB"),
+    za: u("uZA"),
+    zb: u("uZB"),
+    light: u("uLight"),
+    shade: u("uShade"),
+    dir: u("uDir"),
+    from: u("uFrom"),
+    soft: u("uSoft"),
   };
 
   const tex = [0, 1].map((unit) => {
@@ -222,25 +205,35 @@ export function createIntroGl(canvas: HTMLCanvasElement): IntroGl | null {
   return {
     draw(s) {
       const g = gl!;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
-      const hgt = Math.max(1, Math.round(canvas.clientHeight * dpr));
+      const w = Math.max(1, Math.round(canvas.clientWidth));
+      const hgt = Math.max(1, Math.round(canvas.clientHeight));
       if (canvas.width !== w || canvas.height !== hgt) {
         canvas.width = w;
         canvas.height = hgt;
       }
       if (!upload(0, s.a.el)) return false;
-      const both = !!s.b && upload(1, s.b.el);
+      const both = !!s.b && !!s.cut && upload(1, s.b.el);
+      const c = both ? s.cut : null;
       g.viewport(0, 0, w, hgt);
       g.uniform2f(uni.res, w, hgt);
       g.uniform2f(uni.sa, s.a.el.videoWidth, s.a.el.videoHeight);
       g.uniform3f(uni.ca, ...cam(s.a));
-      if (both && s.b) {
+      if (c && s.b) {
         g.uniform2f(uni.sb, s.b.el.videoWidth, s.b.el.videoHeight);
         g.uniform3f(uni.cb, ...cam(s.b));
       }
       g.uniform1f(uni.t, s.t);
-      g.uniform1i(uni.mode, both ? s.mode : 0);
+      g.uniform1i(uni.kind, c ? c.kind : 0);
+      g.uniform1f(uni.cover, c ? c.cover : 0);
+      g.uniform1f(uni.fog, c ? c.fog : 0);
+      g.uniform1f(uni.showB, c && c.showB ? 1 : 0);
+      g.uniform1f(uni.za, c ? c.zoomA : 1);
+      g.uniform1f(uni.zb, c ? c.zoomB : 1);
+      g.uniform3f(uni.light, ...(c ? c.light : ([1, 1, 1] as [number, number, number])));
+      g.uniform3f(uni.shade, ...(c ? c.shade : ([0, 0, 0] as [number, number, number])));
+      g.uniform2f(uni.dir, ...(c ? c.dir : ([0, 0] as [number, number])));
+      g.uniform2f(uni.from, ...(c ? c.from : ([0, 0] as [number, number])));
+      g.uniform1f(uni.soft, c ? c.soft : 0);
       g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
       return true;
     },

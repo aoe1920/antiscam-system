@@ -78,6 +78,45 @@ export function clipState(p: number, c: Clip, first: boolean, final = false): Cl
   };
 }
 
+export type Rgb = [number, number, number];
+export type Cut = { kind: "cloud" | "tilt"; from: [number, number]; dir: [number, number]; light: [Rgb, Rgb]; shade: Rgb; soft: number };
+
+export const CUTS: Cut[] = [
+  { kind: "cloud", from: [0, -1], dir: [0.45, 0.15], light: [[1, 0.86, 0.76], [0.97, 0.95, 0.92]], shade: [0.62, 0.47, 0.48], soft: 0.06 },
+  { kind: "cloud", from: [0, -1], dir: [0, 1], light: [[0.97, 0.96, 0.93], [1, 0.93, 0.8]], shade: [0.56, 0.58, 0.62], soft: 0.07 },
+  { kind: "cloud", from: [0, 0], dir: [0, 0], light: [[1, 0.94, 0.82], [0.88, 0.9, 0.84]], shade: [0.74, 0.66, 0.56], soft: 0.1 },
+  { kind: "cloud", from: [0, 1], dir: [0, -1], light: [[0.8, 0.84, 0.78], [0.92, 0.8, 0.74]], shade: [0.42, 0.46, 0.42], soft: 0.08 },
+  { kind: "cloud", from: [1, 0], dir: [-0.5, 0.2], light: [[0.86, 0.78, 0.8], [0.8, 0.7, 0.78]], shade: [0.4, 0.4, 0.5], soft: 0.07 },
+  { kind: "cloud", from: [-1, 0], dir: [0.35, 0], light: [[0.3, 0.3, 0.4], [0.86, 0.92, 0.84]], shade: [0.16, 0.17, 0.22], soft: 0.09 },
+  { kind: "tilt", from: [0, 0], dir: [0, 0], light: [[1, 1, 1], [1, 1, 1]], shade: [0, 0, 0], soft: 0 },
+];
+
+const KIND = { cloud: 1, tilt: 2 } as const;
+
+export type CutState = { kind: number; cover: number; fog: number; showB: boolean; zoomA: number; zoomB: number; light: Rgb };
+
+export function coverAt(raw: number) {
+  const t = clamp01(raw);
+  return smooth(seg(t, 0, 0.45)) * (1 - smooth(seg(t, 0.55, 1)));
+}
+
+export function cutState(cut: Cut, raw: number): CutState {
+  const t = clamp01(raw);
+  const k = smooth(seg(t, 0.35, 0.65));
+  const light = cut.light[0].map((v, i) => v + (cut.light[1][i] - v) * k) as Rgb;
+  if (cut.kind === "tilt") return { kind: KIND.tilt, cover: 0, fog: 0, showB: t >= 0.5, zoomA: 1, zoomB: 1, light };
+  const cover = coverAt(t);
+  return {
+    kind: KIND[cut.kind],
+    cover,
+    fog: smooth(seg(cover, 0.9, 1)),
+    showB: t >= 0.5,
+    zoomA: 1 + 0.3 * smooth(seg(t, 0, 0.5)),
+    zoomB: 1 + 0.06 * smooth(seg(t, 0.5, 1)),
+    light,
+  };
+}
+
 export type Shot = { from: number; to: number | null; t: number; mode: number };
 
 export function shotAt(raw: number): Shot {

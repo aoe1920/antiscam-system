@@ -7,10 +7,12 @@ import { RISK } from "@/lib/risk";
 import { createIntroGl, type IntroGl } from "@/lib/introGl";
 import {
   CLIPS,
+  CUTS,
   IMPACT_Y,
   INTRO_END,
   INTRO_EVENT,
   approach,
+  cutState,
   hasSeenIntro,
   introFrame,
   markIntroSeen,
@@ -39,11 +41,12 @@ function drawGl(gl: IntroGl | null, stage: HTMLElement | null, videos: Videos, f
   const ea = videos[a.id];
   const eb = b ? videos[b.id] : null;
   if (!ea) return;
+  const cut = b && eb ? CUTS[f.shot.mode - 1] : null;
   const ok = gl.draw({
     a: { el: ea, scale: a.scale, x: a.x, y: a.y },
     b: b && eb ? { el: eb, scale: b.scale, x: b.x, y: b.y } : null,
     t: f.shot.t,
-    mode: f.shot.mode,
+    cut: cut ? { ...cutState(cut, f.shot.t), shade: cut.shade, from: cut.from, dir: cut.dir, soft: cut.soft } : null,
   });
   if (ok) stage?.classList.add("intro-gl-on");
 }

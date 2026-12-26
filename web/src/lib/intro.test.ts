@@ -7,8 +7,11 @@ import {
   INTRO_BOOT,
   INTRO_END,
   INTRO_KEY,
+  CUTS,
   approach,
   clipState,
+  coverAt,
+  cutState,
   shotAt,
   hasSeenIntro,
   introFrame,
@@ -112,14 +115,11 @@ describe("chuỗi cảnh quay", () => {
 });
 
 describe("chuyển cảnh", () => {
-  it("giữa hai cảnh luôn có một đoạn chuyển, mỗi chỗ nối một hiệu ứng riêng", () => {
-    const modes = new Set<number>();
+  it("giữa hai cảnh luôn có một đoạn chuyển và mỗi chỗ nối có cách nối riêng", () => {
+    expect(CUTS).toHaveLength(CLIPS.length - 1);
     for (let i = 1; i < CLIPS.length; i++) {
-      const mid = shotAt(CLIPS[i].start + FADE / 2);
-      expect(mid).toEqual({ from: i - 1, to: i, t: expect.closeTo(0.5, 5), mode: i });
-      modes.add(mid.mode);
+      expect(shotAt(CLIPS[i].start + FADE / 2)).toEqual({ from: i - 1, to: i, t: expect.closeTo(0.5, 5), mode: i });
     }
-    expect(modes.size).toBe(CLIPS.length - 1);
   });
 
   it("ngoài đoạn chuyển thì chỉ có đúng cảnh đang chiếu", () => {
@@ -150,6 +150,92 @@ describe("chuyển cảnh", () => {
       const f = introFrame(p);
       expect(f.clips[f.shot.from].on).toBe(true);
     }
+  });
+});
+
+describe("lớp mây che chỗ nối", () => {
+  const ts = Array.from({ length: 1001 }, (_, i) => i / 1000);
+  const clouds = CUTS.filter((c) => c.kind === "cloud");
+
+  it("các chỗ nối trên đường bay đều đi xuyên qua mây hoặc sương, riêng chỗ cuối lia theo giọt nước", () => {
+    expect(clouds).toHaveLength(CUTS.length - 1);
+    expect(CUTS[CUTS.length - 1].kind).toBe("tilt");
+  });
+
+  it("mây phủ dần từ không tới kín rồi tan hẳn", () => {
+    expect(coverAt(0)).toBe(0);
+    expect(coverAt(1)).toBe(0);
+    expect(coverAt(0.1)).toBeLessThan(0.2);
+    for (const t of ts.filter((x) => x >= 0.45 && x <= 0.55)) expect(coverAt(t)).toBe(1);
+    for (let i = 1; i < ts.length; i++) {
+      if (ts[i] <= 0.45) expect(coverAt(ts[i])).toBeGreaterThanOrEqual(coverAt(ts[i - 1]));
+      if (ts[i - 1] >= 0.55) expect(coverAt(ts[i])).toBeLessThanOrEqual(coverAt(ts[i - 1]));
+    }
+    expect(coverAt(-1)).toBe(0);
+    expect(coverAt(2)).toBe(0);
+  });
+
+  it("chỉ đổi sang video sau khi mây đã che kín khung hình", () => {
+    for (const c of clouds) {
+      let flips = 0;
+      for (let i = 1; i < ts.length; i++) {
+        const a = cutState(c, ts[i - 1]);
+        const b = cutState(c, ts[i]);
+        if (a.showB !== b.showB) {
+          flips++;
+          expect(a.fog).toBe(1);
+          expect(b.fog).toBe(1);
+        }
+      }
+      expect(flips).toBe(1);
+      expect(cutState(c, 0).showB).toBe(false);
+      expect(cutState(c, 1).showB).toBe(true);
+    }
+  });
+
+  it("sương dày chỉ phủ phẳng trong khoảnh khắc ngắn quanh lúc đổi cảnh", () => {
+    const c = clouds[0];
+    const flat = ts.filter((t) => cutState(c, t).fog > 0).length / ts.length;
+    expect(flat).toBeGreaterThan(0.1);
+    expect(flat).toBeLessThan(0.35);
+    expect(cutState(c, 0.3).fog).toBe(0);
+    expect(cutState(c, 0.7).fog).toBe(0);
+  });
+
+  it("máy quay luôn lao tới trước, không bao giờ lùi lại", () => {
+    for (const c of clouds) {
+      for (let i = 1; i < ts.length; i++) {
+        expect(cutState(c, ts[i]).zoomA).toBeGreaterThanOrEqual(cutState(c, ts[i - 1]).zoomA);
+        expect(cutState(c, ts[i]).zoomB).toBeGreaterThanOrEqual(cutState(c, ts[i - 1]).zoomB);
+      }
+      expect(cutState(c, 0).zoomA).toBe(1);
+      expect(cutState(c, 0.5).zoomA).toBeCloseTo(1.3);
+      expect(cutState(c, 0.5).zoomB).toBe(1);
+      expect(cutState(c, 1).zoomB).toBeCloseTo(1.06);
+    }
+  });
+
+  it("màu mây đổi từ tông cảnh trước sang tông cảnh sau", () => {
+    for (const c of CUTS) {
+      cutState(c, 0).light.forEach((v, i) => expect(v).toBeCloseTo(c.light[0][i], 10));
+      cutState(c, 1).light.forEach((v, i) => expect(v).toBeCloseTo(c.light[1][i], 10));
+      const mid = cutState(c, 0.5).light;
+      mid.forEach((v, i) => expect(v).toBeCloseTo((c.light[0][i] + c.light[1][i]) / 2));
+    }
+  });
+
+  it("chỗ nối cuối không phủ mây mà lia máy theo giọt nước", () => {
+    const tilt = CUTS[CUTS.length - 1];
+    for (const t of ts) expect(cutState(tilt, t).cover).toBe(0);
+    expect(cutState(tilt, 0.6)).toMatchObject({ kind: 2, fog: 0, showB: true, zoomA: 1, zoomB: 1 });
+    expect(cutState(tilt, 0.4).showB).toBe(false);
+  });
+
+  it("mây trôi vào từ phía hợp với hướng bay của từng chỗ nối", () => {
+    expect(CUTS[0].from).toEqual([0, -1]);
+    expect(CUTS[1].dir).toEqual([0, 1]);
+    expect(CUTS[3].from).toEqual([0, 1]);
+    expect(CUTS[3].dir).toEqual([0, -1]);
   });
 });
 

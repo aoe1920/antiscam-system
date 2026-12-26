@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { BEATS, CLIPS, FADE, INTRO_EVENT, INTRO_KEY } from "@/lib/intro";
+import { BEATS, CLIPS, CUTS, FADE, INTRO_EVENT, INTRO_KEY } from "@/lib/intro";
 import type { GlShot } from "@/lib/introGl";
 
 const nav = vi.hoisted(() => ({ path: "/", push: vi.fn() }));
@@ -295,23 +295,38 @@ describe("Chuyển cảnh bằng WebGL", () => {
     const first = gl.draw.mock.calls[0][0];
     expect(first.a.el).toBe(clip("peak"));
     expect(first.b).toBeNull();
-    expect(first.mode).toBe(0);
+    expect(first.cut).toBeNull();
     expect(first.a.scale).toBe(1);
     expect(document.querySelector(".intro-stage")).toHaveClass("intro-gl-on");
   });
 
-  it("giữa hai cảnh thì đưa cả hai video vào cùng một hiệu ứng chuyển", () => {
+  it("giữa hai cảnh thì đưa cả hai video cùng lớp mây của chỗ nối đó vào khung hình", () => {
     const gl = fakeGl();
     glMock.create.mockReturnValue(gl);
     render(<Page />);
-    scrollTo(screen.getByRole("dialog"), CLIPS[3].start + FADE / 2);
+    scrollTo(screen.getByRole("dialog"), CLIPS[3].start + FADE / 4);
     settle();
     const s = gl.draw.mock.calls.at(-1)![0];
     expect(s.a.el).toBe(clip("mist"));
     expect(s.b?.el).toBe(clip("forest"));
-    expect(s.mode).toBe(3);
-    expect(s.t).toBeCloseTo(0.5, 1);
+    expect(s.t).toBeCloseTo(0.25, 1);
     expect(s.b?.scale).toBeGreaterThan(1);
+    expect(s.cut).toMatchObject({ kind: 1, showB: false, from: CUTS[2].from, dir: CUTS[2].dir, shade: CUTS[2].shade, soft: CUTS[2].soft });
+    expect(s.cut!.cover).toBeGreaterThan(0.3);
+    expect(s.cut!.cover).toBeLessThan(1);
+    expect(s.cut!.zoomA).toBeGreaterThan(1);
+  });
+
+  it("qua giữa chỗ nối thì cảnh sau đã nằm dưới lớp mây", () => {
+    const gl = fakeGl();
+    glMock.create.mockReturnValue(gl);
+    render(<Page />);
+    scrollTo(screen.getByRole("dialog"), CLIPS[1].start + FADE * 0.75);
+    settle();
+    const s = gl.draw.mock.calls.at(-1)![0];
+    expect(s.a.el).toBe(clip("peak"));
+    expect(s.b?.el).toBe(clip("above"));
+    expect(s.cut).toMatchObject({ kind: 1, showB: true, from: CUTS[0].from });
   });
 
   it("video chưa tải xong thì giữ cách hiển thị thường", () => {
