@@ -27,6 +27,10 @@ vi.mock("next/dynamic", () => ({
 }));
 
 import VerifyPage from "./page";
+import { clearSession, saveSession } from "@/lib/auth";
+
+const signIn = () =>
+  saveSession({ token: "t", user: { user_id: "u-1", full_name: "A", phone: "0912345678", role: "user" }, expiresAt: Date.now() + 60_000 });
 
 const resp = (over: Record<string, unknown> = {}) => ({
   entity_type: "phone_number",
@@ -51,11 +55,13 @@ const deferred = <T,>() => {
 
 describe("Trang Kiểm tra", () => {
   beforeEach(() => {
+    signIn();
     h.search.current = new URLSearchParams();
     api.fetchHistory.mockResolvedValue([]);
     api.fetchEntityGraph.mockResolvedValue({ nodes: [], edges: [] });
   });
   afterEach(() => {
+    clearSession();
     Object.values(api).forEach((f) => f.mockReset());
     replace.mockReset();
   });
@@ -217,6 +223,35 @@ describe("Trang Kiểm tra", () => {
     expect(rows[0]).toHaveTextContent("STK");
     expect(rows[0]).toHaveTextContent("Nguy hiểm");
     expect(rows[1]).toHaveTextContent("SĐT");
+  });
+
+  it("chưa đăng nhập thì không tải lịch sử của ai, mời đăng nhập; đăng nhập xong thì tải", async () => {
+    clearSession();
+    render(<VerifyPage />);
+    const box = screen.getByRole("region", { name: "Lịch sử kiểm tra" });
+    expect(within(box).getByRole("link", { name: "Đăng nhập" })).toHaveAttribute("href", "/login?next=/verify%23history");
+    expect(api.fetchHistory).not.toHaveBeenCalled();
+    act(() => signIn());
+    await waitFor(() => expect(api.fetchHistory).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(within(box).getByText("Chưa có lượt kiểm tra nào.")).toBeInTheDocument());
+    act(() => clearSession());
+    expect(within(box).getByRole("link", { name: "Đăng nhập" })).toBeInTheDocument();
+    expect(within(box).queryByText("Chưa có lượt kiểm tra nào.")).toBeNull();
+  });
+
+  it("đổi tài khoản thì không hiện lịch sử của người trước trong lúc tải", async () => {
+    const later = deferred<unknown[]>();
+    api.fetchHistory
+      .mockResolvedValueOnce([{ id: "1", entity_type: "phone_number", entity_value: "0911222333", credit_score: 90, risk_level: "SAFE" }])
+      .mockReturnValueOnce(later.promise);
+    render(<VerifyPage />);
+    expect(await screen.findByText("0911 222 333")).toBeInTheDocument();
+    act(() => saveSession({ token: "t2", user: { user_id: "u-2", full_name: "B", phone: "0987000111", role: "user" }, expiresAt: Date.now() + 60_000 }));
+    await waitFor(() => expect(api.fetchHistory).toHaveBeenCalledTimes(2));
+    expect(screen.queryByText("0911 222 333")).toBeNull();
+    expect(screen.getByText("Đang tải…")).toBeInTheDocument();
+    await act(async () => later.resolve([]));
+    expect(await screen.findByText("Chưa có lượt kiểm tra nào.")).toBeInTheDocument();
   });
 
   it("đến từ #history thì cuộn tới khung lịch sử sau khi tải", async () => {

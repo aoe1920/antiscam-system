@@ -33,7 +33,7 @@ describe("matchNav", () => {
 
 describe("navFor", () => {
   it("ẩn mục Quản trị với tài khoản thường, giữ thứ tự các mục còn lại", () => {
-    expect(navFor(false).map((i) => i.href)).toEqual(["/", "/verify", "/report"]);
+    expect(navFor(false).map((i) => i.href)).toEqual(["/", "/verify", "/report", "/family"]);
   });
 
   it("tài khoản admin thấy đủ các mục", () => {

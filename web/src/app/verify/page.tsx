@@ -12,6 +12,7 @@ import DetailSheet from "@/components/overview/DetailSheet";
 import { HISTORY_MAX, smartGuardApi } from "@/lib/api";
 import { apiErrorMessage } from "@/lib/apiError";
 import { formatPhoneAsTyped } from "@/lib/phone";
+import { useSession } from "@/lib/useSession";
 import { MODES, POST_MAX, checkInput, parseMode, type VerifyMode } from "@/lib/verifyInput";
 import { fromVerification, fromVietQR, type ResultView } from "@/lib/verifyResult";
 
@@ -46,14 +47,24 @@ function VerifyScreen() {
   const inputId = useId();
   const errId = useId();
 
+  const session = useSession();
+  const owner = session ? session.user.user_id : null;
+
   const loadHistory = useCallback(() => {
+    if (!owner) {
+      setHistory({ state: "signin" });
+      return;
+    }
     smartGuardApi
       .fetchHistory(HISTORY_MAX)
       .then((items: unknown) => setHistory({ state: "ready", items: Array.isArray(items) ? items : [] }))
       .catch(() => setHistory({ state: "error" }));
-  }, []);
+  }, [owner]);
 
-  useEffect(loadHistory, [loadHistory]);
+  useEffect(() => {
+    setHistory({ state: "loading" });
+    loadHistory();
+  }, [loadHistory]);
 
   useEffect(() => {
     if (history.state !== "loading" && window.location.hash === "#history") {

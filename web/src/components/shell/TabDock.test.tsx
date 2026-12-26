@@ -2,6 +2,7 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import TabDock from "./TabDock";
+import { NAV_ITEMS } from "@/lib/nav";
 
 let pathname = "/";
 vi.mock("next/navigation", () => ({ usePathname: () => pathname }));
@@ -44,13 +45,23 @@ describe("TabDock", () => {
     await user.keyboard("{ArrowRight}");
     expect(links[1]).toHaveFocus();
     await user.keyboard("{ArrowLeft}{ArrowLeft}");
-    expect(links[3]).toHaveFocus();
+    expect(links[links.length - 1]).toHaveFocus();
     await user.keyboard("{Home}");
     expect(links[0]).toHaveFocus();
     await user.keyboard("{End}");
-    expect(links[3]).toHaveFocus();
+    expect(links[links.length - 1]).toHaveFocus();
     await user.keyboard("{ArrowRight}");
     expect(links[0]).toHaveFocus();
+  });
+
+  it("mỗi tab có icon ẩn với trình đọc màn hình, tên tab vẫn là chữ", () => {
+    render(<TabDock items={[...NAV_ITEMS]} />);
+    for (const it of NAV_ITEMS) {
+      const link = screen.getByRole("link", { name: it.label });
+      const icon = link.querySelector("svg.tab-ico");
+      expect(icon).not.toBeNull();
+      expect(icon).toHaveAttribute("aria-hidden", "true");
+    }
   });
 
   it("liên kết trỏ đúng trang", () => {

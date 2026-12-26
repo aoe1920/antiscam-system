@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useState } from "react";
 import { Search, X } from "lucide-react";
 import { formatPhone } from "@/lib/phone";
@@ -8,7 +9,7 @@ import { matchesQuery } from "@/lib/historySearch";
 
 export const HISTORY_SHOWN = 10;
 
-export type HistoryState = { state: "loading" } | { state: "error" } | { state: "ready"; items: unknown[] };
+export type HistoryState = { state: "loading" } | { state: "signin" } | { state: "error" } | { state: "ready"; items: unknown[] };
 
 const TYPE_LABEL: Record<string, string> = {
   phone_number: "SĐT",
@@ -98,6 +99,14 @@ export default function HistoryList({ history, onRetry }: { history: HistoryStat
         )}
       </div>
       {history.state === "loading" && <p className="vf-muted">Đang tải…</p>}
+      {history.state === "signin" && (
+        <p className="vf-muted">
+          <Link href="/login?next=/verify%23history" className="vf-link">
+            Đăng nhập
+          </Link>{" "}
+          để lưu lịch sử kiểm tra và xem lại trên cả web lẫn app điện thoại.
+        </p>
+      )}
       {history.state === "error" && (
         <p className="vf-muted">
           Chưa tải được lịch sử.{" "}
