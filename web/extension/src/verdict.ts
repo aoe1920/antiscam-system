@@ -46,6 +46,7 @@ export function threatLabel(threat: string | null): string {
   if (!threat) return "Có dấu hiệu lừa đảo";
   if (threat === "PHISHING") return "Trang lừa đảo đánh cắp thông tin";
   if (threat === "FAKE_BANK") return "Giả mạo ngân hàng";
+  if (threat === "SCAM_ECOMMERCE") return "Giả mạo sàn thương mại điện tử";
   if (threat.indexOf("MALWARE") === 0) return "Phát tán phần mềm độc hại";
   if (threat === "SUSPICIOUS_TLD") return "Tên miền có đuôi thường bị dùng để lừa đảo";
   if (threat.indexOf("FAKE_") === 0) return "Giả mạo thương hiệu";

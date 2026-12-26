@@ -62,6 +62,7 @@ describe("threatLabel", () => {
   it("names each threat the server sends", () => {
     expect(threatLabel("PHISHING")).toBe("Trang lừa đảo đánh cắp thông tin");
     expect(threatLabel("FAKE_BANK")).toBe("Giả mạo ngân hàng");
+    expect(threatLabel("SCAM_ECOMMERCE")).toBe("Giả mạo sàn thương mại điện tử");
     expect(threatLabel("MALWARE_APK_DROP")).toBe("Phát tán phần mềm độc hại");
     expect(threatLabel("MALWARE")).toBe("Phát tán phần mềm độc hại");
     expect(threatLabel("SUSPICIOUS_TLD")).toBe("Tên miền có đuôi thường bị dùng để lừa đảo");

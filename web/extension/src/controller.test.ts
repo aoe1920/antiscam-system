@@ -102,6 +102,56 @@ describe("controller", () => {
     expect(s.block).not.toHaveBeenCalled();
   });
 
+  it("handles repeat events for the same page once", async () => {
+    const s = setup();
+    const a = s.ctl.navigated(4, "https://evil.top/");
+    const b = s.ctl.navigated(4, "https://evil.top/");
+    expect(s.pending).toHaveLength(1);
+    s.pending[0].resolve(danger("evil.top"));
+    await Promise.all([a, b]);
+    expect(s.block).toHaveBeenCalledTimes(1);
+    expect(s.badge).toHaveBeenCalledTimes(1);
+  });
+
+  it("checks the same page again on a later reload", async () => {
+    const s = setup();
+    const a = s.ctl.navigated(4, "https://good.vn/");
+    s.pending[0].resolve(safe("good.vn"));
+    await a;
+    const b = s.ctl.navigated(4, "https://good.vn/");
+    expect(s.pending).toHaveLength(2);
+    s.pending[1].resolve(safe("good.vn"));
+    await b;
+    expect(s.badge).toHaveBeenCalledTimes(2);
+  });
+
+  it("returns to a page left while its check was running", async () => {
+    const s = setup();
+    const a = s.ctl.navigated(4, "https://evil.top/");
+    void s.ctl.navigated(4, "https://good.vn/");
+    const c = s.ctl.navigated(4, "https://evil.top/");
+    expect(s.pending.map((p) => p.host)).toEqual(["evil.top", "good.vn"]);
+    s.pending[0].resolve(danger("evil.top"));
+    await Promise.all([a, c]);
+    expect(s.block).toHaveBeenCalledTimes(1);
+  });
+
+  it("checks again after a closed tab id is reused", async () => {
+    const s = setup();
+    void s.ctl.navigated(4, "https://evil.top/");
+    s.ctl.closed(4);
+    void s.ctl.navigated(4, "https://evil.top/");
+    expect(s.pending).toHaveLength(2);
+  });
+
+  it("closing one tab does not restart checks running in others", async () => {
+    const s = setup();
+    void s.ctl.navigated(41, "https://evil.top/");
+    s.ctl.closed(4);
+    void s.ctl.navigated(41, "https://evil.top/");
+    expect(s.pending).toHaveLength(1);
+  });
+
   it("keeps tabs independent", async () => {
     const s = setup();
     const a = s.ctl.navigated(1, "https://evil.top/");

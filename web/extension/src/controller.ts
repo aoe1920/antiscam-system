@@ -16,6 +16,7 @@ export type ControllerDeps = {
 
 export function createController(d: ControllerDeps) {
   const latest: Record<number, string> = {};
+  const busy: Record<string, true> = {};
   const trusted = d.trusted || ((h: string) => isTrusted(h));
 
   async function inspect(url: string): Promise<Inspection> {
@@ -28,16 +29,26 @@ export function createController(d: ControllerDeps) {
     inspect,
     async navigated(tabId: number, url: string) {
       latest[tabId] = url;
-      const { host, verdict } = await inspect(url);
-      if (latest[tabId] !== url) return;
-      d.badge(tabId, verdict ? verdict.level : null);
-      if (!host || !verdict || verdict.level !== "danger") return;
-      if (await d.allowed.has(host)) return;
-      if (latest[tabId] !== url) return;
-      d.block(tabId, d.warningUrl(url, verdict));
+      const key = tabId + " " + url;
+      if (busy[key]) return;
+      busy[key] = true;
+      try {
+        const { host, verdict } = await inspect(url);
+        if (latest[tabId] !== url) return;
+        d.badge(tabId, verdict ? verdict.level : null);
+        if (!host || !verdict || verdict.level !== "danger") return;
+        if (await d.allowed.has(host)) return;
+        if (latest[tabId] !== url) return;
+        d.block(tabId, d.warningUrl(url, verdict));
+      } finally {
+        delete busy[key];
+      }
     },
     closed(tabId: number) {
       delete latest[tabId];
+      Object.keys(busy).forEach((k) => {
+        if (k.indexOf(tabId + " ") === 0) delete busy[k];
+      });
     },
   };
 }
