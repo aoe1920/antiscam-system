@@ -20,7 +20,8 @@ data class UrlInspectDto(
     val target_brand: String?,
     val url_penalty: Double?,
     val is_partial_result: Boolean?,
-    val note: String?
+    val note: String?,
+    val is_whitelisted: Boolean? = null
 )
 
 data class VietQrPayload(
@@ -78,7 +79,11 @@ data class VerificationDto(
     val graph_depth: Int,
     val message: String,
     val detected_patterns: List<String?>? = null,
-    val is_whitelisted: Boolean? = null
+    val is_whitelisted: Boolean? = null,
+    val detected_tactics: List<String?>? = null,
+    val penalties: PenaltyBreakdownDto? = null,
+    val what_if_scenarios: List<String?>? = null,
+    val extracted_entities: ExtractedEntitiesDto? = null
 )
 
 data class ApiEnvelope<T>(

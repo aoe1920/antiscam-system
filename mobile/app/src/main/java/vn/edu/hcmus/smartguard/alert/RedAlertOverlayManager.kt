@@ -28,6 +28,8 @@ import android.widget.TextView
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import vn.edu.hcmus.smartguard.R
+import vn.edu.hcmus.smartguard.domain.AlertText
+import vn.edu.hcmus.smartguard.domain.RiskDisplay
 import vn.edu.hcmus.smartguard.ui.MainActivity
 
 @SuppressLint("StaticFieldLeak")
@@ -94,20 +96,26 @@ object RedAlertOverlayManager {
         val titleView = TextView(context).apply {
             text = context.getString(R.string.alert_overlay_title)
             setTextColor(Color.WHITE)
-            textSize = 16f
+            textSize = 20f
             setTypeface(null, Typeface.BOLD)
         }
 
         val bodyView = TextView(context).apply {
-            text = context.getString(R.string.alert_overlay_body, entity, creditScore.toString(), reason)
+            text = context.getString(
+                R.string.alert_overlay_body,
+                AlertText.entity(entity),
+                RiskDisplay.formatScore(creditScore),
+                reason
+            )
             setTextColor(Color.WHITE)
-            textSize = 14f
+            textSize = 16f
             setPadding(0, dp(6), 0, dp(8))
         }
 
         val closeButton = Button(context).apply {
             text = context.getString(R.string.alert_overlay_close)
             isAllCaps = false
+            textSize = 16f
             stateListAnimator = null
             minHeight = dp(48)
             setTextColor(Color.parseColor("#7A1620"))
@@ -174,7 +182,11 @@ object RedAlertOverlayManager {
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_warning)
-            .setContentTitle(context.getString(R.string.alert_notification_title, entity, creditScore.toString()))
+            .setContentTitle(context.getString(
+                    R.string.alert_notification_title,
+                    AlertText.entity(entity),
+                    RiskDisplay.formatScore(creditScore)
+                ))
             .setContentText(reason)
             .setStyle(NotificationCompat.BigTextStyle().bigText(reason))
             .setPriority(NotificationCompat.PRIORITY_HIGH)

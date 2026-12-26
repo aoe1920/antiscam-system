@@ -5,6 +5,7 @@ import com.google.firebase.messaging.RemoteMessage
 import vn.edu.hcmus.smartguard.alert.RedAlertOverlayManager
 import vn.edu.hcmus.smartguard.alert.SosMessage
 import vn.edu.hcmus.smartguard.data.device.DeviceRegistrar
+import vn.edu.hcmus.smartguard.domain.PlainLanguage
 
 class SmartGuardFcmService : FirebaseMessagingService() {
 
@@ -13,8 +14,8 @@ class SmartGuardFcmService : FirebaseMessagingService() {
         val suspiciousEntity = message.data["suspicious_entity"] ?: "Không rõ"
         val creditScore = message.data["credit_score"]?.toDoubleOrNull() ?: 0.0
 
-        val alertNote = message.notification?.body
-            ?: message.data["message"]?.takeIf { it.isNotBlank() }
+        val alertNote = PlainLanguage.clean(message.notification?.body).ifEmpty { null }
+            ?: PlainLanguage.clean(message.data["message"]).ifEmpty { null }
             ?: SosMessage.forGuardian(message.data["user_id"])
 
         RedAlertOverlayManager.show(

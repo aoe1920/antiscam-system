@@ -9,7 +9,7 @@ object EntityTypeGuesser {
     fun guess(raw: String): String {
         val value = raw.trim()
         return when {
-            PhoneValidator.isValid(value) -> "phone_number"
+            PhoneValidator.isLookupNumber(value) -> "phone_number"
             URL_LIKE.matches(value) -> "domain"
             AccountNumber.parse(value) != null -> "bank_account"
             else -> "content_text"

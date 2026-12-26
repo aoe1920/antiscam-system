@@ -1,6 +1,5 @@
 package vn.edu.hcmus.smartguard.service.call
 
-import android.content.Context
 import android.os.Build
 import android.telecom.Call
 import android.telecom.CallScreeningService
@@ -11,14 +10,13 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import vn.edu.hcmus.smartguard.alert.RedAlertOverlayManager
 import vn.edu.hcmus.smartguard.data.device.ContactsHelper
-import vn.edu.hcmus.smartguard.data.device.LocationHelper
+import vn.edu.hcmus.smartguard.data.local.DayStatsStore
 import vn.edu.hcmus.smartguard.data.local.LocalOfflineBlacklist
-import vn.edu.hcmus.smartguard.data.local.UserPrefs
 import vn.edu.hcmus.smartguard.data.remote.EntityVerifier
 import vn.edu.hcmus.smartguard.data.remote.SmartGuardNetwork
-import vn.edu.hcmus.smartguard.data.remote.SosTriggerPayload
-import vn.edu.hcmus.smartguard.data.remote.VerificationDto
 import vn.edu.hcmus.smartguard.domain.AlertReason
+import vn.edu.hcmus.smartguard.domain.RiskDisplay
+import vn.edu.hcmus.smartguard.service.AutoSos
 
 class SmartGuardCallScreeningService : CallScreeningService() {
 
@@ -27,14 +25,15 @@ class SmartGuardCallScreeningService : CallScreeningService() {
     private val guard by lazy {
         val app = applicationContext
         IncomingCallGuard(
-            sosScope = sosScope,
+            sosScope = AutoSos.scope,
             isInContacts = { ContactsHelper.isInContacts(app, it) },
             lookup = { EntityVerifier.verify(EntityVerifier.TYPE_PHONE, it, api = SmartGuardNetwork.fastApi) },
             offline = LocalOfflineBlacklist::checkOffline,
             showAlert = { number, verdict ->
                 RedAlertOverlayManager.show(app, number, verdict.credit_score, AlertReason.of(verdict))
             },
-            sendSos = { number, verdict -> triggerSos(app, number, verdict) }
+            sendSos = { number, verdict -> AutoSos.send(app, number, verdict, AutoSos.FROM_CALL) },
+            onChecked = { DayStatsStore.record(app, RiskDisplay.of(it.risk_level, it.credit_score, it.is_whitelisted)) }
         )
     }
 
@@ -55,23 +54,5 @@ class SmartGuardCallScreeningService : CallScreeningService() {
     override fun onDestroy() {
         scope.cancel()
         super.onDestroy()
-    }
-
-    private companion object {
-        val sosScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-
-        suspend fun triggerSos(app: Context, number: String, verdict: VerificationDto) {
-            val ownerPhone = UserPrefs.getUserPhone(app) ?: return
-            val location = LocationHelper.lastKnown(app)
-            SmartGuardNetwork.sosApi.triggerSos(
-                SosTriggerPayload(
-                    user_id = ownerPhone,
-                    suspicious_entity = number,
-                    credit_score = verdict.credit_score,
-                    lat = location?.first,
-                    lng = location?.second
-                )
-            )
-        }
     }
 }

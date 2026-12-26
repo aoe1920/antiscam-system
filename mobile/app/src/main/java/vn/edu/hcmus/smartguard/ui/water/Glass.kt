@@ -15,18 +15,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -50,13 +53,20 @@ private val LakeVeil = Brush.verticalGradient(
     1f to Color(0x3D26344C)
 )
 
-private val GlassTint = Brush.linearGradient(
-    0f to Color(0xD61F4C68),
-    0.55f to Color(0xD60C2E46),
-    1f to Color(0xDB082438)
-)
+private class Surface(val tint: Brush, val edge: Color, val shine: Color)
 
-private val GlassEdge = Brush.verticalGradient(listOf(Color(0x73FFFFFF), Color(0x26FFFFFF)))
+private val Frost = Surface(
+    tint = Brush.linearGradient(0f to Color(0xDBFFFFFF), 0.52f to Color(0xC7F4F8FF), 1f to Color(0xB3E3ECF9)),
+    edge = Color(0xB8FFFFFF),
+    shine = Color.Transparent
+)
+private val Glass = Surface(
+    tint = Brush.linearGradient(0f to Color(0xE0234F6B), 0.55f to Color(0xCC0C2E46), 1f to Color(0xD1082438)),
+    edge = Color(0x40FFFFFF),
+    shine = Color(0x1FFFFFFF)
+)
+private val Slate = Surface(SolidColor(Color(0xC7222C3E)), edge = Color(0x24FFFFFF), shine = Color.Transparent)
+private val Mist = Surface(SolidColor(Color(0xDB3F4E66)), edge = Color(0x24FFFFFF), shine = Color.Transparent)
 
 private fun DrawScope.drawLake(image: ImageBitmap, area: Size, origin: Offset) {
     if (area.width <= 0f || area.height <= 0f) return
@@ -92,22 +102,35 @@ fun WaterBackground(modifier: Modifier = Modifier, content: @Composable BoxScope
     }
 }
 
-fun Modifier.glass(shape: Shape): Modifier = composed {
+fun Modifier.frost(shape: Shape): Modifier = lakeSurface(shape, Frost, elevation = 10.dp)
+
+fun Modifier.glass(shape: Shape): Modifier = lakeSurface(shape, Glass)
+
+fun Modifier.slate(shape: Shape): Modifier = lakeSurface(shape, Slate)
+
+fun Modifier.mist(shape: Shape): Modifier = lakeSurface(shape, Mist)
+
+private val ShadowTint = Color(0x99121E38)
+
+private fun Modifier.lakeSurface(shape: Shape, surface: Surface, elevation: Dp = 0.dp): Modifier = composed {
     val backdrop = LocalLakeBackdrop.current
     var position by remember { mutableStateOf(Offset.Zero) }
     this
         .onGloballyPositioned { position = it.positionInRoot() }
+        .shadow(elevation, shape, clip = false, ambientColor = ShadowTint, spotColor = ShadowTint)
         .clip(shape)
         .drawBehind {
             if (backdrop != null) drawLake(backdrop.blurred, backdrop.size.toSize(), position)
-            drawRect(GlassTint)
-            drawRect(
-                Brush.radialGradient(
-                    colors = listOf(Color(0x24FFFFFF), Color.Transparent),
-                    center = Offset(size.width * 0.18f, 0f),
-                    radius = max(size.width * 0.8f, 1f)
+            drawRect(surface.tint)
+            if (surface.shine != Color.Transparent) {
+                drawRect(
+                    Brush.radialGradient(
+                        colors = listOf(surface.shine, Color.Transparent),
+                        center = Offset(size.width * 0.18f, 0f),
+                        radius = max(size.width * 0.8f, 1f)
+                    )
                 )
-            )
+            }
         }
-        .border(1.dp, GlassEdge, shape)
+        .border(1.dp, surface.edge, shape)
 }

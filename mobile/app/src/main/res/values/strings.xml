@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">SmartGuard</string>
-    <string name="alert_overlay_title">CẢNH BÁO NGUY HIỂM — SMARTGUARD</string>
-    <string name="alert_overlay_body">Thực thể: %1$s | Điểm tín nhiệm: %2$s/100\n%3$s</string>
+    <string name="alert_overlay_title">Cảnh báo nguy hiểm</string>
+    <string name="alert_overlay_body">%1$s\nĐiểm tín nhiệm: %2$s trên 100\n%3$s</string>
     <string name="alert_overlay_close">Đóng cảnh báo</string>
     <string name="alert_channel_name">Cảnh báo khẩn cấp SmartGuard</string>
     <string name="alert_notification_title">Cảnh báo đỏ: %1$s (%2$s/100)</string>

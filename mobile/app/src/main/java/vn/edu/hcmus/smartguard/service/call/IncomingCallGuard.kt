@@ -16,7 +16,8 @@ class IncomingCallGuard(
     private val offline: (String) -> VerificationDto,
     private val showAlert: (String, VerificationDto) -> Unit,
     private val sendSos: suspend (String, VerificationDto) -> Unit,
-    private val timeoutMs: Long = 3_500L
+    private val timeoutMs: Long = 3_500L,
+    private val onChecked: (VerificationDto) -> Unit = {}
 ) {
     suspend fun handle(rawNumber: String, respond: () -> Unit) {
         val responded = AtomicBoolean(false)
@@ -34,6 +35,7 @@ class IncomingCallGuard(
                 sosScope.launch { runSuspendCatching { sendSos(number, verdict) } }
                 runCatching { showAlert(number, verdict) }
             }
+            if (verdict != null) runCatching { onChecked(verdict) }
         } finally {
             respondOnce()
         }

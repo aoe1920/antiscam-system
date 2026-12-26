@@ -3,6 +3,7 @@ package vn.edu.hcmus.smartguard.ui.home
 import android.content.Context
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CoroutineScope
@@ -14,184 +15,228 @@ import vn.edu.hcmus.smartguard.alert.AlertOverlayState
 import vn.edu.hcmus.smartguard.alert.RedAlertOverlayManager
 import vn.edu.hcmus.smartguard.data.device.DeviceRegistrar
 import vn.edu.hcmus.smartguard.data.device.LocationHelper
+import vn.edu.hcmus.smartguard.data.device.PickedImage
+import vn.edu.hcmus.smartguard.data.local.DayStatsStore
 import vn.edu.hcmus.smartguard.data.local.UserPrefs
 import vn.edu.hcmus.smartguard.data.remote.ConfirmGuardianPayload
-import vn.edu.hcmus.smartguard.data.remote.EntityVerifier
 import vn.edu.hcmus.smartguard.data.remote.LinkGuardianPayload
+import vn.edu.hcmus.smartguard.data.remote.LookupOutcome
+import vn.edu.hcmus.smartguard.data.remote.LookupService
 import vn.edu.hcmus.smartguard.data.remote.SmartGuardNetwork
-import vn.edu.hcmus.smartguard.data.remote.VietQrPayload
-import vn.edu.hcmus.smartguard.domain.AlertReason
-import vn.edu.hcmus.smartguard.domain.EntityTypeGuesser
+import vn.edu.hcmus.smartguard.domain.GuardianOutcome
+import vn.edu.hcmus.smartguard.domain.HistoryEntry
+import vn.edu.hcmus.smartguard.domain.LookupInput
+import vn.edu.hcmus.smartguard.domain.LookupMode
+import vn.edu.hcmus.smartguard.domain.LookupRequest
 import vn.edu.hcmus.smartguard.domain.PhoneValidator
-import vn.edu.hcmus.smartguard.domain.RiskDisplay
-import vn.edu.hcmus.smartguard.domain.RiskPolicy
 import vn.edu.hcmus.smartguard.domain.SosSender
 import vn.edu.hcmus.smartguard.domain.SosStatus
-import vn.edu.hcmus.smartguard.domain.VietQrDetector
-
-private const val INVALID_PHONE_MESSAGE = "SĐT không hợp lệ. Nhập số di động Việt Nam gồm 10 chữ số."
+import vn.edu.hcmus.smartguard.util.runSuspendCatching
 
 private val sosSender by lazy {
     SosSender(CoroutineScope(SupervisorJob() + Dispatchers.Main)) { SmartGuardNetwork.sosApi.triggerSos(it) }
 }
 
-data class LookupResult(val subject: String, val risk: RiskDisplay, val detail: String)
+sealed interface HistoryState {
+    data object NeedPhone : HistoryState
+    data object Loading : HistoryState
+    data object Failed : HistoryState
+    data class Ready(val entries: List<HistoryEntry>) : HistoryState
+}
 
 @Stable
 class HomeController(private val context: Context, private val scope: CoroutineScope) {
-    var query by mutableStateOf("")
+    private val lookups = LookupService()
+    private val drafts = mutableStateMapOf<LookupMode, String>()
+
+    var mode by mutableStateOf(LookupMode.TEXT)
+        private set
     var userPhone by mutableStateOf(UserPrefs.getUserPhone(context).orEmpty())
     var guardianPhone by mutableStateOf("")
     var protectedPhone by mutableStateOf("")
 
-    var statusText by mutableStateOf("Sẵn sàng bảo vệ cuộc gọi và thông báo thanh toán.")
+    var statusText by mutableStateOf<String?>(null)
         private set
     var loading by mutableStateOf(false)
         private set
+    var inputError by mutableStateOf<String?>(null)
+        private set
     var banner by mutableStateOf(AlertOverlayState.latestBannerMessage)
         private set
-    var result by mutableStateOf<LookupResult?>(null)
+    var result by mutableStateOf<LookupOutcome?>(null)
         private set
-    var history by mutableStateOf<List<Map<String, Any>>?>(null)
+    var history by mutableStateOf<HistoryState>(HistoryState.Loading)
         private set
 
+    var postImage by mutableStateOf<PickedImage?>(null)
+        private set
+
+    val query: String get() = drafts[mode].orEmpty()
+    val sosEntity: String get() = result?.entity ?: query.trim()
     val sos: StateFlow<SosStatus> = sosSender.status
+
+    fun edit(text: String) {
+        if (text != query) result = null
+        drafts[mode] = text
+        inputError = null
+    }
+
+    fun selectMode(next: LookupMode) {
+        if (next == mode) return
+        mode = next
+        inputError = null
+        result = null
+    }
+
+    fun attachImage(image: PickedImage) {
+        postImage = image
+        inputError = null
+        result = null
+    }
+
+    fun removeImage() {
+        postImage = null
+        inputError = null
+        result = null
+    }
+
+    fun rejectImage(message: String) {
+        inputError = message
+    }
 
     fun refreshBanner() {
         banner = AlertOverlayState.latestBannerMessage
     }
 
+    fun dismissBanner() {
+        AlertOverlayState.latestBannerMessage = null
+        banner = null
+    }
+
+    fun clearStatus() {
+        statusText = null
+    }
+
     fun clearSosResult() = sosSender.clearResult()
 
-    fun sendSos() = sosSender.send(UserPrefs.getUserPhone(context), query, LocationHelper.lastKnown(context))
+    fun sendSos() = sosSender.send(UserPrefs.getUserPhone(context), sosEntity, LocationHelper.lastKnown(context))
 
     fun lookup() {
-        val value = query.trim()
-        if (VietQrDetector.looksLikeVietQr(value)) verifyVietQr(value) else verifyEntity(value)
+        when (val request = LookupInput.resolve(mode, query)) {
+            is LookupRequest.Invalid -> {
+                result = null
+                inputError = request.message
+            }
+            is LookupRequest.Entity -> {
+                val me = UserPrefs.getUserPhone(context)
+                val image = postImage.takeIf { mode == LookupMode.TEXT }
+                showResult { if (image == null) lookups.lookup(request, me) else lookups.lookupPost(query, image, me) }
+            }
+            is LookupRequest.VietQr -> showResult { lookups.lookup(request) }
+        }
     }
 
     fun onQrScanned(rawQr: String) {
-        query = rawQr
-        verifyVietQr(rawQr)
+        selectMode(LookupMode.QR)
+        edit(rawQr)
+        lookup()
     }
 
-    private fun verifyEntity(value: String) = runAction {
+    private fun showResult(find: suspend () -> LookupOutcome) = runAction {
         result = null
-        val verdict = EntityVerifier.verify(
-            entityType = EntityTypeGuesser.guess(value),
-            rawValue = value,
-            userId = UserPrefs.getUserPhone(context)
-        )
-        val dangerous = RiskPolicy.isDangerous(verdict.risk_level, verdict.credit_score, verdict.trigger_sos)
-        val reason = if (dangerous) AlertReason.of(verdict) else verdict.message
-        val risk = RiskDisplay.of(verdict.risk_level, verdict.credit_score, verdict.is_whitelisted)
-        result = LookupResult(verdict.entity_value, risk, reason)
-        statusText = if (RiskPolicy.isUnverified(verdict.risk_level)) {
-            "Chưa xác thực được (mất kết nối hoặc máy chủ đang khởi động). Thử lại sau ít phút."
-        } else {
-            "Kết quả kiểm tra: ${risk.label}."
+        inputError = null
+        val outcome = find()
+        result = outcome
+        DayStatsStore.record(context, outcome.risk)
+        outcome.alert?.let {
+            RedAlertOverlayManager.show(context, it.entity, it.creditScore, it.reason)
+            refreshBanner()
         }
-        if (dangerous) alert(verdict.entity_value, verdict.credit_score, reason)
     }
 
-    private fun verifyVietQr(rawQr: String) = runAction {
-        result = null
-        runCatching {
-            SmartGuardNetwork.api.verifyVietQr(VietQrPayload(qr_payload = rawQr))
-        }.onSuccess { env ->
-            val d = env.data
-            if (d == null) {
-                statusText = "Không giải mã được dữ liệu VietQR."
-                return@onSuccess
-            }
-            val check = d.account_verification
-            val risk = RiskDisplay.of(check?.risk_level, check?.credit_score, check?.is_whitelisted)
-            val amount = d.amount?.let { " - ${it.toLong()}đ" } ?: ""
-            result = LookupResult(
-                subject = "STK ${d.account_number ?: "?"}",
-                risk = risk,
-                detail = "VietQR: ${d.bank_name ?: d.bank_bin}$amount"
-            )
-            statusText = "Kết quả kiểm tra: ${risk.label}."
-            if (check != null && RiskPolicy.isDangerous(check.risk_level, check.credit_score, check.trigger_sos)) {
-                alert(d.account_number ?: rawQr, check.credit_score, "Tài khoản nhận tiền có mức rủi ro ${check.risk_level}")
-            }
-        }.onFailure {
-            statusText = "Mã QR không phải chuẩn VietQR Napas hoặc mất kết nối."
-        }
+    fun adoptPhone(phone: String) {
+        if (UserPrefs.getUserPhone(context) != null || !PhoneValidator.isValid(phone)) return
+        userPhone = phone
+        storeMyPhone()
     }
 
     fun saveMyPhone() {
         if (!PhoneValidator.isValid(userPhone)) {
-            statusText = INVALID_PHONE_MESSAGE
+            statusText = GuardianOutcome.INVALID_PHONE
             return
         }
-        UserPrefs.setUserPhone(context, userPhone)
-        DeviceRegistrar.sync(context)
+        storeMyPhone()
         statusText = "Đã lưu SĐT của bạn."
     }
 
     fun inviteGuardian() {
         if (!PhoneValidator.isValid(userPhone) || !PhoneValidator.isValid(guardianPhone)) {
-            statusText = INVALID_PHONE_MESSAGE
+            statusText = GuardianOutcome.INVALID_PHONE
             return
         }
-        UserPrefs.setUserPhone(context, userPhone)
-        DeviceRegistrar.sync(context)
+        val me = PhoneValidator.normalize(userPhone)
+        val guardian = PhoneValidator.normalize(guardianPhone)
+        if (me == guardian) {
+            statusText = GuardianOutcome.SELF
+            return
+        }
+        storeMyPhone()
         runAction {
-            val ok = runCatching {
+            statusText = runSuspendCatching {
                 SmartGuardNetwork.api.linkGuardian(
-                    LinkGuardianPayload(
-                        user_phone = PhoneValidator.normalize(userPhone),
-                        guardian_phone = PhoneValidator.normalize(guardianPhone),
-                        relationship = "Người thân gia đình"
-                    )
+                    LinkGuardianPayload(user_phone = me, guardian_phone = guardian, relationship = "Người thân gia đình")
                 )
-            }.isSuccess
-            statusText = if (ok) "Đã gửi liên kết bảo hộ tới $guardianPhone!" else "Liên kết thất bại hoặc đã tồn tại."
+            }.fold({ "Đã gửi lời mời bảo hộ tới $guardianPhone." }, GuardianOutcome::fromError)
         }
     }
 
     fun confirmProtected() {
-        val myPhone = UserPrefs.getUserPhone(context)
-        if (myPhone == null || !PhoneValidator.isValid(protectedPhone)) {
-            statusText = "Hãy lưu SĐT của bạn và nhập đúng SĐT người nhờ bảo hộ."
+        val me = UserPrefs.getUserPhone(context)
+        if (me == null) {
+            statusText = "Hãy lưu SĐT của bạn trước."
+            return
+        }
+        if (!PhoneValidator.isValid(protectedPhone)) {
+            statusText = GuardianOutcome.INVALID_PHONE
             return
         }
         runAction {
-            val ok = runCatching {
+            statusText = runSuspendCatching {
                 SmartGuardNetwork.api.confirmGuardian(
-                    ConfirmGuardianPayload(
-                        user_phone = PhoneValidator.normalize(protectedPhone),
-                        guardian_phone = myPhone
-                    )
+                    ConfirmGuardianPayload(user_phone = PhoneValidator.normalize(protectedPhone), guardian_phone = me)
                 )
-            }.isSuccess
-            statusText = if (ok) "Đã xác nhận bảo hộ cho $protectedPhone." else "Không tìm thấy lời mời bảo hộ từ số này."
+            }.fold({ "Đã xác nhận bảo hộ cho $protectedPhone." }, GuardianOutcome::fromError)
         }
     }
 
-    fun loadHistory() = runAction {
-        runCatching {
-            SmartGuardNetwork.api.getHistory(userId = UserPrefs.getUserPhone(context)).data.orEmpty()
-        }.onSuccess {
-            history = it
-            statusText = "Đã tải ${it.size} bản ghi lịch sử."
-        }.onFailure {
-            statusText = "Không tải được lịch sử. Kiểm tra kết nối mạng."
+    fun loadHistory() {
+        val me = UserPrefs.getUserPhone(context)
+        if (me == null) {
+            history = HistoryState.NeedPhone
+            return
+        }
+        history = HistoryState.Loading
+        scope.launch {
+            history = runSuspendCatching {
+                HistoryState.Ready(SmartGuardNetwork.api.getHistory(userId = me).data.orEmpty().map { HistoryEntry.from(it) })
+            }.getOrDefault(HistoryState.Failed)
         }
     }
 
-    private fun alert(entity: String, creditScore: Double, reason: String) {
-        RedAlertOverlayManager.show(context, entity, creditScore, reason)
-        refreshBanner()
+    private fun storeMyPhone() {
+        UserPrefs.setUserPhone(context, userPhone)
+        DeviceRegistrar.sync(context)
     }
 
     private fun runAction(block: suspend () -> Unit) {
         loading = true
+        statusText = null
         scope.launch {
-            block()
-            loading = false
+            try {
+                runSuspendCatching { block() }.onFailure { statusText = "Có lỗi khi xử lý. Thử lại sau ít phút." }
+            } finally {
+                loading = false
+            }
         }
     }
 }

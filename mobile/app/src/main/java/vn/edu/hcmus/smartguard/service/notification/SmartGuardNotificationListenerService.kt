@@ -4,7 +4,6 @@ import android.app.Notification
 import android.os.Bundle
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
-import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -12,19 +11,31 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import vn.edu.hcmus.smartguard.alert.RedAlertOverlayManager
 import vn.edu.hcmus.smartguard.data.device.ContactsHelper
+import vn.edu.hcmus.smartguard.data.local.DayStatsStore
 import vn.edu.hcmus.smartguard.data.remote.EntityVerifier
 import vn.edu.hcmus.smartguard.domain.AlertReason
-import vn.edu.hcmus.smartguard.domain.EntityExtractor
-import vn.edu.hcmus.smartguard.domain.RiskPolicy
+import vn.edu.hcmus.smartguard.domain.RiskDisplay
+import vn.edu.hcmus.smartguard.service.AutoSos
 
 class SmartGuardNotificationListenerService : NotificationListenerService() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val recentlyChecked = ConcurrentHashMap<String, Long>()
+
+    private val guard by lazy {
+        val app = applicationContext
+        MessageGuard(
+            sosScope = AutoSos.scope,
+            isInContacts = { ContactsHelper.isInContacts(app, it) },
+            lookup = { type, value -> EntityVerifier.verify(type, value) },
+            showAlert = { entity, verdict ->
+                RedAlertOverlayManager.show(app, entity, verdict.credit_score, AlertReason.of(verdict))
+            },
+            sendSos = { entity, verdict -> AutoSos.send(app, entity, verdict, AutoSos.FROM_MESSAGE) },
+            onChecked = { DayStatsStore.record(app, RiskDisplay.of(it.risk_level, it.credit_score, it.is_whitelisted)) }
+        )
+    }
 
     companion object {
-        private const val DEDUP_WINDOW_MS = 5 * 60 * 1000L
-
         val MONITORED_PACKAGES = setOf(
 
             "com.google.android.apps.messaging",
@@ -39,9 +50,6 @@ class SmartGuardNotificationListenerService : NotificationListenerService() {
             "com.whatsapp",
             "com.google.android.gm"
         )
-
-        fun extractIdentifiersOnly(rawText: String): List<Pair<String, String>> =
-            EntityExtractor.extractIdentifiersOnly(rawText)
 
         fun collectText(extras: Bundle): String {
             val parts = mutableListOf<String>()
@@ -64,43 +72,11 @@ class SmartGuardNotificationListenerService : NotificationListenerService() {
         val text = collectText(notification.extras ?: return)
         if (text.isBlank()) return
 
-        val extracted = extractIdentifiersOnly(text).filter { shouldCheck(it.second) }
-        if (extracted.isEmpty()) return
-
-        scope.launch {
-            for ((entityType, entityValue) in extracted) {
-
-                if (entityType == EntityVerifier.TYPE_PHONE &&
-                    ContactsHelper.isInContacts(this@SmartGuardNotificationListenerService, entityValue)
-                ) {
-                    continue
-                }
-
-                val verdict = EntityVerifier.verify(entityType, entityValue)
-                if (RiskPolicy.isUnverified(verdict.risk_level)) {
-
-                    recentlyChecked.remove(entityValue)
-                }
-                if (RiskPolicy.isDangerous(verdict.risk_level, verdict.credit_score, verdict.trigger_sos)) {
-                    RedAlertOverlayManager.show(
-                        context = this@SmartGuardNotificationListenerService,
-                        entity = entityValue,
-                        creditScore = verdict.credit_score,
-                        reason = AlertReason.of(verdict)
-                    )
-                }
-            }
-        }
+        scope.launch { guard.handle(text) }
     }
 
     override fun onDestroy() {
         scope.cancel()
         super.onDestroy()
-    }
-
-    private fun shouldCheck(entityValue: String): Boolean {
-        val now = System.currentTimeMillis()
-        recentlyChecked.entries.removeIf { now - it.value > DEDUP_WINDOW_MS }
-        return recentlyChecked.putIfAbsent(entityValue, now) == null
     }
 }

@@ -50,7 +50,7 @@ class AlertReasonTest {
 
     @Test
     fun meaningfulMessagesAreKeptWhenThereIsNoPattern() {
-        for (message in listOf("Cảnh báo từ danh sách đen cục bộ", "FAKE_BANK — giả mạo VIETCOMBANK — Đã kiểm tra đầy đủ")) {
+        for (message in listOf("Cảnh báo từ danh sách đen cục bộ", "Giả mạo trang chính thức của VIETCOMBANK.")) {
             assertEquals(message, AlertReason.of(verdict(message = message)))
         }
     }

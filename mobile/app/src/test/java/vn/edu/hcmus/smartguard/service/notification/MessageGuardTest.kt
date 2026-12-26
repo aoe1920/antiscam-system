@@ -1,0 +1,108 @@
+package vn.edu.hcmus.smartguard.service.notification
+
+import java.io.IOException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Test
+import vn.edu.hcmus.smartguard.data.remote.VerificationDto
+
+class MessageGuardTest {
+    private val alerts = mutableListOf<String>()
+    private val sos = mutableListOf<String>()
+    private val lookups = mutableListOf<String>()
+    private val checked = mutableListOf<String>()
+    private var clock = 1_000_000L
+    private var contacts = emptySet<String>()
+    private var answer: (String, String) -> VerificationDto = { type, value -> verdict(type, value, 5.0, "CRITICAL") }
+    private var failSos = false
+
+    private val guard = MessageGuard(
+        sosScope = CoroutineScope(Dispatchers.Unconfined),
+        isInContacts = { it in contacts },
+        lookup = { type, value -> lookups += value; answer(type, value) },
+        showAlert = { value, _ -> alerts += value },
+        sendSos = { value, _ -> sos += value; if (failSos) throw IOException("offline") },
+        now = { clock },
+        onChecked = { checked += it.risk_level }
+    )
+
+    private fun verdict(type: String, value: String, score: Double, level: String) =
+        VerificationDto(type, value, score, level, level == "CRITICAL", 0, "m")
+
+    private fun receive(text: String) = runBlocking { guard.handle(text) }
+
+    @Test
+    fun aDangerousMessageShowsTheAlertAndSendsSos() {
+        for (text in listOf("Goi 0900000001", "STK: 1234567890123", "Bam https://vcb-xacminh.top/login")) receive(text)
+        val expected = listOf("0900000001", "1234567890123", "https://vcb-xacminh.top/login")
+        assertEquals(expected, alerts)
+        assertEquals(expected, sos)
+    }
+
+    @Test
+    fun oneMessageSendsAtMostOneSos() {
+        receive("Goi 0900000001 hoac 0900000002, bam https://a.top")
+        assertEquals(3, alerts.size)
+        assertEquals(listOf("0900000001"), sos)
+    }
+
+    @Test
+    fun sosCarriesOnlyTheIdentifierNeverTheMessage() {
+        receive("Bi mat gia dinh, goi 0900000001 ngay")
+        assertEquals(listOf("0900000001"), sos)
+        assertFalse((sos + lookups).any { "Bi mat" in it })
+    }
+
+    @Test
+    fun theSameSenderIsNotReportedAgainWithinFiveMinutes() {
+        receive("Goi 0900000001")
+        clock += 5 * 60 * 1000L
+        receive("Goi lai 0900000001")
+        assertEquals(1, sos.size)
+        clock += 1
+        receive("Goi lai 0900000001")
+        assertEquals(2, sos.size)
+    }
+
+    @Test
+    fun onlyDangerousVerdictsRaiseAnything() {
+        val quiet = listOf(100.0 to "SAFE", 65.0 to "CAUTION", 25.0 to "HIGH_RISK", 50.0 to "UNVERIFIED_OFFLINE")
+        quiet.forEachIndexed { index, (score, level) ->
+            answer = { type, value -> verdict(type, value, score, level) }
+            receive("Goi 090000001$index")
+        }
+        assertEquals(4, lookups.size)
+        assertEquals(quiet.map { it.second }, checked)
+        assertEquals(0, alerts.size + sos.size)
+    }
+
+    @Test
+    fun contactsAreSkipped() {
+        contacts = setOf("0900000001")
+        receive("Goi 0900000001")
+        assertEquals(0, lookups.size + alerts.size + sos.size)
+    }
+
+    @Test
+    fun anUnansweredCheckIsTriedAgainNextTime() {
+        answer = { type, value -> verdict(type, value, 50.0, "UNVERIFIED_OFFLINE") }
+        receive("Goi 0900000001")
+        answer = { _, _ -> throw IOException("offline") }
+        receive("Goi 0900000001")
+        answer = { type, value -> verdict(type, value, 5.0, "CRITICAL") }
+        receive("Goi 0900000001")
+        assertEquals(1, sos.size)
+    }
+
+    @Test
+    fun aFailedSosDoesNotHideTheAlertOrStopLaterMessages() {
+        failSos = true
+        receive("Goi 0900000001")
+        receive("Goi 0900000002")
+        assertEquals(listOf("0900000001", "0900000002"), alerts)
+        assertEquals(2, sos.size)
+    }
+}
