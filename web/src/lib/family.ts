@@ -1,69 +1,137 @@
 import { normalizePhone } from "./verifyInput";
 
+export const FAMILY_MAX = 20;
+
 export interface FamilyMember {
   phone: string;
   name: string | null;
-  relationship: string;
-  confirmed: boolean;
-  receivesSos: boolean;
-  since: string | null;
+  status: "active" | "pending";
+  isOwner: boolean;
+  isMe: boolean;
+  muted: boolean;
+  joinedAt: string | null;
 }
 
-export interface FamilyLinks {
-  guardians: FamilyMember[];
-  wards: FamilyMember[];
+export interface Family {
+  id: string;
+  ownerPhone: string;
+  isOwner: boolean;
+  members: FamilyMember[];
 }
 
-export const RELATIONSHIPS = ["Bố", "Mẹ", "Con", "Vợ", "Chồng", "Anh", "Chị", "Em", "Ông", "Bà", "Cháu"] as const;
+export interface FamilyInvite {
+  familyId: string;
+  ownerPhone: string;
+  ownerName: string | null;
+  invitedByPhone: string | null;
+  invitedByName: string | null;
+  memberCount: number;
+}
 
-const RELATIONSHIP_MAX = 50;
+export interface FamilyView {
+  family: Family | null;
+  invites: FamilyInvite[];
+}
+
+export interface FamilyAlert {
+  id: string;
+  phone: string;
+  name: string | null;
+  entity: string;
+  score: number | null;
+  at: Date | null;
+}
 
 const PLACEHOLDER_NAME = /^SmartGuard \d{4}$/;
 
+const obj = (v: unknown): Record<string, unknown> | null => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
+const text = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
+const personName = (v: unknown): string | null => {
+  const n = text(v);
+  return n && !PLACEHOLDER_NAME.test(n) ? n : null;
+};
+
 function toMember(v: unknown): FamilyMember | null {
-  if (!v || typeof v !== "object") return null;
-  const r = v as Record<string, unknown>;
-  if (typeof r.phone !== "string" || !r.phone.trim()) return null;
-  const name = typeof r.full_name === "string" && r.full_name.trim() && !PLACEHOLDER_NAME.test(r.full_name.trim()) ? r.full_name.trim() : null;
+  const r = obj(v);
+  const phone = text(r?.phone);
+  if (!r || !phone) return null;
   return {
-    phone: r.phone.trim(),
-    name,
-    relationship: typeof r.relationship === "string" ? r.relationship.trim() : "",
-    confirmed: r.is_confirmed === true,
-    receivesSos: r.can_receive_sos !== false,
-    since: typeof r.created_at === "string" && r.created_at ? r.created_at : null,
+    phone,
+    name: personName(r.full_name),
+    status: r.status === "active" ? "active" : "pending",
+    isOwner: r.is_owner === true,
+    isMe: r.is_me === true,
+    muted: r.muted === true,
+    joinedAt: text(r.joined_at),
   };
 }
 
-const members = (v: unknown): FamilyMember[] =>
-  Array.isArray(v) ? v.map(toMember).filter((m): m is FamilyMember => m !== null) : [];
-
-export function toFamilyLinks(raw: unknown): FamilyLinks {
-  const r = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
-  const byPending = (a: FamilyMember, b: FamilyMember) => Number(a.confirmed) - Number(b.confirmed);
-  return { guardians: members(r.guardians).sort(byPending), wards: members(r.wards).sort(byPending) };
+function toInvite(v: unknown): FamilyInvite | null {
+  const r = obj(v);
+  const familyId = text(r?.family_id);
+  const ownerPhone = text(r?.owner_phone);
+  if (!r || !familyId || !ownerPhone) return null;
+  return {
+    familyId,
+    ownerPhone,
+    ownerName: personName(r.owner_name),
+    invitedByPhone: text(r.invited_by_phone),
+    invitedByName: personName(r.invited_by_name),
+    memberCount: typeof r.member_count === "number" && Number.isFinite(r.member_count) ? r.member_count : 0,
+  };
 }
 
-export interface InviteDraft {
-  phone: string;
-  relationship: string;
+const rank = (m: FamilyMember) => (m.isMe ? 0 : m.status === "active" ? 1 : 2);
+
+export function toFamilyView(raw: unknown): FamilyView {
+  const r = obj(raw) ?? {};
+  const invites = Array.isArray(r.invites) ? r.invites.map(toInvite).filter((x): x is FamilyInvite => x !== null) : [];
+  const f = obj(r.family);
+  const id = text(f?.id);
+  if (!f || !id) return { family: null, invites };
+  const members = (Array.isArray(f.members) ? f.members.map(toMember).filter((m): m is FamilyMember => m !== null) : [])
+    .map((m, i) => ({ m, i }))
+    .sort((a, b) => rank(a.m) - rank(b.m) || a.i - b.i)
+    .map(({ m }) => m);
+  return { family: { id, ownerPhone: text(f.owner_phone) ?? "", isOwner: f.is_owner === true, members }, invites };
 }
 
-export type InviteErrors = Partial<Record<keyof InviteDraft, string>>;
-
-export function validateInvite(d: InviteDraft, myPhone: string, links: FamilyLinks): InviteErrors {
-  const e: InviteErrors = {};
-  const phone = normalizePhone(d.phone.trim());
-  if (!phone) e.phone = "Hãy nhập số điện thoại của người thân.";
-  else if (!/^0\d{9,10}$/.test(phone)) e.phone = "Số điện thoại phải có 10 hoặc 11 chữ số.";
-  else if (phone === normalizePhone(myPhone)) e.phone = "Không thể tự mời chính mình làm người bảo hộ.";
-  else if (links.guardians.some((g) => normalizePhone(g.phone) === phone)) e.phone = "Số này đã có trong danh sách người bảo hộ của bạn.";
-  const rel = d.relationship.trim();
-  if (!rel) e.relationship = "Chọn hoặc nhập mối quan hệ.";
-  else if (rel.length > RELATIONSHIP_MAX) e.relationship = `Mối quan hệ tối đa ${RELATIONSHIP_MAX} ký tự.`;
-  return e;
+export function toFamilyAlerts(raw: unknown): FamilyAlert[] {
+  const list = obj(raw)?.alerts;
+  if (!Array.isArray(list)) return [];
+  const out: FamilyAlert[] = [];
+  list.forEach((v, i) => {
+    const r = obj(v);
+    const phone = text(r?.user_phone);
+    if (!r || !phone) return;
+    const at = typeof r.sent_time === "string" ? new Date(r.sent_time) : null;
+    out.push({
+      id: text(r.alert_id) ?? `alert-${i}`,
+      phone,
+      name: personName(r.full_name),
+      entity: text(r.suspicious_entity) ?? "",
+      score: typeof r.credit_score === "number" && Number.isFinite(r.credit_score) ? r.credit_score : null,
+      at: at && !Number.isNaN(at.getTime()) ? at : null,
+    });
+  });
+  return out;
 }
 
-export function memberTitle(m: FamilyMember): string {
+export function validateInvite(draft: string, myPhone: string, family: Family | null): string | null {
+  const phone = normalizePhone(draft.trim());
+  if (!phone) return "Hãy nhập số điện thoại của người thân.";
+  if (!/^0\d{9,10}$/.test(phone)) return "Số điện thoại phải có 10 hoặc 11 chữ số.";
+  if (phone === normalizePhone(myPhone)) return "Không thể tự mời chính mình.";
+  const existing = family?.members.find((m) => normalizePhone(m.phone) === phone);
+  if (existing) return existing.status === "active" ? "Người này đã ở trong gia đình." : "Đã gửi lời mời cho số này, đang chờ đồng ý.";
+  if (family && family.members.length >= FAMILY_MAX) return `Gia đình đã đủ ${FAMILY_MAX} người.`;
+  return null;
+}
+
+export function memberTitle(m: { name: string | null; phone: string }): string {
   return m.name ?? m.phone;
+}
+
+export function nextOwner(family: Family): FamilyMember | null {
+  return family.members.find((m) => !m.isMe && m.status === "active") ?? null;
 }

@@ -11,7 +11,8 @@ import PasteButton from "@/components/verify/PasteButton";
 import QrCamera from "@/components/verify/QrCamera";
 import { addLocalHistory, entryFromResult, readLocalHistory } from "@/lib/localHistory";
 import DetailSheet from "@/components/overview/DetailSheet";
-import { HISTORY_MAX, smartGuardApi } from "@/lib/api";
+import { HISTORY_MAX, currentUserKey, smartGuardApi } from "@/lib/api";
+import { alertFamily } from "@/lib/familyAlert";
 import { apiErrorMessage } from "@/lib/apiError";
 import { formatPhoneAsTyped } from "@/lib/phone";
 import { useSession } from "@/lib/useSession";
@@ -159,6 +160,12 @@ function VerifyScreen() {
       if (id !== req.current) return;
       setResult(view);
       if (!owner) addLocalHistory(entryFromResult(mode, raw, view));
+      const sender = owner ? currentUserKey() : undefined;
+      if (view.sos && sender && /^0\d{9,10}$/.test(sender)) {
+        alertFamily(sender, mode, raw, view).then((msg) => {
+          if (id === req.current) setNote(msg);
+        });
+      }
       loadHistory();
       if (view.graphKey) loadGraph(view.graphKey, id);
       else setGraph({ state: "none" });

@@ -8,6 +8,10 @@ import { ROLE_LABEL, clearSession, initialsOf, isAdmin } from "@/lib/auth";
 import { formatAccountIdentifier } from "@/lib/phone";
 import { useDismiss } from "@/lib/useDismiss";
 import { useSession } from "@/lib/useSession";
+import { normalizePhone } from "@/lib/verifyInput";
+import { disablePush } from "@/lib/webPush";
+
+const LOGOUT_WAIT_MS = 1500;
 
 export default function AccountMenu() {
   const session = useSession();
@@ -62,9 +66,11 @@ export default function AccountMenu() {
             <button
               type="button"
               className="acct-link"
-              onClick={() => {
-                clearSession();
+              onClick={async () => {
                 setOpen(false);
+                const stop = disablePush(normalizePhone(session.user.phone)).catch(() => undefined);
+                await Promise.race([stop, new Promise((r) => setTimeout(r, LOGOUT_WAIT_MS))]);
+                clearSession();
               }}
             >
               Đăng xuất

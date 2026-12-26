@@ -12,6 +12,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("next/dynamic", () => ({ default: () => () => <div>đồ thị</div> }));
 vi.mock("@/lib/api", () => ({
   HISTORY_MAX: 100,
+  currentUserKey: () => undefined,
   authApi: { login: async () => Promise.reject(new Error("x")), register: async () => Promise.reject(new Error("x")) },
   smartGuardApi: {
     fetchHistory: async () => [{ id: "1", entity_type: "bank_account", entity_value: "1029384756", credit_score: 12, risk_level: "CRITICAL", created_at: new Date().toISOString() }],

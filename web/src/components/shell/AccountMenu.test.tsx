@@ -4,11 +4,14 @@ import userEvent from "@testing-library/user-event";
 
 let pathname = "/";
 vi.mock("next/navigation", () => ({ usePathname: () => pathname }));
-vi.mock("@/lib/api", () => ({ smartGuardApi: { fetchNearbyAlerts: async () => [] } }));
+const h = vi.hoisted(() => ({ push: { unsubscribe: vi.fn(), publicKey: vi.fn(), subscribe: vi.fn(), test: vi.fn() } }));
+vi.mock("@/lib/api", () => ({ smartGuardApi: { fetchNearbyAlerts: async () => [], push: h.push } }));
 
 import AccountMenu from "./AccountMenu";
 import TopBar from "./TopBar";
 import { clearSession, loadSession, saveSession, type Role } from "@/lib/auth";
+import { PUSH_OWNER_KEY } from "@/lib/webPush";
+import { installPush, uninstallPush } from "@/test/pushStub";
 
 const login = (role: Role, full_name = "Nguyễn Văn An") =>
   saveSession({ token: "t", user: { user_id: "u-1", full_name, phone: "0912345678", role }, expiresAt: Date.now() + 60_000 });
@@ -65,6 +68,48 @@ describe("AccountMenu", () => {
     await u.click(screen.getByRole("button", { name: "Đăng xuất" }));
     expect(loadSession()).toBeNull();
     expect(screen.getByRole("link", { name: "Đăng nhập" })).toBeInTheDocument();
+  });
+
+  it("đăng xuất thì máy này thôi nhận thông báo của tài khoản vừa thoát", async () => {
+    const { sub } = installPush({ permission: "granted", existing: true });
+    localStorage.setItem(PUSH_OWNER_KEY, "0912345678");
+    h.push.unsubscribe.mockResolvedValue({});
+    try {
+      saveSession({ token: "t", user: { user_id: "u-1", full_name: "An", phone: "+84 912 345 678", role: "user" }, expiresAt: Date.now() + 60_000 });
+      const u = userEvent.setup();
+      render(<AccountMenu />);
+      await u.click(screen.getByRole("button", { name: "Tài khoản" }));
+      await u.click(screen.getByRole("button", { name: "Đăng xuất" }));
+      expect(await screen.findByRole("link", { name: "Đăng nhập" })).toBeInTheDocument();
+      expect(h.push.unsubscribe).toHaveBeenCalledWith("0912345678", "https://push.example/sub-1");
+      expect(sub.unsubscribe).toHaveBeenCalled();
+      expect(localStorage.getItem(PUSH_OWNER_KEY)).toBeNull();
+    } finally {
+      uninstallPush();
+      h.push.unsubscribe.mockReset();
+    }
+  });
+
+  it("máy chủ không trả lời thì vẫn đăng xuất sau một lúc chờ", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    installPush({ permission: "granted", existing: true });
+    h.push.unsubscribe.mockReturnValue(new Promise(() => {}));
+    try {
+      login("user");
+      const u = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      render(<AccountMenu />);
+      await u.click(screen.getByRole("button", { name: "Tài khoản" }));
+      await u.click(screen.getByRole("button", { name: "Đăng xuất" }));
+      expect(loadSession()).not.toBeNull();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1500);
+      });
+      expect(loadSession()).toBeNull();
+    } finally {
+      vi.useRealTimers();
+      uninstallPush();
+      h.push.unsubscribe.mockReset();
+    }
   });
 
   it("Esc đóng bảng và trả tiêu điểm về nút, bấm ra ngoài cũng đóng", async () => {

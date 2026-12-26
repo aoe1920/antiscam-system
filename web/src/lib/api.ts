@@ -266,12 +266,30 @@ export const smartGuardApi = {
     return res.data.data;
   },
   family: {
-    list: async (phone: string) => (await apiClient.get("/sos/guardians", { params: { phone } })).data.data as unknown,
-    invite: async (user_phone: string, guardian_phone: string, relationship: string) =>
-      (await apiClient.post("/sos/link-guardian", { user_phone, guardian_phone, relationship })).data.data as unknown,
-    confirm: async (user_phone: string, guardian_phone: string) =>
-      (await apiClient.post("/sos/confirm-guardian", { user_phone, guardian_phone })).data.data as unknown,
-    unlink: async (user_phone: string, guardian_phone: string) =>
-      (await apiClient.post("/sos/unlink-guardian", { user_phone, guardian_phone })).data.data as unknown,
+    get: async (phone: string) => (await apiClient.get("/family", { params: { phone } })).data.data as unknown,
+    invite: async (phone: string, member_phone: string) =>
+      (await apiClient.post("/family/invite", { phone, member_phone })).data.data as unknown,
+    respond: async (phone: string, family_id: string, accept: boolean) =>
+      (await apiClient.post("/family/respond", { phone, family_id, accept })).data.data as unknown,
+    leave: async (phone: string) => (await apiClient.post("/family/leave", { phone })).data.data as unknown,
+    remove: async (phone: string, member_phone: string) =>
+      (await apiClient.post("/family/remove", { phone, member_phone })).data.data as unknown,
+    mute: async (phone: string, member_phone: string, muted: boolean) =>
+      (await apiClient.post("/family/mute", { phone, member_phone, muted })).data.data as unknown,
+    alerts: async (phone: string) => (await apiClient.get("/family/alerts", { params: { phone, limit: 10 } })).data.data as unknown,
+  },
+
+  push: {
+    publicKey: async () => (await apiClient.get("/push/web/public-key")).data.data as { enabled: boolean; public_key: string | null },
+    subscribe: async (phone: string, subscription: unknown, user_agent: string) =>
+      (await apiClient.post("/push/web/subscribe", { phone, subscription, user_agent })).data.data as unknown,
+    unsubscribe: async (phone: string, endpoint: string) =>
+      (await apiClient.post("/push/web/unsubscribe", { phone, endpoint })).data.data as unknown,
+    test: async (phone: string) => (await apiClient.post("/push/web/test", { phone })).data.data as { sent: number; total: number },
+  },
+
+  sos: {
+    trigger: async (body: { user_id: string; suspicious_entity: string; credit_score: number | null; incident_type: string }) =>
+      (await apiClient.post("/sos/trigger", body)).data as { deliveries?: { delivery_status?: string; guardian_phone?: string }[] },
   },
 };
