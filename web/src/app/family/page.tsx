@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import MemberList from "@/components/family/MemberList";
 import InviteForm from "@/components/family/InviteForm";
 import PushCard from "@/components/family/PushCard";
+import MoreMenu, { type MoreMenuHandle } from "@/components/ui/MoreMenu";
 import { smartGuardApi } from "@/lib/api";
 import { apiErrorMessage } from "@/lib/apiError";
-import { memberTitle, nextOwner, toFamilyAlerts, toFamilyView, type FamilyAlert, type FamilyInvite, type FamilyView } from "@/lib/family";
+import { memberTitle, nextOwner, toFamilyAlerts, toFamilyView, type FamilyAlert, type FamilyInvite, type FamilyMember, type FamilyView } from "@/lib/family";
 import { formatPhone } from "@/lib/phone";
 import { formatScore } from "@/lib/risk";
 import { normalizePhone } from "@/lib/verifyInput";
@@ -18,6 +19,11 @@ type Load = { state: "loading" } | { state: "error"; message: string } | { state
 const LOAD_FAILED = "Chưa tải được thông tin gia đình.";
 
 const display = (m: { name: string | null; phone: string }) => (m.name ? m.name : formatPhone(memberTitle(m)));
+function countText(members: FamilyMember[]): string {
+  const active = members.filter((m) => m.status === "active").length;
+  const pending = members.length - active;
+  return pending > 0 ? `${active} thành viên · ${pending} lời mời đang chờ` : `${active} thành viên`;
+}
 const pad = (n: number) => String(n).padStart(2, "0");
 const when = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
 
@@ -26,7 +32,12 @@ export default function FamilyPage() {
   const me = session ? normalizePhone(session.user.phone) : null;
   const [load, setLoad] = useState<Load>({ state: "loading" });
   const [notice, setNotice] = useState<{ text: string; error?: boolean } | null>(null);
-  const [leaving, setLeaving] = useState(false);
+  const [panel, setPanel] = useState<"invite" | "leave" | null>(null);
+  const menu = useRef<MoreMenuHandle>(null);
+  const closePanel = () => {
+    setPanel(null);
+    menu.current?.focus();
+  };
   const [busy, setBusy] = useState(false);
 
   const refresh = useCallback(async () => {
@@ -42,7 +53,7 @@ export default function FamilyPage() {
   useEffect(() => {
     setLoad({ state: "loading" });
     setNotice(null);
-    setLeaving(false);
+    setPanel(null);
     refresh();
   }, [refresh]);
 
@@ -161,16 +172,66 @@ export default function FamilyPage() {
 
       {view && (
         <section className="rp-card frost" aria-labelledby="fm-family">
-          <div>
-            <h2 id="fm-family" className="rp-head">
-              Gia đình của tôi
-            </h2>
-            <p className="vf-muted">
-              {family
-                ? "Khi một người gặp đối tượng lừa đảo nguy hiểm, tất cả thành viên còn lại đều nhận được cảnh báo."
-                : "Bạn chưa có gia đình. Mời người thân bằng số điện thoại để tạo gia đình; khi một người gặp đối tượng nguy hiểm, cả nhà đều được báo."}
-            </p>
+          <div className="fm-head">
+            <div>
+              <h2 id="fm-family" className="rp-head">
+                Gia đình của tôi
+              </h2>
+              {family && <p className="fm-count">{countText(family.members)}</p>}
+            </div>
+            {family && (
+              <MoreMenu
+                ref={menu}
+                label="Tác vụ gia đình"
+                items={[
+                  ...(family.isOwner ? [{ label: "Mời thêm người thân", onSelect: () => setPanel("invite") }] : []),
+                  { label: "Rời gia đình", tone: "no" as const, onSelect: () => setPanel("leave") },
+                ]}
+                note={family.isOwner ? undefined : "Chỉ chủ gia đình mới mời thêm người."}
+              />
+            )}
           </div>
+          <p className="vf-muted">
+            {family
+              ? "Khi một người gặp đối tượng lừa đảo nguy hiểm, tất cả thành viên còn lại đều nhận được cảnh báo."
+              : "Bạn chưa có gia đình. Mời người thân bằng số điện thoại để tạo gia đình; khi một người gặp đối tượng nguy hiểm, cả nhà đều được báo."}
+          </p>
+          {family && panel === "leave" && (
+            <div className="fm-leave" role="group" aria-label="Xác nhận rời gia đình">
+              <span className="fm-ask">{leaveText}</span>
+              <button
+                type="button"
+                className="fm-btn"
+                data-tone="no"
+                autoFocus
+                disabled={busy}
+                onClick={async () => {
+                  if (await act(() => smartGuardApi.family.leave(me), "Bạn đã rời gia đình.", "Chưa rời được gia đình.")) setPanel(null);
+                }}
+              >
+                Rời gia đình
+              </button>
+              <button type="button" className="fm-btn" onClick={closePanel}>
+                Thôi
+              </button>
+            </div>
+          )}
+          {(!family || panel === "invite") && (
+            <InviteForm
+              myPhone={me}
+              family={family}
+              onCancel={family ? closePanel : undefined}
+              onInvite={async (phone) => {
+                const ok = await act(
+                  () => smartGuardApi.family.invite(me, phone),
+                  `Đã gửi lời mời tới ${formatPhone(phone)}. Người thân mở tab Gia đình trên web hoặc app để đồng ý.`,
+                  "Gửi lời mời không thành công.",
+                );
+                if (ok && family) setPanel(null);
+                return ok;
+              }}
+            />
+          )}
           {family && (
             <MemberList
               members={family.members}
@@ -190,49 +251,6 @@ export default function FamilyPage() {
                 )
               }
             />
-          )}
-          {!family || family.isOwner ? (
-            <InviteForm
-              myPhone={me}
-              family={family}
-              onInvite={(phone) =>
-                act(
-                  () => smartGuardApi.family.invite(me, phone),
-                  `Đã gửi lời mời tới ${formatPhone(phone)}. Người thân mở tab Gia đình trên web hoặc app để đồng ý.`,
-                  "Gửi lời mời không thành công.",
-                )
-              }
-            />
-          ) : (
-            <p className="vf-muted">Chỉ chủ gia đình mới mời thêm người.</p>
-          )}
-          {family && (
-            <div className="fm-leave">
-              {leaving ? (
-                <>
-                  <span className="fm-ask">{leaveText}</span>
-                  <button
-                    type="button"
-                    className="fm-btn"
-                    data-tone="no"
-                    disabled={busy}
-                    onClick={async () => {
-                      await act(() => smartGuardApi.family.leave(me), "Bạn đã rời gia đình.", "Chưa rời được gia đình.");
-                      setLeaving(false);
-                    }}
-                  >
-                    Rời gia đình
-                  </button>
-                  <button type="button" className="fm-btn" onClick={() => setLeaving(false)}>
-                    Thôi
-                  </button>
-                </>
-              ) : (
-                <button type="button" className="fm-btn" data-tone="no" onClick={() => setLeaving(true)}>
-                  Rời gia đình
-                </button>
-              )}
-            </div>
           )}
         </section>
       )}

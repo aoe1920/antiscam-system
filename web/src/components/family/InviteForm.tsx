@@ -9,9 +9,10 @@ interface Props {
   myPhone: string;
   family: Family | null;
   onInvite: (phone: string) => Promise<boolean>;
+  onCancel?: () => void;
 }
 
-export default function InviteForm({ myPhone, family, onInvite }: Props) {
+export default function InviteForm({ myPhone, family, onInvite, onCancel }: Props) {
   const [phone, setPhone] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -45,6 +46,7 @@ export default function InviteForm({ myPhone, family, onInvite }: Props) {
             className="vf-field"
             inputMode="tel"
             autoComplete="off"
+            autoFocus={!!onCancel}
             placeholder="Ví dụ 0987 654 321"
             value={phone}
             onChange={(e) => {
@@ -58,6 +60,11 @@ export default function InviteForm({ myPhone, family, onInvite }: Props) {
         <button type="submit" className="vf-go" disabled={busy} data-drop>
           {busy ? "Đang gửi…" : "Gửi lời mời"}
         </button>
+        {onCancel && (
+          <button type="button" className="fm-btn" onClick={onCancel}>
+            Thôi
+          </button>
+        )}
       </div>
     </form>
   );

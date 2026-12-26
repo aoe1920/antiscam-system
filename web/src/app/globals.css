@@ -2189,6 +2189,91 @@ body {
     padding-top: 16px;
     border-top: 1px solid rgba(29, 37, 54, 0.1);
   }
+  .fm-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .fm-count {
+    margin: 2px 0 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #4b5870;
+  }
+  .more {
+    position: relative;
+    flex: none;
+  }
+  .more-btn {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    color: #1d2536;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+  }
+  .more-btn:hover,
+  .more-btn[aria-expanded="true"] {
+    background: #fff;
+  }
+  .more-btn:focus-visible {
+    outline: 2px solid #1d2536;
+    outline-offset: 2px;
+  }
+  .more-panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    z-index: 30;
+    display: grid;
+    min-width: 220px;
+    padding: 6px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.97);
+    box-shadow: 0 12px 32px rgba(10, 18, 34, 0.22);
+    animation: ov-in 0.2s var(--ease);
+  }
+  .more-item {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 12px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1d2536;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    background: none;
+  }
+  .more-item:hover {
+    background: rgba(29, 53, 115, 0.08);
+  }
+  .more-item:focus-visible {
+    outline: 2px solid #1d2536;
+    outline-offset: -2px;
+  }
+  .more-item[data-tone="no"] {
+    color: #a3202b;
+  }
+  .more-item:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  .more-note {
+    margin: 4px 0 0;
+    padding: 8px 14px 6px;
+    border-top: 1px solid rgba(29, 37, 54, 0.08);
+    font-size: 12.5px;
+    color: #4b5870;
+  }
   .fm-alerts {
     margin: 0;
     padding: 0;
@@ -2278,9 +2363,6 @@ body {
     }
   }
   @media (max-width: 540px) {
-    .fm-item {
-      grid-template-columns: auto minmax(0, 1fr);
-    }
     .fm-acts {
       grid-column: 1 / -1;
       justify-content: flex-start;
