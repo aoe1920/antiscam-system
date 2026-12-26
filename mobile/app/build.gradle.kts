@@ -21,8 +21,8 @@ android {
         applicationId = "vn.edu.hcmus.smartguard"
         minSdk = 26
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.0.0"
+        versionCode = 3
+        versionName = "1.0.1"
         buildConfigField("String", "API_BASE_URL", "\"https://smartguard-hcmus-api.onrender.com/api/v1/\"")
     }
 

@@ -3,6 +3,7 @@
 - **Web Production (Vercel):** `https://antiscam-system.vercel.app`
 - **API Production (Render):** `https://smartguard-hcmus-api.onrender.com/api/v1`
 - **Swagger UI:** `https://smartguard-hcmus-api.onrender.com/docs`
+- **Android Release (GitHub Releases):** `https://github.com/aoe1920/antiscam-system/releases/latest`
 
 ---
 
@@ -12,13 +13,12 @@
 - **Backend API:** Triển khai trên Render Singapore với 7 nhóm endpoint gồm `auth`, `verify`, `graph`, `reports`, `disputes`, `sos` và `admin`; lưu trữ thật trên Supabase PostgreSQL, vận hành 24/7 qua UptimeRobot và vượt qua 98 ca kiểm thử tự động `pytest`.
 - **Cơ sở dữ liệu & Lưu trữ:** Supabase PostgreSQL 16 đã khởi tạo đủ 19 bảng chuẩn 3NF, bật RLS, có sẵn 77 ngân hàng Napas, 2.837 tên miền độc hại, 4 loại vụ việc, 14 tham số hệ thống, 4 báo cáo `APPROVED` (`image_hashes`=4, `evidence_attachments`=4, `area_alerts`=4), tài khoản quản trị/người dùng và bucket Storage `evidence`. Neo4j AuraDB đã đồng bộ 2.837 nút `Domain`, 4 nút `ScamReport` và 4 cạnh `TARGETS_DOMAIN`.
 - **Dịch vụ ngoài:** Đã kết nối Gemini Flash-Lite xoay vòng 12 khóa qua 4 project, Google Safe Browsing API v4 và Firebase Cloud Messaging HTTP v1.
-- **Web Frontend:** Đã hợp nhất Liquid Water, `FE-1`, `FE-2` và triển khai công khai tại `https://antiscam-system.vercel.app` (`FE-3`); vượt qua `vitest` (376 test), `lint`, `typecheck` và `npm run build`.
-- **Mobile Android:** Đã hoàn tất `MB-1` với Gradle Wrapper, biên dịch `app-debug.apk` và cấu hình bí mật `GOOGLE_SERVICES_JSON` trên GitHub Actions.
+- **Web Frontend:** Đã hợp nhất Liquid Water, `FE-1`, `FE-2`, `FE-3`, Google OAuth, `/privacy`, bản đồ tương tác nâng cao và toàn bộ PR `#26`–`#33`; triển khai công khai tại `https://antiscam-system.vercel.app`; vượt qua `vitest` (45 tệp, 448 test), `lint`, `typecheck` và `npm run build` (11 route).
+- **Mobile Android:** Đã hoàn tất `MB-1`, xuất bản `SmartGuard v1.0.0` trên GitHub Releases, hợp nhất giao diện **Liquid Water** (`PR #34`) và biểu tượng SmartGuard mới; chuẩn bị phát hành `SmartGuard v1.0.1`.
 
 ### Điểm còn thiếu sót cần hoàn thiện
-- **Web Frontend:** Chưa triển khai lên Vercel (`FE-3`).
-- **Mobile Android:** Chưa xuất bản `SmartGuard-release.apk` đã ký số và chưa quay video kiểm thử thực tế trên hai máy Android thật.
-- **Kiểm thử & Bàn giao:** Đã hoàn tất `QA-1` trên `main` (đo `NFR-2` đạt 100%, nạp 4 báo cáo thật đồng bộ Neo4j AuraDB); còn chờ nghiệm thu `QA-2`, slide bảo vệ và video demo.
+- **Mobile Android:** Phát hành `SmartGuard-v1.0.1.apk` (đã có giao diện Liquid Water + icon mới) và quay video kiểm thử thực tế trên hai máy Android thật (`MB-2`).
+- **Kiểm thử & Bàn giao:** Đã hoàn tất `QA-1` trên `main` (đo `NFR-2` đạt 100%, nạp dữ liệu thật đồng bộ Neo4j AuraDB); còn chờ nghiệm thu `QA-2`, gộp `origin/qa-data` (112 mẫu văn bản), slide bảo vệ và video demo (`QA-3`).
 
 ---
 
@@ -66,12 +66,12 @@
   - [x] 3. Gửi riêng tệp `google-services.json` cho Trương Bảo Nguyên; rà soát và gộp Pull Request của các thành viên.
 - **Output:** Máy chủ chạy 24/7 và dữ liệu tên miền độc hại thật trong DB.
 
-#### ⬜ Việc BE-2: Hỗ trợ tích hợp & Đóng gói phát hành `v1.0.0`
+#### ⬜ Việc BE-2: Hỗ trợ tích hợp & Đóng gói phát hành `v1.0.0` / `v1.0.1`
 - **Chờ:** `MB-2`, `QA-2`
 - **Deadline:** `26/12`
-- **Input:** Phản hồi lỗi tích hợp từ Web/Mobile và tệp `SmartGuard-release.apk` từ Nguyên.
-- **Công việc:** Xử lý các lỗi phát sinh khi Web Vercel và Android gọi API thật, đăng tải tệp APK lên GitHub Releases và gắn nhãn phiên bản `v1.0.0`.
-- **Output:** Bản phát hành `v1.0.0` trên GitHub.
+- **Input:** Phản hồi lỗi tích hợp từ Web/Mobile và cấu hình ký số tự động trên GitHub Actions.
+- **Công việc:** Xử lý các lỗi phát sinh khi Web Vercel và Android gọi API thật; đã phát hành `SmartGuard v1.0.0` và chuẩn bị phát hành `SmartGuard v1.0.1` (kèm giao diện Liquid Water và icon mới) trên GitHub Releases.
+- **Output:** Bản phát hành `v1.0.1` trên GitHub Releases.
 
 ---
 
