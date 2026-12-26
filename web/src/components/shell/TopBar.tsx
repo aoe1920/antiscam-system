@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import ThemeToggle from "./ThemeToggle";
 import TabDock from "./TabDock";
 import NotifyBell from "./NotifyBell";
 import AccountMenu from "./AccountMenu";
@@ -24,6 +25,7 @@ export default function TopBar() {
       </Link>
       <TabDock items={navFor(isAdmin(session))} />
       <div className="tbar-end">
+        <ThemeToggle />
         <NotifyBell />
         <AccountMenu />
       </div>

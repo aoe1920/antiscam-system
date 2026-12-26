@@ -14,7 +14,7 @@ export default function TickRing({ percent }: { percent: number }) {
             y1={(70 + Math.sin(a) * 57).toFixed(2)}
             x2={(70 + Math.cos(a) * 64).toFixed(2)}
             y2={(70 + Math.sin(a) * 64).toFixed(2)}
-            stroke={i < lit ? "rgba(222,234,252,.92)" : "rgba(255,255,255,.08)"}
+            style={{ stroke: i < lit ? "var(--tick-lit, rgba(222,234,252,.92))" : "rgba(255,255,255,.08)" }}
             strokeWidth="1.6"
             strokeLinecap="round"
           />
