@@ -88,7 +88,7 @@ describe("Trang Gia đình", () => {
     expect(screen.queryByLabelText("Số điện thoại người thân")).toBeNull();
     expect(screen.queryByText(/App SmartGuard trên điện thoại/)).toBeNull();
     expect(screen.queryByRole("region", { name: "Lời mời vào gia đình" })).toBeNull();
-    expect(screen.getByText(/Bật thông báo trên máy tính ở biểu tượng chuông góc trên/)).toBeInTheDocument();
+    expect(screen.queryByText(/biểu tượng chuông/)).toBeNull();
     expect(screen.queryByRole("switch")).toBeNull();
     expect(screen.getByText("Chưa có cảnh báo nào từ người thân.")).toBeInTheDocument();
   });
@@ -106,39 +106,92 @@ describe("Trang Gia đình", () => {
     await user.type(screen.getByLabelText("Số điện thoại người thân"), "+84 987 654 321");
     await user.click(screen.getByRole("button", { name: "Gửi lời mời" }));
     expect(h.family.invite).toHaveBeenCalledWith(ME, "0987654321");
-    expect(await screen.findByRole("status")).toHaveTextContent("Đã gửi lời mời tới 0987 654 321");
+    const done = await screen.findByRole("heading", { name: "Đã gửi lời mời" });
+    expect(done).toHaveFocus();
+    expect(screen.getByRole("status")).toHaveTextContent("Lời mời đã tới 0987 654 321");
     expect(h.family.get).toHaveBeenCalledTimes(2);
-    expect(screen.getByLabelText("Số điện thoại người thân")).toHaveValue("");
+    expect(screen.queryByLabelText("Số điện thoại người thân")).toBeNull();
   });
 
-  it("chủ gia đình mời thêm qua nút ba chấm; gửi xong thì đóng form, bấm Thôi thì đóng và trả tiêu điểm", async () => {
+  it("chủ gia đình mời thêm: thẻ riêng ở trên; gửi xong hiện dấu tích và lời xác nhận; Thôi hoặc Xong thì đóng", async () => {
     const user = userEvent.setup();
     render(<FamilyPage />);
     await list();
+    expect(screen.queryByRole("region", { name: "Mời thêm người thân" })).toBeNull();
     await user.click(familyMenu());
     expect(familyMenu()).toHaveAttribute("aria-expanded", "true");
     expect(screen.queryByText("Chỉ chủ gia đình mới mời thêm người.")).toBeNull();
     await user.click(screen.getByRole("button", { name: "Mời thêm người thân" }));
     expect(familyMenu()).toHaveAttribute("aria-expanded", "false");
-    expect(screen.getByRole("heading", { name: "Mời thêm người thân" })).toBeInTheDocument();
-    expect(screen.getByLabelText("Số điện thoại người thân")).toHaveFocus();
-    await user.click(screen.getByRole("button", { name: "Thôi" }));
-    expect(screen.queryByLabelText("Số điện thoại người thân")).toBeNull();
+    const card = screen.getByRole("region", { name: "Mời thêm người thân" });
+    const familyCard = screen.getByRole("region", { name: "Gia đình của tôi" });
+    expect(card.compareDocumentPosition(familyCard) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(familyCard).queryByLabelText("Số điện thoại người thân")).toBeNull();
+    expect(within(card).getByRole("form", { name: "Mời thêm người thân" })).toBeInTheDocument();
+    expect(within(card).getAllByRole("heading").map((x) => x.textContent)).toEqual(["Mời thêm người thân"]);
+    expect(within(card).getByLabelText("Số điện thoại người thân")).toHaveFocus();
+    await user.click(within(card).getByRole("button", { name: "Thôi" }));
+    expect(screen.queryByRole("region", { name: "Mời thêm người thân" })).toBeNull();
     expect(familyMenu()).toHaveFocus();
+
     await user.click(familyMenu());
     await user.click(screen.getByRole("button", { name: "Mời thêm người thân" }));
     await user.type(screen.getByLabelText("Số điện thoại người thân"), "0933000333");
     await user.click(screen.getByRole("button", { name: "Gửi lời mời" }));
     expect(h.family.invite).toHaveBeenCalledWith(ME, "0933000333");
-    expect(await screen.findByRole("status")).toHaveTextContent("Đã gửi lời mời tới 0933 000 333");
+    const sent = await screen.findByRole("region", { name: "Đã gửi lời mời" });
+    expect(within(sent).getByRole("heading", { name: "Đã gửi lời mời" })).toHaveFocus();
+    expect(within(sent).getByRole("status")).toHaveTextContent("Lời mời đã tới 0933 000 333. Người thân mở tab Gia đình trên web hoặc app SmartGuard để đồng ý.");
+    expect(sent.querySelector(".fm-check")).not.toBeNull();
     expect(screen.queryByLabelText("Số điện thoại người thân")).toBeNull();
-    h.family.invite.mockRejectedValue(httpError(409, { code: "ALREADY_INVITED", message: "Đã mời người này rồi" }));
-    await user.click(familyMenu());
-    await user.click(screen.getByRole("button", { name: "Mời thêm người thân" }));
+    expect(h.family.get).toHaveBeenCalledTimes(2);
+
+    await user.click(within(sent).getByRole("button", { name: "Mời thêm người khác" }));
+    expect(screen.queryByRole("region", { name: "Đã gửi lời mời" })).toBeNull();
+    expect(screen.getByLabelText("Số điện thoại người thân")).toHaveValue("");
+    expect(screen.getByLabelText("Số điện thoại người thân")).toHaveFocus();
+    h.family.invite.mockRejectedValueOnce(httpError(409, { code: "ALREADY_INVITED", message: "Đã mời người này rồi" }));
     await user.type(screen.getByLabelText("Số điện thoại người thân"), "0944000444");
     await user.click(screen.getByRole("button", { name: "Gửi lời mời" }));
     expect(await screen.findByText("Đã mời người này rồi")).toBeInTheDocument();
     expect(screen.queryByRole("status")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Gửi lời mời" }));
+    await user.click(await screen.findByRole("button", { name: "Xong" }));
+    expect(screen.queryByRole("region", { name: "Đã gửi lời mời" })).toBeNull();
+    expect(familyMenu()).toHaveFocus();
+  });
+
+  it("đang xem xác nhận đã gửi mà chọn Rời gia đình thì thẻ xác nhận đóng", async () => {
+    const user = userEvent.setup();
+    render(<FamilyPage />);
+    await list();
+    await user.click(familyMenu());
+    await user.click(screen.getByRole("button", { name: "Mời thêm người thân" }));
+    await user.type(screen.getByLabelText("Số điện thoại người thân"), "0933000333");
+    await user.click(screen.getByRole("button", { name: "Gửi lời mời" }));
+    await screen.findByRole("region", { name: "Đã gửi lời mời" });
+    await user.click(familyMenu());
+    await user.click(screen.getByRole("button", { name: "Rời gia đình" }));
+    expect(screen.queryByRole("region", { name: "Đã gửi lời mời" })).toBeNull();
+    expect(screen.getByText(/Rời gia đình\? Quyền chủ gia đình/)).toBeInTheDocument();
+    await user.click(familyMenu());
+    await user.click(screen.getByRole("button", { name: "Mời thêm người thân" }));
+    expect(screen.queryByText(/Rời gia đình\? Quyền chủ gia đình/)).toBeNull();
+  });
+
+  it("đổi tài khoản thì đóng thẻ xác nhận đã gửi", async () => {
+    const user = userEvent.setup();
+    render(<FamilyPage />);
+    await list();
+    await user.click(familyMenu());
+    await user.click(screen.getByRole("button", { name: "Mời thêm người thân" }));
+    await user.type(screen.getByLabelText("Số điện thoại người thân"), "0933000333");
+    await user.click(screen.getByRole("button", { name: "Gửi lời mời" }));
+    await screen.findByRole("region", { name: "Đã gửi lời mời" });
+    act(() => signIn("0987654321"));
+    await waitFor(() => expect(h.family.get).toHaveBeenLastCalledWith("0987654321"));
+    await list();
+    expect(screen.queryByRole("region", { name: "Đã gửi lời mời" })).toBeNull();
   });
 
   it("lời mời sai thì báo tại chỗ, không gọi API; máy chủ từ chối thì giữ form và ô nhập", async () => {

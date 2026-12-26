@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Check } from "lucide-react";
 import MemberList from "@/components/family/MemberList";
 import InviteForm from "@/components/family/InviteForm";
 import MoreMenu, { type MoreMenuHandle } from "@/components/ui/MoreMenu";
@@ -33,11 +34,18 @@ export default function FamilyPage() {
   const [load, setLoad] = useState<Load>({ state: "loading" });
   const [notice, setNotice] = useState<{ text: string; error?: boolean } | null>(null);
   const [panel, setPanel] = useState<"invite" | "leave" | null>(null);
+  const [sent, setSent] = useState<string | null>(null);
   const menu = useRef<MoreMenuHandle>(null);
+  const sentHead = useRef<HTMLHeadingElement>(null);
   const closePanel = () => {
     setPanel(null);
+    setSent(null);
     menu.current?.focus();
   };
+
+  useEffect(() => {
+    if (sent) sentHead.current?.focus();
+  }, [sent]);
   const [busy, setBusy] = useState(false);
 
   const refresh = useCallback(async () => {
@@ -54,6 +62,7 @@ export default function FamilyPage() {
     setLoad({ state: "loading" });
     setNotice(null);
     setPanel(null);
+    setSent(null);
     refresh();
   }, [refresh]);
 
@@ -102,6 +111,26 @@ export default function FamilyPage() {
         ? `Rời gia đình? Quyền chủ gia đình sẽ chuyển cho ${display(heir)}.`
         : "Rời gia đình? Gia đình sẽ giải tán và các lời mời đang chờ bị huỷ."
       : "Rời gia đình? Bạn sẽ không còn nhận và gửi cảnh báo cho cả nhà.";
+
+  const openInvite = () => {
+    setSent(null);
+    setPanel("invite");
+  };
+  const openLeave = () => {
+    setSent(null);
+    setPanel("leave");
+  };
+  const invite = async (phone: string): Promise<string | null> => {
+    setNotice(null);
+    try {
+      await smartGuardApi.family.invite(me, phone);
+    } catch (err) {
+      return apiErrorMessage(err, "Gửi lời mời không thành công.");
+    }
+    setSent(phone);
+    await refresh();
+    return null;
+  };
 
   const inviterOf = (i: FamilyInvite) => (i.ownerName ? i.ownerName : formatPhone(i.ownerPhone));
 
@@ -170,6 +199,39 @@ export default function FamilyPage() {
         </section>
       )}
 
+      {view && (sent || panel === "invite") && (
+        <section className="rp-card frost fm-invite-card" aria-labelledby={sent ? "fm-sent-title" : "fm-invite-card-title"}>
+          {sent ? (
+            <div className="fm-sent" role="status">
+              <span className="fm-check" aria-hidden="true">
+                <Check size={30} strokeWidth={2.6} />
+              </span>
+              <h2 id="fm-sent-title" ref={sentHead} tabIndex={-1} className="rp-head">
+                Đã gửi lời mời
+              </h2>
+              <p className="vf-muted">
+                Lời mời đã tới <b>{formatPhone(sent)}</b>. Người thân mở tab Gia đình trên web hoặc app SmartGuard để đồng ý.
+              </p>
+              <div className="fm-sent-acts">
+                <button type="button" className="fm-btn" onClick={openInvite}>
+                  Mời thêm người khác
+                </button>
+                <button type="button" className="fm-btn" data-primary="" onClick={closePanel}>
+                  Xong
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <h2 id="fm-invite-card-title" className="rp-head">
+                Mời thêm người thân
+              </h2>
+              {family && <InviteForm myPhone={me} family={family} onInvite={invite} onCancel={closePanel} labelledBy="fm-invite-card-title" />}
+            </>
+          )}
+        </section>
+      )}
+
       {view && (
         <section className="rp-card frost" aria-labelledby="fm-family">
           <div className="fm-head">
@@ -184,8 +246,8 @@ export default function FamilyPage() {
                 ref={menu}
                 label="Tác vụ gia đình"
                 items={[
-                  ...(family.isOwner ? [{ label: "Mời thêm người thân", onSelect: () => setPanel("invite") }] : []),
-                  { label: "Rời gia đình", tone: "no" as const, onSelect: () => setPanel("leave") },
+                  ...(family.isOwner ? [{ label: "Mời thêm người thân", onSelect: () => openInvite() }] : []),
+                  { label: "Rời gia đình", tone: "no" as const, onSelect: () => openLeave() },
                 ]}
                 note={family.isOwner ? undefined : "Chỉ chủ gia đình mới mời thêm người."}
               />
@@ -193,7 +255,7 @@ export default function FamilyPage() {
           </div>
           <p className="vf-muted">
             {family
-              ? "Khi một người gặp đối tượng lừa đảo nguy hiểm, tất cả thành viên còn lại đều nhận được cảnh báo. Bật thông báo trên máy tính ở biểu tượng chuông góc trên."
+              ? "Khi một người gặp đối tượng lừa đảo nguy hiểm, tất cả thành viên còn lại đều nhận được cảnh báo."
               : "Bạn chưa có gia đình. Mời người thân bằng số điện thoại để tạo gia đình; khi một người gặp đối tượng nguy hiểm, cả nhà đều được báo."}
           </p>
           {family && panel === "leave" && (
@@ -216,25 +278,7 @@ export default function FamilyPage() {
               </button>
             </div>
           )}
-          {(!family || panel === "invite") && (
-            <InviteForm
-              myPhone={me}
-              family={family}
-              onCancel={family ? closePanel : undefined}
-              onInvite={async (phone) => {
-                setNotice(null);
-                try {
-                  await smartGuardApi.family.invite(me, phone);
-                } catch (err) {
-                  return apiErrorMessage(err, "Gửi lời mời không thành công.");
-                }
-                setNotice({ text: `Đã gửi lời mời tới ${formatPhone(phone)}. Người thân mở tab Gia đình trên web hoặc app để đồng ý.` });
-                if (family) setPanel(null);
-                await refresh();
-                return null;
-              }}
-            />
-          )}
+          {!family && !sent && <InviteForm myPhone={me} family={null} onInvite={invite} />}
           {family && (
             <MemberList
               members={family.members}

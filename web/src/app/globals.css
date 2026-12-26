@@ -2325,8 +2325,56 @@ body {
   .fm-invite {
     display: grid;
     gap: 12px;
+  }
+  .fm-invite-inline {
     padding-top: 16px;
     border-top: 1px solid rgba(29, 37, 54, 0.1);
+  }
+  .fm-invite-card {
+    animation: ov-in 0.3s var(--ease);
+  }
+  .fm-sent {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    text-align: center;
+  }
+  .fm-sent .rp-head {
+    outline: none;
+  }
+  .fm-check {
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    color: #fff;
+    background: radial-gradient(circle at 35% 30%, #4fd69a 0%, #1d8a5e 75%);
+    box-shadow: 0 8px 22px rgba(29, 138, 94, 0.35);
+    animation: fm-pop 0.35s var(--ease);
+  }
+  .fm-sent-acts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  @keyframes fm-pop {
+    from {
+      transform: scale(0.6);
+      opacity: 0;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fm-check,
+    .fm-invite-card {
+      animation: none;
+    }
   }
   .fm-h3 {
     margin: 0;

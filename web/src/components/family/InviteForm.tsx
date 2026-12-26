@@ -10,9 +10,10 @@ interface Props {
   family: Family | null;
   onInvite: (phone: string) => Promise<string | null>;
   onCancel?: () => void;
+  labelledBy?: string;
 }
 
-export default function InviteForm({ myPhone, family, onInvite, onCancel }: Props) {
+export default function InviteForm({ myPhone, family, onInvite, onCancel, labelledBy }: Props) {
   const [phone, setPhone] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -41,10 +42,12 @@ export default function InviteForm({ myPhone, family, onInvite, onCancel }: Prop
   };
 
   return (
-    <form className="fm-invite" onSubmit={submit} noValidate aria-busy={busy} aria-labelledby="fm-invite-title">
-      <h3 id="fm-invite-title" className="fm-h3">
-        {family ? "Mời thêm người thân" : "Tạo gia đình"}
-      </h3>
+    <form className={labelledBy ? "fm-invite" : "fm-invite fm-invite-inline"} onSubmit={submit} noValidate aria-busy={busy} aria-labelledby={labelledBy ?? "fm-invite-title"}>
+      {!labelledBy && (
+        <h3 id="fm-invite-title" className="fm-h3">
+          Tạo gia đình
+        </h3>
+      )}
       <Field id="fm-phone" label="Số điện thoại người thân" error={error ?? undefined}>
         {(a) => (
           <input
