@@ -4,6 +4,9 @@ import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import WaterFx from "@/components/water/WaterFx";
 import WaterShimmer from "@/components/water/WaterShimmer";
 import TopBar from "@/components/shell/TopBar";
+import IntroOverlay from "@/components/intro/IntroOverlay";
+import IntroReplay from "@/components/intro/IntroReplay";
+import { INTRO_BOOT } from "@/lib/intro";
 import "./globals.css";
 
 const display = Fraunces({
@@ -26,7 +29,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="vi" className={`${display.variable} ${sans.variable}`}>
+    <html lang="vi" className={`${display.variable} ${sans.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: INTRO_BOOT }} />
+      </head>
       <body className="min-h-screen flex flex-col">
         <div className="sea" aria-hidden="true" />
         <WaterShimmer />
@@ -46,6 +52,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 Chính sách bảo mật
               </Link>
               <span aria-hidden="true">&middot;</span>
+              <IntroReplay />
+              <span aria-hidden="true">&middot;</span>
               <a
                 href="https://github.com/aoe1920/antiscam-system"
                 target="_blank"
@@ -60,6 +68,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </p>
           </footer>
         </div>
+        <IntroOverlay />
       </body>
     </html>
   );
