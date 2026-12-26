@@ -1377,11 +1377,20 @@ body {
       justify-content: center;
     }
   }
+  @media (min-width: 641px) {
+    main:has(> .ov-stage) {
+      display: flex;
+      flex-direction: column;
+    }
+    .ov-stage {
+      flex: 1 0 auto;
+      margin: 0 auto;
+      justify-content: center;
+    }
+  }
   @media (min-width: 1100px) {
     .ov-stage:has(> .area) {
       max-width: 1180px;
-      min-height: calc(100vh - 230px);
-      margin-top: 8px;
       padding: 0 32px;
       display: grid;
       grid-template-columns: 548px minmax(0, 1fr);
