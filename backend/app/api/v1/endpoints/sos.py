@@ -32,6 +32,11 @@ class ConfirmGuardianRequest(BaseModel):
     guardian_phone: str = Field(..., min_length=9, max_length=15)
 
 
+class UnlinkGuardianRequest(BaseModel):
+    user_phone: str = Field(..., min_length=9, max_length=15)
+    guardian_phone: str = Field(..., min_length=9, max_length=15)
+
+
 class RegisterDeviceRequest(BaseModel):
     user_phone: str = Field(..., min_length=9, max_length=15)
     fcm_token: str = Field(..., min_length=4, max_length=4096)
@@ -167,7 +172,7 @@ async def link_guardian(payload: LinkGuardianRequest, authorization: Optional[st
 async def confirm_guardian(payload: ConfirmGuardianRequest, authorization: Optional[str] = Header(None)):
     u_phone = _normalize_vn_phone(payload.user_phone)
     g_phone = _normalize_vn_phone(payload.guardian_phone)
-    _verify_sos_caller_identity([g_phone, u_phone], authorization)
+    _verify_sos_caller_identity([g_phone], authorization)
     pg_updated = SupabasePgStore.confirm_family_guardian(u_phone, g_phone)
     links = GUARDIAN_LINKS.get(u_phone, [])
     for item in links:
@@ -190,6 +195,63 @@ async def confirm_guardian(payload: ConfirmGuardianRequest, authorization: Optio
         status_code=404,
         detail={"code": "GUARDIAN_LINK_NOT_FOUND", "message": "Không tìm thấy yêu cầu liên kết bảo hộ"},
     )
+
+
+def _public_link(item: Dict[str, Any], phone: str, full_name: Optional[str] = None) -> Dict[str, Any]:
+    return {
+        "phone": phone,
+        "full_name": full_name,
+        "relationship": item.get("relationship", ""),
+        "is_confirmed": bool(item.get("is_confirmed")),
+        "can_receive_sos": bool(item.get("can_receive_sos", True)),
+        "created_at": item.get("created_at"),
+    }
+
+
+@router.get("/sos/guardians", summary="Danh sách người bảo hộ và người được bảo hộ của một số điện thoại")
+async def list_family_links(phone: str = Query(..., min_length=9, max_length=15), authorization: Optional[str] = Header(None)):
+    me = _normalize_vn_phone(phone)
+    _verify_sos_caller_identity([me], authorization)
+    pg_links = SupabasePgStore.list_family_links(me)
+    if pg_links is not None:
+        guardians = [_public_link(i, i["phone"], i.get("full_name")) for i in pg_links["guardians"]]
+        wards = [_public_link(i, i["phone"], i.get("full_name")) for i in pg_links["wards"]]
+    else:
+        guardians = [_public_link(i, i["guardian_phone"]) for i in GUARDIAN_LINKS.get(me, [])]
+        wards = [
+            _public_link(i, ward_phone)
+            for ward_phone, items in GUARDIAN_LINKS.items()
+            for i in items
+            if i["guardian_phone"] == me
+        ]
+    return {
+        "success": True,
+        "data": {"phone": me, "guardians": guardians, "wards": wards},
+        "message": "Lấy danh sách liên kết gia đình thành công",
+    }
+
+
+@router.post("/sos/unlink-guardian", summary="Hủy liên kết bảo hộ, gọi được từ cả hai phía")
+async def unlink_guardian(payload: UnlinkGuardianRequest, authorization: Optional[str] = Header(None)):
+    u_phone = _normalize_vn_phone(payload.user_phone)
+    g_phone = _normalize_vn_phone(payload.guardian_phone)
+    _verify_sos_caller_identity([u_phone, g_phone], authorization)
+    pg_deleted = SupabasePgStore.delete_family_guardian(u_phone, g_phone)
+    links = GUARDIAN_LINKS.get(u_phone, [])
+    kept = [i for i in links if i["guardian_phone"] != g_phone]
+    removed_local = len(kept) != len(links)
+    if u_phone in GUARDIAN_LINKS:
+        GUARDIAN_LINKS[u_phone] = kept
+    if not removed_local and not pg_deleted:
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "GUARDIAN_LINK_NOT_FOUND", "message": "Không tìm thấy liên kết bảo hộ"},
+        )
+    return {
+        "success": True,
+        "data": {"user_phone": u_phone, "guardian_phone": g_phone, "removed": True},
+        "message": "Đã hủy liên kết bảo hộ",
+    }
 
 
 @router.post("/sos/register-device", summary="Đăng ký FCM token thiết bị nhận cảnh báo SOS")

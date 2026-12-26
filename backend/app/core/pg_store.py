@@ -680,11 +680,11 @@ class SupabasePgStore:
                             SELECT id::text AS id, user_id::text AS user_id, channel, entity_type, entity_value,
                                    credit_score, risk_level, penalty_breakdown, what_if_text, created_at::text AS created_at
                             FROM lookup_history
-                            WHERE user_id::text = %s
+                            WHERE user_id = (SELECT id FROM users WHERE id::text = %s OR phone = %s LIMIT 1)
                             ORDER BY created_at DESC
                             LIMIT %s;
                             """,
-                            (str(user_id), max(1, min(limit, 100))),
+                            (str(user_id), str(user_id), max(1, min(limit, 100))),
                         )
                     else:
                         cur.execute(
@@ -799,14 +799,17 @@ class SupabasePgStore:
                 channel = "ANDROID"
             if channel not in ("WEB", "ANDROID", "API"):
                 channel = "API"
+            user_key = str(entry.get("user_id") or "")[:64]
             with PgConnectionPool.connection(dsn, max_idle=settings.PG_POOL_MAX_IDLE) as conn:
                 with conn.cursor() as cur:
                     cur.execute(
                         """
-                        INSERT INTO lookup_history (channel, entity_type, entity_value, credit_score, risk_level, penalty_breakdown, what_if_text)
-                        VALUES (%s, %s, %s, %s, %s, %s::jsonb, %s);
+                        INSERT INTO lookup_history (user_id, channel, entity_type, entity_value, credit_score, risk_level, penalty_breakdown, what_if_text)
+                        VALUES ((SELECT id FROM users WHERE id::text = %s OR phone = %s LIMIT 1), %s, %s, %s, %s, %s, %s::jsonb, %s);
                         """,
                         (
+                            user_key,
+                            user_key,
                             channel,
                             etype,
                             entry["entity_value"][:255],
@@ -1151,6 +1154,77 @@ class SupabasePgStore:
                         RETURNING id::text;
                         """,
                         (uid, gid, rel),
+                    )
+                    return cur.fetchone() is not None
+        except Exception:
+            return None
+
+    @classmethod
+    def list_family_links(cls, phone: str) -> Optional[Dict[str, List[Dict[str, Any]]]]:
+        dsn = cls.dsn()
+        if not dsn:
+            return None
+        cleaned = phone.strip()[:20]
+        try:
+            with psycopg.connect(dsn, row_factory=dict_row) as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        SELECT g.phone AS phone,
+                               g.full_name,
+                               fg.relationship,
+                               fg.is_confirmed,
+                               fg.can_receive_sos,
+                               fg.created_at::text AS created_at
+                        FROM family_guardians fg
+                        JOIN users u ON u.id = fg.user_id
+                        JOIN users g ON g.id = fg.guardian_id
+                        WHERE u.phone = %s
+                        ORDER BY fg.created_at ASC;
+                        """,
+                        (cleaned,),
+                    )
+                    guardians = [dict(r) for r in cur.fetchall()]
+                    cur.execute(
+                        """
+                        SELECT u.phone AS phone,
+                               u.full_name,
+                               fg.relationship,
+                               fg.is_confirmed,
+                               fg.can_receive_sos,
+                               fg.created_at::text AS created_at
+                        FROM family_guardians fg
+                        JOIN users u ON u.id = fg.user_id
+                        JOIN users g ON g.id = fg.guardian_id
+                        WHERE g.phone = %s
+                        ORDER BY fg.created_at ASC;
+                        """,
+                        (cleaned,),
+                    )
+                    wards = [dict(r) for r in cur.fetchall()]
+                    return {"guardians": guardians, "wards": wards}
+        except Exception:
+            return None
+
+    @classmethod
+    def delete_family_guardian(cls, user_phone: str, guardian_phone: str) -> Optional[bool]:
+        dsn = cls.dsn()
+        if not dsn:
+            return None
+        try:
+            with psycopg.connect(dsn, autocommit=True) as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        DELETE FROM family_guardians fg
+                        USING users u, users g
+                        WHERE fg.user_id = u.id
+                          AND fg.guardian_id = g.id
+                          AND u.phone = %s
+                          AND g.phone = %s
+                        RETURNING fg.id::text;
+                        """,
+                        (user_phone.strip()[:20], guardian_phone.strip()[:20]),
                     )
                     return cur.fetchone() is not None
         except Exception:
