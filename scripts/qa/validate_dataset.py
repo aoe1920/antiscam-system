@@ -44,6 +44,23 @@ def main() -> int:
         labels = {label: sum(s.get("label") == label for s in text_samples) for label in ("SCAM", "CLEAN")}
         valid_qr = sum(s.get("expected_valid") is True for s in qr_samples)
         invalid_qr = sum(s.get("expected_valid") is False for s in qr_samples)
+        qr_payloads = set()
+        for sample in qr_samples:
+            payload = sample.get("qr_payload")
+            expected = sample.get("expected")
+            if not isinstance(payload, str) or payload in qr_payloads:
+                raise ValueError(f"{sample.get('id')}: missing or duplicate QR payload")
+            qr_payloads.add(payload)
+            if type(sample.get("expected_valid")) is not bool or not isinstance(expected, dict):
+                raise ValueError(f"{sample.get('id')}: invalid QR expected fields")
+            if not all(k in expected for k in ("bank_bin", "bank_name", "account_number", "amount", "purpose")):
+                raise ValueError(f"{sample.get('id')}: missing QR expected field")
+            if sample.get("source_type") != "SYNTHETIC":
+                raise ValueError(f"{sample.get('id')}: QR fixture must be SYNTHETIC")
+            if sample["expected_valid"] and sample.get("label") != "VALID":
+                raise ValueError(f"{sample.get('id')}: mismatched QR label")
+            if not sample["expected_valid"] and not (sample.get("label") == "INVALID" or str(sample.get("label", "")).startswith("BOUNDARY_")):
+                raise ValueError(f"{sample.get('id')}: mismatched QR label")
         for sample in ner_samples:
             expected = sample.get("expected_entities")
             if not isinstance(expected, dict):
@@ -56,8 +73,8 @@ def main() -> int:
         bad = [p.name for p in images if p.read_bytes()[:8] != b"\x89PNG\r\n\x1a\n"]
         if len(text_samples) < 20 or labels["SCAM"] < 1 or labels["CLEAN"] < 1:
             raise ValueError(f"Text sample count/labels invalid: {len(text_samples)}, {labels}")
-        if len(qr_samples) != 10 or valid_qr != 5 or invalid_qr != 5:
-            raise ValueError(f"VietQR dataset expected 10 samples (5 valid/5 invalid): got {len(qr_samples)} ({valid_qr}/{invalid_qr})")
+        if len(qr_samples) != 500 or valid_qr != 250 or invalid_qr != 250:
+            raise ValueError(f"VietQR dataset expected 500 samples (250 valid/250 invalid): got {len(qr_samples)} ({valid_qr}/{invalid_qr})")
         if len(images) != 5 or bad:
             raise ValueError(f"Expected 5 valid PNG images; got {len(images)}, invalid={bad}")
         print("QA-1 DATASET VALIDATION: PASS")
