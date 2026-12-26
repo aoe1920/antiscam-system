@@ -9,6 +9,7 @@ import ResultDetail, { type GraphState } from "@/components/verify/ResultDetail"
 import HistoryList, { type HistoryState } from "@/components/verify/HistoryList";
 import PasteButton from "@/components/verify/PasteButton";
 import QrCamera from "@/components/verify/QrCamera";
+import { addLocalHistory, entryFromResult, readLocalHistory } from "@/lib/localHistory";
 import DetailSheet from "@/components/overview/DetailSheet";
 import { HISTORY_MAX, smartGuardApi } from "@/lib/api";
 import { apiErrorMessage } from "@/lib/apiError";
@@ -55,7 +56,7 @@ function VerifyScreen() {
 
   const loadHistory = useCallback(() => {
     if (!owner) {
-      setHistory({ state: "signin" });
+      setHistory({ state: "ready", items: readLocalHistory(), local: true });
       return;
     }
     smartGuardApi
@@ -157,6 +158,7 @@ function VerifyScreen() {
       }
       if (id !== req.current) return;
       setResult(view);
+      if (!owner) addLocalHistory(entryFromResult(mode, raw, view));
       loadHistory();
       if (view.graphKey) loadGraph(view.graphKey, id);
       else setGraph({ state: "none" });

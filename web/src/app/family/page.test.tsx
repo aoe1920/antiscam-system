@@ -43,7 +43,7 @@ describe("Trang Gia đình", () => {
     expect(h.family.list).not.toHaveBeenCalled();
   });
 
-  it("tải danh sách theo số đã chuẩn hoá và nói rõ app dùng chung số này", async () => {
+  it("tải danh sách theo số đã chuẩn hoá, không còn dòng giải thích dùng chung với app", async () => {
     clearSession();
     signIn("+84 912 345 678");
     h.family.list.mockResolvedValue({
@@ -62,7 +62,7 @@ describe("Trang Gia đình", () => {
     expect(items[0].querySelector(".fm-avatar")).toHaveTextContent(/^C$/);
     expect(items[1].querySelector(".fm-avatar")).toHaveTextContent("TB");
     expect(within(screen.getByRole("list", { name: "Người tôi đang bảo hộ" })).getByText("0922000222")).toBeInTheDocument();
-    expect(screen.getByText(/App SmartGuard trên điện thoại dùng số/)).toHaveTextContent("0912 345 678");
+    expect(screen.queryByText(/App SmartGuard trên điện thoại/)).toBeNull();
   });
 
   it("danh sách trống thì có câu hướng dẫn", async () => {

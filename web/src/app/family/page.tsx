@@ -74,9 +74,6 @@ export default function FamilyPage() {
   return (
     <div className="vf-stage">
       <h1 className="sr-only">Gia đình</h1>
-      <p className="fm-sync">
-        App SmartGuard trên điện thoại dùng số <b>{formatPhone(me)}</b> sẽ thấy cùng danh sách này và cùng lịch sử kiểm tra.
-      </p>
       {notice && (
         <p className={notice.error ? "vf-err fm-notice" : "fm-notice"} role={notice.error ? "alert" : "status"}>
           {notice.text}

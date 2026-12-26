@@ -77,6 +77,7 @@ describe("axe: không có vi phạm khả năng truy cập", () => {
   });
 
   it("Tổng quan và chuông thông báo đang mở", async () => {
+    saveSession({ token: "t", user: { user_id: "u-1", full_name: "A", phone: "0912345678", role: "user" }, expiresAt: Date.now() + 3_600_000 });
     const user = userEvent.setup();
     render(<Shell><OverviewPage /></Shell>);
     await screen.findByRole("button", { name: /Nguy hiểm 1 / });
@@ -84,6 +85,7 @@ describe("axe: không có vi phạm khả năng truy cập", () => {
     await screen.findByRole("list", { name: "Danh sách cảnh báo" });
     await within(screen.getByRole("region", { name: "Bản đồ cảnh báo 3 km" })).findByText("Lừa cọc phòng Q.5");
     expect(await violations()).toEqual([]);
+    clearSession();
   });
 
   it("Kiểm chứng: có kết quả và bảng chi tiết đang mở", async () => {

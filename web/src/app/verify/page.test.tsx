@@ -28,6 +28,7 @@ vi.mock("next/dynamic", () => ({
 
 import VerifyPage from "./page";
 import { clearSession, saveSession } from "@/lib/auth";
+import { LOCAL_HISTORY_KEY } from "@/lib/localHistory";
 
 const signIn = () =>
   saveSession({ token: "t", user: { user_id: "u-1", full_name: "A", phone: "0912345678", role: "user" }, expiresAt: Date.now() + 60_000 });
@@ -62,6 +63,7 @@ describe("Trang Kiểm tra", () => {
   });
   afterEach(() => {
     clearSession();
+    localStorage.removeItem(LOCAL_HISTORY_KEY);
     Object.values(api).forEach((f) => f.mockReset());
     replace.mockReset();
   });
@@ -295,18 +297,39 @@ describe("Trang Kiểm tra", () => {
     expect(rows[1]).toHaveTextContent("SĐT");
   });
 
-  it("chưa đăng nhập thì không tải lịch sử của ai, mời đăng nhập; đăng nhập xong thì tải", async () => {
+  it("khách chưa đăng nhập: lịch sử lưu trên máy, đăng nhập thì chuyển sang lịch sử của tài khoản", async () => {
     clearSession();
+    h.search.current = new URLSearchParams("type=phone");
+    api.verifyEntity.mockResolvedValue(resp({ credit_score: 12, risk_level: "CRITICAL" }));
+    const user = userEvent.setup();
     render(<VerifyPage />);
     const box = screen.getByRole("region", { name: "Lịch sử kiểm tra" });
+    expect(within(box).getByText("Chưa có lượt kiểm tra nào.")).toBeInTheDocument();
+    expect(within(box).getByText(/chỉ lưu trên trình duyệt này/)).toBeInTheDocument();
     expect(within(box).getByRole("link", { name: "Đăng nhập" })).toHaveAttribute("href", "/login?next=/verify%23history");
+    await user.type(screen.getByLabelText(/Số điện thoại cần kiểm tra/), "0987 654 321");
+    await user.click(screen.getByRole("button", { name: "Kiểm tra" }));
+    expect(await within(box).findByText("0987 654 321")).toBeInTheDocument();
+    expect(within(box).getByText(/12\/100/)).toBeInTheDocument();
+    const saved = JSON.parse(localStorage.getItem(LOCAL_HISTORY_KEY) ?? "[]");
+    expect(saved).toHaveLength(1);
+    expect(saved[0]).toMatchObject({ entity_type: "phone_number", entity_value: "0987654321", credit_score: 12, risk_level: "CRITICAL" });
     expect(api.fetchHistory).not.toHaveBeenCalled();
+
     act(() => signIn());
     await waitFor(() => expect(api.fetchHistory).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(within(box).getByText("Chưa có lượt kiểm tra nào.")).toBeInTheDocument());
+    expect(within(box).queryByText("0987 654 321")).toBeNull();
+    expect(within(box).queryByText(/chỉ lưu trên trình duyệt này/)).toBeNull();
+
+    await user.clear(screen.getByLabelText(/Số điện thoại cần kiểm tra/));
+    await user.type(screen.getByLabelText(/Số điện thoại cần kiểm tra/), "0911 222 333");
+    await user.click(screen.getByRole("button", { name: "Kiểm tra" }));
+    await waitFor(() => expect(api.fetchHistory).toHaveBeenCalledTimes(2));
+    expect(JSON.parse(localStorage.getItem(LOCAL_HISTORY_KEY) ?? "[]")).toHaveLength(1);
+
     act(() => clearSession());
-    expect(within(box).getByRole("link", { name: "Đăng nhập" })).toBeInTheDocument();
-    expect(within(box).queryByText("Chưa có lượt kiểm tra nào.")).toBeNull();
+    expect(within(box).getByText("0987 654 321")).toBeInTheDocument();
   });
 
   it("đổi tài khoản thì không hiện lịch sử của người trước trong lúc tải", async () => {

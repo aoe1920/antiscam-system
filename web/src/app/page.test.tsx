@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -12,6 +12,8 @@ vi.mock("next/dynamic", () => ({ default: () => () => <div data-testid="area-map
 vi.mock("next/link", () => ({ default: ({ children, ...p }: { children: React.ReactNode; href: string }) => <a {...p}>{children}</a> }));
 
 import OverviewPage from "./page";
+import { clearSession, saveSession } from "@/lib/auth";
+import { LOCAL_HISTORY_KEY } from "@/lib/localHistory";
 
 const today = (h: number) => {
   const d = new Date();
@@ -20,8 +22,31 @@ const today = (h: number) => {
 };
 
 describe("Trang Tổng quan", () => {
+  beforeEach(() => {
+    saveSession({ token: "t", user: { user_id: "u-1", full_name: "A", phone: "0912345678", role: "user" }, expiresAt: Date.now() + 60_000 });
+  });
   afterEach(() => {
+    clearSession();
+    localStorage.removeItem(LOCAL_HISTORY_KEY);
     fetchHistory.mockReset();
+  });
+
+  it("khách chưa đăng nhập thì số liệu lấy từ lịch sử trên máy, không gọi máy chủ", async () => {
+    clearSession();
+    const entry = (level: string, h: number, i: number) => ({
+      id: `local-${i}`,
+      entity_type: "phone_number",
+      entity_value: "0987654321",
+      credit_score: level === "SAFE" ? 90 : 10,
+      risk_level: level,
+      is_whitelisted: false,
+      created_at: today(h),
+    });
+    localStorage.setItem(LOCAL_HISTORY_KEY, JSON.stringify([entry("CRITICAL", 1, 1), entry("SAFE", 2, 2), entry("SAFE", 3, 3)]));
+    render(<OverviewPage />);
+    expect(await screen.findByRole("button", { name: "Nguy hiểm 1 hôm nay, mở chi tiết" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^3 lượt kiểm chứng/ })).toBeInTheDocument();
+    expect(fetchHistory).not.toHaveBeenCalled();
   });
 
   it("hiện số liệu hôm nay từ lịch sử", async () => {

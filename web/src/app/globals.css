@@ -2024,17 +2024,6 @@ body {
     }
   }
 
-  .fm-sync {
-    margin: 0;
-    width: 100%;
-    padding: 10px 16px;
-    border-radius: 18px;
-    font-size: 13.5px;
-    line-height: 1.5;
-    color: #29364d;
-    background: rgba(255, 255, 255, 0.5);
-    border: 1px solid rgba(255, 255, 255, 0.8);
-  }
   .fm-notice {
     margin: 0;
     width: 100%;
