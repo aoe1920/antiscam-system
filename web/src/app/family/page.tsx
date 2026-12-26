@@ -7,6 +7,7 @@ import InviteForm from "@/components/family/InviteForm";
 import MoreMenu, { type MoreMenuHandle } from "@/components/ui/MoreMenu";
 import { smartGuardApi } from "@/lib/api";
 import { apiErrorMessage } from "@/lib/apiError";
+import { initialsOf } from "@/lib/auth";
 import { memberTitle, nextOwner, toFamilyAlerts, toFamilyView, type FamilyAlert, type FamilyInvite, type FamilyMember, type FamilyView } from "@/lib/family";
 import { formatPhone } from "@/lib/phone";
 import { formatScore } from "@/lib/risk";
@@ -133,7 +134,7 @@ export default function FamilyPage() {
             {view.invites.map((i) => (
               <li key={i.familyId} className="fm-item" data-pending="">
                 <span className="fm-avatar" aria-hidden="true">
-                  {inviterOf(i).slice(0, 1).toUpperCase()}
+                  {i.ownerName ? initialsOf(i.ownerName) : i.ownerPhone.slice(-2)}
                 </span>
                 <span className="fm-who">
                   <b>{inviterOf(i)} mời bạn vào gia đình</b>
@@ -221,13 +222,16 @@ export default function FamilyPage() {
               family={family}
               onCancel={family ? closePanel : undefined}
               onInvite={async (phone) => {
-                const ok = await act(
-                  () => smartGuardApi.family.invite(me, phone),
-                  `Đã gửi lời mời tới ${formatPhone(phone)}. Người thân mở tab Gia đình trên web hoặc app để đồng ý.`,
-                  "Gửi lời mời không thành công.",
-                );
-                if (ok && family) setPanel(null);
-                return ok;
+                setNotice(null);
+                try {
+                  await smartGuardApi.family.invite(me, phone);
+                } catch (err) {
+                  return apiErrorMessage(err, "Gửi lời mời không thành công.");
+                }
+                setNotice({ text: `Đã gửi lời mời tới ${formatPhone(phone)}. Người thân mở tab Gia đình trên web hoặc app để đồng ý.` });
+                if (family) setPanel(null);
+                await refresh();
+                return null;
               }}
             />
           )}

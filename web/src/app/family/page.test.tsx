@@ -132,6 +132,13 @@ describe("Trang Gia đình", () => {
     expect(h.family.invite).toHaveBeenCalledWith(ME, "0933000333");
     expect(await screen.findByRole("status")).toHaveTextContent("Đã gửi lời mời tới 0933 000 333");
     expect(screen.queryByLabelText("Số điện thoại người thân")).toBeNull();
+    h.family.invite.mockRejectedValue(httpError(409, { code: "ALREADY_INVITED", message: "Đã mời người này rồi" }));
+    await user.click(familyMenu());
+    await user.click(screen.getByRole("button", { name: "Mời thêm người thân" }));
+    await user.type(screen.getByLabelText("Số điện thoại người thân"), "0944000444");
+    await user.click(screen.getByRole("button", { name: "Gửi lời mời" }));
+    expect(await screen.findByText("Đã mời người này rồi")).toBeInTheDocument();
+    expect(screen.queryByRole("status")).toBeNull();
   });
 
   it("lời mời sai thì báo tại chỗ, không gọi API; máy chủ từ chối thì giữ form và ô nhập", async () => {
@@ -153,8 +160,16 @@ describe("Trang Gia đình", () => {
     await user.clear(input);
     await user.type(input, "0933000333");
     await user.click(screen.getByRole("button", { name: "Gửi lời mời" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Người này đang ở một gia đình khác");
+    const err = await screen.findByText("Người này đang ở một gia đình khác");
+    expect(input).toHaveAttribute("aria-describedby", err.id);
+    expect(input).toHaveAttribute("aria-invalid", "true");
+    expect(input).toHaveFocus();
     expect(input).toHaveValue("0933000333");
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(h.family.get).toHaveBeenCalledTimes(1);
+    await user.type(input, "4");
+    expect(screen.queryByText("Người này đang ở một gia đình khác")).toBeNull();
   });
 
   it("chủ gia đình mời một người ra khỏi gia đình phải xác nhận; bấm Thôi thì không làm gì", async () => {
@@ -286,6 +301,8 @@ describe("Trang Gia đình", () => {
     const box = await screen.findByRole("region", { name: "Lời mời vào gia đình" });
     const [lan, other] = within(box).getAllByRole("listitem");
     expect(lan).toHaveTextContent("Trần Thị Lan mời bạn vào gia đình");
+    expect(lan.querySelector(".fm-avatar")).toHaveTextContent("TL");
+    expect(other.querySelector(".fm-avatar")).toHaveTextContent("11");
     expect(lan).toHaveTextContent("3 thành viên");
     expect(lan).not.toHaveTextContent("do ");
     expect(other).toHaveTextContent("0911 000 111 mời bạn vào gia đình");

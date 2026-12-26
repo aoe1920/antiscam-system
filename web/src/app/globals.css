@@ -2214,6 +2214,12 @@ body {
     font-weight: 500;
     color: #1d6b4a;
   }
+  .fm-notice.vf-err {
+    color: #a3202b;
+  }
+  .fm-invites .fm-who b {
+    white-space: normal;
+  }
   .fm-list {
     margin: 0;
     padding: 0;

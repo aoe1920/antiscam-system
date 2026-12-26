@@ -8,7 +8,7 @@ import { validateInvite, type Family } from "@/lib/family";
 interface Props {
   myPhone: string;
   family: Family | null;
-  onInvite: (phone: string) => Promise<boolean>;
+  onInvite: (phone: string) => Promise<string | null>;
   onCancel?: () => void;
 }
 
@@ -28,7 +28,13 @@ export default function InviteForm({ myPhone, family, onInvite, onCancel }: Prop
     }
     setBusy(true);
     try {
-      if (await onInvite(normalizePhone(phone.trim()))) setPhone("");
+      const failed = await onInvite(normalizePhone(phone.trim()));
+      if (failed) {
+        setError(failed);
+        document.getElementById("fm-phone")?.focus();
+      } else {
+        setPhone("");
+      }
     } finally {
       setBusy(false);
     }
