@@ -60,13 +60,39 @@ object SmartGuardNetwork {
         return builder.build()
     }
 
-    private fun buildApi(client: OkHttpClient): SmartGuardApiService =
+    private fun retrofit(client: OkHttpClient): Retrofit =
         Retrofit.Builder()
             .baseUrl(BuildConfig.API_BASE_URL)
             .client(client)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
-            .create(SmartGuardApiService::class.java)
+
+    private fun buildApi(client: OkHttpClient): SmartGuardApiService = retrofit(client).create(SmartGuardApiService::class.java)
+
+    @Volatile
+    var accountToken: () -> String? = { null }
+
+    @Volatile
+    var onTokenRejected: (String) -> Unit = {}
+
+    private val openRetrofit by lazy { retrofit(buildClient(10_000, 60_000)) }
+
+    private val accountRetrofit by lazy {
+        val signed = buildClient(10_000, 60_000).newBuilder().addInterceptor { chain ->
+            val token = accountToken()
+            val request = if (token == null) {
+                chain.request()
+            } else {
+                chain.request().newBuilder().header("Authorization", "Bearer $token").build()
+            }
+            chain.proceed(request).also { if (token != null && it.code == 401) onTokenRejected(token) }
+        }
+        retrofit(signed.build())
+    }
+
+    fun <T> openService(type: Class<T>): T = openRetrofit.create(type)
+
+    fun <T> accountService(type: Class<T>): T = accountRetrofit.create(type)
 
     val api: SmartGuardApiService by lazy { buildApi(buildClient(10_000, 30_000)) }
 

@@ -3,6 +3,7 @@ package vn.edu.hcmus.smartguard.data.remote
 import vn.edu.hcmus.smartguard.data.local.LocalOfflineBlacklist
 import vn.edu.hcmus.smartguard.domain.AccountNumber
 import vn.edu.hcmus.smartguard.domain.PhoneValidator
+import vn.edu.hcmus.smartguard.domain.PlainLanguage
 import vn.edu.hcmus.smartguard.domain.RiskPolicy
 import vn.edu.hcmus.smartguard.util.runSuspendCatching
 
@@ -11,6 +12,7 @@ object EntityVerifier {
     const val TYPE_BANK = "bank_account"
     const val TYPE_DOMAIN = "domain"
     const val TYPE_TEXT = "content_text"
+    private const val MAX_CRITICAL_SCORE = 24.9
     private val SCHEME = Regex("^https?://", RegexOption.IGNORE_CASE)
 
     suspend fun verify(
@@ -27,7 +29,9 @@ object EntityVerifier {
         }
         val remote = runSuspendCatching {
             when (entityType) {
-                TYPE_DOMAIN -> api.verifyUrl(UrlInspectPayload(url = value)).data?.let { fromUrlResult(value, it) }
+                TYPE_DOMAIN -> api.verifyUrl(UrlInspectPayload(url = value)).data
+                    ?.takeIf { it.is_malicious != null || it.url_penalty != null }
+                    ?.let { fromUrlResult(value, it) }
                 TYPE_TEXT -> api.verifyEntity(
                     VerifyEntityPayload(entity_type = TYPE_TEXT, value = value, user_id = userId, content_text = value)
                 ).data
@@ -35,9 +39,23 @@ object EntityVerifier {
                     VerifyEntityPayload(entity_type = entityType, value = value, user_id = userId)
                 ).data
             }
-        }.getOrNull()
+        }.getOrNull()?.completed(entityType, value)
         return remote ?: offline(entityType, value)
     }
+
+    private fun VerificationDto.completed(entityType: String, value: String): VerificationDto? {
+        val level = risk_level.orDefault("").takeIf { it in RiskPolicy.LEVELS }
+        if (credit_score == 0.0 && level != "CRITICAL") return null
+        val filled = copy(
+            entity_type = entity_type.orDefault(entityType),
+            entity_value = entity_value.orDefault(value),
+            risk_level = level ?: RiskPolicy.levelForScore(credit_score),
+            message = message.orDefault("")
+        )
+        return if (filled == this) this else filled
+    }
+
+    private fun String?.orDefault(default: String): String = if (isNullOrBlank()) default else this
 
     fun offline(entityType: String, value: String): VerificationDto =
         if (entityType == TYPE_PHONE) {
@@ -56,13 +74,9 @@ object EntityVerifier {
 
     fun fromUrlResult(value: String, result: UrlInspectDto): VerificationDto {
         val penalty = (result.url_penalty ?: 0.0).coerceIn(0.0, 100.0)
-        val score = 100.0 - penalty
-        val level = if (result.is_malicious == true) "CRITICAL" else RiskPolicy.levelForScore(score)
-        val reason = listOfNotNull(
-            result.threat_type.orEmpty().trim(),
-            result.target_brand?.trim()?.takeIf { it.isNotEmpty() }?.let { "giả mạo $it" },
-            result.note.orEmpty().trim()
-        ).filter { it.isNotEmpty() }.joinToString(" — ").ifEmpty { "Kiểm tra đường dẫn hoàn tất" }
+        val malicious = result.is_malicious == true
+        val score = if (malicious) minOf(100.0 - penalty, MAX_CRITICAL_SCORE) else 100.0 - penalty
+        val level = if (malicious) "CRITICAL" else RiskPolicy.levelForScore(score)
         return VerificationDto(
             entity_type = TYPE_DOMAIN,
             entity_value = result.normalized_url ?: value,
@@ -70,7 +84,8 @@ object EntityVerifier {
             risk_level = level,
             trigger_sos = level == "CRITICAL",
             graph_depth = 0,
-            message = reason
+            message = PlainLanguage.describeThreat(result.threat_type, result.target_brand, malicious),
+            is_whitelisted = result.is_whitelisted
         )
     }
 }

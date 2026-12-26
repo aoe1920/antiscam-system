@@ -6,27 +6,23 @@ object AlertReason {
     private const val LINKED = "Có liên kết với báo cáo lừa đảo đã xác minh."
     private const val CONTENT = "Nội dung có nhiều dấu hiệu lừa đảo."
     private const val MAX_LENGTH = 200
-    private val WHITESPACE = Regex("\\s+")
-    private val GENERIC = setOf(
-        "thẩm định nhanh hoàn tất",
-        "thẩm định hoàn tất",
-        "thẩm định đa kênh bài đăng hoàn tất",
-        "kiểm tra đường dẫn hoàn tất"
-    )
+    private val GENERIC = Regex("^(?:thẩm định|kiểm tra).*hoàn tất[.]*$")
 
     fun of(verdict: VerificationDto): String {
-        val patterns = verdict.detected_patterns.orEmpty().map(::clean).filter { it.isNotEmpty() }.distinct()
-        val message = clean(verdict.message)
+        val patterns = verdict.detected_patterns.orEmpty().map(PlainLanguage::clean).filter { it.isNotEmpty() }.distinct()
+        val tactics = PlainLanguage.tactics(verdict.detected_tactics)
+        val message = PlainLanguage.clean(verdict.message)
         val reason = when {
             patterns.isNotEmpty() -> patterns.joinToString("; ")
-            message.isNotEmpty() && message.lowercase().trimEnd('.') !in GENERIC -> message
+            tactics.isNotEmpty() -> tactics.joinToString("; ")
+            message.isNotEmpty() && !isGeneric(message) -> message
             verdict.entity_type == "content_text" || verdict.entity_type == "domain" -> CONTENT
             else -> LINKED
         }
         return shorten(reason)
     }
 
-    private fun clean(text: String?): String = text.orEmpty().replace(WHITESPACE, " ").trim()
+    fun isGeneric(message: String): Boolean = GENERIC.matches(message.lowercase())
 
     private fun shorten(text: String): String {
         if (text.length <= MAX_LENGTH) return text

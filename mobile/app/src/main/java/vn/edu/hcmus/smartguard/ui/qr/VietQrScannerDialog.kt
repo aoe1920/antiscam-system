@@ -22,8 +22,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -49,6 +47,8 @@ import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
+import vn.edu.hcmus.smartguard.ui.water.WaterButton
+import vn.edu.hcmus.smartguard.ui.water.WaterButtonKind
 
 @OptIn(ExperimentalGetImage::class)
 @Composable
@@ -142,26 +142,22 @@ fun VietQrScannerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Quét mã VietQR") },
+        title = { Text("Quét mã QR") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (!hasCameraPermission) {
-                    Text("Ứng dụng cần quyền Camera để quét mã thanh toán VietQR.")
+                    Text("SmartGuard cần quyền Camera để quét mã QR.")
                     if (permanentlyDenied) {
-                        Button(onClick = {
+                        WaterButton("Mở cài đặt ứng dụng", onClick = {
                             context.startActivity(
                                 Intent(
                                     Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                                     Uri.parse("package:${context.packageName}")
                                 )
                             )
-                        }) {
-                            Text("Mở cài đặt ứng dụng")
-                        }
+                        })
                     } else {
-                        Button(onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) }) {
-                            Text("Cấp quyền Camera")
-                        }
+                        WaterButton("Cấp quyền Camera", onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) })
                     }
                 } else {
                     AndroidView(
@@ -230,12 +226,10 @@ fun VietQrScannerDialog(
                         }
                     )
                 }
-                OutlinedButton(onClick = {
+                WaterButton("Chọn ảnh QR từ thư viện", kind = WaterButtonKind.Soft, onClick = {
                     galleryError = null
                     galleryLauncher.launch("image/*")
-                }) {
-                    Text("Chọn ảnh QR từ thư viện")
-                }
+                })
                 galleryError?.let { Text(it) }
             }
         },

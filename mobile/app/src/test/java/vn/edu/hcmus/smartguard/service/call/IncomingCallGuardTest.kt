@@ -53,7 +53,8 @@ class IncomingCallGuardTest {
         offline = { events += "offline:$it"; offline(it) },
         showAlert = { n, v -> events += "alert:$n"; showAlert(n, v) },
         sendSos = { n, v -> events += "sos:$n:${v.credit_score}"; sendSos(n, v) },
-        timeoutMs = timeoutMs
+        timeoutMs = timeoutMs,
+        onChecked = { events += "checked:${it.risk_level}" }
     )
 
     private fun count(prefix: String) = synchronized(events) { events.count { it.startsWith(prefix) } }
@@ -150,8 +151,20 @@ class IncomingCallGuardTest {
     fun contactsAreNeverLookedUpOrAlerted() {
         inContacts = { true }
         call(scam)
-        assertEquals(0, count("lookup") + count("offline") + count("alert") + count("sos"))
+        assertEquals(0, count("lookup") + count("offline") + count("alert") + count("sos") + count("checked"))
         assertEquals(1, count("respond"))
+    }
+
+    @Test
+    fun everyAnsweredCheckIsCountedOnce() {
+        call(scam)
+        assertEquals(1, count("checked:CRITICAL"))
+        lookup = { safe(it) }
+        call(scam)
+        assertEquals(1, count("checked:SAFE"))
+        lookup = { error("offline") }
+        call(scam)
+        assertEquals(3, count("checked:"))
     }
 
     @Test

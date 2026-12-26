@@ -89,13 +89,17 @@ class EntityVerifierBoundaryTest {
     }
 
     @Test
-    fun urlReasonUsesOnlyTheAvailableParts() {
+    fun urlReasonIsPlainLanguageAndNeverShowsServerNotes() {
+        val fake = "Giả mạo trang chính thức của VCB."
         val cases = listOf(
-            urlResult(threat = "FAKE_BANK", brand = "VCB", note = "n") to "FAKE_BANK — giả mạo VCB — n",
-            urlResult(threat = "FAKE_BANK") to "FAKE_BANK",
-            urlResult(brand = "VCB") to "giả mạo VCB",
-            urlResult(note = "n") to "n",
-            urlResult() to "Kiểm tra đường dẫn hoàn tất"
+            urlResult(malicious = true, threat = "FAKE_BANK", brand = "VCB", note = "n") to fake,
+            urlResult(malicious = true, brand = "VCB") to fake,
+            urlResult(malicious = true, note = "n") to "Có dấu hiệu lừa đảo.",
+            urlResult(threat = "FAKE_BANK") to "Giả mạo ngân hàng hoặc ví điện tử.",
+            urlResult(threat = "NEW_CODE") to "Có dấu hiệu lừa đảo.",
+            urlResult(brand = "VCB") to "",
+            urlResult(note = "n") to "",
+            urlResult() to ""
         )
         for ((result, expected) in cases) assertEquals(expected, EntityVerifier.fromUrlResult("u", result).message)
     }
@@ -246,17 +250,17 @@ class EntityVerifierBoundaryTest {
     }
 
     @Test
-    fun blankUrlMetadataFallsBackToDefaultReason() {
+    fun blankUrlMetadataClaimsNothing() {
         for (blank in listOf("", "  ", "\n")) {
             val v = EntityVerifier.fromUrlResult("https://a.top", urlResult(threat = blank, brand = blank, note = blank))
-            assertEquals("Kiểm tra đường dẫn hoàn tất", v.message)
+            assertEquals("", v.message)
         }
     }
 
     @Test
-    fun blankUrlPartsAreSkippedWithoutLeavingSeparators() {
+    fun paddedUrlMetadataIsTrimmed() {
         val v = EntityVerifier.fromUrlResult("https://a.top", urlResult(threat = " PHISHING ", brand = " ", note = " Ghi chú "))
-        assertEquals("PHISHING — Ghi chú", v.message)
+        assertEquals("Trang dụ nhập thông tin cá nhân.", v.message)
     }
 
     @Test

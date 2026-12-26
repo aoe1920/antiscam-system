@@ -11,7 +11,11 @@ class EntityTypeGuesserBoundaryTest {
     @Test
     fun digitCountDecidesBankAccount() {
         for (length in 1..20) {
-            val expected = if (length in 8..16) "bank_account" else "content_text"
+            val expected = when (length) {
+                3 -> "phone_number"
+                in 8..16 -> "bank_account"
+                else -> "content_text"
+            }
             assertEquals("length=$length", expected, EntityTypeGuesser.guess("1".repeat(length)))
         }
     }
@@ -72,8 +76,9 @@ class EntityTypeGuesserBoundaryTest {
     fun amountsDatesAndBareIpAddressesAreFreeText() {
         assertAll(
             "content_text",
-            listOf("50.000.000", "150.000.000", "150 000 000", "22-12-2026", "22.12.2026", "103.221.222.30", "103.221.222.130", "1900.5454.13")
+            listOf("50.000.000", "150.000.000", "150 000 000", "22-12-2026", "22.12.2026", "103.221.222.30", "103.221.222.130", "1.900.5454")
         )
+        assertAll("phone_number", listOf("1900.5454.13", "1900545413", "1800 1234"))
     }
 
     @Test

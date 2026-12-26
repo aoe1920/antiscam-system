@@ -7,6 +7,8 @@ object RiskPolicy {
 
     const val LEVEL_UNVERIFIED = "UNVERIFIED_OFFLINE"
 
+    val LEVELS = setOf("SAFE", "CAUTION", "HIGH_RISK", "CRITICAL")
+
     fun isUnverified(riskLevel: String?): Boolean = riskLevel == LEVEL_UNVERIFIED
 
     fun isDangerous(riskLevel: String?, creditScore: Double?, triggerSos: Boolean?): Boolean =
