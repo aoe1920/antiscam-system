@@ -1262,6 +1262,32 @@ class SupabasePgStore:
             return None
 
     @classmethod
+    def list_sos_alerts_for(cls, phones: List[str], limit: int = 20) -> Optional[List[Dict[str, Any]]]:
+        dsn = cls.dsn()
+        if not dsn:
+            return None
+        if not phones:
+            return []
+        try:
+            with psycopg.connect(dsn, row_factory=dict_row) as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        SELECT a.id::text AS alert_id, u.phone AS user_phone, a.suspicious_value AS suspicious_entity,
+                               a.risk_score AS credit_score, a.trigger_source, a.lat, a.lng, a.status,
+                               a.created_at::text AS sent_time
+                        FROM sos_alerts a JOIN users u ON u.id = a.user_id
+                        WHERE u.phone = ANY(%s)
+                        ORDER BY a.created_at DESC
+                        LIMIT %s;
+                        """,
+                        (phones, limit),
+                    )
+                    return list(cur.fetchall())
+        except Exception:
+            return None
+
+    @classmethod
     def insert_sos_alert(
         cls,
         user_phone: str,
