@@ -2,6 +2,23 @@
 
 Mọi bản phát hành đều ghi lại các thay đổi chính theo góc nhìn người dùng.
 
+## [v1.0.1] - 2026-12-26
+
+### Tính năng & giao diện mới
+- Áp dụng trọn bộ giao diện **Liquid Water** trên ứng dụng Android với nền hồ nước sáng, hiệu ứng kính lỏng, bộ chữ `Fraunces` và `Plus Jakarta Sans`.
+- Đồng bộ biểu tượng **SmartGuard** mới trên cả biểu tượng launcher Android và giao diện Web.
+- Bổ sung thanh tab điều hướng dưới đáy, trang mẹo phòng tránh lừa đảo, tìm kiếm lịch sử không dấu, nút dán nhanh từ bộ nhớ tạm và chi tiết hồ sơ khiếu nại trên Web.
+- Bổ sung nút **Đăng nhập bằng Google**, trang **Chính sách bảo mật** (`/privacy`) và tương tác bản đồ nâng cao trên Web.
+
+### Cải tiến & sửa lỗi
+- Cải thiện hiển thị trạng thái rủi ro rõ ràng hơn: chỉ hiển thị `An toàn · Đã xác minh chính thức` khi thuộc danh sách chính thống; các đối tượng chưa có ghi nhận sẽ hiển thị `– · chưa có ghi nhận` để tránh chủ quan.
+- Cải thiện căn chỉnh glider, nút ẩn/hiện mật khẩu dạng icon động `MorphIcon` và giữ đúng tỉ lệ ảnh xem trước biên lai.
+- Khắc phục lỗi lệch ngày/giờ khi tải trang Tổng quan lần đầu.
+
+### Hướng dẫn cài đặt
+- Nếu máy đang cài bản APK `v1.0.0` từ GitHub Releases, chỉ cần tải tệp `SmartGuard-v1.0.1.apk` và cài đè trực tiếp không mất dữ liệu.
+- Với máy cài lần đầu: tải APK đính kèm, mở trên Android 8.0+ và cấp đầy đủ quyền lọc cuộc gọi, đọc thông báo và hiển thị cảnh báo nổi.
+
 ## [v1.0.0-preview] - 2026-12-24
 
 ### Tính năng chính
