@@ -141,6 +141,8 @@ class WebPushService:
         except WebPushException as exc:
             response = getattr(exc, "response", None)
             return getattr(response, "status_code", None) or 0
+        except Exception:
+            return 0
 
     @classmethod
     def send(cls, phones: List[str], payload: Dict[str, Any]) -> List[Dict[str, Any]]:

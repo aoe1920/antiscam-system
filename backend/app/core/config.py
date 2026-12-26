@@ -56,7 +56,7 @@ class Settings(BaseSettings):
     SOS_REQUIRE_AUTH: bool = False
     VAPID_PUBLIC_KEY: str = ""
     VAPID_PRIVATE_KEY: str = ""
-    VAPID_SUBJECT: str = "https://github.com/aoe1920/antiscam-system"
+    VAPID_SUBJECT: str = "https://antiscam-system.vercel.app"
 
     @property
     def EFFECTIVE_SECRET_KEY(self) -> str:

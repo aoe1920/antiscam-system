@@ -416,3 +416,57 @@ def test_web_push_needs_both_vapid_keys(monkeypatch):
     assert client.get("/api/v1/push/web/public-key").json()["data"]["enabled"] is False
     monkeypatch.setattr(settings, "VAPID_PRIVATE_KEY", "  ")
     assert WebPushService.enabled() is False
+
+
+def _real_browser_keys():
+    import base64
+    import os
+
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+
+    def b64(raw: bytes) -> str:
+        return base64.urlsafe_b64encode(raw).rstrip(b"=").decode()
+
+    vapid = ec.generate_private_key(ec.SECP256R1())
+    browser = ec.generate_private_key(ec.SECP256R1()).public_key()
+    point = serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint
+    return (
+        b64(vapid.public_key().public_bytes(*point)),
+        b64(vapid.private_numbers().private_value.to_bytes(32, "big")),
+        b64(browser.public_bytes(*point)),
+        b64(os.urandom(16)),
+    )
+
+
+def test_real_web_push_signs_with_the_default_subject_and_survives_send_errors(monkeypatch):
+    import requests
+
+    public, private, p256dh, auth = _real_browser_keys()
+    monkeypatch.setattr(settings, "VAPID_PUBLIC_KEY", public)
+    monkeypatch.setattr(settings, "VAPID_PRIVATE_KEY", private)
+    posted = []
+
+    class Ok:
+        status_code = 201
+        text = ""
+        headers = {}
+
+    def fake_post(url, **kwargs):
+        posted.append((url, kwargs["headers"]))
+        return Ok()
+
+    monkeypatch.setattr(requests, "post", fake_post)
+    assert client.post("/api/v1/push/web/subscribe", json={"phone": MOM, "subscription": {"endpoint": "https://fcm.googleapis.com/fcm/send/abc", "keys": {"p256dh": p256dh, "auth": auth}}}).status_code == 200
+    res = client.post("/api/v1/push/web/test", json={"phone": MOM}).json()["data"]
+    assert (res["sent"], res["total"]) == (1, 1)
+    assert posted[0][0] == "https://fcm.googleapis.com/fcm/send/abc"
+    assert posted[0][1]["Authorization"].startswith("vapid t=")
+
+    def broken_post(url, **kwargs):
+        raise requests.ConnectionError("network down")
+
+    monkeypatch.setattr(requests, "post", broken_post)
+    res = client.post("/api/v1/push/web/test", json={"phone": MOM})
+    assert res.status_code == 200
+    assert res.json()["data"]["deliveries"][0]["delivery_status"] == "FAILED"
