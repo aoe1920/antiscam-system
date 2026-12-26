@@ -1,7 +1,22 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { IMPACT_Y, INTRO_BOOT, INTRO_END, INTRO_KEY, hasSeenIntro, introFrame, markIntroSeen, revealMask } from "./intro";
+import {
+  BEATS,
+  CLIPS,
+  FADE,
+  IMPACT_Y,
+  INTRO_BOOT,
+  INTRO_END,
+  INTRO_KEY,
+  approach,
+  clipState,
+  hasSeenIntro,
+  introFrame,
+  markIntroSeen,
+  revealMask,
+} from "./intro";
 
 const steps = Array.from({ length: 2001 }, (_, i) => i / 2000);
+const last = CLIPS[CLIPS.length - 1];
 
 function memStore(init: Record<string, string> = {}) {
   const m = new Map(Object.entries(init));
@@ -30,89 +45,125 @@ describe("ghi nhớ đã xem giới thiệu", () => {
   });
 });
 
-describe("dòng thời gian của phần giới thiệu", () => {
-  it("khung đầu tiên là cảnh núi nguyên vẹn với chữ SMARTGUARD và gợi ý cuộn", () => {
-    const f = introFrame(0);
-    expect(f).toMatchObject({ zoom: 1, lift: -0, spread: 5, mark: 1, hint: 1, line1: 0, fog: 0, lake: 0, line2: 0, drop: 0, reveal: 0 });
-    expect([f.r0, f.r1, f.r2]).toEqual([0, 0, 0]);
-  });
-
-  it("giá trị ngoài khoảng hoặc NaN được kẹp về đầu và cuối", () => {
-    expect(introFrame(-0.4)).toEqual(introFrame(0));
-    expect(introFrame(Number.NaN)).toEqual(introFrame(0));
-    expect(introFrame(3)).toEqual(introFrame(1));
-  });
-
-  it("máy quay chỉ tiến vào núi, chữ chỉ tách ra, vùng loang chỉ lớn dần", () => {
-    for (let i = 1; i < steps.length; i++) {
-      const a = introFrame(steps[i - 1]);
-      const b = introFrame(steps[i]);
-      expect(b.zoom).toBeGreaterThanOrEqual(a.zoom);
-      expect(b.spread).toBeGreaterThanOrEqual(a.spread);
-      expect(b.reveal).toBeGreaterThanOrEqual(a.reveal);
-      expect(b.fogScale).toBeGreaterThanOrEqual(a.fogScale);
+describe("chuỗi cảnh quay", () => {
+  it("các cảnh nối tiếp theo thứ tự và chồng lên nhau đủ để hoà cảnh", () => {
+    expect(CLIPS[0].start).toBe(0);
+    for (let i = 1; i < CLIPS.length; i++) {
+      expect(CLIPS[i].start).toBeGreaterThan(CLIPS[i - 1].start);
+      expect(CLIPS[i].start + FADE).toBeLessThanOrEqual(CLIPS[i - 1].end);
     }
-    expect(introFrame(0.5).zoom).toBeCloseTo(1.65);
-    expect(introFrame(0.5).spread).toBeCloseTo(45);
   });
 
-  it("mọi giá trị độ mờ nằm trong 0..1", () => {
-    for (const p of steps) {
+  it("không có khoảnh khắc nào màn hình trống cho tới lúc chuyển sang mặt hồ", () => {
+    for (const p of steps.filter((x) => x <= last.end)) {
       const f = introFrame(p);
-      for (const k of ["mark", "line1", "hint", "fog", "lake", "line2", "drop", "r0", "r1", "r2", "reveal"] as const) {
-        expect(f[k]).toBeGreaterThanOrEqual(0);
-        expect(f[k]).toBeLessThanOrEqual(1);
+      expect(f.clips.some((c) => c.on && c.alpha === 1)).toBe(true);
+    }
+  });
+
+  it("cảnh mới hiện dần lên trên cảnh cũ thay vì cắt ngang", () => {
+    const next = CLIPS[1];
+    const mid = introFrame(next.start + FADE / 2).clips[1];
+    expect(mid.on).toBe(true);
+    expect(mid.alpha).toBeGreaterThan(0);
+    expect(mid.alpha).toBeLessThan(1);
+    expect(introFrame(next.start + FADE).clips[1].alpha).toBe(1);
+    expect(introFrame(0).clips[0].alpha).toBe(1);
+  });
+
+  it("thời điểm tua video chạy tiến và không vượt quá độ dài clip", () => {
+    for (const c of CLIPS) {
+      let prev = -1;
+      for (const p of steps) {
+        const s = clipState(p, c, false);
+        expect(s.time).toBeGreaterThanOrEqual(0);
+        expect(s.time).toBeLessThan(c.dur);
+        expect(s.time).toBeGreaterThanOrEqual(prev);
+        prev = s.time;
       }
+      expect(clipState(c.start, c, false).time).toBe(0);
+      expect(clipState(c.end, c, false).time).toBeCloseTo(c.dur - 0.05);
+      expect(clipState((c.start + c.end) / 2, c, false).time).toBeCloseTo(c.dur / 2);
     }
   });
 
-  it("chữ của hai cảnh không bao giờ chồng lên nhau", () => {
+  it("máy quay đẩy từ khung đầu tới khung cuối của mỗi cảnh", () => {
+    for (const c of CLIPS) {
+      const a = clipState(c.start, c, false);
+      const b = clipState(c.end, c, false);
+      expect(a.scale).toBeCloseTo(c.zoom[0]);
+      expect(b.scale).toBeCloseTo(c.zoom[1]);
+      expect(Math.abs(a.x) + Math.abs(a.y)).toBe(0);
+      expect(b.x).toBeCloseTo(c.pan[0]);
+      expect(b.y).toBeCloseTo(c.pan[1]);
+    }
+  });
+
+  it("cảnh chỉ bật trong khoảng của nó để trình duyệt khỏi giải mã thừa", () => {
+    const c = CLIPS[3];
+    expect(clipState(c.start - 0.001, c, false).on).toBe(false);
+    expect(clipState(c.start, c, false).on).toBe(true);
+    expect(clipState(c.end, c, false).on).toBe(true);
+    expect(clipState(c.end + 0.001, c, false).on).toBe(false);
+  });
+});
+
+describe("chữ và thẻ tính năng", () => {
+  it("không bao giờ có hai đoạn chữ cùng hiện", () => {
+    for (const p of steps) {
+      const on = Object.values(introFrame(p).beats).filter((b) => b.alpha > 0);
+      expect(on.length).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it("mỗi đoạn hiện đủ rõ ở giữa khoảng của nó và tắt hẳn ở hai đầu", () => {
+    for (const b of BEATS) {
+      expect(introFrame((b.start + b.end) / 2).beats[b.id].alpha).toBe(1);
+      expect(introFrame(b.start).beats[b.id].alpha).toBe(0);
+      expect(introFrame(b.end).beats[b.id].alpha).toBe(0);
+      expect(introFrame(b.start).beats[b.id].drift).toBe(0);
+      expect(introFrame(b.end).beats[b.id].drift).toBe(1);
+    }
+  });
+
+  it("mỗi thẻ tính năng nằm gọn trong một cảnh quay", () => {
+    for (const id of ["f1", "f2", "f3"]) {
+      const b = BEATS.find((x) => x.id === id)!;
+      expect(CLIPS.some((c) => c.start + FADE <= b.start && b.end <= c.end)).toBe(true);
+    }
+  });
+
+  it("lớp tối sau chữ chỉ có khi thẻ tính năng đang hiện", () => {
     for (const p of steps) {
       const f = introFrame(p);
-      expect(f.line1 > 0 && f.line2 > 0).toBe(false);
-      expect(f.mark > 0 && f.line2 > 0).toBe(false);
+      expect(f.scrim).toBe(Math.max(f.beats.f1.alpha, f.beats.f2.alpha, f.beats.f3.alpha));
     }
+    expect(introFrame(0.05).scrim).toBe(0);
   });
 
-  it("đổi từ núi sang hồ diễn ra sau lớp mây dày", () => {
-    let crossed = 0;
+  it("chữ SMARTGUARD tách dần rồi tắt trước khi rời cảnh núi", () => {
+    expect(introFrame(0).spread).toBe(6);
+    expect(introFrame(0.15).spread).toBe(40);
+    expect(introFrame(0).mark).toBe(1);
+    expect(introFrame(CLIPS[0].end).mark).toBe(0);
+    expect(introFrame(0).hint).toBe(1);
+    expect(introFrame(0.03).hint).toBe(0);
+  });
+});
+
+describe("kết thúc bằng giọt nước loang ra", () => {
+  it("mặt hồ phủ kín trước khi cảnh cuối kết thúc", () => {
+    expect(introFrame(last.end).lake).toBe(1);
+    expect(introFrame(last.start).lake).toBe(0);
+  });
+
+  it("chỉ loang khi mặt hồ đã phủ kín và lộ hết trước lúc tự đóng", () => {
     for (const p of steps) {
       const f = introFrame(p);
-      if (f.lake > 0 && f.lake < 1) {
-        crossed++;
-        expect(f.fog).toBeGreaterThan(0.95);
-      }
+      if (f.reveal > 0) expect(f.lake).toBe(1);
     }
-    expect(crossed).toBeGreaterThan(10);
-  });
-
-  it("giọt nước rơi sau khi câu chữ trên hồ đã tắt và không xuyên qua chữ", () => {
-    let seen = 0;
-    for (const p of steps) {
-      const f = introFrame(p);
-      if (f.drop > 0) {
-        seen++;
-        expect(f.line2).toBe(0);
-        expect(f.lake).toBe(1);
-      }
-    }
-    expect(seen).toBeGreaterThan(10);
-  });
-
-  it("giọt chạm mặt nước ở đúng điểm loang rồi mới có gợn sóng", () => {
-    expect(introFrame(0.7999).dropY).toBeCloseTo(IMPACT_Y, 0);
-    expect(introFrame(0.7999).drop).toBe(1);
-    for (const p of steps) {
-      const f = introFrame(p);
-      if (f.r0 > 0 || f.reveal > 0) expect(f.drop).toBe(0);
-    }
-  });
-
-  it("giọt rơi nhanh dần như có trọng lực", () => {
-    const top = introFrame(0.74).dropY;
-    const mid = introFrame(0.77).dropY;
-    const end = introFrame(0.7999).dropY;
-    expect(mid - top).toBeLessThan((end - top) / 2);
+    expect(introFrame(INTRO_END).reveal).toBe(1);
+    expect(introFrame(INTRO_END - 0.03).reveal).toBeLessThan(1);
   });
 
   it("ba vòng sóng nối tiếp nhau, vòng ngoài luôn đi trước", () => {
@@ -121,11 +172,41 @@ describe("dòng thời gian của phần giới thiệu", () => {
       expect(f.r0).toBeGreaterThanOrEqual(f.r1);
       expect(f.r1).toBeGreaterThanOrEqual(f.r2);
     }
+    expect(introFrame(0.9).r0).toBe(0);
   });
 
-  it("giao diện đã lộ hết trước khi phần giới thiệu tự đóng", () => {
-    expect(introFrame(INTRO_END).reveal).toBe(1);
-    expect(introFrame(INTRO_END - 0.05).reveal).toBeLessThan(1);
+  it("vùng loang chỉ lớn dần", () => {
+    for (let i = 1; i < steps.length; i++) {
+      expect(introFrame(steps[i]).reveal).toBeGreaterThanOrEqual(introFrame(steps[i - 1]).reveal);
+    }
+  });
+
+  it("giá trị ngoài khoảng hoặc NaN được kẹp về đầu và cuối", () => {
+    expect(introFrame(-0.4)).toEqual(introFrame(0));
+    expect(introFrame(Number.NaN)).toEqual(introFrame(0));
+    expect(introFrame(3)).toEqual(introFrame(1));
+  });
+});
+
+describe("làm mượt chuyển động cuộn", () => {
+  it("tiến dần về đích, không vượt quá và dừng hẳn khi đủ gần", () => {
+    let cur = 0;
+    let n = 0;
+    while (cur !== 1 && n < 500) {
+      const next = approach(cur, 1);
+      expect(next).toBeGreaterThan(cur);
+      expect(next).toBeLessThanOrEqual(1);
+      cur = next;
+      n++;
+    }
+    expect(cur).toBe(1);
+    expect(n).toBeGreaterThan(20);
+    expect(n).toBeLessThan(80);
+  });
+
+  it("cuộn ngược cũng lùi về mượt", () => {
+    expect(approach(0.5, 0.1)).toBeCloseTo(0.452);
+    expect(approach(0.5, 0.4996)).toBe(0.4996);
   });
 });
 
@@ -151,8 +232,7 @@ describe("đoạn script chạy trước khi trang hiện", () => {
 
   const boot = () => new Function(INTRO_BOOT)();
 
-  it("lần đầu vào trang chủ thì phủ ảnh núi ngay để không lộ giao diện", () => {
-    history.replaceState(null, "", "/");
+  it("lần đầu vào trang chủ thì phủ cảnh mở đầu ngay để không lộ giao diện", () => {
     boot();
     expect(document.documentElement.dataset.intro).toBe("pending");
   });

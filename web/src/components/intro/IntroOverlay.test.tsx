@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { INTRO_EVENT, INTRO_KEY } from "@/lib/intro";
+import { CLIPS, INTRO_EVENT, INTRO_KEY } from "@/lib/intro";
 
 const nav = vi.hoisted(() => ({ path: "/", push: vi.fn() }));
 vi.mock("next/navigation", () => ({ usePathname: () => nav.path, useRouter: () => ({ push: nav.push }) }));
@@ -23,19 +23,32 @@ function Page() {
   );
 }
 
-function scrollTo(el: HTMLElement, top: number, height = 7000, client = 1000) {
-  Object.defineProperty(el, "scrollHeight", { value: height, configurable: true });
-  Object.defineProperty(el, "clientHeight", { value: client, configurable: true });
-  el.scrollTop = top;
+function scrollTo(el: HTMLElement, p: number) {
+  Object.defineProperty(el, "scrollHeight", { value: 11000, configurable: true });
+  Object.defineProperty(el, "clientHeight", { value: 1000, configurable: true });
+  el.scrollTop = p * 10000;
   fireEvent.scroll(el);
 }
 
-function flush() {
+function flushOne() {
   act(() => {
     const q = frames;
     frames = [];
     q.forEach((cb) => cb(0));
   });
+}
+
+function settle() {
+  let n = 0;
+  while (frames.length && n < 500) {
+    flushOne();
+    n++;
+  }
+  return n;
+}
+
+function clip(id: string) {
+  return document.querySelector(`video[src="/intro/${id}.mp4"]`) as HTMLVideoElement;
 }
 
 beforeEach(() => {
@@ -74,6 +87,28 @@ describe("Màn giới thiệu", () => {
     expect(screen.getByText("Cuộn để khám phá")).toBeInTheDocument();
   });
 
+  it("mỗi cảnh là một video tắt tiếng, phát tại chỗ, có ảnh chờ và chỉ cảnh đầu hiện lúc mở", () => {
+    render(<Page />);
+    expect(document.querySelectorAll("video")).toHaveLength(CLIPS.length);
+    for (const c of CLIPS) {
+      const v = clip(c.id);
+      expect(v.muted).toBe(true);
+      expect(v).toHaveAttribute("playsinline");
+      expect(v).toHaveAttribute("poster", `/intro/${c.id}.jpg`);
+      expect(v).toHaveAttribute("preload", "auto");
+      expect(v).toHaveAttribute("aria-hidden", "true");
+      expect(v.style.visibility).toBe(c.id === "peak" ? "visible" : "hidden");
+    }
+  });
+
+  it("giới thiệu ba tính năng chính bằng tiêu đề đọc được", () => {
+    render(<Page />);
+    expect(screen.getByRole("heading", { name: "Tra trước khi tin." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Cả khu phố cùng cảnh giác." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Không ai phải xoay xở một mình." })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Tra trước khi tin." })).toHaveTextContent("Kiểm chứng");
+  });
+
   it("đã xem rồi thì không hiện và gỡ lớp phủ chờ", () => {
     localStorage.setItem(INTRO_KEY, "1");
     document.documentElement.dataset.intro = "pending";
@@ -102,7 +137,6 @@ describe("Màn giới thiệu", () => {
   it("bỏ qua thì đóng, nhớ đã xem, trả cuộn trang và đưa focus về nội dung chính", async () => {
     document.documentElement.style.overflow = "auto";
     render(<Page />);
-    expect(document.documentElement.style.overflow).toBe("hidden");
     await userEvent.click(screen.getByRole("button", { name: "Bỏ qua giới thiệu" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(localStorage.getItem(INTRO_KEY)).toBe("1");
@@ -111,8 +145,10 @@ describe("Màn giới thiệu", () => {
     expect(document.activeElement).toBe(document.getElementById("main"));
   });
 
-  it("phím Esc cũng bỏ qua", async () => {
+  it("phím Esc cũng bỏ qua, phím khác thì không", async () => {
     render(<Page />);
+    await userEvent.keyboard("{Enter}");
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(localStorage.getItem(INTRO_KEY)).toBe("1");
@@ -126,59 +162,52 @@ describe("Màn giới thiệu", () => {
     expect(localStorage.getItem(INTRO_KEY)).toBeNull();
   });
 
-  it("đóng lúc còn khung hình chờ vẽ thì lần xem lại vẫn cuộn được", async () => {
+  it("cuộn thì máy quay trôi tới cảnh tương ứng một cách mượt chứ không nhảy cóc", () => {
     render(<Page />);
-    scrollTo(screen.getByRole("dialog"), 2000);
-    await userEvent.keyboard("{Escape}");
-    act(() => {
-      window.dispatchEvent(new Event(INTRO_EVENT));
-    });
-    frames = [];
     const dlg = screen.getByRole("dialog");
-    scrollTo(dlg, 3000);
+    scrollTo(dlg, 0.42);
+    scrollTo(dlg, 0.42);
     expect(frames).toHaveLength(1);
-    flush();
-    expect(Number((dlg.querySelector(".intro-stage") as HTMLElement).style.getPropertyValue("--i-zoom"))).toBeCloseTo(1.65);
+    flushOne();
+    expect(clip("forest").style.visibility).toBe("hidden");
+    expect(clip("peak").style.visibility).toBe("visible");
+    expect(settle()).toBeGreaterThan(10);
+    expect(clip("forest").style.visibility).toBe("visible");
+    expect(clip("peak").style.visibility).toBe("hidden");
+    expect(clip("forest").currentTime).toBeCloseTo(((0.42 - 0.35) / 0.15) * 10, 1);
+    expect(clip("forest").style.transform).toMatch(/scale\(1\.\d+\)/);
+    expect(clip("forest").style.opacity).toBe("1");
   });
 
-  it("phím khác không đóng", async () => {
-    render(<Page />);
-    await userEvent.keyboard("{Enter}");
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
-  });
-
-  it("cuộn tới đâu thì cảnh chạy tới đó và chỉ vẽ một lần mỗi khung hình", () => {
+  it("thẻ tính năng hiện khi tới cảnh của nó kèm lớp tối phía sau chữ", () => {
     render(<Page />);
     const dlg = screen.getByRole("dialog");
     const stage = dlg.querySelector(".intro-stage") as HTMLElement;
-    expect(stage.style.getPropertyValue("--i-zoom")).toBe("1");
-    scrollTo(dlg, 1500);
-    scrollTo(dlg, 3000);
-    expect(frames).toHaveLength(1);
-    flush();
-    expect(Number(stage.style.getPropertyValue("--i-zoom"))).toBeCloseTo(1.65);
+    expect(stage.style.getPropertyValue("--b-f1")).toBe("0");
+    scrollTo(dlg, 0.435);
+    settle();
+    expect(stage.style.getPropertyValue("--b-f1")).toBe("1");
+    expect(stage.style.getPropertyValue("--i-scrim")).toBe("1");
+    expect(Number(stage.style.getPropertyValue("--d-f1"))).toBeCloseTo(0.5, 1);
+    expect(stage.style.getPropertyValue("--b-t1")).toBe("0");
     expect(stage.style.getPropertyValue("--i-hint")).toBe("0");
-    expect(dlg.style.getPropertyValue("mask-image")).toBe("");
-    expect(document.documentElement.dataset.intro).toBe("open");
-    scrollTo(dlg, 3300);
-    expect(frames).toHaveLength(1);
   });
 
   it("khi giọt nước loang ra thì mở mặt nạ để giao diện bên dưới hiện lên", () => {
     render(<Page />);
     const dlg = screen.getByRole("dialog");
-    scrollTo(dlg, 0.9 * 6000);
-    flush();
-    expect(dlg.style.getPropertyValue("mask-image")).toMatch(/^radial-gradient\(circle at 50% 70%/);
+    expect(dlg.style.getPropertyValue("mask-image")).toBe("");
+    scrollTo(dlg, 0.95);
+    settle();
+    expect(dlg.style.getPropertyValue("mask-image")).toMatch(/^radial-gradient\(circle at 50% 62%/);
     expect(document.documentElement.dataset.intro).toBe("reveal");
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 
   it("cuộn hết thì tự đóng và nhớ đã xem", () => {
     render(<Page />);
-    const dlg = screen.getByRole("dialog");
-    scrollTo(dlg, 6000);
-    flush();
+    scrollTo(screen.getByRole("dialog"), 1);
+    settle();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(localStorage.getItem(INTRO_KEY)).toBe("1");
     expect(document.documentElement.style.overflow).toBe("");
@@ -186,9 +215,8 @@ describe("Màn giới thiệu", () => {
 
   it("dừng ngay trước điểm kết thúc thì chưa đóng", () => {
     render(<Page />);
-    const dlg = screen.getByRole("dialog");
-    scrollTo(dlg, 0.98 * 6000);
-    flush();
+    scrollTo(screen.getByRole("dialog"), 0.98);
+    settle();
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 
@@ -197,39 +225,58 @@ describe("Màn giới thiệu", () => {
     render(<Page />);
     const dlg = screen.getByRole("dialog");
     expect(dlg).toHaveClass("intro-still");
+    expect(document.querySelectorAll("video")).toHaveLength(0);
     expect(screen.queryByText("Cuộn để khám phá")).not.toBeInTheDocument();
-    scrollTo(dlg, 6000);
+    scrollTo(dlg, 1);
     expect(frames).toHaveLength(0);
     await userEvent.click(screen.getByRole("button", { name: "Vào SmartGuard" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(localStorage.getItem(INTRO_KEY)).toBe("1");
   });
 
-  it("xem lại được sau khi đã đóng", async () => {
-    localStorage.setItem(INTRO_KEY, "1");
+  it("xem lại thì bắt đầu lại từ cảnh núi", async () => {
     render(<Page />);
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    scrollTo(screen.getByRole("dialog"), 0.5);
+    settle();
+    await userEvent.click(screen.getByRole("button", { name: "Bỏ qua giới thiệu" }));
     act(() => {
       window.dispatchEvent(new Event(INTRO_EVENT));
     });
-    const dlg = screen.getByRole("dialog");
-    expect(dlg.scrollTop).toBe(0);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
     expect(document.documentElement.style.overflow).toBe("hidden");
+    expect(clip("peak").style.visibility).toBe("visible");
+    scrollTo(screen.getByRole("dialog"), 0.02);
+    flushOne();
+    expect(clip("peak").style.visibility).toBe("visible");
+    expect(clip("river").style.visibility).toBe("hidden");
+  });
+
+  it("đóng lúc còn khung hình chờ vẽ thì lần xem lại vẫn cuộn được", async () => {
+    render(<Page />);
+    scrollTo(screen.getByRole("dialog"), 0.3);
+    await userEvent.keyboard("{Escape}");
+    act(() => {
+      window.dispatchEvent(new Event(INTRO_EVENT));
+    });
+    frames = [];
+    scrollTo(screen.getByRole("dialog"), 0.42);
+    expect(frames).toHaveLength(1);
+    settle();
+    expect(clip("forest").style.visibility).toBe("visible");
   });
 
   it("gỡ khỏi trang giữa chừng thì trả lại cuộn và huỷ khung hình đang chờ", () => {
     const { unmount } = render(<Page />);
-    scrollTo(screen.getByRole("dialog"), 2000);
+    scrollTo(screen.getByRole("dialog"), 0.2);
     unmount();
     expect(window.cancelAnimationFrame).toHaveBeenCalled();
     expect(document.documentElement.style.overflow).toBe("");
     expect(document.documentElement.dataset.intro).toBeUndefined();
-    window.dispatchEvent(new Event(INTRO_EVENT));
   });
 });
 
 describe("Nút xem lại giới thiệu", () => {
-  it("ở trang khác thì về trang chủ rồi mở giới thiệu", async () => {
+  it("ở trang khác thì về trang chủ, cuộn lên đầu rồi mở giới thiệu", async () => {
     nav.path = "/verify";
     const heard = vi.fn();
     const top = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
