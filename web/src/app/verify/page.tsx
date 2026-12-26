@@ -8,10 +8,13 @@ import ResultCapsule from "@/components/verify/ResultCapsule";
 import ResultDetail, { type GraphState } from "@/components/verify/ResultDetail";
 import HistoryList, { type HistoryState } from "@/components/verify/HistoryList";
 import PasteButton from "@/components/verify/PasteButton";
+import QrCamera from "@/components/verify/QrCamera";
+import { addLocalHistory, entryFromResult, readLocalHistory } from "@/lib/localHistory";
 import DetailSheet from "@/components/overview/DetailSheet";
 import { HISTORY_MAX, smartGuardApi } from "@/lib/api";
 import { apiErrorMessage } from "@/lib/apiError";
 import { formatPhoneAsTyped } from "@/lib/phone";
+import { useSession } from "@/lib/useSession";
 import { MODES, POST_MAX, checkInput, parseMode, type VerifyMode } from "@/lib/verifyInput";
 import { fromVerification, fromVietQR, type ResultView } from "@/lib/verifyResult";
 
@@ -42,24 +45,42 @@ function VerifyScreen() {
 
   const req = useRef(0);
   const fileRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const checkAfterScan = useRef(false);
   const fieldRef = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
   const inputId = useId();
   const errId = useId();
 
+  const session = useSession();
+  const owner = session ? session.user.user_id : null;
+
   const loadHistory = useCallback(() => {
+    if (!owner) {
+      setHistory({ state: "ready", items: readLocalHistory(), local: true });
+      return;
+    }
     smartGuardApi
       .fetchHistory(HISTORY_MAX)
       .then((items: unknown) => setHistory({ state: "ready", items: Array.isArray(items) ? items : [] }))
       .catch(() => setHistory({ state: "error" }));
-  }, []);
+  }, [owner]);
 
-  useEffect(loadHistory, [loadHistory]);
+  useEffect(() => {
+    setHistory({ state: "loading" });
+    loadHistory();
+  }, [loadHistory]);
 
   useEffect(() => {
     if (history.state !== "loading" && window.location.hash === "#history") {
       document.getElementById("history")?.scrollIntoView?.({ block: "start" });
     }
   }, [history.state]);
+
+  useEffect(() => {
+    if (!checkAfterScan.current) return;
+    checkAfterScan.current = false;
+    formRef.current?.requestSubmit();
+  }, [drafts.qr]);
 
   useEffect(() => {
     req.current += 1;
@@ -137,6 +158,7 @@ function VerifyScreen() {
       }
       if (id !== req.current) return;
       setResult(view);
+      if (!owner) addLocalHistory(entryFromResult(mode, raw, view));
       loadHistory();
       if (view.graphKey) loadGraph(view.graphKey, id);
       else setGraph({ state: "none" });
@@ -159,6 +181,14 @@ function VerifyScreen() {
     setNote(null);
     fieldRef.current?.focus();
   };
+  const scanned = (payload: string) => {
+    setDrafts((d) => ({ ...d, qr: payload }));
+    setFile(null);
+    if (fileRef.current) fileRef.current.value = "";
+    setNote(null);
+    setError(null);
+    checkAfterScan.current = true;
+  };
   const fieldProps = {
     ref: fieldRef,
     id: inputId,
@@ -176,7 +206,7 @@ function VerifyScreen() {
       <h1 className="sr-only">Kiểm tra lừa đảo</h1>
       <ModeTabs mode={mode} onChange={changeMode} />
 
-      <form className="vf-form frost" onSubmit={submit} noValidate aria-busy={busy}>
+      <form ref={formRef} className="vf-form frost" onSubmit={submit} noValidate aria-busy={busy}>
         <div className="vf-labelrow">
           <label htmlFor={inputId} className="vf-label">
             {info.hint}
@@ -202,6 +232,7 @@ function VerifyScreen() {
               <span>{file ? file.name : mode === "qr" ? "Hoặc chọn ảnh QR" : "Thêm ảnh (không bắt buộc)"}</span>
             </label>
           )}
+          {mode === "qr" && <QrCamera onScan={scanned} onFail={setNote} />}
           <button type="submit" className="vf-go" disabled={busy} data-drop>
             {busy ? "Đang kiểm tra…" : "Kiểm tra"}
             {!busy && <ArrowRight size={18} aria-hidden="true" />}

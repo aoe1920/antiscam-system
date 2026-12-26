@@ -3,7 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { Flag, Home, Settings2, ShieldCheck, Users, type LucideIcon } from "lucide-react";
 import { NAV_ITEMS, matchNav, type NavItem } from "@/lib/nav";
+
+const TAB_ICON: Record<string, LucideIcon> = {
+  "/": Home,
+  "/verify": ShieldCheck,
+  "/report": Flag,
+  "/family": Users,
+  "/admin": Settings2,
+};
 
 type Bubble = { left: number; top: number; width: number; height: number } | null;
 
@@ -68,16 +77,20 @@ export default function TabDock({ items = NAV_ITEMS }: { items?: NavItem[] }) {
             style={bubble}
           />
         )}
-        {items.map((it) => (
-          <Link
-            key={it.href}
-            href={it.href}
-            className="tab focus-ring"
-            aria-current={it.href === active ? "page" : undefined}
-          >
-            {it.label}
-          </Link>
-        ))}
+        {items.map((it) => {
+          const Icon = TAB_ICON[it.href];
+          return (
+            <Link
+              key={it.href}
+              href={it.href}
+              className="tab focus-ring"
+              aria-current={it.href === active ? "page" : undefined}
+            >
+              {Icon && <Icon className="tab-ico" size={18} strokeWidth={2} aria-hidden="true" />}
+              <span className="tab-label">{it.label}</span>
+            </Link>
+          );
+        })}
       </div>
     </nav>
   );

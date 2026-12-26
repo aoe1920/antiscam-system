@@ -2,6 +2,7 @@ import axios from "axios";
 import type { BankRow } from "./banks";
 import { installAuth, loadSession, sessionFromLogin, type Role, type Session } from "./auth";
 import { formatPhone } from "./phone";
+import { normalizePhone } from "./verifyInput";
 
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "https://smartguard-hcmus-api.onrender.com/api/v1";
@@ -13,7 +14,12 @@ export const apiClient = axios.create({
 
 installAuth(apiClient);
 
-const currentUserId = () => loadSession()?.user.user_id;
+export function currentUserKey(): string | undefined {
+  const user = loadSession()?.user;
+  if (!user) return undefined;
+  const phone = normalizePhone(user.phone);
+  return /^0\d{9,10}$/.test(phone) ? phone : user.user_id;
+}
 
 export const HISTORY_MAX = 100;
 
@@ -135,7 +141,7 @@ export const smartGuardApi = {
     qr_payloads?: string[];
     image_hashes?: string[];
   }) => {
-    const user_id = currentUserId();
+    const user_id = currentUserKey();
     const res = await apiClient.post("/verify/post", payload, user_id ? { params: { user_id } } : undefined);
     return res.data.data as VerificationResponseData;
   },
@@ -145,7 +151,7 @@ export const smartGuardApi = {
       value,
       content_text,
       channel: "WEB",
-      user_id: currentUserId(),
+      user_id: currentUserKey(),
     });
     return res.data.data as VerificationResponseData;
   },
@@ -255,7 +261,17 @@ export const smartGuardApi = {
   },
   fetchHistory: async (limit = 10) => {
     const safe = Math.min(HISTORY_MAX, Math.max(1, Math.floor(Number.isFinite(limit) ? limit : 10)));
-    const res = await apiClient.get("/verify/history", { params: { limit: safe } });
+    const user_id = currentUserKey();
+    const res = await apiClient.get("/verify/history", { params: user_id ? { limit: safe, user_id } : { limit: safe } });
     return res.data.data;
+  },
+  family: {
+    list: async (phone: string) => (await apiClient.get("/sos/guardians", { params: { phone } })).data.data as unknown,
+    invite: async (user_phone: string, guardian_phone: string, relationship: string) =>
+      (await apiClient.post("/sos/link-guardian", { user_phone, guardian_phone, relationship })).data.data as unknown,
+    confirm: async (user_phone: string, guardian_phone: string) =>
+      (await apiClient.post("/sos/confirm-guardian", { user_phone, guardian_phone })).data.data as unknown,
+    unlink: async (user_phone: string, guardian_phone: string) =>
+      (await apiClient.post("/sos/unlink-guardian", { user_phone, guardian_phone })).data.data as unknown,
   },
 };

@@ -27,6 +27,11 @@ vi.mock("next/dynamic", () => ({
 }));
 
 import VerifyPage from "./page";
+import { clearSession, saveSession } from "@/lib/auth";
+import { LOCAL_HISTORY_KEY } from "@/lib/localHistory";
+
+const signIn = () =>
+  saveSession({ token: "t", user: { user_id: "u-1", full_name: "A", phone: "0912345678", role: "user" }, expiresAt: Date.now() + 60_000 });
 
 const resp = (over: Record<string, unknown> = {}) => ({
   entity_type: "phone_number",
@@ -51,11 +56,14 @@ const deferred = <T,>() => {
 
 describe("Trang Kiểm tra", () => {
   beforeEach(() => {
+    signIn();
     h.search.current = new URLSearchParams();
     api.fetchHistory.mockResolvedValue([]);
     api.fetchEntityGraph.mockResolvedValue({ nodes: [], edges: [] });
   });
   afterEach(() => {
+    clearSession();
+    localStorage.removeItem(LOCAL_HISTORY_KEY);
     Object.values(api).forEach((f) => f.mockReset());
     replace.mockReset();
   });
@@ -149,6 +157,76 @@ describe("Trang Kiểm tra", () => {
     expect(await screen.findByTestId("result-score")).toHaveTextContent("12");
   });
 
+  it("quét QR bằng camera thì điền mã và tự kiểm tra ngay", async () => {
+    h.search.current = new URLSearchParams("type=qr");
+    const track = { stop: vi.fn() };
+    const media = Object.getOwnPropertyDescriptor(navigator, "mediaDevices");
+    const play = HTMLMediaElement.prototype.play;
+    Object.defineProperty(navigator, "mediaDevices", {
+      value: { getUserMedia: vi.fn().mockResolvedValue({ getTracks: () => [track] }) },
+      configurable: true,
+    });
+    HTMLMediaElement.prototype.play = vi.fn().mockResolvedValue(undefined);
+    (globalThis as { BarcodeDetector?: unknown }).BarcodeDetector = class {
+      detect = async () => [{ rawValue: "000201010212CAM" }];
+    };
+    api.verifyVietQR.mockResolvedValue({
+      bank_name: "MBBank",
+      account_number: "1029384756",
+      account_verification: { credit_score: 33, risk_level: "HIGH_RISK", trigger_sos: false },
+    });
+    try {
+      const user = userEvent.setup();
+      render(<VerifyPage />);
+      await user.upload(screen.getByLabelText("Chọn ảnh mã QR"), new File(["png"], "old.png", { type: "image/png" }));
+      await user.click(await screen.findByRole("button", { name: "Quét bằng camera" }));
+      expect(await screen.findByTestId("result-score")).toHaveTextContent("33");
+      expect(api.verifyVietQR).toHaveBeenCalledTimes(1);
+      expect(api.verifyVietQR).toHaveBeenCalledWith("000201010212CAM");
+      expect(api.decodeQrImage).not.toHaveBeenCalled();
+      expect(screen.getByLabelText(/Dán chuỗi VietQR/)).toHaveValue("000201010212CAM");
+      expect(track.stop).toHaveBeenCalled();
+    } finally {
+      if (media) Object.defineProperty(navigator, "mediaDevices", media);
+      else delete (navigator as { mediaDevices?: unknown }).mediaDevices;
+      HTMLMediaElement.prototype.play = play;
+      delete (globalThis as { BarcodeDetector?: unknown }).BarcodeDetector;
+    }
+  });
+
+  it("camera bị chặn thì hiện ghi chú trên trang, không kiểm tra", async () => {
+    h.search.current = new URLSearchParams("type=qr");
+    const media = Object.getOwnPropertyDescriptor(navigator, "mediaDevices");
+    Object.defineProperty(navigator, "mediaDevices", {
+      value: { getUserMedia: vi.fn().mockRejectedValue(Object.assign(new Error("x"), { name: "NotAllowedError" })) },
+      configurable: true,
+    });
+    try {
+      const user = userEvent.setup();
+      render(<VerifyPage />);
+      await user.click(await screen.findByRole("button", { name: "Quét bằng camera" }));
+      expect(await screen.findByText(/chưa cho dùng camera/)).toBeInTheDocument();
+      expect(api.verifyVietQR).not.toHaveBeenCalled();
+    } finally {
+      if (media) Object.defineProperty(navigator, "mediaDevices", media);
+      else delete (navigator as { mediaDevices?: unknown }).mediaDevices;
+    }
+  });
+
+  it("chế độ khác QR thì không có nút camera", async () => {
+    h.search.current = new URLSearchParams("type=phone");
+    const media = Object.getOwnPropertyDescriptor(navigator, "mediaDevices");
+    Object.defineProperty(navigator, "mediaDevices", { value: { getUserMedia: vi.fn() }, configurable: true });
+    try {
+      render(<VerifyPage />);
+      await screen.findByRole("radio", { name: "SĐT" });
+      expect(screen.queryByRole("button", { name: "Quét bằng camera" })).toBeNull();
+    } finally {
+      if (media) Object.defineProperty(navigator, "mediaDevices", media);
+      else delete (navigator as { mediaDevices?: unknown }).mediaDevices;
+    }
+  });
+
   it("ảnh không có mã VietQR thì báo lỗi, không gọi kiểm tra", async () => {
     h.search.current = new URLSearchParams("type=qr");
     api.decodeQrImage.mockResolvedValue("https://example.com");
@@ -217,6 +295,56 @@ describe("Trang Kiểm tra", () => {
     expect(rows[0]).toHaveTextContent("STK");
     expect(rows[0]).toHaveTextContent("Nguy hiểm");
     expect(rows[1]).toHaveTextContent("SĐT");
+  });
+
+  it("khách chưa đăng nhập: lịch sử lưu trên máy, đăng nhập thì chuyển sang lịch sử của tài khoản", async () => {
+    clearSession();
+    h.search.current = new URLSearchParams("type=phone");
+    api.verifyEntity.mockResolvedValue(resp({ credit_score: 12, risk_level: "CRITICAL" }));
+    const user = userEvent.setup();
+    render(<VerifyPage />);
+    const box = screen.getByRole("region", { name: "Lịch sử kiểm tra" });
+    expect(within(box).getByText("Chưa có lượt kiểm tra nào.")).toBeInTheDocument();
+    expect(within(box).getByText(/chỉ lưu trên trình duyệt này/)).toBeInTheDocument();
+    expect(within(box).getByRole("link", { name: "Đăng nhập" })).toHaveAttribute("href", "/login?next=/verify%23history");
+    await user.type(screen.getByLabelText(/Số điện thoại cần kiểm tra/), "0987 654 321");
+    await user.click(screen.getByRole("button", { name: "Kiểm tra" }));
+    expect(await within(box).findByText("0987 654 321")).toBeInTheDocument();
+    expect(within(box).getByText(/12\/100/)).toBeInTheDocument();
+    const saved = JSON.parse(localStorage.getItem(LOCAL_HISTORY_KEY) ?? "[]");
+    expect(saved).toHaveLength(1);
+    expect(saved[0]).toMatchObject({ entity_type: "phone_number", entity_value: "0987654321", credit_score: 12, risk_level: "CRITICAL" });
+    expect(api.fetchHistory).not.toHaveBeenCalled();
+
+    act(() => signIn());
+    await waitFor(() => expect(api.fetchHistory).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(within(box).getByText("Chưa có lượt kiểm tra nào.")).toBeInTheDocument());
+    expect(within(box).queryByText("0987 654 321")).toBeNull();
+    expect(within(box).queryByText(/chỉ lưu trên trình duyệt này/)).toBeNull();
+
+    await user.clear(screen.getByLabelText(/Số điện thoại cần kiểm tra/));
+    await user.type(screen.getByLabelText(/Số điện thoại cần kiểm tra/), "0911 222 333");
+    await user.click(screen.getByRole("button", { name: "Kiểm tra" }));
+    await waitFor(() => expect(api.fetchHistory).toHaveBeenCalledTimes(2));
+    expect(JSON.parse(localStorage.getItem(LOCAL_HISTORY_KEY) ?? "[]")).toHaveLength(1);
+
+    act(() => clearSession());
+    expect(within(box).getByText("0987 654 321")).toBeInTheDocument();
+  });
+
+  it("đổi tài khoản thì không hiện lịch sử của người trước trong lúc tải", async () => {
+    const later = deferred<unknown[]>();
+    api.fetchHistory
+      .mockResolvedValueOnce([{ id: "1", entity_type: "phone_number", entity_value: "0911222333", credit_score: 90, risk_level: "SAFE" }])
+      .mockReturnValueOnce(later.promise);
+    render(<VerifyPage />);
+    expect(await screen.findByText("0911 222 333")).toBeInTheDocument();
+    act(() => saveSession({ token: "t2", user: { user_id: "u-2", full_name: "B", phone: "0987000111", role: "user" }, expiresAt: Date.now() + 60_000 }));
+    await waitFor(() => expect(api.fetchHistory).toHaveBeenCalledTimes(2));
+    expect(screen.queryByText("0911 222 333")).toBeNull();
+    expect(screen.getByText("Đang tải…")).toBeInTheDocument();
+    await act(async () => later.resolve([]));
+    expect(await screen.findByText("Chưa có lượt kiểm tra nào.")).toBeInTheDocument();
   });
 
   it("đến từ #history thì cuộn tới khung lịch sử sau khi tải", async () => {

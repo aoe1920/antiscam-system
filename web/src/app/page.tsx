@@ -13,6 +13,8 @@ import { HISTORY_MAX, smartGuardApi } from "@/lib/api";
 import { SCAM_TIPS, formatDayLabel } from "@/lib/tips";
 import { RISK, RISK_ORDER } from "@/lib/risk";
 import { summarizeHistory, type DaySummary } from "@/lib/stats";
+import { readLocalHistory } from "@/lib/localHistory";
+import { useSession } from "@/lib/useSession";
 
 type Load = { state: "loading" } | { state: "ready"; summary: DaySummary } | { state: "error" };
 
@@ -23,18 +25,19 @@ export default function OverviewPage() {
   const [now, setNow] = useState<Date | null>(null);
   const [mapOpen, setMapOpen] = useState(false);
   const narrow = useMediaQuery("(max-width: 640px)");
+  const signedIn = !!useSession();
 
   useEffect(() => {
     setNow(new Date());
     let alive = true;
-    smartGuardApi
-      .fetchHistory(HISTORY_MAX)
+    const source: Promise<unknown> = signedIn ? smartGuardApi.fetchHistory(HISTORY_MAX) : Promise.resolve(readLocalHistory());
+    source
       .then((data: unknown) => alive && setLoad({ state: "ready", summary: summarizeHistory(data, new Date()) }))
       .catch(() => alive && setLoad({ state: "error" }));
     return () => {
       alive = false;
     };
-  }, []);
+  }, [signedIn]);
 
   const openSheet = useCallback(() => setSheet(true), []);
   const closeSheet = useCallback(() => setSheet(false), []);

@@ -4,6 +4,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Tổng quan" },
   { href: "/verify", label: "Kiểm chứng" },
   { href: "/report", label: "Tố cáo" },
+  { href: "/family", label: "Gia đình" },
   { href: "/admin", label: "Quản trị", adminOnly: true },
 ];
 

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { apiClient, smartGuardApi } from "./api";
+import { apiClient, smartGuardApi, currentUserKey } from "./api";
 import { clearSession, saveSession } from "./auth";
 
 describe("smartGuardApi.fetchHistory", () => {
@@ -35,14 +35,32 @@ describe("gắn user_id khi kiểm chứng", () => {
     vi.restoreAllMocks();
   });
 
-  it("đã đăng nhập: verifyEntity gửi user_id trong body, verifyPost gửi qua query", async () => {
+  it("đã đăng nhập: gửi số điện thoại làm user_id để app và web chung lịch sử", async () => {
     login();
     const post = vi.spyOn(apiClient, "post").mockResolvedValue({ data: { data: {} } });
     await smartGuardApi.verifyEntity("phone_number", "0987654321");
     await smartGuardApi.verifyPost({ content: "abc" });
-    expect(post.mock.calls[0][1]).toMatchObject({ user_id: "u-9" });
+    expect(post.mock.calls[0][1]).toMatchObject({ user_id: "0912345678" });
     expect(post.mock.calls[1][1]).toEqual({ content: "abc" });
-    expect(post.mock.calls[1][2]).toEqual({ params: { user_id: "u-9" } });
+    expect(post.mock.calls[1][2]).toEqual({ params: { user_id: "0912345678" } });
+  });
+
+  it("số trong phiên dạng +84 được chuẩn hoá; số hỏng thì dùng user_id", () => {
+    saveSession({ token: "t", user: { user_id: "u-9", full_name: "A", phone: "+84 912 345 678", role: "user" }, expiresAt: Date.now() + 60_000 });
+    expect(currentUserKey()).toBe("0912345678");
+    saveSession({ token: "t", user: { user_id: "u-9", full_name: "A", phone: "google-123", role: "user" }, expiresAt: Date.now() + 60_000 });
+    expect(currentUserKey()).toBe("u-9");
+    clearSession();
+    expect(currentUserKey()).toBeUndefined();
+  });
+
+  it("lịch sử chỉ lấy của người đang đăng nhập", async () => {
+    const get = vi.spyOn(apiClient, "get").mockResolvedValue({ data: { data: [] } });
+    await smartGuardApi.fetchHistory(20);
+    expect(get).toHaveBeenLastCalledWith("/verify/history", { params: { limit: 20 } });
+    login();
+    await smartGuardApi.fetchHistory(20);
+    expect(get).toHaveBeenLastCalledWith("/verify/history", { params: { limit: 20, user_id: "0912345678" } });
   });
 
   it("chưa đăng nhập: không gửi user_id", async () => {
