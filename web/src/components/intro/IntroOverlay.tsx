@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { RISK } from "@/lib/risk";
+import { createIntroGl, type IntroGl } from "@/lib/introGl";
 import {
   CLIPS,
   IMPACT_Y,
@@ -31,7 +32,23 @@ function beatStyle(id: string) {
   return { "--a": `var(--b-${id})`, "--d": `var(--d-${id})` } as React.CSSProperties;
 }
 
-function paint(root: HTMLElement | null, stage: HTMLElement | null, videos: Videos, f: IntroFrame) {
+function drawGl(gl: IntroGl | null, stage: HTMLElement | null, videos: Videos, f: IntroFrame) {
+  if (!gl) return;
+  const a = f.clips[f.shot.from];
+  const b = f.shot.to === null ? null : f.clips[f.shot.to];
+  const ea = videos[a.id];
+  const eb = b ? videos[b.id] : null;
+  if (!ea) return;
+  const ok = gl.draw({
+    a: { el: ea, scale: a.scale, x: a.x, y: a.y },
+    b: b && eb ? { el: eb, scale: b.scale, x: b.x, y: b.y } : null,
+    t: f.shot.t,
+    mode: f.shot.mode,
+  });
+  if (ok) stage?.classList.add("intro-gl-on");
+}
+
+function paint(root: HTMLElement | null, stage: HTMLElement | null, videos: Videos, f: IntroFrame, gl: IntroGl | null) {
   for (const c of f.clips) {
     const v = videos[c.id];
     if (!v) continue;
@@ -69,6 +86,7 @@ function paint(root: HTMLElement | null, stage: HTMLElement | null, videos: Vide
     root.style.setProperty("-webkit-mask-image", mask);
   }
   document.documentElement.dataset.intro = f.reveal > 0 ? "reveal" : "open";
+  drawGl(gl, stage, videos, f);
 }
 
 export default function IntroOverlay() {
@@ -78,6 +96,9 @@ export default function IntroOverlay() {
   const root = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const videos = useRef<Videos>({});
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const gl = useRef<IntroGl | null>(null);
+  const last = useRef<IntroFrame | null>(null);
   const frame = useRef(0);
   const cur = useRef(0);
   const target = useRef(0);
@@ -104,7 +125,9 @@ export default function IntroOverlay() {
     cur.current = 0;
     target.current = 0;
     root.current?.focus({ preventScroll: true });
-    paint(root.current, stage.current, videos.current, introFrame(0));
+    gl.current = canvas.current ? createIntroGl(canvas.current) : null;
+    last.current = introFrame(0);
+    paint(root.current, stage.current, videos.current, last.current, gl.current);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
     };
@@ -113,6 +136,8 @@ export default function IntroOverlay() {
       window.removeEventListener("keydown", onKey);
       cancelAnimationFrame(frame.current);
       frame.current = 0;
+      gl.current?.dispose();
+      gl.current = null;
       html.style.overflow = prev;
       delete html.dataset.intro;
       document.getElementById("main")?.focus({ preventScroll: true });
@@ -122,13 +147,18 @@ export default function IntroOverlay() {
   const tick = useCallback(() => {
     frame.current = 0;
     cur.current = approach(cur.current, target.current);
-    paint(root.current, stage.current, videos.current, introFrame(cur.current));
+    last.current = introFrame(cur.current);
+    paint(root.current, stage.current, videos.current, last.current, gl.current);
     if (cur.current >= INTRO_END) {
       close();
       return;
     }
     if (cur.current !== target.current) frame.current = requestAnimationFrame(tick);
   }, [close]);
+
+  const redraw = useCallback(() => {
+    if (last.current) drawGl(gl.current, stage.current, videos.current, last.current);
+  }, []);
 
   const onScroll = useCallback(() => {
     const el = root.current;
@@ -167,8 +197,11 @@ export default function IntroOverlay() {
                 aria-hidden="true"
                 tabIndex={-1}
                 style={{ visibility: i === 0 ? "visible" : "hidden" }}
+                onSeeked={redraw}
+                onLoadedData={redraw}
               />
             ))}
+          {!reduce && <canvas ref={canvas} className="intro-gl" aria-hidden="true" />}
           <div className="intro-scrim" aria-hidden="true" />
           <div className="intro-lake" aria-hidden="true" />
           {[0, 1, 2].map((i) => (

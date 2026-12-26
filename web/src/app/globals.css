@@ -3137,6 +3137,20 @@ html[data-intro="reveal"] #main {
   will-change: transform, opacity;
   pointer-events: none;
 }
+.intro-gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+.intro-gl-on .intro-gl {
+  opacity: 1;
+}
+.intro-gl-on .intro-clip {
+  opacity: 0 !important;
+}
 .intro-scrim {
   position: absolute;
   inset: 0;

@@ -9,6 +9,7 @@ import {
   INTRO_KEY,
   approach,
   clipState,
+  shotAt,
   hasSeenIntro,
   introFrame,
   markIntroSeen,
@@ -105,6 +106,50 @@ describe("chuỗi cảnh quay", () => {
     expect(clipState(c.start, c, false).on).toBe(true);
     expect(clipState(c.end, c, false).on).toBe(true);
     expect(clipState(c.end + 0.001, c, false).on).toBe(false);
+    expect(clipState(last.end + 0.05, last, false, true).on).toBe(true);
+    expect(clipState(last.start - 0.001, last, false, true).on).toBe(false);
+  });
+});
+
+describe("chuyển cảnh", () => {
+  it("giữa hai cảnh luôn có một đoạn chuyển, mỗi chỗ nối một hiệu ứng riêng", () => {
+    const modes = new Set<number>();
+    for (let i = 1; i < CLIPS.length; i++) {
+      const mid = shotAt(CLIPS[i].start + FADE / 2);
+      expect(mid).toEqual({ from: i - 1, to: i, t: expect.closeTo(0.5, 5), mode: i });
+      modes.add(mid.mode);
+    }
+    expect(modes.size).toBe(CLIPS.length - 1);
+  });
+
+  it("ngoài đoạn chuyển thì chỉ có đúng cảnh đang chiếu", () => {
+    expect(shotAt(0)).toEqual({ from: 0, to: null, t: 0, mode: 0 });
+    expect(shotAt(CLIPS[3].start + FADE + 0.01)).toEqual({ from: 3, to: null, t: 0, mode: 0 });
+    expect(shotAt(1)).toEqual({ from: CLIPS.length - 1, to: null, t: 0, mode: 0 });
+    expect(shotAt(CLIPS[2].start)).toEqual({ from: 2, to: null, t: 0, mode: 0 });
+  });
+
+  it("tiến độ chuyển cảnh chạy từ 0 tới 1 và cảnh trước vẫn còn chiếu suốt đoạn chuyển", () => {
+    for (let i = 1; i < CLIPS.length; i++) {
+      let prev = -1;
+      for (const p of steps) {
+        const s = shotAt(p);
+        if (s.to !== i) continue;
+        expect(s.t).toBeGreaterThan(prev);
+        prev = s.t;
+        const f = introFrame(p);
+        expect(f.clips[i - 1].on).toBe(true);
+        expect(f.clips[i].on).toBe(true);
+      }
+      expect(prev).toBeGreaterThan(0.95);
+    }
+  });
+
+  it("cảnh đang chiếu trong khung hình luôn là cảnh đang bật", () => {
+    for (const p of steps) {
+      const f = introFrame(p);
+      expect(f.clips[f.shot.from].on).toBe(true);
+    }
   });
 });
 
@@ -126,10 +171,10 @@ describe("chữ và thẻ tính năng", () => {
     }
   });
 
-  it("mỗi thẻ tính năng nằm gọn trong một cảnh quay", () => {
+  it("thẻ tính năng chỉ hiện khi cảnh đã đứng yên, không chồng lên đoạn chuyển cảnh", () => {
     for (const id of ["f1", "f2", "f3"]) {
       const b = BEATS.find((x) => x.id === id)!;
-      expect(CLIPS.some((c) => c.start + FADE <= b.start && b.end <= c.end)).toBe(true);
+      for (const p of steps.filter((x) => x > b.start && x < b.end)) expect(shotAt(p).to).toBeNull();
     }
   });
 

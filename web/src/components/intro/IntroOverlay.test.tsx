@@ -1,10 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { CLIPS, INTRO_EVENT, INTRO_KEY } from "@/lib/intro";
+import { BEATS, CLIPS, FADE, INTRO_EVENT, INTRO_KEY } from "@/lib/intro";
+import type { GlShot } from "@/lib/introGl";
 
 const nav = vi.hoisted(() => ({ path: "/", push: vi.fn() }));
 vi.mock("next/navigation", () => ({ usePathname: () => nav.path, useRouter: () => ({ push: nav.push }) }));
+const glMock = vi.hoisted(() => ({ create: vi.fn() }));
+vi.mock("@/lib/introGl", () => ({ createIntroGl: (c: HTMLCanvasElement) => glMock.create(c) }));
 
 import IntroOverlay from "./IntroOverlay";
 import IntroReplay from "./IntroReplay";
@@ -51,7 +54,13 @@ function clip(id: string) {
   return document.querySelector(`video[src="/intro/${id}.mp4"]`) as HTMLVideoElement;
 }
 
+function fakeGl(ok = true) {
+  return { draw: vi.fn((_: GlShot) => ok), dispose: vi.fn() };
+}
+
 beforeEach(() => {
+  glMock.create.mockReset();
+  glMock.create.mockReturnValue(null);
   nav.path = "/";
   nav.push.mockReset();
   reduce = false;
@@ -174,7 +183,8 @@ describe("Màn giới thiệu", () => {
     expect(settle()).toBeGreaterThan(10);
     expect(clip("forest").style.visibility).toBe("visible");
     expect(clip("peak").style.visibility).toBe("hidden");
-    expect(clip("forest").currentTime).toBeCloseTo(((0.42 - 0.35) / 0.15) * 10, 1);
+    const f = CLIPS[3];
+    expect(clip("forest").currentTime).toBeCloseTo(((0.42 - f.start) / (f.end - f.start)) * f.dur, 1);
     expect(clip("forest").style.transform).toMatch(/scale\(1\.\d+\)/);
     expect(clip("forest").style.opacity).toBe("1");
   });
@@ -184,7 +194,8 @@ describe("Màn giới thiệu", () => {
     const dlg = screen.getByRole("dialog");
     const stage = dlg.querySelector(".intro-stage") as HTMLElement;
     expect(stage.style.getPropertyValue("--b-f1")).toBe("0");
-    scrollTo(dlg, 0.435);
+    const f1 = BEATS.find((b) => b.id === "f1")!;
+    scrollTo(dlg, (f1.start + f1.end) / 2);
     settle();
     expect(stage.style.getPropertyValue("--b-f1")).toBe("1");
     expect(stage.style.getPropertyValue("--i-scrim")).toBe("1");
@@ -272,6 +283,67 @@ describe("Màn giới thiệu", () => {
     expect(window.cancelAnimationFrame).toHaveBeenCalled();
     expect(document.documentElement.style.overflow).toBe("");
     expect(document.documentElement.dataset.intro).toBeUndefined();
+  });
+});
+
+describe("Chuyển cảnh bằng WebGL", () => {
+  it("vẽ cảnh đầu lên canvas rồi ẩn các video bên dưới", () => {
+    const gl = fakeGl();
+    glMock.create.mockReturnValue(gl);
+    render(<Page />);
+    expect(glMock.create).toHaveBeenCalledWith(document.querySelector("canvas.intro-gl"));
+    const first = gl.draw.mock.calls[0][0];
+    expect(first.a.el).toBe(clip("peak"));
+    expect(first.b).toBeNull();
+    expect(first.mode).toBe(0);
+    expect(first.a.scale).toBe(1);
+    expect(document.querySelector(".intro-stage")).toHaveClass("intro-gl-on");
+  });
+
+  it("giữa hai cảnh thì đưa cả hai video vào cùng một hiệu ứng chuyển", () => {
+    const gl = fakeGl();
+    glMock.create.mockReturnValue(gl);
+    render(<Page />);
+    scrollTo(screen.getByRole("dialog"), CLIPS[3].start + FADE / 2);
+    settle();
+    const s = gl.draw.mock.calls.at(-1)![0];
+    expect(s.a.el).toBe(clip("mist"));
+    expect(s.b?.el).toBe(clip("forest"));
+    expect(s.mode).toBe(3);
+    expect(s.t).toBeCloseTo(0.5, 1);
+    expect(s.b?.scale).toBeGreaterThan(1);
+  });
+
+  it("video chưa tải xong thì giữ cách hiển thị thường", () => {
+    glMock.create.mockReturnValue(fakeGl(false));
+    render(<Page />);
+    expect(document.querySelector(".intro-stage")).not.toHaveClass("intro-gl-on");
+  });
+
+  it("video tua xong hoặc vừa tải thì vẽ lại khung hình đúng", () => {
+    const gl = fakeGl();
+    glMock.create.mockReturnValue(gl);
+    render(<Page />);
+    const n = gl.draw.mock.calls.length;
+    fireEvent.seeked(clip("peak"));
+    fireEvent.loadedData(clip("above"));
+    expect(gl.draw).toHaveBeenCalledTimes(n + 2);
+  });
+
+  it("đóng thì giải phóng WebGL, giảm chuyển động thì không tạo", async () => {
+    const gl = fakeGl();
+    glMock.create.mockReturnValue(gl);
+    render(<Page />);
+    await userEvent.click(screen.getByRole("button", { name: "Bỏ qua giới thiệu" }));
+    expect(gl.dispose).toHaveBeenCalledTimes(1);
+    fireEvent.seeked(document.body);
+  });
+
+  it("người dùng giảm chuyển động thì không có canvas", () => {
+    reduce = true;
+    render(<Page />);
+    expect(document.querySelector("canvas")).toBeNull();
+    expect(glMock.create).not.toHaveBeenCalled();
   });
 });
 
