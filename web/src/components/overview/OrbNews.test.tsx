@@ -94,4 +94,10 @@ describe("TickRing", () => {
     expect(lit(render(<TickRing percent={-5} />).container)).toBe(0);
     expect(lit(render(<TickRing percent={NaN} />).container)).toBe(0);
   });
+
+  it("vạch sáng lấy màu theo theme, vạch tắt giữ màu mờ", () => {
+    const lines = render(<TickRing percent={50} />).container.querySelectorAll("line");
+    expect(lines[0].style.stroke).toBe("var(--tick-lit, rgba(222,234,252,.92))");
+    expect(lines[lines.length - 1].style.stroke).toBe("rgba(255,255,255,.08)");
+  });
 });

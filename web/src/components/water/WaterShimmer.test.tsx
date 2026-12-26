@@ -70,6 +70,21 @@ describe("WaterShimmer", () => {
     expect(raf).toHaveBeenCalledTimes(3);
   });
 
+  it("theme tối ẩn ánh nước nên vòng vẫn chạy nhưng không vẽ, đổi lại theme sáng thì vẽ tiếp", () => {
+    setReducedMotion(false);
+    const ctx = mockCanvas();
+    render(<WaterShimmer />);
+    const frame = raf.mock.calls[0][0] as FrameRequestCallback;
+    document.documentElement.dataset.theme = "dark";
+    frame(1000);
+    expect(ctx.drawImage).not.toHaveBeenCalled();
+    expect(raf).toHaveBeenCalledTimes(2);
+    document.documentElement.dataset.theme = "light";
+    frame(1016);
+    expect(ctx.drawImage).toHaveBeenCalledTimes(42);
+    delete document.documentElement.dataset.theme;
+  });
+
   it("ảnh nhòe dựng sẵn cũng theo mật độ điểm ảnh để vệt không vỡ trên màn Retina", () => {
     setReducedMotion(false);
     mockCanvas();

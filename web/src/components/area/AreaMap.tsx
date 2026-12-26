@@ -244,7 +244,7 @@ export default function AreaMap({ center, alerts, focusAlert, onLocate }: Props)
 
   return (
     <div ref={wrapRef} className={isFull ? "area-gm area-gm-expanded" : "area-gm"}>
-      <div ref={box} className="area-map" data-testid="area-map" />
+      <div ref={box} className="area-map" data-map-type={mapType} data-testid="area-map" />
 
       <div className="gm-types" role="group" aria-label="Kiểu bản đồ">
         <button

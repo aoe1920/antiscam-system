@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { drawShimmer, paintSprite, seedShimmers, spriteBox, type Shimmer } from "@/lib/shimmer";
+import { currentTheme } from "@/lib/theme";
 import { prefersCalm } from "@/lib/water";
 
 export default function WaterShimmer() {
@@ -41,7 +42,7 @@ export default function WaterShimmer() {
     };
 
     const frame = (ts: number) => {
-      drawShimmer(ctx, list, sprites, cw, ch, ts * 0.001, true);
+      if (currentTheme() !== "dark") drawShimmer(ctx, list, sprites, cw, ch, ts * 0.001, true);
       raf = requestAnimationFrame(frame);
     };
 
