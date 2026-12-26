@@ -71,3 +71,44 @@ describe("gắn user_id khi kiểm chứng", () => {
     expect(post.mock.calls[1][2]).toBeUndefined();
   });
 });
+
+describe("API gia đình, thông báo và SOS", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("gọi đúng đường dẫn và tham số", async () => {
+    const get = vi.spyOn(apiClient, "get").mockResolvedValue({ data: { data: { ok: 1 } } });
+    const post = vi.spyOn(apiClient, "post").mockResolvedValue({ data: { data: { ok: 2 }, deliveries: [] } });
+    const me = "0912345678";
+    expect(await smartGuardApi.family.get(me)).toEqual({ ok: 1 });
+    await smartGuardApi.family.alerts(me);
+    await smartGuardApi.push.publicKey();
+    expect(get.mock.calls).toEqual([
+      ["/family", { params: { phone: me } }],
+      ["/family/alerts", { params: { phone: me, limit: 10 } }],
+      ["/push/web/public-key"],
+    ]);
+    expect(await smartGuardApi.family.invite(me, "0987654321")).toEqual({ ok: 2 });
+    await smartGuardApi.family.respond(me, "f-1", false);
+    await smartGuardApi.family.leave(me);
+    await smartGuardApi.family.remove(me, "0987654321");
+    await smartGuardApi.family.mute(me, "0987654321", true);
+    await smartGuardApi.push.subscribe(me, { endpoint: "e" }, "UA");
+    await smartGuardApi.push.unsubscribe(me, "e");
+    await smartGuardApi.push.test(me);
+    const sos = await smartGuardApi.sos.trigger({ user_id: me, suspicious_entity: "x", credit_score: 1, incident_type: "HIGH_RISK_CALL" });
+    expect(sos).toEqual({ data: { ok: 2 }, deliveries: [] });
+    expect(post.mock.calls).toEqual([
+      ["/family/invite", { phone: me, member_phone: "0987654321" }],
+      ["/family/respond", { phone: me, family_id: "f-1", accept: false }],
+      ["/family/leave", { phone: me }],
+      ["/family/remove", { phone: me, member_phone: "0987654321" }],
+      ["/family/mute", { phone: me, member_phone: "0987654321", muted: true }],
+      ["/push/web/subscribe", { phone: me, subscription: { endpoint: "e" }, user_agent: "UA" }],
+      ["/push/web/unsubscribe", { phone: me, endpoint: "e" }],
+      ["/push/web/test", { phone: me }],
+      ["/sos/trigger", { user_id: me, suspicious_entity: "x", credit_score: 1, incident_type: "HIGH_RISK_CALL" }],
+    ]);
+  });
+});

@@ -11,12 +11,17 @@ const h = vi.hoisted(() => ({
     decodeQrImage: vi.fn(),
     verifyImagePhash: vi.fn(),
     fetchEntityGraph: vi.fn(),
+    sos: { trigger: vi.fn() },
   },
   search: { current: new URLSearchParams() },
   replace: vi.fn(),
 }));
 const { api, replace } = h;
-vi.mock("@/lib/api", () => ({ HISTORY_MAX: 100, smartGuardApi: h.api }));
+vi.mock("@/lib/api", async () => ({
+  HISTORY_MAX: 100,
+  smartGuardApi: h.api,
+  currentUserKey: (await vi.importActual<typeof import("@/lib/api")>("@/lib/api")).currentUserKey,
+}));
 vi.mock("next/navigation", () => ({
   useSearchParams: () => h.search.current,
   useRouter: () => ({ replace: h.replace }),
@@ -64,7 +69,8 @@ describe("Trang Kiểm tra", () => {
   afterEach(() => {
     clearSession();
     localStorage.removeItem(LOCAL_HISTORY_KEY);
-    Object.values(api).forEach((f) => f.mockReset());
+    Object.values(api).forEach((f) => "mockReset" in f && f.mockReset());
+    api.sos.trigger.mockReset();
     replace.mockReset();
   });
 
@@ -295,6 +301,65 @@ describe("Trang Kiểm tra", () => {
     expect(rows[0]).toHaveTextContent("STK");
     expect(rows[0]).toHaveTextContent("Nguy hiểm");
     expect(rows[1]).toHaveTextContent("SĐT");
+  });
+
+  it("kết quả nguy hiểm khi đã đăng nhập thì tự báo cả nhà theo số của mình", async () => {
+    h.search.current = new URLSearchParams("type=phone");
+    api.verifyEntity.mockResolvedValue(resp({ credit_score: 9, risk_level: "CRITICAL", trigger_sos: true }));
+    api.sos.trigger.mockResolvedValue({ deliveries: [{ guardian_phone: "0987000111", delivery_status: "SENT" }] });
+    const user = userEvent.setup();
+    render(<VerifyPage />);
+    await user.type(screen.getByLabelText(/Số điện thoại cần kiểm tra/), "0909 111 222");
+    await user.click(screen.getByRole("button", { name: "Kiểm tra" }));
+    expect(await screen.findByText("Kết quả nguy hiểm nên SmartGuard đã báo cho 1 người thân trong gia đình.")).toBeInTheDocument();
+    expect(api.sos.trigger).toHaveBeenCalledWith({ user_id: "0912345678", suspicious_entity: "0909111222", credit_score: 9, incident_type: "HIGH_RISK_CALL" });
+  });
+
+  it("không báo gia đình khi kết quả không cần SOS hoặc khi là khách", async () => {
+    h.search.current = new URLSearchParams("type=phone");
+    api.verifyEntity.mockResolvedValue(resp({ credit_score: 40, risk_level: "HIGH_RISK", trigger_sos: false }));
+    const user = userEvent.setup();
+    const { unmount } = render(<VerifyPage />);
+    await user.type(screen.getByLabelText(/Số điện thoại cần kiểm tra/), "0909111222");
+    await user.click(screen.getByRole("button", { name: "Kiểm tra" }));
+    await screen.findByTestId("result-score");
+    unmount();
+    clearSession();
+    api.verifyEntity.mockResolvedValue(resp({ credit_score: 9, risk_level: "CRITICAL", trigger_sos: true }));
+    render(<VerifyPage />);
+    await user.type(screen.getByLabelText(/Số điện thoại cần kiểm tra/), "0909111222");
+    await user.click(screen.getByRole("button", { name: "Kiểm tra" }));
+    await screen.findByTestId("result-score");
+    expect(api.sos.trigger).not.toHaveBeenCalled();
+  });
+
+  it("tài khoản không có số điện thoại hợp lệ thì không báo", async () => {
+    clearSession();
+    saveSession({ token: "t", user: { user_id: "u-9", full_name: "G", phone: "google:abc", role: "user" }, expiresAt: Date.now() + 60_000 });
+    h.search.current = new URLSearchParams("type=phone");
+    api.verifyEntity.mockResolvedValue(resp({ credit_score: 9, risk_level: "CRITICAL", trigger_sos: true }));
+    const user = userEvent.setup();
+    render(<VerifyPage />);
+    await user.type(screen.getByLabelText(/Số điện thoại cần kiểm tra/), "0909111222");
+    await user.click(screen.getByRole("button", { name: "Kiểm tra" }));
+    await screen.findByTestId("result-score");
+    expect(api.sos.trigger).not.toHaveBeenCalled();
+  });
+
+  it("đổi chế độ trước khi báo xong thì không hiện ghi chú cũ", async () => {
+    h.search.current = new URLSearchParams("type=phone");
+    api.verifyEntity.mockResolvedValue(resp({ credit_score: 9, risk_level: "CRITICAL", trigger_sos: true }));
+    const later = deferred<{ deliveries: unknown[] }>();
+    api.sos.trigger.mockReturnValue(later.promise);
+    const user = userEvent.setup();
+    const { rerender } = render(<VerifyPage />);
+    await user.type(screen.getByLabelText(/Số điện thoại cần kiểm tra/), "0909111222");
+    await user.click(screen.getByRole("button", { name: "Kiểm tra" }));
+    await waitFor(() => expect(api.sos.trigger).toHaveBeenCalled());
+    h.search.current = new URLSearchParams("type=bank");
+    rerender(<VerifyPage />);
+    await act(async () => later.resolve({ deliveries: [{ guardian_phone: "0987000111" }] }));
+    expect(screen.queryByText(/SmartGuard đã báo cho/)).toBeNull();
   });
 
   it("khách chưa đăng nhập: lịch sử lưu trên máy, đăng nhập thì chuyển sang lịch sử của tài khoản", async () => {
