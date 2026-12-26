@@ -155,6 +155,76 @@ describe("Trang Kiểm tra", () => {
     expect(await screen.findByTestId("result-score")).toHaveTextContent("12");
   });
 
+  it("quét QR bằng camera thì điền mã và tự kiểm tra ngay", async () => {
+    h.search.current = new URLSearchParams("type=qr");
+    const track = { stop: vi.fn() };
+    const media = Object.getOwnPropertyDescriptor(navigator, "mediaDevices");
+    const play = HTMLMediaElement.prototype.play;
+    Object.defineProperty(navigator, "mediaDevices", {
+      value: { getUserMedia: vi.fn().mockResolvedValue({ getTracks: () => [track] }) },
+      configurable: true,
+    });
+    HTMLMediaElement.prototype.play = vi.fn().mockResolvedValue(undefined);
+    (globalThis as { BarcodeDetector?: unknown }).BarcodeDetector = class {
+      detect = async () => [{ rawValue: "000201010212CAM" }];
+    };
+    api.verifyVietQR.mockResolvedValue({
+      bank_name: "MBBank",
+      account_number: "1029384756",
+      account_verification: { credit_score: 33, risk_level: "HIGH_RISK", trigger_sos: false },
+    });
+    try {
+      const user = userEvent.setup();
+      render(<VerifyPage />);
+      await user.upload(screen.getByLabelText("Chọn ảnh mã QR"), new File(["png"], "old.png", { type: "image/png" }));
+      await user.click(await screen.findByRole("button", { name: "Quét bằng camera" }));
+      expect(await screen.findByTestId("result-score")).toHaveTextContent("33");
+      expect(api.verifyVietQR).toHaveBeenCalledTimes(1);
+      expect(api.verifyVietQR).toHaveBeenCalledWith("000201010212CAM");
+      expect(api.decodeQrImage).not.toHaveBeenCalled();
+      expect(screen.getByLabelText(/Dán chuỗi VietQR/)).toHaveValue("000201010212CAM");
+      expect(track.stop).toHaveBeenCalled();
+    } finally {
+      if (media) Object.defineProperty(navigator, "mediaDevices", media);
+      else delete (navigator as { mediaDevices?: unknown }).mediaDevices;
+      HTMLMediaElement.prototype.play = play;
+      delete (globalThis as { BarcodeDetector?: unknown }).BarcodeDetector;
+    }
+  });
+
+  it("camera bị chặn thì hiện ghi chú trên trang, không kiểm tra", async () => {
+    h.search.current = new URLSearchParams("type=qr");
+    const media = Object.getOwnPropertyDescriptor(navigator, "mediaDevices");
+    Object.defineProperty(navigator, "mediaDevices", {
+      value: { getUserMedia: vi.fn().mockRejectedValue(Object.assign(new Error("x"), { name: "NotAllowedError" })) },
+      configurable: true,
+    });
+    try {
+      const user = userEvent.setup();
+      render(<VerifyPage />);
+      await user.click(await screen.findByRole("button", { name: "Quét bằng camera" }));
+      expect(await screen.findByText(/chưa cho dùng camera/)).toBeInTheDocument();
+      expect(api.verifyVietQR).not.toHaveBeenCalled();
+    } finally {
+      if (media) Object.defineProperty(navigator, "mediaDevices", media);
+      else delete (navigator as { mediaDevices?: unknown }).mediaDevices;
+    }
+  });
+
+  it("chế độ khác QR thì không có nút camera", async () => {
+    h.search.current = new URLSearchParams("type=phone");
+    const media = Object.getOwnPropertyDescriptor(navigator, "mediaDevices");
+    Object.defineProperty(navigator, "mediaDevices", { value: { getUserMedia: vi.fn() }, configurable: true });
+    try {
+      render(<VerifyPage />);
+      await screen.findByRole("radio", { name: "SĐT" });
+      expect(screen.queryByRole("button", { name: "Quét bằng camera" })).toBeNull();
+    } finally {
+      if (media) Object.defineProperty(navigator, "mediaDevices", media);
+      else delete (navigator as { mediaDevices?: unknown }).mediaDevices;
+    }
+  });
+
   it("ảnh không có mã VietQR thì báo lỗi, không gọi kiểm tra", async () => {
     h.search.current = new URLSearchParams("type=qr");
     api.decodeQrImage.mockResolvedValue("https://example.com");
