@@ -50,6 +50,17 @@ def test_family_links_listed_from_both_sides_then_confirmed_and_unlinked():
     assert again.json()["detail"]["code"] == "GUARDIAN_LINK_NOT_FOUND"
 
 
+def test_family_links_show_registered_names_without_database():
+    client.post(
+        "/api/v1/sos/link-guardian",
+        json={"user_phone": "0912345678", "guardian_phone": "0933100150", "relationship": "Em"},
+    )
+    data = _links("0933100150").json()["data"]
+    assert data["wards"][0]["full_name"] == "Test User"
+    assert _links("0912345678").json()["data"]["guardians"][-1]["full_name"] is None
+    client.post("/api/v1/sos/unlink-guardian", json={"user_phone": "0912345678", "guardian_phone": "0933100150"})
+
+
 def test_family_links_accepts_international_format_and_rejects_bad_phone():
     client.post(
         "/api/v1/sos/link-guardian",

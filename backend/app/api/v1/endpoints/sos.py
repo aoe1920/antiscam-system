@@ -8,6 +8,7 @@ from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Header, HTTPException, Query, status
 from pydantic import BaseModel, Field
 
+from backend.app.api.v1.endpoints.auth import USER_STORE
 from backend.app.core.config import settings
 from backend.app.core.pg_store import SupabasePgStore
 from backend.app.core.security import decode_access_token
@@ -197,6 +198,10 @@ async def confirm_guardian(payload: ConfirmGuardianRequest, authorization: Optio
     )
 
 
+def _registered_name(phone: str) -> Optional[str]:
+    return (USER_STORE.get(phone) or {}).get("full_name")
+
+
 def _public_link(item: Dict[str, Any], phone: str, full_name: Optional[str] = None) -> Dict[str, Any]:
     return {
         "phone": phone,
@@ -217,9 +222,9 @@ async def list_family_links(phone: str = Query(..., min_length=9, max_length=15)
         guardians = [_public_link(i, i["phone"], i.get("full_name")) for i in pg_links["guardians"]]
         wards = [_public_link(i, i["phone"], i.get("full_name")) for i in pg_links["wards"]]
     else:
-        guardians = [_public_link(i, i["guardian_phone"]) for i in GUARDIAN_LINKS.get(me, [])]
+        guardians = [_public_link(i, i["guardian_phone"], _registered_name(i["guardian_phone"])) for i in GUARDIAN_LINKS.get(me, [])]
         wards = [
-            _public_link(i, ward_phone)
+            _public_link(i, ward_phone, _registered_name(ward_phone))
             for ward_phone, items in GUARDIAN_LINKS.items()
             for i in items
             if i["guardian_phone"] == me
