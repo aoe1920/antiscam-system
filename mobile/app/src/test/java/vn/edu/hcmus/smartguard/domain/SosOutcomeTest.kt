@@ -13,7 +13,7 @@ import retrofit2.Response
 
 class SosOutcomeTest {
     private val offline = "Người bảo hộ đang ngoại tuyến. SOS sẽ tới khi máy họ có mạng lại."
-    private val nobody = "Chưa có người bảo hộ nào nhận SOS. Hãy liên kết ở mục 3."
+    private val nobody = "Chưa có người bảo hộ nào nhận SOS. Hãy liên kết ở tab Gia đình."
     private val failed = "Không gửi được SOS tới người bảo hộ. Hãy gọi trực tiếp cho người thân."
     private val cooldown = "Yêu cầu SOS vừa được xử lý. Đợi 10 giây rồi thử lại, nếu gấp hãy gọi trực tiếp cho người thân."
     private val network = "Không gửi được SOS. Kiểm tra mạng rồi thử lại, nếu gấp hãy gọi trực tiếp cho người thân."

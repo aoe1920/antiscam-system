@@ -8,9 +8,12 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -19,6 +22,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.app.NotificationCompat
@@ -74,10 +78,17 @@ object RedAlertOverlayManager {
             y = context.resources.displayMetrics.heightPixels * OVERLAY_TOP_PERCENT / 100
         }
 
+        val frame = FrameLayout(context).apply { setPadding(dp(12), 0, dp(12), 0) }
         val container = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.parseColor("#B91C1C"))
-            setPadding(dp(16), dp(12), dp(16), dp(12))
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(Color.parseColor("#C22A33"), Color.parseColor("#A3202B"), Color.parseColor("#7A1620"))
+            ).apply {
+                cornerRadius = dp(28).toFloat()
+                setStroke(dp(1), Color.argb(102, 255, 255, 255))
+            }
+            setPadding(dp(20), dp(16), dp(20), dp(16))
         }
 
         val titleView = TextView(context).apply {
@@ -96,16 +107,29 @@ object RedAlertOverlayManager {
 
         val closeButton = Button(context).apply {
             text = context.getString(R.string.alert_overlay_close)
+            isAllCaps = false
+            stateListAnimator = null
+            minHeight = dp(48)
+            setTextColor(Color.parseColor("#7A1620"))
+            background = RippleDrawable(
+                ColorStateList.valueOf(Color.argb(51, 122, 22, 32)),
+                GradientDrawable().apply {
+                    cornerRadius = dp(24).toFloat()
+                    setColor(Color.WHITE)
+                },
+                null
+            )
             setOnClickListener { removeOverlay(context) }
         }
 
         container.addView(titleView)
         container.addView(bodyView)
         container.addView(closeButton)
+        frame.addView(container)
 
-        val added = runCatching { wm.addView(container, params) }.isSuccess
+        val added = runCatching { wm.addView(frame, params) }.isSuccess
         if (added) {
-            currentOverlayView = container
+            currentOverlayView = frame
             val task = Runnable { removeOverlay(context) }
             autoDismissTask = task
             mainHandler.postDelayed(task, AUTO_DISMISS_MS)

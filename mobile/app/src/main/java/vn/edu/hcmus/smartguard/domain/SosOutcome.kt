@@ -4,7 +4,7 @@ import retrofit2.HttpException
 
 object SosOutcome {
     const val OFFLINE = "Người bảo hộ đang ngoại tuyến. SOS sẽ tới khi máy họ có mạng lại."
-    const val NOBODY = "Chưa có người bảo hộ nào nhận SOS. Hãy liên kết ở mục 3."
+    const val NOBODY = "Chưa có người bảo hộ nào nhận SOS. Hãy liên kết ở tab Gia đình."
     const val FAILED = "Không gửi được SOS tới người bảo hộ. Hãy gọi trực tiếp cho người thân."
     const val COOLDOWN = "Yêu cầu SOS vừa được xử lý. Đợi 10 giây rồi thử lại, nếu gấp hãy gọi trực tiếp cho người thân."
     const val NETWORK = "Không gửi được SOS. Kiểm tra mạng rồi thử lại, nếu gấp hãy gọi trực tiếp cho người thân."

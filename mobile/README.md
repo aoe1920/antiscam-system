@@ -54,7 +54,7 @@ mobile/
         │       ├── data/           — Retrofit API, DTO, UserPrefs, LocalOfflineBlacklist, DeviceRegistrar, LocationHelper
         │       ├── domain/         — PhoneValidator, EntityExtractor, EntityTypeGuesser, RiskPolicy, VietQrDetector
         │       ├── service/        — SmartGuardCallScreeningService, SmartGuardNotificationListenerService, SmartGuardFcmService
-        │       └── ui/             — MainActivity, HomeScreen, PermissionStatus, VietQrScannerDialog, Theme
+        │       └── ui/             — MainActivity, HomeScreen (4 tab), HomeController, VietQrScannerDialog, water/ và theme/ theo Liquid Water
         └── test/java/vn/edu/hcmus/smartguard/
 ```
 

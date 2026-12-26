@@ -22,7 +22,7 @@ import vn.edu.hcmus.smartguard.data.remote.SosTriggerPayload
 
 class SosSenderTest {
     private val sending = "Đang gửi SOS… Nếu gấp, hãy gọi trực tiếp cho người thân."
-    private val missingPhone = "Hãy nhập và lưu SĐT của bạn ở mục 3 trước khi phát SOS."
+    private val missingPhone = "Hãy nhập và lưu SĐT của bạn ở tab Gia đình trước khi phát SOS."
     private val owner = "0911111111"
 
     private val uncaught: MutableList<Throwable> = Collections.synchronizedList(mutableListOf())
