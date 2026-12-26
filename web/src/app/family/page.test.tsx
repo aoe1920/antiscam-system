@@ -75,7 +75,7 @@ describe("Trang Gia đình", () => {
     render(<FamilyPage />);
     const items = within(await list()).getAllByRole("listitem");
     expect(h.family.get).toHaveBeenCalledWith(ME);
-    expect(h.family.alerts).not.toHaveBeenCalled();
+    expect(h.family.alerts).toHaveBeenCalledWith(ME);
     expect(items.map((li) => li.querySelector("b")?.textContent)).toEqual(["Hoàng MinhBạnChủ gia đình", "Trần Thị Lan", "0911 000 111"]);
     expect(items[1]).toHaveTextContent("0987 654 321");
     expect(items[1]).toHaveTextContent("Đang trong gia đình");
@@ -88,9 +88,9 @@ describe("Trang Gia đình", () => {
     expect(screen.queryByLabelText("Số điện thoại người thân")).toBeNull();
     expect(screen.queryByText(/App SmartGuard trên điện thoại/)).toBeNull();
     expect(screen.queryByRole("region", { name: "Lời mời vào gia đình" })).toBeNull();
-    expect(screen.getByText(/biểu tượng chuông góc trên/)).toBeInTheDocument();
+    expect(screen.getByText(/Bật thông báo trên máy tính ở biểu tượng chuông góc trên/)).toBeInTheDocument();
     expect(screen.queryByRole("switch")).toBeNull();
-    expect(screen.queryByText("Cảnh báo gần đây")).toBeNull();
+    expect(screen.getByText("Chưa có cảnh báo nào từ người thân.")).toBeInTheDocument();
   });
 
   it("chưa có gia đình: có câu hướng dẫn và form tạo gia đình, mời số đã chuẩn hoá rồi tải lại", async () => {
@@ -99,6 +99,8 @@ describe("Trang Gia đình", () => {
     render(<FamilyPage />);
     expect(await screen.findByText(/Bạn chưa có gia đình/)).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Tạo gia đình" })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Cảnh báo gần đây" })).toBeNull();
+    expect(screen.queryByText("Cảnh báo gần đây")).toBeNull();
     expect(screen.queryByRole("button", { name: "Tác vụ gia đình" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Thôi" })).toBeNull();
     await user.type(screen.getByLabelText("Số điện thoại người thân"), "+84 987 654 321");
@@ -338,6 +340,30 @@ describe("Trang Gia đình", () => {
     await list();
     await leave();
     expect(screen.getByText("Rời gia đình? Bạn sẽ không còn nhận và gửi cảnh báo cho cả nhà.")).toBeInTheDocument();
+  });
+
+  it("hiện cảnh báo gần đây của người thân", async () => {
+    h.family.alerts.mockResolvedValue({
+      alerts: [
+        { alert_id: "a1", user_phone: "0987654321", full_name: "Trần Thị Lan", suspicious_entity: "0909111222", credit_score: 12, sent_time: "2026-12-26T07:30:00" },
+        { alert_id: "a2", user_phone: "0911000111", full_name: null, suspicious_entity: "1029384756", credit_score: null },
+      ],
+    });
+    render(<FamilyPage />);
+    const alerts = await screen.findByRole("list", { name: "Cảnh báo gần đây của gia đình" });
+    const [a, b] = within(alerts).getAllByRole("listitem");
+    expect(a).toHaveTextContent("Trần Thị Lan gặp đối tượng nguy hiểm 0909 111 222 · điểm tín nhiệm 12/100");
+    expect(a.querySelector("time")).toHaveTextContent("07:30 26/12");
+    expect(b).toHaveTextContent("0911 000 111 gặp đối tượng nguy hiểm 1029384756");
+    expect(b).not.toHaveTextContent("điểm tín nhiệm");
+    expect(b.querySelector("time")).toBeNull();
+  });
+
+  it("không tải được cảnh báo thì vẫn hiện gia đình", async () => {
+    h.family.alerts.mockRejectedValue(new Error("x"));
+    render(<FamilyPage />);
+    await list();
+    expect(screen.getByText("Chưa tải được cảnh báo gần đây.")).toBeInTheDocument();
   });
 
   it("lỗi tải gia đình thì báo lỗi, bấm thử lại thì tải lại", async () => {
