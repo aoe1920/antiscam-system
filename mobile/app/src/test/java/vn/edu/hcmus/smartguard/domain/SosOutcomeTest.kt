@@ -172,4 +172,96 @@ class SosOutcomeTest {
         val body = response(delivery("0900000001", "SENT"), delivery("+84900000001", "SENT"))
         assertEquals(sent(1), SosOutcome.fromResponse(body))
     }
+
+    private fun deliveryWithChannel(phone: Any?, status: Any?, channel: Any?) =
+        mapOf("guardian_phone" to phone, "delivery_status" to status, "channel" to channel)
+
+    private fun webOnlySent(count: Int) =
+        "Mới báo được trên trình duyệt của $count người bảo hộ, điện thoại của họ chưa nhận. Hãy gọi trực tiếp cho người thân."
+
+    @Test
+    fun fcmChannelAndMissingChannelKeyBothCountAsPhoneSent() {
+        assertEquals(sent(1), SosOutcome.fromResponse(response(deliveryWithChannel("0900000001", "SENT", "FCM"))))
+        assertEquals(sent(1), SosOutcome.fromResponse(response(deliveryWithChannel("0900000001", "SENT", " fcm "))))
+        assertEquals(sent(1), SosOutcome.fromResponse(response(delivery("0900000001", "SENT"))))
+    }
+
+    @Test
+    fun presentChannelKeyWithInvalidOrUnknownValueIsIgnored() {
+        for (channel in listOf<Any?>(null, "", "  ", 123, true, "SMS", "EMAIL")) {
+            assertEquals(
+                "sent channel=$channel",
+                failed,
+                SosOutcome.fromResponse(response(deliveryWithChannel("0900000001", "SENT", channel)))
+            )
+            assertEquals(
+                "pending channel=$channel",
+                failed,
+                SosOutcome.fromResponse(response(deliveryWithChannel("0900000001", "PENDING", channel)))
+            )
+        }
+    }
+
+    @Test
+    fun webPushSentWithoutPhoneSentNeverClaimsPhoneSuccess() {
+        assertEquals(
+            webOnlySent(1),
+            SosOutcome.fromResponse(response(deliveryWithChannel("0900000001", "SENT", "WEB_PUSH")))
+        )
+        assertEquals(
+            webOnlySent(2),
+            SosOutcome.fromResponse(
+                response(
+                    deliveryWithChannel("0900000001", "FAILED", "FCM"),
+                    deliveryWithChannel("0900000001", "SENT", "WEB_PUSH"),
+                    deliveryWithChannel("0900000002", "SENT", "web_push")
+                )
+            )
+        )
+    }
+
+    @Test
+    fun webPushPendingDoesNotClaimOfflineAndFcmPendingOverridesWebPushSent() {
+        assertEquals(
+            failed,
+            SosOutcome.fromResponse(response(deliveryWithChannel("0900000001", "PENDING", "WEB_PUSH")))
+        )
+        assertEquals(
+            offline,
+            SosOutcome.fromResponse(
+                response(
+                    deliveryWithChannel("0900000001", "PENDING", "FCM"),
+                    deliveryWithChannel("0900000002", "SENT", "WEB_PUSH")
+                )
+            )
+        )
+        assertEquals(
+            offline,
+            SosOutcome.fromResponse(response(delivery("0900000001", "PENDING")))
+        )
+    }
+
+    @Test
+    fun countsOnlyDistinctFcmGuardiansWhenWebPushAlsoSucceeds() {
+        val body = response(
+            deliveryWithChannel("0900000002", "SENT", "FCM"),
+            deliveryWithChannel("0900000001", "SENT", "WEB_PUSH"),
+            deliveryWithChannel("0900000002", "SENT", "WEB_PUSH")
+        )
+        assertEquals(sent(1), SosOutcome.fromResponse(body))
+    }
+
+    @Test
+    fun rateLimitExceeded429UsesDifferentMessageFromCooldown() {
+        fun http429(json: String) = HttpException(Response.error<Any>(429, json.toResponseBody()))
+        val rateMsg = SosOutcome.fromError(http429("""{"detail":{"code":"RATE_LIMIT_EXCEEDED","message":"Too many requests"}}"""))
+        val cooldownMsg = SosOutcome.fromError(http429("""{"detail":{"code":"SOS_COOLDOWN_ACTIVE","message":"Wait 10s"}}"""))
+        val emptyMsg = SosOutcome.fromError(http429(""))
+        assertEquals(cooldown, cooldownMsg)
+        assertEquals(cooldown, emptyMsg)
+        assertEquals(
+            "Bạn đang gửi quá nhanh. Đợi một lát rồi thử lại, nếu gấp hãy gọi trực tiếp cho người thân.",
+            rateMsg
+        )
+    }
 }

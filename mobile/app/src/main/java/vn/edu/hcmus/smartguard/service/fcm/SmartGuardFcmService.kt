@@ -3,26 +3,20 @@ package vn.edu.hcmus.smartguard.service.fcm
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import vn.edu.hcmus.smartguard.alert.RedAlertOverlayManager
-import vn.edu.hcmus.smartguard.alert.SosMessage
+import vn.edu.hcmus.smartguard.alert.SosPush
 import vn.edu.hcmus.smartguard.data.device.DeviceRegistrar
-import vn.edu.hcmus.smartguard.domain.PlainLanguage
 
 class SmartGuardFcmService : FirebaseMessagingService() {
 
     override fun onMessageReceived(message: RemoteMessage) {
         super.onMessageReceived(message)
-        val suspiciousEntity = message.data["suspicious_entity"] ?: "Không rõ"
-        val creditScore = message.data["credit_score"]?.toDoubleOrNull() ?: 0.0
-
-        val alertNote = PlainLanguage.clean(message.notification?.body).ifEmpty { null }
-            ?: PlainLanguage.clean(message.data["message"]).ifEmpty { null }
-            ?: SosMessage.forGuardian(message.data["user_id"])
-
+        val parsed = SosPush.parse(message.data, message.sentTime) ?: return
         RedAlertOverlayManager.show(
             context = this,
-            entity = suspiciousEntity,
-            creditScore = creditScore,
-            reason = alertNote
+            entity = parsed.entity,
+            creditScore = parsed.creditScore,
+            reason = parsed.reason,
+            actions = parsed.actions
         )
     }
 
