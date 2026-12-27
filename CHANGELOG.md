@@ -2,6 +2,21 @@
 
 Mọi bản phát hành đều ghi lại các thay đổi chính theo góc nhìn người dùng.
 
+## [v1.0.2] - 2026-12-28
+
+### Tính năng & đồng bộ mới
+- Đồng bộ đầy đủ tính năng giữa **Android** và **Web**: bản đồ cảnh báo khu vực, đồ thị liên kết thực thể, tố cáo/khiếu nại ngay trên app, tài khoản & lịch sử tra cứu dùng chung theo từng người dùng.
+- Bổ sung tính năng **Nhóm gia đình** (một nhóm chung, tắt tiếng cảnh báo theo từng thành viên) và hỗ trợ **thông báo đẩy SOS** trên cả Android (FCM) lẫn trình duyệt (Web Push).
+- Bổ sung **giao diện đêm hồ trăng**, quét **QR bằng camera** trên Web và **tiện ích trình duyệt** cảnh báo sớm trang lừa đảo.
+
+### Cải tiến & sửa lỗi
+- Đồng bộ toàn bộ cấu hình Firebase FCM, Google Safe Browsing và Đăng nhập Google về cùng project **`smartguard-518821`** để sửa dứt điểm lỗi lấy FCM token (`API_KEY_INVALID`) khi gửi SOS 2 máy.
+- Chuẩn hóa ngôn ngữ cảnh báo dễ hiểu hơn cho người dùng cuối và khắc phục các lỗi nghiệm thu trên thiết bị thật.
+
+### Hướng dẫn cài đặt
+- Tải **`SmartGuard-v1.0.2.apk`** và cài đè trực tiếp lên bản `v1.0.0` / `v1.0.1` từ GitHub Releases mà không mất dữ liệu.
+- Máy cài lần đầu: Android 8.0 trở lên, cấp quyền lọc cuộc gọi, đọc thông báo và hiển thị cảnh báo nổi.
+
 ## [v1.0.1] - 2026-12-26
 
 ### Tính năng & giao diện mới
