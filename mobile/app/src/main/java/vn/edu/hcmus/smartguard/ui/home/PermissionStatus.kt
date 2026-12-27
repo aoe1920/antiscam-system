@@ -53,6 +53,11 @@ object PermissionChecker {
         return list.toTypedArray()
     }
 
+    fun coreReady(state: PermissionState): Boolean =
+        (!state.callScreeningSupported || state.callScreening) &&
+            state.notificationListener &&
+            state.overlay
+
     private fun hasAnyLocation(context: Context): Boolean =
         granted(context, Manifest.permission.ACCESS_FINE_LOCATION) ||
             granted(context, Manifest.permission.ACCESS_COARSE_LOCATION)
