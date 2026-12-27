@@ -164,3 +164,18 @@ html[data-theme="dark"] {
   html[data-theme="dark"] { --glass-night: #1e1a2e; }
   [data-theme="dark"] .ov-capsule { background: #2c2235; }
 }
+
+.logo-orb .embrace-mark {
+  width: 82%;
+  height: 82%;
+  --wing-edge: #78cbff;
+  --wing-mid: #206fe5;
+  --wing-deep: #063187;
+  --wing-light: #d7f5ff;
+}
+[data-theme="dark"] .embrace-mark {
+  --wing-edge: #ffceab;
+  --wing-mid: #e49670;
+  --wing-deep: #91482f;
+  --wing-light: #fff1d5;
+}
