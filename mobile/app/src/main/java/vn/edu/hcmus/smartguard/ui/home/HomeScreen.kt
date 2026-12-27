@@ -1,5 +1,6 @@
 package vn.edu.hcmus.smartguard.ui.home
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -89,7 +90,10 @@ private val TabBarGap = 10.dp
 
 private val Tabs = listOf("Tổng quan", "Kiểm chứng", "Tố cáo", "Lịch sử", "Gia đình")
 
-private enum class HomeSheet { AREA, ACCOUNT, TODAY, DETAIL }
+private enum class HomeSheet { AREA, ACCOUNT, TODAY, DETAIL, SETUP }
+
+private const val PREFS_ONBOARDING = "smartguard_onboarding"
+private const val KEY_SETUP_SEEN = "permissions_setup_seen"
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -106,7 +110,12 @@ fun HomeScreen(activity: MainActivity) {
     val sos by controller.sos.collectAsState()
     val todayFlow = remember { DayStatsStore.flow(context) }
     var today by remember { mutableStateOf(DayStatsStore.today(context)) }
-    var sheet by remember { mutableStateOf<HomeSheet?>(null) }
+    var sheet by remember {
+        val prefs = context.getSharedPreferences(PREFS_ONBOARDING, Context.MODE_PRIVATE)
+        val initial = PermissionChecker.read(context)
+        val openSetup = !prefs.getBoolean(KEY_SETUP_SEEN, false) && !PermissionChecker.coreReady(initial)
+        mutableStateOf<HomeSheet?>(if (openSetup) HomeSheet.SETUP else null)
+    }
     var tab by rememberSaveable { mutableIntStateOf(TAB_OVERVIEW) }
     var permissions by remember { mutableStateOf(PermissionChecker.read(context)) }
     var runtimePermanentlyDenied by remember { mutableStateOf(false) }
@@ -275,11 +284,20 @@ fun HomeScreen(activity: MainActivity) {
             }
         }
 
-        val close = { sheet = null }
+        val close = {
+            if (sheet == HomeSheet.SETUP) {
+                context.getSharedPreferences(PREFS_ONBOARDING, Context.MODE_PRIVATE)
+                    .edit()
+                    .putBoolean(KEY_SETUP_SEEN, true)
+                    .apply()
+            }
+            sheet = null
+        }
         when (sheet) {
             HomeSheet.AREA -> AreaSheet(area, close)
             HomeSheet.ACCOUNT -> AccountSheet(account, close)
             HomeSheet.TODAY -> TodaySheet(today, close)
+            HomeSheet.SETUP -> PermissionSetupSheet(permissions, permissionActions, close)
             HomeSheet.DETAIL -> controller.result?.let { outcome ->
                 ResultDetailSheet(outcome, close) { outcome.graphKey?.let { EntityGraphView(it) } }
             }
