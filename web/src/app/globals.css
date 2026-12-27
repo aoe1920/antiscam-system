@@ -288,6 +288,17 @@ body {
   }
   .tbar > .logo {
     justify-self: start;
+    -webkit-touch-callout: none;
+    user-select: none;
+    touch-action: manipulation;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .logo[data-holding] .logo-orb {
+      animation: logo-hold 850ms 150ms ease-out forwards;
+    }
+    @keyframes logo-hold {
+      to { scale: .9; box-shadow: 0 0 0 3px #ffe4b6, 0 0 16px #ffd596aa; }
+    }
   }
   .logo {
     display: inline-flex;
