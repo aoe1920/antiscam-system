@@ -30,7 +30,7 @@ fun AccountButton(onClick: () -> Unit) {
     val initials = signedIn?.user?.initials.orEmpty()
     Box(
         modifier = Modifier
-            .size(48.dp)
+            .size(44.dp)
             .glass(CircleShape)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label },
@@ -39,7 +39,7 @@ fun AccountButton(onClick: () -> Unit) {
         if (initials.isNotEmpty()) {
             Text(
                 initials,
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.titleMedium,
                 color = Water.OnDark,
                 maxLines = 1,
                 modifier = Modifier.clearAndSetSemantics { }

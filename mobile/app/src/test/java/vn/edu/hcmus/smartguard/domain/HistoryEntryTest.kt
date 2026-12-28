@@ -27,6 +27,14 @@ class HistoryEntryTest {
     }
 
     @Test
+    fun linksAndQrCodesHaveTheirOwnLabels() {
+        assertEquals("QR", entry("entity_type" to "vietqr", "entity_value" to "1903812940").type)
+        assertEquals("Link", entry("entity_type" to "domain", "entity_value" to "https://vietcombank-xacthuc.top/").type)
+        val official = entry("entity_type" to "domain", "credit_score" to 100.0, "risk_level" to "SAFE", "is_whitelisted" to true)
+        assertEquals("100/100", official.score)
+    }
+
+    @Test
     fun everyServerTimeFormatIsRead() {
         val same = listOf(
             "2026-12-26T03:12:45Z", "2026-12-26T03:12:45.5+00:00", "2026-12-26 03:12:45+0000", "2026-12-26 03:12:45", "2026-12-26T10:12:45+07:00"

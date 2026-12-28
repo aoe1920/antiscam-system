@@ -3,25 +3,31 @@ package vn.edu.hcmus.smartguard.ui.home
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.SystemClock
 import android.provider.Settings
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -42,7 +48,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -50,33 +58,54 @@ import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.delay
 import vn.edu.hcmus.smartguard.R
+import vn.edu.hcmus.smartguard.data.local.AlertSeenStore
 import vn.edu.hcmus.smartguard.data.local.DayStatsStore
+import vn.edu.hcmus.smartguard.data.local.SessionStore
+import vn.edu.hcmus.smartguard.data.local.ThemeStore
+import vn.edu.hcmus.smartguard.domain.AccountMode
+import vn.edu.hcmus.smartguard.domain.AccountPhone
 import vn.edu.hcmus.smartguard.domain.LookupMode
 import vn.edu.hcmus.smartguard.domain.SosStatus
+import vn.edu.hcmus.smartguard.service.FamilySignal
 import vn.edu.hcmus.smartguard.ui.MainActivity
 import vn.edu.hcmus.smartguard.ui.account.AccountButton
 import vn.edu.hcmus.smartguard.ui.account.AccountController
-import vn.edu.hcmus.smartguard.ui.account.AccountSheet
-import vn.edu.hcmus.smartguard.ui.area.AreaBell
+import vn.edu.hcmus.smartguard.ui.account.AccountPanel
+import vn.edu.hcmus.smartguard.ui.account.ProtectionLayers
+import vn.edu.hcmus.smartguard.ui.account.SignInCard
 import vn.edu.hcmus.smartguard.ui.area.AreaController
 import vn.edu.hcmus.smartguard.ui.area.AreaSheet
+import vn.edu.hcmus.smartguard.ui.family.FamilyController
+import vn.edu.hcmus.smartguard.ui.family.FamilyTab
 import vn.edu.hcmus.smartguard.ui.graph.EntityGraphView
 import vn.edu.hcmus.smartguard.ui.lookup.ResultDetailSheet
+import vn.edu.hcmus.smartguard.ui.notify.NotifyBell
+import vn.edu.hcmus.smartguard.ui.notify.NotifyPanel
+import vn.edu.hcmus.smartguard.ui.overview.OverviewActions
+import vn.edu.hcmus.smartguard.ui.overview.OverviewTab
 import vn.edu.hcmus.smartguard.ui.overview.TodaySheet
 import vn.edu.hcmus.smartguard.ui.qr.VietQrScannerDialog
 import vn.edu.hcmus.smartguard.ui.report.ReportController
 import vn.edu.hcmus.smartguard.ui.report.ReportTab
 import vn.edu.hcmus.smartguard.ui.theme.Water
 import vn.edu.hcmus.smartguard.ui.theme.WordmarkStyle
+import vn.edu.hcmus.smartguard.ui.water.FrostCard
+import vn.edu.hcmus.smartguard.ui.water.OrbitSwitch
 import vn.edu.hcmus.smartguard.ui.water.WaterBackground
+import vn.edu.hcmus.smartguard.ui.water.WaterIcons
+import vn.edu.hcmus.smartguard.ui.water.WaterTab
 import vn.edu.hcmus.smartguard.ui.water.WaterTabBar
 import vn.edu.hcmus.smartguard.ui.water.frost
 import vn.edu.hcmus.smartguard.ui.water.glass
@@ -84,13 +113,21 @@ import vn.edu.hcmus.smartguard.ui.water.glass
 private const val TAB_OVERVIEW = 0
 private const val TAB_LOOKUP = 1
 private const val TAB_REPORT = 2
-private const val TAB_HISTORY = 3
-private const val TAB_FAMILY = 4
-private val TabBarGap = 10.dp
+private const val TAB_FAMILY = 3
+private val TabBarGap = 12.dp
 
-private val Tabs = listOf("Tổng quan", "Kiểm chứng", "Tố cáo", "Lịch sử", "Gia đình")
+private val Tabs = listOf(
+    WaterTab("Tổng quan", WaterIcons.Home),
+    WaterTab("Kiểm chứng", WaterIcons.ShieldCheck),
+    WaterTab("Tố cáo", WaterIcons.Flag),
+    WaterTab("Gia đình", WaterIcons.Users)
+)
 
-private enum class HomeSheet { AREA, ACCOUNT, TODAY, DETAIL, SETUP }
+private enum class HomeSheet { NOTIFY, AREA, ACCOUNT, TODAY, DETAIL, SCAN, SETUP }
+
+private class PermissionAsk(val wanted: List<String>, val couldExplain: Boolean, val settings: Intent, val at: Long = SystemClock.elapsedRealtime())
+
+private const val SYNC_MS = 30_000L
 
 private const val PREFS_ONBOARDING = "smartguard_onboarding"
 private const val KEY_SETUP_SEEN = "permissions_setup_seen"
@@ -106,10 +143,15 @@ fun HomeScreen(activity: MainActivity) {
     val controller = remember { HomeController(context, scope) }
     val reports = remember { ReportController(scope) }
     val area = remember { AreaController(context, scope) }
-    val account = remember { AccountController(scope, onSignedIn = controller::adoptPhone) }
+    val account = remember { AccountController(scope, onSignedIn = controller::followAccount) }
+    val family = remember { FamilyController(scope, AlertSeenStore(context)) }
+    val session by SessionStore.session.collectAsState()
+    val accountPhone = AccountPhone.of(session)
+    val familySignal by FamilySignal.count.collectAsState()
     val sos by controller.sos.collectAsState()
     val todayFlow = remember { DayStatsStore.flow(context) }
-    var today by remember { mutableStateOf(DayStatsStore.today(context)) }
+    var onThisPhone by remember { mutableStateOf(DayStatsStore.today(context)) }
+    val today = controller.accountToday?.forDay(onThisPhone.dayKey) ?: onThisPhone.countedLikeTheWeb().takeIf { controller.countOnThisPhone }
     var sheet by remember {
         val prefs = context.getSharedPreferences(PREFS_ONBOARDING, Context.MODE_PRIVATE)
         val initial = PermissionChecker.read(context)
@@ -117,10 +159,13 @@ fun HomeScreen(activity: MainActivity) {
         mutableStateOf<HomeSheet?>(if (openSetup) HomeSheet.SETUP else null)
     }
     var tab by rememberSaveable { mutableIntStateOf(TAB_OVERVIEW) }
+    var signingIn by rememberSaveable { mutableStateOf(false) }
     var permissions by remember { mutableStateOf(PermissionChecker.read(context)) }
-    var runtimePermanentlyDenied by remember { mutableStateOf(false) }
-    var showQrScanner by remember { mutableStateOf(false) }
+    var asking by remember { mutableStateOf<PermissionAsk?>(null) }
+    var areaOn by rememberSaveable { mutableStateOf(true) }
+    var historyJump by remember { mutableIntStateOf(0) }
     val scrollStates = Tabs.map { rememberScrollState() }
+    val signInScroll = rememberScrollState()
 
     fun act(action: () -> Unit) {
         focusManager.clearFocus()
@@ -131,7 +176,11 @@ fun HomeScreen(activity: MainActivity) {
     fun open(next: Int) {
         focusManager.clearFocus()
         controller.clearStatus()
+        historyJump = 0
+        signingIn = false
         tab = next
+        if (next == TAB_FAMILY) family.refresh()
+        if (next == TAB_OVERVIEW || next == TAB_LOOKUP) controller.pollHistory()
     }
 
     fun show(next: HomeSheet) {
@@ -139,7 +188,42 @@ fun HomeScreen(activity: MainActivity) {
         sheet = next
     }
 
-    LaunchedEffect(todayFlow) { todayFlow.collect { today = it } }
+    fun openAccount() {
+        if (session?.isExpired() == false) {
+            show(HomeSheet.ACCOUNT)
+        } else {
+            focusManager.clearFocus()
+            sheet = null
+            if (!signingIn) account.selectMode(AccountMode.LOGIN)
+            signingIn = true
+        }
+    }
+
+    BackHandler(enabled = signingIn && sheet == null) { signingIn = false }
+
+    LaunchedEffect(accountPhone) {
+        controller.followAccount(accountPhone)
+        controller.pollHistory()
+        family.follow(accountPhone)
+    }
+    LaunchedEffect(familySignal) { if (familySignal > 0) family.refreshAlerts() }
+    LaunchedEffect(lifecycleOwner) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                onThisPhone = DayStatsStore.today(context)
+                controller.pollHistory()
+                family.poll()
+                delay(SYNC_MS)
+            }
+        }
+    }
+    LaunchedEffect(todayFlow) {
+        todayFlow.collect {
+            if (it == onThisPhone) return@collect
+            onThisPhone = it
+            controller.reloadHistory()
+        }
+    }
     LaunchedEffect(reports.section, reports.reportStep, reports.reportReceipt, reports.disputeReceipt) {
         scrollStates[TAB_REPORT].scrollTo(0)
     }
@@ -153,52 +237,61 @@ fun HomeScreen(activity: MainActivity) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 permissions = PermissionChecker.read(context)
-                controller.refreshBanner()
-                today = DayStatsStore.today(context)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    fun canExplain(wanted: List<String>) = wanted.any { ActivityCompat.shouldShowRequestPermissionRationale(activity, it) }
+
     val runtimePermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) {
+    ) { answers ->
         permissions = PermissionChecker.read(context)
+        val ask = asking ?: return@rememberLauncherForActivityResult
+        asking = null
+        val missing = ask.wanted.filter { answers[it] != true }
+        val answeredInMs = SystemClock.elapsedRealtime() - ask.at
+        if (PermissionChecker.androidRefusedToAsk(missing.isNotEmpty(), ask.couldExplain, canExplain(missing), answeredInMs)) {
+            context.startActivity(ask.settings)
+        }
+    }
 
-        val stillMissing = PermissionChecker.missingRuntimePermissions(context)
-        runtimePermanentlyDenied = stillMissing.isNotEmpty() &&
-            stillMissing.none { ActivityCompat.shouldShowRequestPermissionRationale(activity, it) }
+    fun askFor(wanted: List<String>, settings: Intent) {
+        if (wanted.isEmpty()) {
+            context.startActivity(settings)
+        } else {
+            asking = PermissionAsk(wanted, canExplain(wanted), settings)
+            runtimePermissionLauncher.launch(wanted.toTypedArray())
+        }
     }
 
     val packageUri = Uri.parse("package:${context.packageName}")
+    val appSettings = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri)
+    val notificationSettings = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
     val permissionActions = PermissionActions(
-        callScreening = { activity.requestCallScreeningRole() },
-        notificationListener = { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) },
-        overlay = { context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, packageUri)) },
-        runtime = {
-            val missing = PermissionChecker.missingRuntimePermissions(context)
-            if (runtimePermanentlyDenied) {
-                context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri))
-            } else if (missing.isNotEmpty()) {
-                runtimePermissionLauncher.launch(missing)
+        callScreening = {
+            if (permissions.callScreening) {
+                context.startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
+            } else {
+                activity.requestCallScreeningRole()
             }
         },
-        runtimeLabel = if (runtimePermanentlyDenied) "Cài đặt" else "Cấp"
+        notificationListener = { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) },
+        overlay = { context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, packageUri)) },
+        notifications = { askFor(PermissionChecker.missingNotifications(context), notificationSettings) },
+        locationAndContacts = { askFor(PermissionChecker.missingLocationAndContacts(context), appSettings) },
+        allRuntime = {
+            askFor(PermissionChecker.missingNotifications(context) + PermissionChecker.missingLocationAndContacts(context), appSettings)
+        }
     )
-
-    if (showQrScanner) {
-        VietQrScannerDialog(
-            onQrDetected = { rawQr ->
-                showQrScanner = false
-                controller.onQrScanned(rawQr)
-            },
-            onDismiss = { showQrScanner = false }
-        )
-    }
 
     WaterBackground {
         val tabsVisible = !WindowInsets.isImeVisible
+        val page = screenRoom()
+        val sky = nightSky(page)
         var dockHeight by remember { mutableIntStateOf(0) }
         var tabBarHeight by remember { mutableIntStateOf(0) }
         Box(
@@ -207,56 +300,69 @@ fun HomeScreen(activity: MainActivity) {
                 .then(if (sheet != null) Modifier.clearAndSetSemantics { } else Modifier)
                 .safeDrawingPadding()
         ) {
-            TabContent(scrollStates[tab], dockHeight, if (tabsVisible) tabBarHeight else 0) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    BrandPill()
-                    Spacer(Modifier.weight(1f))
-                    AreaBell(area) { show(HomeSheet.AREA) }
-                    AccountButton { show(HomeSheet.ACCOUNT) }
-                }
-                when (tab) {
+            TabContent(
+                scroll = if (signingIn) signInScroll else scrollStates[tab],
+                dockHeight = dockHeight,
+                tabBarHeight = if (tabsVisible) tabBarHeight else 0,
+                foot = { SiteFoot() }
+            ) {
+                TopBar(
+                    dark = Water.Dark,
+                    onTheme = ThemeStore::choose,
+                    bell = { NotifyBell(family.unread) { show(HomeSheet.NOTIFY) } },
+                    account = { AccountButton(::openAccount) }
+                )
+                Spacer(Modifier.height(12.dp + sky))
+                if (signingIn) {
+                    SignInCard(account) { signingIn = false }
+                    FrostCard(title = null) { ProtectionLayers(permissions, permissionActions) }
+                } else when (tab) {
                     TAB_OVERVIEW -> OverviewTab(
-                        permissions = permissions,
-                        actions = permissionActions,
-                        controller = controller,
                         today = today,
-                        sosEnabled = !sos.sending,
-                        onSos = sendSos,
-                        onOpenMap = { show(HomeSheet.AREA) },
-                        onOpenToday = { show(HomeSheet.TODAY) },
-                        onLookup = {
-                            controller.selectMode(it)
-                            open(TAB_LOOKUP)
-                        },
-                        onScanQr = {
-                            controller.selectMode(LookupMode.QR)
-                            open(TAB_LOOKUP)
-                            showQrScanner = true
-                        }
+                        dayKey = onThisPhone.dayKey,
+                        areaOn = areaOn,
+                        onArea = { areaOn = it },
+                        stage = page - if (sky > 0.dp) 300.dp else 230.dp,
+                        actions = OverviewActions(
+                            openToday = { show(HomeSheet.TODAY) },
+                            openMap = { show(HomeSheet.AREA) },
+                            lookup = {
+                                controller.selectMode(it)
+                                open(TAB_LOOKUP)
+                            },
+                            scanQr = {
+                                controller.selectMode(LookupMode.QR)
+                                open(TAB_LOOKUP)
+                                show(HomeSheet.SCAN)
+                            },
+                            report = { open(TAB_REPORT) },
+                            history = {
+                                open(TAB_LOOKUP)
+                                historyJump += 1
+                            }
+                        )
                     )
                     TAB_LOOKUP -> LookupTab(
                         controller = controller,
                         sosEnabled = !sos.sending,
                         onLookup = { act(controller::lookup) },
-                        onScanQr = { act { showQrScanner = true } },
+                        onScanQr = { act { show(HomeSheet.SCAN) } },
                         onSos = sendSos,
                         onDetail = { show(HomeSheet.DETAIL) },
                         onReport = {
                             reports.prefill(it)
                             open(TAB_REPORT)
-                        }
+                        },
+                        onSignIn = ::openAccount,
+                        historyJump = historyJump
                     )
                     TAB_REPORT -> ReportTab(reports)
-                    TAB_HISTORY -> HistoryTab(controller) { open(TAB_FAMILY) }
                     else -> FamilyTab(
-                        controller = controller,
-                        onSave = { act(controller::saveMyPhone) },
-                        onInvite = { act(controller::inviteGuardian) },
-                        onConfirm = { act(controller::confirmProtected) }
+                        family = family,
+                        savedPhone = controller.userPhone,
+                        onEditPhone = controller::editUserPhone,
+                        onSavePhone = { act(controller::saveMyPhone) },
+                        onSignIn = ::openAccount
                     )
                 }
             }
@@ -267,14 +373,14 @@ fun HomeScreen(activity: MainActivity) {
                     .padding(horizontal = 16.dp)
             ) {
                 StatusBar(
-                    text = if (controller.loading && tab != TAB_LOOKUP) "Đang xử lý…" else controller.statusText,
+                    text = if (controller.loading && (signingIn || tab != TAB_LOOKUP)) "Đang xử lý…" else controller.statusText,
                     loading = controller.loading,
                     sos = sos
                 )
                 if (tabsVisible) {
                     WaterTabBar(
                         tabs = Tabs,
-                        selected = tab,
+                        selected = if (signingIn) -1 else tab,
                         onSelect = ::open,
                         modifier = Modifier
                             .onSizeChanged { tabBarHeight = it.height }
@@ -294,44 +400,111 @@ fun HomeScreen(activity: MainActivity) {
             sheet = null
         }
         when (sheet) {
+            HomeSheet.NOTIFY -> NotifyPanel(
+                family = family,
+                area = area,
+                alertsOn = permissions.notifications,
+                onTurnOnAlerts = permissionActions.notifications,
+                onSignIn = ::openAccount,
+                onOpenFamily = {
+                    close()
+                    open(TAB_FAMILY)
+                },
+                onClose = close
+            )
             HomeSheet.AREA -> AreaSheet(area, close)
-            HomeSheet.ACCOUNT -> AccountSheet(account, close)
-            HomeSheet.TODAY -> TodaySheet(today, close)
+            HomeSheet.ACCOUNT -> AccountPanel(permissions, permissionActions, close)
+            HomeSheet.TODAY -> TodaySheet(today, onThisPhone.dayKey, controller.countOnThisPhone, close)
             HomeSheet.SETUP -> PermissionSetupSheet(permissions, permissionActions, close)
             HomeSheet.DETAIL -> controller.result?.let { outcome ->
                 ResultDetailSheet(outcome, close) { outcome.graphKey?.let { EntityGraphView(it) } }
             }
+            HomeSheet.SCAN -> VietQrScannerDialog(
+                onQrDetected = { rawQr ->
+                    close()
+                    controller.onQrScanned(rawQr)
+                },
+                onDismiss = close
+            )
             null -> Unit
         }
     }
 }
 
 @Composable
-private fun TabContent(scroll: ScrollState, dockHeight: Int, tabBarHeight: Int, content: @Composable () -> Unit) {
+private fun TabContent(
+    scroll: ScrollState,
+    dockHeight: Int,
+    tabBarHeight: Int,
+    foot: @Composable () -> Unit,
+    content: @Composable () -> Unit
+) {
     val density = LocalDensity.current
     val dock = with(density) { dockHeight.toDp() }
     val hiddenBehindTabs = with(density) { ((tabBarHeight + TabBarGap.roundToPx()) / 2).coerceAtMost(dockHeight).toDp() }
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(bottom = hiddenBehindTabs)
-            .verticalScroll(scroll)
-            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = dock - hiddenBehindTabs + 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) { content() }
+    BoxWithConstraints(modifier = Modifier.fillMaxSize().padding(bottom = hiddenBehindTabs)) {
+        val room = maxHeight
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(scroll)
+                .heightIn(min = room)
+                .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = dock - hiddenBehindTabs + 16.dp),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(18.dp)) { content() }
+            Box(Modifier.padding(top = 40.dp)) { foot() }
+        }
+    }
 }
 
 @Composable
-private fun BrandPill() {
+private fun screenRoom(): Dp {
+    val insets = WindowInsets.systemBars.asPaddingValues()
+    val config = LocalConfiguration.current
+    return config.screenHeightDp.dp + insets.calculateBottomPadding()
+}
+
+@Composable
+private fun nightSky(page: Dp): Dp {
+    val config = LocalConfiguration.current
+    val upright = config.screenHeightDp > config.screenWidthDp && config.screenWidthDp <= 640
+    return if (Water.Dark && upright) (page * 0.06f + 18.dp).coerceAtLeast(60.dp) else 0.dp
+}
+
+@Composable
+private fun TopBar(dark: Boolean, onTheme: (Boolean) -> Unit, bell: @Composable () -> Unit, account: @Composable () -> Unit) {
     Row(
-        modifier = Modifier
-            .glass(CircleShape)
-            .padding(start = 8.dp, end = 20.dp, top = 8.dp, bottom = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Image(painterResource(R.drawable.brand_icon), contentDescription = null, modifier = Modifier.size(34.dp))
-        Text("SmartGuard", style = WordmarkStyle, color = Water.OnDark)
+        Box(modifier = Modifier.weight(1f)) { BrandPill(dark) }
+        OrbitSwitch(dark = dark, onChange = onTheme)
+        bell()
+        account()
+    }
+}
+
+@Composable
+private fun BrandPill(dark: Boolean) {
+    val room = LocalConfiguration.current.screenWidthDp / LocalDensity.current.fontScale
+    val named = room > 370f
+    Row(
+        modifier = Modifier
+            .heightIn(min = 46.dp)
+            .glass(CircleShape)
+            .semantics(mergeDescendants = true) { contentDescription = "SmartGuard" }
+            .padding(start = 6.dp, end = if (named) 13.dp else 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Image(
+            painterResource(if (dark) R.drawable.brand_mark_night else R.drawable.brand_mark_day),
+            contentDescription = null,
+            modifier = Modifier.size(34.dp)
+        )
+        if (named) Text("SmartGuard", style = WordmarkStyle, color = Color.White, maxLines = 1, modifier = Modifier.clearAndSetSemantics { })
     }
 }
 

@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import kotlinx.coroutines.flow.StateFlow
 import vn.edu.hcmus.smartguard.data.remote.SmartGuardNetwork
+import vn.edu.hcmus.smartguard.domain.AccountPhone
 import vn.edu.hcmus.smartguard.domain.Session
 import vn.edu.hcmus.smartguard.domain.SessionKeeper
 import vn.edu.hcmus.smartguard.domain.SessionStorage
@@ -36,6 +37,7 @@ object SessionStore {
         keeper.load()
         SmartGuardNetwork.accountToken = keeper::currentToken
         SmartGuardNetwork.onTokenRejected = keeper::onTokenRejected
+        SmartGuardNetwork.accountPhone = { AccountPhone.of(session.value) }
     }
 
     fun save(session: Session) = keeper.save(session)

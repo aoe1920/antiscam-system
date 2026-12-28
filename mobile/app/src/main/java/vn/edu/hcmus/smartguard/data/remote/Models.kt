@@ -9,7 +9,9 @@ data class VerifyEntityPayload(
 )
 
 data class UrlInspectPayload(
-    val url: String
+    val url: String,
+    val user_id: String? = null,
+    val channel: String = "ANDROID"
 )
 
 data class UrlInspectDto(
@@ -25,7 +27,9 @@ data class UrlInspectDto(
 )
 
 data class VietQrPayload(
-    val qr_payload: String
+    val qr_payload: String,
+    val user_id: String? = null,
+    val channel: String = "ANDROID"
 )
 
 data class VietQrRiskDto(
@@ -57,17 +61,6 @@ data class RegisterDevicePayload(
     val user_phone: String,
     val fcm_token: String,
     val device_state: String = "ONLINE"
-)
-
-data class LinkGuardianPayload(
-    val user_phone: String,
-    val guardian_phone: String,
-    val relationship: String
-)
-
-data class ConfirmGuardianPayload(
-    val user_phone: String,
-    val guardian_phone: String
 )
 
 data class VerificationDto(

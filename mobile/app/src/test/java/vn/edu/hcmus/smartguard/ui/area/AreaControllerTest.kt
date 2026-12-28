@@ -74,6 +74,8 @@ class AreaControllerTest {
         assertEquals(emptyList<Throwable>(), uncaught.toList())
     }
 
+    private fun shownAlerts(controller: AreaController): Int = (controller.load as? AreaLoad.Ready)?.alerts?.size ?: 0
+
     private fun dto(
         id: String,
         title: String,
@@ -89,7 +91,7 @@ class AreaControllerTest {
         val controller = AreaController(null, scope, api)
 
         assertEquals(AreaLoad.Loading, controller.load)
-        assertEquals(0, controller.alertCount)
+        assertEquals(0, shownAlerts(controller))
         assertEquals(AreaAlert.DEFAULT_CENTER, controller.center)
         assertFalse(controller.usingCurrentLocation)
         assertEquals(0, api.calls.size)
@@ -115,7 +117,7 @@ class AreaControllerTest {
 
         assertEquals(listOf(QueryCall(10.763, 106.682, 3)), api.calls)
         assertEquals(AreaAlert.DEFAULT_CENTER, controller.center)
-        assertEquals(2, controller.alertCount)
+        assertEquals(2, shownAlerts(controller))
         val ready = controller.load as AreaLoad.Ready
         assertEquals("Lừa cọc: Cọc phòng trọ", ready.alerts[0].title)
         assertEquals(LatLng(10.763, 106.683), ready.alerts[0].coords)
@@ -139,7 +141,7 @@ class AreaControllerTest {
         assertEquals(AreaLoad.Loading, controller.load)
 
         answer.complete(ApiEnvelope(true, listOf(dto("1", "Cảnh báo")), null))
-        assertEquals(1, controller.alertCount)
+        assertEquals(1, shownAlerts(controller))
 
         controller.refresh()
         assertEquals(2, api.calls.size)
@@ -162,7 +164,7 @@ class AreaControllerTest {
         while (queue.isNotEmpty()) queue.removeFirst().run()
 
         assertEquals(1, api.calls.size)
-        assertEquals(1, controller.alertCount)
+        assertEquals(1, shownAlerts(controller))
         queuedScope.cancel()
     }
 
@@ -195,7 +197,7 @@ class AreaControllerTest {
 
         first.complete(ApiEnvelope(true, listOf(dto("old", "Cảnh báo cũ")), null))
         assertEquals(listOf("new"), (controller.load as AreaLoad.Ready).alerts.map { it.id })
-        assertEquals(1, controller.alertCount)
+        assertEquals(1, shownAlerts(controller))
     }
 
     @Test
@@ -236,7 +238,7 @@ class AreaControllerTest {
             controller.refresh()
             val failed = controller.load as AreaLoad.Failed
             assertEquals(expected, failed.message)
-            assertEquals(0, controller.alertCount)
+            assertEquals(0, shownAlerts(controller))
         }
 
         val badEnvelope = FakeAreaApi { ApiEnvelope(false, null, null) }
@@ -350,6 +352,6 @@ class AreaControllerTest {
         localScope.cancel()
 
         assertEquals(AreaLoad.Loading, controller.load)
-        assertEquals(0, controller.alertCount)
+        assertEquals(0, shownAlerts(controller))
     }
 }

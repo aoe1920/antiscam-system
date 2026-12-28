@@ -38,8 +38,6 @@ class EntityVerifierTest {
         override suspend fun verifyVietQr(body: VietQrPayload): ApiEnvelope<VietQrDataDto> = error("unused")
         override suspend fun triggerSos(body: SosTriggerPayload): Map<String, Any> = error("unused")
         override suspend fun registerDevice(body: RegisterDevicePayload): Map<String, Any> = error("unused")
-        override suspend fun linkGuardian(body: LinkGuardianPayload): Map<String, Any> = error("unused")
-        override suspend fun confirmGuardian(body: ConfirmGuardianPayload): Map<String, Any> = error("unused")
         override suspend fun getHistory(userId: String?, limit: Int): ApiEnvelope<List<Map<String, Any>>> =
             error("unused")
         override suspend fun keepAlive(): Map<String, Any> = error("unused")
@@ -61,6 +59,21 @@ class EntityVerifierTest {
         val api = FakeApi()
         EntityVerifier.verify("content_text", "Bạn trúng thưởng, chuyển phí gấp", api = api)
         assertEquals("Bạn trúng thưởng, chuyển phí gấp", api.lastEntity?.content_text)
+    }
+
+    @Test
+    fun everyKindOfCheckIsKeptUnderTheAccount() = runBlocking {
+        val api = FakeApi()
+        EntityVerifier.verify("domain", "https://vcb-xacminh.top/login", "0900000001", api)
+        assertEquals("0900000001", api.lastUrl?.user_id)
+        assertEquals("ANDROID", api.lastUrl?.channel)
+        for (type in listOf("phone_number", "bank_account", "content_text")) {
+            EntityVerifier.verify(type, "0977000111", "0900000001", api)
+            assertEquals(type, "0900000001", api.lastEntity?.user_id)
+            assertEquals(type, "ANDROID", api.lastEntity?.channel)
+        }
+        EntityVerifier.verify("domain", "https://vcb-xacminh.top/login", api = api)
+        assertNull(api.lastUrl?.user_id)
     }
 
     @Test

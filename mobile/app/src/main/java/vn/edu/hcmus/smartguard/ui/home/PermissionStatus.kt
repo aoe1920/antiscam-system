@@ -18,9 +18,23 @@ data class PermissionState(
     val notifications: Boolean,
     val location: Boolean,
     val contacts: Boolean
-)
+) {
+    val locationAndContacts: Boolean
+        get() = location && contacts
+
+    val layers: List<Boolean>
+        get() = listOfNotNull(
+            callScreening.takeIf { callScreeningSupported },
+            notificationListener,
+            overlay,
+            notifications,
+            locationAndContacts
+        )
+}
 
 object PermissionChecker {
+    const val FASTEST_HUMAN_ANSWER_MS = 1_000L
+
     fun read(context: Context): PermissionState {
         val roleHeld = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             context.getSystemService(RoleManager::class.java)?.isRoleHeld(RoleManager.ROLE_CALL_SCREENING) == true
@@ -33,25 +47,27 @@ object PermissionChecker {
             notificationListener = NotificationManagerCompat.getEnabledListenerPackages(context)
                 .contains(context.packageName),
             overlay = Settings.canDrawOverlays(context),
-            notifications = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-                granted(context, Manifest.permission.POST_NOTIFICATIONS),
+            notifications = NotificationManagerCompat.from(context).areNotificationsEnabled(),
             location = hasAnyLocation(context),
             contacts = granted(context, Manifest.permission.READ_CONTACTS)
         )
     }
 
-    fun missingRuntimePermissions(context: Context): Array<String> {
-        val list = mutableListOf<String>()
+    fun missingNotifications(context: Context): List<String> =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             !granted(context, Manifest.permission.POST_NOTIFICATIONS)
-        ) list.add(Manifest.permission.POST_NOTIFICATIONS)
+        ) listOf(Manifest.permission.POST_NOTIFICATIONS) else emptyList()
+
+    fun missingLocationAndContacts(context: Context): List<String> = buildList {
         if (!hasAnyLocation(context)) {
-            list.add(Manifest.permission.ACCESS_FINE_LOCATION)
-            list.add(Manifest.permission.ACCESS_COARSE_LOCATION)
+            add(Manifest.permission.ACCESS_FINE_LOCATION)
+            add(Manifest.permission.ACCESS_COARSE_LOCATION)
         }
-        if (!granted(context, Manifest.permission.READ_CONTACTS)) list.add(Manifest.permission.READ_CONTACTS)
-        return list.toTypedArray()
+        if (!granted(context, Manifest.permission.READ_CONTACTS)) add(Manifest.permission.READ_CONTACTS)
     }
+
+    fun androidRefusedToAsk(stillMissing: Boolean, couldExplainBefore: Boolean, canExplainNow: Boolean, answeredInMs: Long): Boolean =
+        stillMissing && !couldExplainBefore && !canExplainNow && answeredInMs < FASTEST_HUMAN_ANSWER_MS
 
     fun coreReady(state: PermissionState): Boolean =
         (!state.callScreeningSupported || state.callScreening) &&

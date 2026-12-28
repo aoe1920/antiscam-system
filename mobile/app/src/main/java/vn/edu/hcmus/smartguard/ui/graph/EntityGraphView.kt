@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -35,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -58,6 +60,7 @@ import vn.edu.hcmus.smartguard.domain.GraphNode
 import vn.edu.hcmus.smartguard.domain.RiskTone
 import vn.edu.hcmus.smartguard.ui.home.orb
 import vn.edu.hcmus.smartguard.ui.theme.Water
+import vn.edu.hcmus.smartguard.ui.water.NavyOrb
 import vn.edu.hcmus.smartguard.ui.water.WaterButton
 import vn.edu.hcmus.smartguard.ui.water.WaterButtonKind
 import vn.edu.hcmus.smartguard.ui.water.WaterIcons
@@ -171,7 +174,7 @@ private fun GraphLegend() {
                 Icon(
                     WaterIcons.Warning,
                     contentDescription = null,
-                    tint = Water.OnDark,
+                    tint = Color.White,
                     modifier = Modifier.size(11.dp)
                 )
             }
@@ -220,6 +223,7 @@ private fun GraphDiagram(graph: EntityGraph) {
                     .onGloballyPositioned { origin = it.positionInRoot() }
                     .padding(horizontal = 8.dp, vertical = 12.dp)
             ) {
+                val linkInk = Water.Link
                 Canvas(modifier = Modifier.matchParentSize()) {
                     val base = origin ?: return@Canvas
                     val strokeWidth = 2.dp.toPx()
@@ -227,7 +231,7 @@ private fun GraphDiagram(graph: EntityGraph) {
                     val parallelSpread = 26.dp.toPx()
                     val selfLoopRadius = 18.dp.toPx()
                     val dangerStroke = RiskTone.CRITICAL.orb().mid.copy(alpha = 0.72f)
-                    val normalStroke = Water.Link.copy(alpha = 0.55f)
+                    val normalStroke = linkInk.copy(alpha = 0.55f)
 
                     for (group in edgeGroups) {
                         val size = group.size
@@ -336,14 +340,14 @@ private fun GraphNodeTile(
 ) {
     val circleFill = when {
         node.isViolation -> RiskTone.CRITICAL.orb().mid
-        node.isRoot -> Water.Navy
+        node.isRoot -> NavyOrb.mid
         else -> Water.Sheet
     }
     val circleBorder = when {
         node.isViolation -> RiskTone.CRITICAL.orb().low
         else -> Water.Link
     }
-    val iconTint = if (node.isViolation || node.isRoot) Water.OnDark else Water.Link
+    val iconTint = if (node.isViolation || node.isRoot) Color.White else Water.Link
     val icon = if (node.isViolation) WaterIcons.Warning else iconForType(node.type)
 
     Column(
@@ -376,7 +380,7 @@ private fun GraphNodeTile(
             )
         }
         Column(
-            modifier = Modifier.background(Water.Sheet),
+            modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(Water.Sheet).padding(horizontal = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {

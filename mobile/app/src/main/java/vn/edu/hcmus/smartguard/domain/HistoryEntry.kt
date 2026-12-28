@@ -1,10 +1,7 @@
 package vn.edu.hcmus.smartguard.domain
 
 import java.text.Normalizer
-import java.time.Instant
-import java.time.OffsetDateTime
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 
 data class HistoryEntry(
     val type: String,
@@ -25,13 +22,11 @@ data class HistoryEntry(
         private val WHITESPACE = Regex("\\s+")
         private val DIGITS = Regex("^\\d{3,}$")
         private val MARKS = Regex("\\p{Mn}+")
-        private val TIME = DateTimeFormatter.ofPattern("HH:mm dd/MM")
-        private val SERVER_TIME =
-            Regex("^(\\d{4}-\\d{2}-\\d{2})[T ](\\d{2}:\\d{2}(?::\\d{2})?)(?:\\.\\d+)?\\s*(Z|[+-]\\d{2}(?::?\\d{2})?)?$")
         private val TYPES = mapOf(
             "phone_number" to "SĐT",
             "bank_account" to "STK",
             "qr_code" to "QR",
+            "vietqr" to "QR",
             "content_text" to "Nội dung",
             "post_content" to "Nội dung",
             "text" to "Nội dung",
@@ -52,19 +47,8 @@ data class HistoryEntry(
                 value = if (type == "phone_number") PhoneFormat.format(value) else value.ifEmpty { "–" },
                 risk = risk,
                 score = if (risk.tone == RiskTone.UNKNOWN) "Chưa rõ" else "${risk.score}/100",
-                time = (record["created_at"] as? String)?.let { parseTime(it) }?.atZone(zone)?.format(TIME)
+                time = ServerTime.parse(record["created_at"] as? String)?.let { ServerTime.short(it, zone) }
             )
-        }
-
-        private fun parseTime(raw: String): Instant? {
-            val (date, time, offset) = SERVER_TIME.find(raw.trim())?.destructured ?: return null
-            val zone = when {
-                offset.isEmpty() || offset == "Z" -> "+00:00"
-                offset.length == 3 -> "$offset:00"
-                offset.length == 5 -> offset.take(3) + ":" + offset.drop(3)
-                else -> offset
-            }
-            return runCatching { OffsetDateTime.parse("${date}T$time$zone").toInstant() }.getOrNull()
         }
 
         private fun fold(text: String): String =

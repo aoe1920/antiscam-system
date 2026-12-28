@@ -11,20 +11,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import vn.edu.hcmus.smartguard.alert.AlertOverlayState
-import vn.edu.hcmus.smartguard.alert.RedAlertOverlayManager
 import vn.edu.hcmus.smartguard.data.device.DeviceRegistrar
 import vn.edu.hcmus.smartguard.data.device.LocationHelper
 import vn.edu.hcmus.smartguard.data.device.PickedImage
 import vn.edu.hcmus.smartguard.data.local.DayStatsStore
+import vn.edu.hcmus.smartguard.data.local.SessionStore
 import vn.edu.hcmus.smartguard.data.local.UserPrefs
-import vn.edu.hcmus.smartguard.data.remote.ConfirmGuardianPayload
-import vn.edu.hcmus.smartguard.data.remote.LinkGuardianPayload
 import vn.edu.hcmus.smartguard.data.remote.LookupOutcome
 import vn.edu.hcmus.smartguard.data.remote.LookupService
 import vn.edu.hcmus.smartguard.data.remote.SmartGuardNetwork
-import vn.edu.hcmus.smartguard.domain.GuardianOutcome
-import vn.edu.hcmus.smartguard.domain.HistoryEntry
+import vn.edu.hcmus.smartguard.domain.AccountPhone
+import vn.edu.hcmus.smartguard.domain.DayStats
 import vn.edu.hcmus.smartguard.domain.LookupInput
 import vn.edu.hcmus.smartguard.domain.LookupMode
 import vn.edu.hcmus.smartguard.domain.LookupRequest
@@ -34,14 +31,9 @@ import vn.edu.hcmus.smartguard.domain.SosStatus
 import vn.edu.hcmus.smartguard.util.runSuspendCatching
 
 private val sosSender by lazy {
-    SosSender(CoroutineScope(SupervisorJob() + Dispatchers.Main)) { SmartGuardNetwork.sosApi.triggerSos(it) }
-}
-
-sealed interface HistoryState {
-    data object NeedPhone : HistoryState
-    data object Loading : HistoryState
-    data object Failed : HistoryState
-    data class Ready(val entries: List<HistoryEntry>) : HistoryState
+    SosSender(CoroutineScope(SupervisorJob() + Dispatchers.Main)) { payload ->
+        SmartGuardNetwork.ownerSosApi.call(payload.user_id) { it.triggerSos(payload) }
+    }
 }
 
 @Stable
@@ -52,8 +44,7 @@ class HomeController(private val context: Context, private val scope: CoroutineS
     var mode by mutableStateOf(LookupMode.TEXT)
         private set
     var userPhone by mutableStateOf(UserPrefs.getUserPhone(context).orEmpty())
-    var guardianPhone by mutableStateOf("")
-    var protectedPhone by mutableStateOf("")
+        private set
 
     var statusText by mutableStateOf<String?>(null)
         private set
@@ -61,19 +52,22 @@ class HomeController(private val context: Context, private val scope: CoroutineS
         private set
     var inputError by mutableStateOf<String?>(null)
         private set
-    var banner by mutableStateOf(AlertOverlayState.latestBannerMessage)
-        private set
     var result by mutableStateOf<LookupOutcome?>(null)
-        private set
-    var history by mutableStateOf<HistoryState>(HistoryState.Loading)
         private set
 
     var postImage by mutableStateOf<PickedImage?>(null)
         private set
 
     val query: String get() = drafts[mode].orEmpty()
-    val sosEntity: String get() = result?.entity ?: query.trim()
+    private val sosEntity: String get() = result?.entity ?: query.trim()
     val sos: StateFlow<SosStatus> = sosSender.status
+
+    private val feed = HistoryFeed(scope) { me ->
+        SmartGuardNetwork.ownerApi.call(me) { it.getHistory(userId = me) }.data.orEmpty()
+    }
+    val history: HistoryState get() = feed.state
+    val accountToday: DayStats? get() = feed.today
+    val countOnThisPhone: Boolean get() = feed.today == null && feed.state != HistoryState.Loading
 
     fun edit(text: String) {
         if (text != query) result = null
@@ -104,15 +98,6 @@ class HomeController(private val context: Context, private val scope: CoroutineS
         inputError = message
     }
 
-    fun refreshBanner() {
-        banner = AlertOverlayState.latestBannerMessage
-    }
-
-    fun dismissBanner() {
-        AlertOverlayState.latestBannerMessage = null
-        banner = null
-    }
-
     fun clearStatus() {
         statusText = null
     }
@@ -132,7 +117,7 @@ class HomeController(private val context: Context, private val scope: CoroutineS
                 val image = postImage.takeIf { mode == LookupMode.TEXT }
                 showResult { if (image == null) lookups.lookup(request, me) else lookups.lookupPost(query, image, me) }
             }
-            is LookupRequest.VietQr -> showResult { lookups.lookup(request) }
+            is LookupRequest.VietQr -> showResult { lookups.lookup(request, UserPrefs.getUserPhone(context)) }
         }
     }
 
@@ -148,80 +133,34 @@ class HomeController(private val context: Context, private val scope: CoroutineS
         val outcome = find()
         result = outcome
         DayStatsStore.record(context, outcome.risk)
-        outcome.alert?.let {
-            RedAlertOverlayManager.show(context, it.entity, it.creditScore, it.reason)
-            refreshBanner()
-        }
     }
 
-    fun adoptPhone(phone: String) {
-        if (UserPrefs.getUserPhone(context) != null || !PhoneValidator.isValid(phone)) return
-        userPhone = phone
+    fun editUserPhone(text: String) {
+        userPhone = text
+    }
+
+    fun followAccount(phone: String?) {
+        val next = AccountPhone.toSave(UserPrefs.getUserPhone(context), phone) ?: return
+        userPhone = next
         storeMyPhone()
     }
 
     fun saveMyPhone() {
         if (!PhoneValidator.isValid(userPhone)) {
-            statusText = GuardianOutcome.INVALID_PHONE
+            statusText = "SĐT không hợp lệ. Nhập số di động Việt Nam gồm 10 chữ số."
             return
         }
         storeMyPhone()
         statusText = "Đã lưu SĐT của bạn."
     }
 
-    fun inviteGuardian() {
-        if (!PhoneValidator.isValid(userPhone) || !PhoneValidator.isValid(guardianPhone)) {
-            statusText = GuardianOutcome.INVALID_PHONE
-            return
-        }
-        val me = PhoneValidator.normalize(userPhone)
-        val guardian = PhoneValidator.normalize(guardianPhone)
-        if (me == guardian) {
-            statusText = GuardianOutcome.SELF
-            return
-        }
-        storeMyPhone()
-        runAction {
-            statusText = runSuspendCatching {
-                SmartGuardNetwork.api.linkGuardian(
-                    LinkGuardianPayload(user_phone = me, guardian_phone = guardian, relationship = "Người thân gia đình")
-                )
-            }.fold({ "Đã gửi lời mời bảo hộ tới $guardianPhone." }, GuardianOutcome::fromError)
-        }
-    }
+    fun pollHistory() = feed.poll(signedInPhone())
 
-    fun confirmProtected() {
-        val me = UserPrefs.getUserPhone(context)
-        if (me == null) {
-            statusText = "Hãy lưu SĐT của bạn trước."
-            return
-        }
-        if (!PhoneValidator.isValid(protectedPhone)) {
-            statusText = GuardianOutcome.INVALID_PHONE
-            return
-        }
-        runAction {
-            statusText = runSuspendCatching {
-                SmartGuardNetwork.api.confirmGuardian(
-                    ConfirmGuardianPayload(user_phone = PhoneValidator.normalize(protectedPhone), guardian_phone = me)
-                )
-            }.fold({ "Đã xác nhận bảo hộ cho $protectedPhone." }, GuardianOutcome::fromError)
-        }
-    }
+    fun reloadHistory() = feed.reload(signedInPhone())
 
-    fun loadHistory() {
-        val me = UserPrefs.getUserPhone(context)
-        if (me == null) {
-            history = HistoryState.NeedPhone
-            return
-        }
-        history = HistoryState.Loading
-        scope.launch {
-            history = runSuspendCatching {
-                HistoryState.Ready(SmartGuardNetwork.api.getHistory(userId = me).data.orEmpty().map { HistoryEntry.from(it) })
-            }.getOrDefault(HistoryState.Failed)
-        }
-    }
+    fun retryHistory() = feed.retry(signedInPhone())
+
+    private fun signedInPhone(): String? = AccountPhone.of(SessionStore.session.value)
 
     private fun storeMyPhone() {
         UserPrefs.setUserPhone(context, userPhone)

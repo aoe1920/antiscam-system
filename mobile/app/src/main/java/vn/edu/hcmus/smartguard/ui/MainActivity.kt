@@ -10,10 +10,17 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import vn.edu.hcmus.smartguard.R
+import vn.edu.hcmus.smartguard.alert.AlertSource
 import vn.edu.hcmus.smartguard.alert.RedAlertOverlayManager
 import vn.edu.hcmus.smartguard.alert.SosMessage
 import vn.edu.hcmus.smartguard.data.device.DeviceRegistrar
+import vn.edu.hcmus.smartguard.data.local.ThemeStore
 import vn.edu.hcmus.smartguard.data.remote.SmartGuardNetwork
+import vn.edu.hcmus.smartguard.domain.RedAlert
 import vn.edu.hcmus.smartguard.ui.home.HomeScreen
 import vn.edu.hcmus.smartguard.ui.theme.SmartGuardTheme
 
@@ -21,19 +28,27 @@ class MainActivity : ComponentActivity() {
     private val roleLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
-        )
+        dressWindow(ThemeStore.dark.value)
         super.onCreate(savedInstanceState)
         DeviceRegistrar.sync(this)
 
         if (savedInstanceState == null) handleAlertIntent(intent)
         setContent {
-            SmartGuardTheme {
+            val dark by ThemeStore.dark.collectAsState()
+            LaunchedEffect(dark) { dressWindow(dark) }
+            SmartGuardTheme(dark) {
                 HomeScreen(activity = this)
             }
         }
+    }
+
+    private fun dressWindow(dark: Boolean) {
+        val clear = Color.TRANSPARENT
+        enableEdgeToEdge(
+            statusBarStyle = if (dark) SystemBarStyle.dark(clear) else SystemBarStyle.light(clear, clear),
+            navigationBarStyle = SystemBarStyle.dark(clear)
+        )
+        window.setBackgroundDrawableResource(if (dark) R.color.water_night else R.color.water_sky)
     }
 
     override fun onResume() {
@@ -51,10 +66,10 @@ class MainActivity : ComponentActivity() {
     private fun handleAlertIntent(intent: Intent?) {
         val entity = intent?.getStringExtra(EXTRA_ENTITY) ?: return
         val score = intent.getStringExtra(EXTRA_SCORE)?.toDoubleOrNull() ?: 0.0
-        val reason = SosMessage.forGuardian(intent.getStringExtra(EXTRA_USER_ID))
+        val reason = SosMessage.forGuardian(intent.getStringExtra(EXTRA_USER_ID), intent.getStringExtra(EXTRA_SENDER_NAME))
         intent.removeExtra(EXTRA_ENTITY)
 
-        RedAlertOverlayManager.show(this, entity, score, reason, fromUserTap = true)
+        RedAlertOverlayManager.show(this, AlertSource.FAMILY, RedAlert(entity, score, reason), fromUserTap = true)
     }
 
     fun requestCallScreeningRole() {
@@ -70,5 +85,6 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_ENTITY = "suspicious_entity"
         const val EXTRA_SCORE = "credit_score"
         const val EXTRA_USER_ID = "user_id"
+        const val EXTRA_SENDER_NAME = "sender_name"
     }
 }

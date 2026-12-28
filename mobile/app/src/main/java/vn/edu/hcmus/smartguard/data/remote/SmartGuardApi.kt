@@ -31,21 +31,17 @@ interface SmartGuardApiService {
     @POST("sos/register-device")
     suspend fun registerDevice(@Body body: RegisterDevicePayload): Map<String, Any>
 
-    @POST("sos/link-guardian")
-    suspend fun linkGuardian(@Body body: LinkGuardianPayload): Map<String, Any>
-
-    @POST("sos/confirm-guardian")
-    suspend fun confirmGuardian(@Body body: ConfirmGuardianPayload): Map<String, Any>
-
     @GET("/keepalive")
     suspend fun keepAlive(): Map<String, Any>
 
     @GET("verify/history")
     suspend fun getHistory(
         @Query("user_id") userId: String? = null,
-        @Query("limit") limit: Int = 20
+        @Query("limit") limit: Int = HISTORY_MAX
     ): ApiEnvelope<List<Map<String, Any>>>
 }
+
+const val HISTORY_MAX = 100
 
 object SmartGuardNetwork {
     private fun buildClient(connectMs: Long, readMs: Long): OkHttpClient {
@@ -78,7 +74,7 @@ object SmartGuardNetwork {
     private val openRetrofit by lazy { retrofit(buildClient(10_000, 60_000)) }
 
     private val accountRetrofit by lazy {
-        val signed = buildClient(10_000, 60_000).newBuilder().addInterceptor { chain ->
+        val signed = buildClient(10_000, 90_000).newBuilder().addInterceptor { chain ->
             val token = accountToken()
             val request = if (token == null) {
                 chain.request()
@@ -97,6 +93,15 @@ object SmartGuardNetwork {
     val api: SmartGuardApiService by lazy { buildApi(buildClient(10_000, 30_000)) }
 
     val sosApi: SmartGuardApiService by lazy { buildApi(buildClient(10_000, 90_000)) }
+
+    private val signedApi: SmartGuardApiService by lazy { accountService(SmartGuardApiService::class.java) }
+
+    @Volatile
+    var accountPhone: () -> String? = { null }
+
+    val ownerApi: OwnerApi by lazy { OwnerApi(api, signedApi) { accountPhone() } }
+
+    val ownerSosApi: OwnerApi by lazy { OwnerApi(sosApi, signedApi) { accountPhone() } }
 
     val fastApi: SmartGuardApiService by lazy { buildApi(buildClient(1_500, 2_000)) }
 

@@ -22,15 +22,13 @@ data class LookupOutcome(
     val reason: String,
     val tactics: List<String> = emptyList(),
     val facts: List<Pair<String, String>> = emptyList(),
-    val alert: RedAlert? = null,
+    val dangerous: Boolean = false,
     val entity: String = subject,
     val detail: ResultDetail = ResultDetail(),
     val graphKey: String? = null,
     val reportTarget: ReportTarget? = null,
     val notice: String? = null
 )
-
-data class RedAlert(val entity: String, val creditScore: Double, val reason: String)
 
 class LookupService(
     private val api: SmartGuardApiService = SmartGuardNetwork.api,
@@ -62,8 +60,8 @@ class LookupService(
         return outcomeFrom(EntityVerifier.TYPE_TEXT, verdict, notice)
     }
 
-    suspend fun lookup(request: LookupRequest.VietQr): LookupOutcome {
-        val answer = runSuspendCatching { api.verifyVietQr(VietQrPayload(qr_payload = request.payload)).data }
+    suspend fun lookup(request: LookupRequest.VietQr, userId: String? = null): LookupOutcome {
+        val answer = runSuspendCatching { api.verifyVietQr(VietQrPayload(qr_payload = request.payload, user_id = userId)).data }
         val data = answer.getOrNull()
         if (data == null) {
             val rejected = (answer.exceptionOrNull() as? HttpException)?.code() in REJECTED_CODES
@@ -96,7 +94,7 @@ class LookupService(
             risk = risk,
             reason = reason,
             facts = facts,
-            alert = if (dangerous) RedAlert(account, check.credit_score, reason) else null,
+            dangerous = dangerous,
             graphKey = graphKey,
             reportTarget = reportTarget
         )
@@ -121,7 +119,7 @@ class LookupService(
             risk = risk,
             reason = if (tactics.isNotEmpty() && reason == tactics.joinToString("; ")) ResultReason.TACTICS else reason,
             tactics = tactics,
-            alert = if (dangerous) RedAlert(entityValue, verdict.credit_score, reason) else null,
+            dangerous = dangerous,
             entity = entityValue,
             detail = if (unverified) ResultDetail() else ResultDetail.from(verdict),
             graphKey = graphKey,

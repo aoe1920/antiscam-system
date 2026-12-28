@@ -30,9 +30,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import vn.edu.hcmus.smartguard.data.device.PickedImage
 import vn.edu.hcmus.smartguard.ui.theme.Water
-import vn.edu.hcmus.smartguard.ui.water.WaterButton
-import vn.edu.hcmus.smartguard.ui.water.WaterButtonKind
 import vn.edu.hcmus.smartguard.ui.water.WaterIcons
+import vn.edu.hcmus.smartguard.ui.water.WaterPickButton
 import vn.edu.hcmus.smartguard.ui.water.rememberImagePicker
 
 private val ThumbShape = RoundedCornerShape(14.dp)
@@ -47,25 +46,7 @@ fun PostImageRow(
 ) {
     val pick = rememberImagePicker(onPicked = onPicked, onError = onError)
     if (image == null) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            WaterButton(
-                text = "Thêm ảnh",
-                onClick = pick,
-                kind = WaterButtonKind.Soft,
-                enabled = enabled,
-                leading = WaterIcons.Image
-            )
-            Text(
-                "Không bắt buộc",
-                style = MaterialTheme.typography.labelSmall,
-                color = Water.Ink2,
-                modifier = Modifier.weight(1f)
-            )
-        }
+        WaterPickButton("Thêm ảnh (không bắt buộc)", onClick = pick, enabled = enabled)
     } else {
         val targetPx = with(LocalDensity.current) { 56.dp.roundToPx() }
         val thumbnail by produceState<ImageBitmap?>(initialValue = null, image, targetPx) {

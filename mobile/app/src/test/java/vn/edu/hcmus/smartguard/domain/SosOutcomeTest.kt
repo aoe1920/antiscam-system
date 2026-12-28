@@ -12,13 +12,13 @@ import retrofit2.HttpException
 import retrofit2.Response
 
 class SosOutcomeTest {
-    private val offline = "Người bảo hộ đang ngoại tuyến. SOS sẽ tới khi máy họ có mạng lại."
-    private val nobody = "Chưa có người bảo hộ nào nhận SOS. Hãy liên kết ở tab Gia đình."
-    private val failed = "Không gửi được SOS tới người bảo hộ. Hãy gọi trực tiếp cho người thân."
+    private val offline = "Người thân đang ngoại tuyến. SOS sẽ tới khi máy họ có mạng lại."
+    private val nobody = "Chưa có người thân nào nhận SOS. Hãy mời ở tab Gia đình."
+    private val failed = "Không gửi được SOS. Hãy gọi trực tiếp cho người thân."
     private val cooldown = "Yêu cầu SOS vừa được xử lý. Đợi 10 giây rồi thử lại, nếu gấp hãy gọi trực tiếp cho người thân."
     private val network = "Không gửi được SOS. Kiểm tra mạng rồi thử lại, nếu gấp hãy gọi trực tiếp cho người thân."
 
-    private fun sent(count: Int) = "Đã gửi SOS tới $count người bảo hộ."
+    private fun sent(count: Int) = "Đã gửi SOS tới $count người thân."
 
     private fun delivery(phone: Any?, status: Any?) = mapOf("guardian_phone" to phone, "delivery_status" to status)
 

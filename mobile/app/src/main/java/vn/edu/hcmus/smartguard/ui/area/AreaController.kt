@@ -43,15 +43,16 @@ class AreaController(
     var locateError by mutableStateOf<String?>(null)
         private set
 
-    val alertCount: Int
-        get() = (load as? AreaLoad.Ready)?.alerts?.size ?: 0
-
     private var requestSeq = 0L
     private var fetchJob: Job? = null
     private var inFlightQuery: LatLng? = null
     private var hasFetched = false
 
     fun hasLocationPermission(): Boolean = locator.hasPermission()
+
+    fun loadIfNeeded() {
+        if (!hasFetched || load is AreaLoad.Failed) refresh()
+    }
 
     fun refresh() {
         val query = center.roundedForQuery()
@@ -70,8 +71,8 @@ class AreaController(
     fun onSheetOpened() {
         if (locator.hasPermission() && !usingCurrentLocation) {
             autoLocateOnOpen()
-        } else if (!hasFetched || load is AreaLoad.Failed) {
-            refresh()
+        } else {
+            loadIfNeeded()
         }
     }
 
@@ -115,8 +116,8 @@ class AreaController(
                     .getOrElse { LocateOutcome.Failed(LocateError.UNAVAILABLE) }
                 if (outcome is LocateOutcome.Found && outcome.coords.isValid()) {
                     useCenter(outcome.coords, currentLocation = true)
-                } else if (!hasFetched || load is AreaLoad.Failed) {
-                    refresh()
+                } else {
+                    loadIfNeeded()
                 }
             } finally {
                 locating = false
