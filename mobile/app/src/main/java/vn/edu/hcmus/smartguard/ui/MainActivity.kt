@@ -14,6 +14,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import vn.edu.hcmus.smartguard.R
+import vn.edu.hcmus.smartguard.alert.AlertSource
 import vn.edu.hcmus.smartguard.alert.RedAlertOverlayManager
 import vn.edu.hcmus.smartguard.alert.SosMessage
 import vn.edu.hcmus.smartguard.data.device.DeviceRegistrar
@@ -67,7 +68,7 @@ class MainActivity : ComponentActivity() {
         val reason = SosMessage.forGuardian(intent.getStringExtra(EXTRA_USER_ID))
         intent.removeExtra(EXTRA_ENTITY)
 
-        RedAlertOverlayManager.show(this, entity, score, reason, fromUserTap = true)
+        RedAlertOverlayManager.show(this, AlertSource.FAMILY, entity, score, reason, fromUserTap = true)
     }
 
     fun requestCallScreeningRole() {

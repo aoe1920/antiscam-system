@@ -9,6 +9,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import vn.edu.hcmus.smartguard.alert.AlertSource
 import vn.edu.hcmus.smartguard.alert.RedAlertOverlayManager
 import vn.edu.hcmus.smartguard.data.device.ContactsHelper
 import vn.edu.hcmus.smartguard.data.local.DayStatsStore
@@ -28,8 +29,8 @@ class SmartGuardNotificationListenerService : NotificationListenerService() {
             sosScope = AutoSos.scope,
             isInContacts = { ContactsHelper.isInContacts(app, it) },
             lookup = { type, value -> EntityVerifier.verify(type, value, UserPrefs.getUserPhone(app)) },
-            showAlert = { entity, verdict ->
-                RedAlertOverlayManager.show(app, entity, verdict.credit_score, AlertReason.of(verdict))
+            showAlert = { source, entity, verdict ->
+                RedAlertOverlayManager.show(app, source, entity, verdict.credit_score, AlertReason.of(verdict))
             },
             sendSos = { entity, verdict -> AutoSos.send(app, entity, verdict, AutoSos.FROM_MESSAGE) },
             onChecked = { DayStatsStore.record(app, RiskDisplay.of(it.risk_level, it.credit_score, it.is_whitelisted)) }
@@ -37,6 +38,8 @@ class SmartGuardNotificationListenerService : NotificationListenerService() {
     }
 
     companion object {
+        private const val GMAIL = "com.google.android.gm"
+
         val MONITORED_PACKAGES = setOf(
 
             "com.google.android.apps.messaging",
@@ -49,8 +52,10 @@ class SmartGuardNotificationListenerService : NotificationListenerService() {
             "org.telegram.messenger",
             "com.viber.voip",
             "com.whatsapp",
-            "com.google.android.gm"
+            GMAIL
         )
+
+        fun sourceOf(pkg: String): AlertSource = if (pkg == GMAIL) AlertSource.EMAIL else AlertSource.MESSAGE
 
         fun collectText(extras: Bundle): String {
             val parts = mutableListOf<String>()
@@ -73,7 +78,7 @@ class SmartGuardNotificationListenerService : NotificationListenerService() {
         val text = collectText(notification.extras ?: return)
         if (text.isBlank()) return
 
-        scope.launch { guard.handle(text) }
+        scope.launch { guard.handle(sourceOf(pkg), text) }
     }
 
     override fun onDestroy() {

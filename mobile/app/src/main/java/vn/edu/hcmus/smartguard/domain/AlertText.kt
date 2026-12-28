@@ -9,5 +9,5 @@ object AlertText {
     }
 
     fun banner(entity: String, creditScore: Double, reason: String): String =
-        "Cảnh báo đỏ: ${entity(entity)}, ${RiskDisplay.formatScore(creditScore)} trên 100 điểm. $reason"
+        "${entity(entity)}, ${RiskDisplay.formatScore(creditScore)} trên 100 điểm. $reason"
 }

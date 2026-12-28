@@ -7,10 +7,12 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
+import vn.edu.hcmus.smartguard.alert.AlertSource
 import vn.edu.hcmus.smartguard.data.remote.VerificationDto
 
 class MessageGuardTest {
     private val alerts = mutableListOf<String>()
+    private val sources = mutableListOf<AlertSource>()
     private val sos = mutableListOf<String>()
     private val lookups = mutableListOf<String>()
     private val checked = mutableListOf<String>()
@@ -23,7 +25,7 @@ class MessageGuardTest {
         sosScope = CoroutineScope(Dispatchers.Unconfined),
         isInContacts = { it in contacts },
         lookup = { type, value -> lookups += value; answer(type, value) },
-        showAlert = { value, _ -> alerts += value },
+        showAlert = { source, value, _ -> sources += source; alerts += value },
         sendSos = { value, _ -> sos += value; if (failSos) throw IOException("offline") },
         now = { clock },
         onChecked = { checked += it.risk_level }
@@ -32,7 +34,7 @@ class MessageGuardTest {
     private fun verdict(type: String, value: String, score: Double, level: String) =
         VerificationDto(type, value, score, level, level == "CRITICAL", 0, "m")
 
-    private fun receive(text: String) = runBlocking { guard.handle(text) }
+    private fun receive(text: String, source: AlertSource = AlertSource.MESSAGE) = runBlocking { guard.handle(source, text) }
 
     @Test
     fun aDangerousMessageShowsTheAlertAndSendsSos() {
@@ -40,6 +42,21 @@ class MessageGuardTest {
         val expected = listOf("0900000001", "1234567890123", "https://vcb-xacminh.top/login")
         assertEquals(expected, alerts)
         assertEquals(expected, sos)
+    }
+
+    @Test
+    fun theAlertSaysWhetherAMessageOrAnEmailWasDangerous() {
+        receive("Goi 0900000001", AlertSource.MESSAGE)
+        receive("Bam https://a.top", AlertSource.EMAIL)
+        assertEquals(listOf(AlertSource.MESSAGE, AlertSource.EMAIL), sources)
+    }
+
+    @Test
+    fun onlyGmailCountsAsEmail() {
+        val email = SmartGuardNotificationListenerService.MONITORED_PACKAGES
+            .filter { SmartGuardNotificationListenerService.sourceOf(it) == AlertSource.EMAIL }
+        assertEquals(listOf("com.google.android.gm"), email)
+        assertEquals(AlertSource.MESSAGE, SmartGuardNotificationListenerService.sourceOf("com.zing.zalo"))
     }
 
     @Test

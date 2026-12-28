@@ -3,6 +3,7 @@ package vn.edu.hcmus.smartguard.service.notification
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import vn.edu.hcmus.smartguard.alert.AlertSource
 import vn.edu.hcmus.smartguard.data.remote.EntityVerifier
 import vn.edu.hcmus.smartguard.data.remote.VerificationDto
 import vn.edu.hcmus.smartguard.domain.EntityExtractor
@@ -13,14 +14,14 @@ class MessageGuard(
     private val sosScope: CoroutineScope,
     private val isInContacts: (String) -> Boolean,
     private val lookup: suspend (String, String) -> VerificationDto,
-    private val showAlert: (String, VerificationDto) -> Unit,
+    private val showAlert: (AlertSource, String, VerificationDto) -> Unit,
     private val sendSos: suspend (String, VerificationDto) -> Unit,
     private val now: () -> Long = System::currentTimeMillis,
     private val onChecked: (VerificationDto) -> Unit = {}
 ) {
     private val checkedAt = ConcurrentHashMap<String, Long>()
 
-    suspend fun handle(text: String) {
+    suspend fun handle(source: AlertSource, text: String) {
         var sosSent = false
         for ((type, value) in EntityExtractor.extractIdentifiersOnly(text).filter { claim(it.second) }) {
             if (type == EntityVerifier.TYPE_PHONE && runCatching { isInContacts(value) }.getOrDefault(false)) continue
@@ -34,7 +35,7 @@ class MessageGuard(
                 sosSent = true
                 sosScope.launch { runSuspendCatching { sendSos(value, verdict) } }
             }
-            runCatching { showAlert(value, verdict) }
+            runCatching { showAlert(source, value, verdict) }
         }
     }
 

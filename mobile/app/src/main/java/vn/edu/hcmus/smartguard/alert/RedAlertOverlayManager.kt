@@ -23,6 +23,7 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.app.NotificationCompat
@@ -43,19 +44,26 @@ object RedAlertOverlayManager {
     private var currentOverlayView: View? = null
     private var autoDismissTask: Runnable? = null
 
-    fun show(context: Context, entity: String, creditScore: Double, reason: String, fromUserTap: Boolean = false) {
+    fun show(
+        context: Context,
+        source: AlertSource,
+        entity: String,
+        creditScore: Double,
+        reason: String,
+        fromUserTap: Boolean = false
+    ) {
         val app = context.applicationContext
-        AlertOverlayState.emitRedAlert(entity, creditScore, reason)
+        AlertOverlayState.emitRedAlert(source, entity, creditScore, reason)
         if (!fromUserTap) {
             AlertSound.play(app)
-            showHighPriorityNotification(app, entity, creditScore, reason)
+            showHighPriorityNotification(app, source, entity, creditScore, reason)
         }
 
         if (!Settings.canDrawOverlays(app)) {
             return
         }
 
-        mainHandler.post { showOverlay(app, entity, creditScore, reason) }
+        mainHandler.post { showOverlay(app, source, entity, creditScore, reason) }
     }
 
     fun dismiss(context: Context) {
@@ -63,7 +71,7 @@ object RedAlertOverlayManager {
         mainHandler.post { removeOverlay(app) }
     }
 
-    private fun showOverlay(context: Context, entity: String, creditScore: Double, reason: String) {
+    private fun showOverlay(context: Context, source: AlertSource, entity: String, creditScore: Double, reason: String) {
         removeOverlay(context)
         val wm = context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager ?: return
         val density = context.resources.displayMetrics.density
@@ -98,10 +106,26 @@ object RedAlertOverlayManager {
         val strong = font(context, R.font.plus_jakarta_sans_semibold, Typeface.DEFAULT_BOLD)
 
         val titleView = TextView(context).apply {
-            text = context.getString(R.string.alert_overlay_title)
+            text = source.title
             setTextColor(Color.WHITE)
             textSize = 20f
             typeface = strong
+        }
+
+        val sourceIcon = ImageView(context).apply {
+            setImageResource(source.icon)
+            setPadding(dp(10), dp(10), dp(10), dp(10))
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.argb(51, 255, 255, 255))
+            }
+        }
+
+        val header = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            addView(sourceIcon, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginEnd = dp(12) })
+            addView(titleView, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         }
 
         val bodyView = TextView(context).apply {
@@ -136,7 +160,7 @@ object RedAlertOverlayManager {
             setOnClickListener { removeOverlay(context) }
         }
 
-        container.addView(titleView)
+        container.addView(header)
         container.addView(bodyView)
         container.addView(closeButton)
         frame.addView(container)
@@ -174,7 +198,13 @@ object RedAlertOverlayManager {
         manager.createNotificationChannel(channel)
     }
 
-    private fun showHighPriorityNotification(context: Context, entity: String, creditScore: Double, reason: String) {
+    private fun showHighPriorityNotification(
+        context: Context,
+        source: AlertSource,
+        entity: String,
+        creditScore: Double,
+        reason: String
+    ) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED
@@ -189,20 +219,17 @@ object RedAlertOverlayManager {
             Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+        val details = AlertText.banner(entity, creditScore, reason)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.stat_sys_warning)
-            .setContentTitle(context.getString(
-                    R.string.alert_notification_title,
-                    AlertText.entity(entity),
-                    RiskDisplay.formatScore(creditScore)
-                ))
-            .setContentText(reason)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(reason))
+            .setSmallIcon(source.icon)
+            .setContentTitle(source.title)
+            .setContentText(details)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(details))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setContentIntent(openApp)
             .setAutoCancel(true)
             .build()
-        manager.notify(entity.hashCode(), notification)
+        manager.notify(source.name, entity.hashCode(), notification)
     }
 }

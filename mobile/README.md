@@ -50,7 +50,7 @@ mobile/
         │   ├── res/
         │   └── java/vn/edu/hcmus/smartguard/
         │       ├── SmartGuardApp.kt
-        │       ├── alert/          — RedAlertOverlayManager, AlertOverlayState, AlertSound, SosMessage
+        │       ├── alert/          — RedAlertOverlayManager, AlertSource, AlertOverlayState, AlertSound, SosMessage
         │       ├── data/           — Retrofit API, DTO, UserPrefs, LocalOfflineBlacklist, DeviceRegistrar, LocationHelper
         │       ├── domain/         — PhoneValidator, EntityExtractor, EntityTypeGuesser, RiskPolicy, VietQrDetector
         │       ├── service/        — SmartGuardCallScreeningService, SmartGuardNotificationListenerService, SmartGuardFcmService

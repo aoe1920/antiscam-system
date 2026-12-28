@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -50,7 +51,7 @@ fun Capsule(content: @Composable RowScope.() -> Unit) {
 }
 
 @Composable
-fun DangerNote(text: String, lead: String? = null, onDismiss: (() -> Unit)? = null) {
+fun DangerNote(text: String, lead: String? = null, icon: ImageVector = WaterIcons.Stop, onDismiss: (() -> Unit)? = null) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -60,7 +61,7 @@ fun DangerNote(text: String, lead: String? = null, onDismiss: (() -> Unit)? = nu
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(WaterIcons.Stop, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+        Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
         Text(
             buildAnnotatedString {
                 if (lead != null) {

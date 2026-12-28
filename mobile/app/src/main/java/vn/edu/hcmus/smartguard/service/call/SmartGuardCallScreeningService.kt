@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import vn.edu.hcmus.smartguard.alert.AlertSource
 import vn.edu.hcmus.smartguard.alert.RedAlertOverlayManager
 import vn.edu.hcmus.smartguard.data.device.ContactsHelper
 import vn.edu.hcmus.smartguard.data.local.DayStatsStore
@@ -31,7 +32,7 @@ class SmartGuardCallScreeningService : CallScreeningService() {
             lookup = { EntityVerifier.verify(EntityVerifier.TYPE_PHONE, it, UserPrefs.getUserPhone(app), SmartGuardNetwork.fastApi) },
             offline = LocalOfflineBlacklist::checkOffline,
             showAlert = { number, verdict ->
-                RedAlertOverlayManager.show(app, number, verdict.credit_score, AlertReason.of(verdict))
+                RedAlertOverlayManager.show(app, AlertSource.CALL, number, verdict.credit_score, AlertReason.of(verdict))
             },
             sendSos = { number, verdict -> AutoSos.send(app, number, verdict, AutoSos.FROM_CALL) },
             onChecked = { DayStatsStore.record(app, RiskDisplay.of(it.risk_level, it.credit_score, it.is_whitelisted)) }

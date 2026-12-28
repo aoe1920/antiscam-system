@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -116,7 +117,12 @@ fun OverviewTab(
 ) {
     Column(modifier = Modifier.centredIn(stage)) {
         controller.banner?.let {
-            DangerNote(it, onDismiss = controller::dismissBanner)
+            DangerNote(
+                text = it.text,
+                lead = "${it.source.title}:",
+                icon = ImageVector.vectorResource(it.source.icon),
+                onDismiss = controller::dismissBanner
+            )
             Spacer(Modifier.height(18.dp))
         }
         TipsCapsule(today?.total, dayKey, actions.openToday)

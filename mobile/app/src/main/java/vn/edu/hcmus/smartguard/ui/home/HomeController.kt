@@ -12,6 +12,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import vn.edu.hcmus.smartguard.alert.AlertOverlayState
+import vn.edu.hcmus.smartguard.alert.AlertSource
 import vn.edu.hcmus.smartguard.alert.RedAlertOverlayManager
 import vn.edu.hcmus.smartguard.data.device.DeviceRegistrar
 import vn.edu.hcmus.smartguard.data.device.LocationHelper
@@ -54,7 +55,7 @@ class HomeController(private val context: Context, private val scope: CoroutineS
         private set
     var inputError by mutableStateOf<String?>(null)
         private set
-    var banner by mutableStateOf(AlertOverlayState.latestBannerMessage)
+    var banner by mutableStateOf(AlertOverlayState.latestBanner)
         private set
     var result by mutableStateOf<LookupOutcome?>(null)
         private set
@@ -103,11 +104,11 @@ class HomeController(private val context: Context, private val scope: CoroutineS
     }
 
     fun refreshBanner() {
-        banner = AlertOverlayState.latestBannerMessage
+        banner = AlertOverlayState.latestBanner
     }
 
     fun dismissBanner() {
-        AlertOverlayState.latestBannerMessage = null
+        AlertOverlayState.latestBanner = null
         banner = null
     }
 
@@ -147,7 +148,7 @@ class HomeController(private val context: Context, private val scope: CoroutineS
         result = outcome
         DayStatsStore.record(context, outcome.risk)
         outcome.alert?.let {
-            RedAlertOverlayManager.show(context, it.entity, it.creditScore, it.reason)
+            RedAlertOverlayManager.show(context, AlertSource.CHECK, it.entity, it.creditScore, it.reason)
             refreshBanner()
         }
     }

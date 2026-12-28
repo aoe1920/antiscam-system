@@ -2,6 +2,7 @@ package vn.edu.hcmus.smartguard.service.fcm
 
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
+import vn.edu.hcmus.smartguard.alert.AlertSource
 import vn.edu.hcmus.smartguard.alert.RedAlertOverlayManager
 import vn.edu.hcmus.smartguard.alert.SosMessage
 import vn.edu.hcmus.smartguard.data.device.DeviceRegistrar
@@ -21,6 +22,7 @@ class SmartGuardFcmService : FirebaseMessagingService() {
 
         RedAlertOverlayManager.show(
             context = this,
+            source = AlertSource.FAMILY,
             entity = suspiciousEntity,
             creditScore = creditScore,
             reason = alertNote
