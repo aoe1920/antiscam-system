@@ -24,14 +24,6 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=settings.EFFECTIVE_CORS_ORIGINS,
-    allow_credentials=settings.EFFECTIVE_CORS_ORIGINS != ["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
 
 @app.middleware("http")
 async def security_and_telemetry_middleware(request: Request, call_next):
@@ -74,6 +66,15 @@ async def security_and_telemetry_middleware(request: Request, call_next):
     if request.url.path.startswith(("/api/v1/auth", "/api/v1/admin")):
         response.headers["Cache-Control"] = "no-store"
     return response
+
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.EFFECTIVE_CORS_ORIGINS,
+    allow_credentials=settings.EFFECTIVE_CORS_ORIGINS != ["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 app.include_router(verification_router, prefix=settings.API_V1_STR)
