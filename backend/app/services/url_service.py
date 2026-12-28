@@ -162,7 +162,25 @@ class UrlService:
         "vnexpress.net",
         "tuoitre.vn",
         "thanhnien.vn",
+        "viettel.vn",
+        "viettelpost.vn",
+        "vnpt.vn",
+        "vietnampost.vn",
+        "sacombank.com",
+        "vnpayment.vn",
+        "shopee.com",
+        "shopeefood.vn",
+        "zalo.vn",
+        "telegram.me",
+        "baochinhphu.vn",
+        "dantri.com.vn",
+        "vietnamnet.vn",
+        "laodong.vn",
+        "nld.com.vn",
+        "nhandan.vn",
+        "vtv.vn",
     )
+    GOVERNMENT_ZONE = ".gov.vn"
     PROTECTED_BRANDS: Dict[str, Tuple[str, str]] = {
         "vietcombank": ("FAKE_BANK", "VIETCOMBANK"),
         "vcb": ("FAKE_BANK", "VIETCOMBANK"),
@@ -443,10 +461,10 @@ class UrlService:
         cleaned = (raw_url or "").strip()
         if not cleaned or len(cleaned) > 2048 or any(ord(ch) < 32 for ch in cleaned):
             raise ValueError("Đường dẫn URL không hợp lệ")
-        scheme_match = re.match(r"^([a-zA-Z][a-zA-Z0-9+.-]*):", cleaned)
+        scheme_match = re.match(r"^([a-zA-Z][a-zA-Z0-9+.-]*):(?!\d)", cleaned)
         if scheme_match and scheme_match.group(1).lower() not in ("http", "https"):
             raise ValueError("Chỉ hỗ trợ giao thức HTTP hoặc HTTPS")
-        if not cleaned.startswith(("http://", "https://")):
+        if not cleaned.lower().startswith(("http://", "https://")):
             cleaned = "https://" + cleaned
         parsed = urllib.parse.urlsplit(cleaned)
         if parsed.username or parsed.password:
@@ -509,7 +527,7 @@ class UrlService:
             target_brand = recorded["target_brand"]
             penalty = 100.0
             matched_technique = "BLACKLIST_DB"
-        else:
+        elif not domain.endswith(cls.GOVERNMENT_ZONE):
             for brand_token, (b_threat, b_label) in cls.PROTECTED_BRANDS.items():
                 if cls._brand_matches_domain(brand_token, domain):
                     is_malicious = True

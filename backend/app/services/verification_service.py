@@ -111,6 +111,7 @@ class VerificationService:
         from backend.app.services.repositories import OutboxSyncService
         from backend.app.core.pg_store import SupabasePgStore
         url_penalty = 0.0
+        has_malicious_url = False
         whitelisted_url_count = 0
         for raw_url in extracted["urls"]:
             try:
@@ -118,6 +119,7 @@ class VerificationService:
                 if u_res["url_penalty"] > url_penalty:
                     url_penalty = float(u_res["url_penalty"])
                 if u_res["is_malicious"]:
+                    has_malicious_url = True
                     detected_patterns.append(f"Tên miền nguy hiểm: {u_res['domain']} ({u_res['threat_type']})")
                 elif UrlService.is_whitelisted_domain(u_res["domain"]):
                     whitelisted_url_count += 1
@@ -170,6 +172,7 @@ class VerificationService:
             s_i=s_i,
             tactic_count=len(tactics),
             graph_depth=max_depth,
+            url_penalty=url_penalty,
         )
 
         extracted["phone_numbers"] = sorted(set(all_phone_numbers))
@@ -180,15 +183,14 @@ class VerificationService:
             re.sub(r"[\s.\-()]", "", p) in self.OFFICIAL_HOTLINES for p in extracted["phone_numbers"]
         )
         post_whitelisted = bool(level == RiskLevel.SAFE and all_urls_official and no_unverified_targets)
-        post_msg = (
-            "Nội dung trỏ tới cổng thông tin chính thức đã xác minh."
-            if post_whitelisted
-            else (
-                "Chưa ghi nhận dấu hiệu lừa đảo rõ ràng, nhưng vẫn cần cảnh giác trước khi chuyển tiền hoặc cung cấp mã OTP."
-                if level == RiskLevel.SAFE
-                else "Thẩm định đa kênh bài đăng hoàn tất"
-            )
-        )
+        if has_malicious_url:
+            post_msg = "Trong nội dung có đường dẫn nguy hiểm. Không mở đường dẫn, không nhập mật khẩu hoặc mã OTP."
+        elif post_whitelisted:
+            post_msg = "Nội dung trỏ tới cổng thông tin chính thức đã xác minh."
+        elif level == RiskLevel.SAFE:
+            post_msg = "Chưa ghi nhận dấu hiệu lừa đảo rõ ràng, nhưng vẫn cần cảnh giác trước khi chuyển tiền hoặc cung cấp mã OTP."
+        else:
+            post_msg = "Thẩm định đa kênh bài đăng hoàn tất"
 
         return VerificationResult(
             success=True,

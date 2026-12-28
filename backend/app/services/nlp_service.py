@@ -3,7 +3,17 @@ import re
 import unicodedata
 from typing import List, Dict, Any, Tuple
 
+_HOST_LABEL = r"[^\W_](?:[\w-]{0,61}[^\W_])?"
+
 class NLPService:
+    BARE_DOMAIN_RE = re.compile(
+        rf"(?<![\w@.:/-])((?:{_HOST_LABEL}\.){{1,8}})"
+        r"(com|vn|net|org|info|biz|xyz|icu|cfd|sbs|cyou|buzz|monster"
+        r"|top|click|shop|site|online|store|app|live|link|vip|work|fun|rest|cam|loan|me|io|co|cc|pw|tk|ml|ga|cf)"
+        r"(?::\d{2,5})?(/[^\s<>\"')]*)?(?![\w@-])(?!\.\w)",
+        flags=re.IGNORECASE,
+    )
+    UNAMBIGUOUS_TLDS = {"com", "vn", "net", "org", "info", "biz", "xyz", "icu", "cfd", "sbs", "cyou", "buzz", "monster"}
     SCAM_PATTERNS = {
         "RENTAL_DEPOSIT": {
             "name": "Lừa cọc phòng trọ / Căn hộ ma",
@@ -272,6 +282,15 @@ class NLPService:
             cleaned_url = m.group(0).rstrip(".,;:!?)]}")
             if cleaned_url:
                 url_set.add(cleaned_url)
+        for m in cls.BARE_DOMAIN_RE.finditer(text):
+            if any(not (m.end() <= s or m.start() >= e) for s, e in excluded_spans):
+                continue
+            host, tld, path = m.group(1), m.group(2).lower(), m.group(3) or ""
+            if not re.search(r"[^\W\d_]", host.rstrip(".").rsplit(".", 1)[-1]):
+                continue
+            if tld not in cls.UNAMBIGUOUS_TLDS and not re.search(r"[\d-]", host) and len(path) < 2:
+                continue
+            url_set.add(m.group(0).rstrip(".,;:!?)]}"))
         urls = sorted(url_set)
 
         socials = sorted(
