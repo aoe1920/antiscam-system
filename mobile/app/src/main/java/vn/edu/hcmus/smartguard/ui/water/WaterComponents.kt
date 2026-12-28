@@ -476,8 +476,10 @@ fun ScoreOrb(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Text(value, style = OrbDigitsStyle, color = Color(0xFFF0F5FF), maxLines = 1)
-            Text(caption, style = OrbCaptionStyle, color = Color(0xE0D6E2F8), textAlign = TextAlign.Center)
+            CappedText {
+                Text(value, style = OrbDigitsStyle, color = Color(0xFFF0F5FF), maxLines = 1)
+                Text(caption, style = OrbCaptionStyle, color = Color(0xE0D6E2F8), textAlign = TextAlign.Center)
+            }
         }
     }
 }
@@ -532,30 +534,32 @@ private fun bubbleSkin(): Modifier = if (Water.Dark) gliderSkin() else {
 
 @Composable
 fun WaterSegmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
-    val style = MaterialTheme.typography.titleSmall
-    val measurer = rememberTextMeasurer()
-    val density = LocalDensity.current
-    val natural = remember(options, style, density) {
-        options.map { with(density) { measurer.measure(it, style, maxLines = 1).size.width.toDp() } + 24.dp }
-    }
-    SlidingRow(
-        natural = natural,
-        selected = selected,
-        onSelect = onSelect,
-        role = Role.RadioButton,
-        height = 40.dp,
-        gap = 4.dp,
-        modifier = modifier.slate(CircleShape),
-        glider = gliderSkin()
-    ) { index, active ->
-        Text(
-            options[index],
-            style = style,
-            color = if (active) Water.Now.gliderInk else Water.OnDark2,
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
+    CappedText {
+        val style = MaterialTheme.typography.titleSmall
+        val measurer = rememberTextMeasurer()
+        val density = LocalDensity.current
+        val natural = remember(options, style, density) {
+            options.map { with(density) { measurer.measure(it, style, maxLines = 1).size.width.toDp() } + 24.dp }
+        }
+        SlidingRow(
+            natural = natural,
+            selected = selected,
+            onSelect = onSelect,
+            role = Role.RadioButton,
+            height = 40.dp,
+            gap = 4.dp,
+            modifier = modifier.slate(CircleShape),
+            glider = gliderSkin()
+        ) { index, active ->
+            Text(
+                options[index],
+                style = style,
+                color = if (active) Water.Now.gliderInk else Water.OnDark2,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }
 
@@ -572,27 +576,29 @@ data class WaterTab(val label: String, val icon: ImageVector)
 
 @Composable
 fun WaterTabBar(tabs: List<WaterTab>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
-    SlidingRow(
-        natural = tabs.map { 1.dp },
-        selected = selected,
-        onSelect = onSelect,
-        role = Role.Tab,
-        height = 50.dp,
-        gap = 2.dp,
-        modifier = modifier.glass(CircleShape),
-        glider = bubbleSkin()
-    ) { index, active ->
-        val ink = if (active) Color.White else Water.OnDark2
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Icon(tabs[index].icon, contentDescription = null, tint = ink, modifier = Modifier.size(18.dp))
-            Text(
-                tabs[index].label,
-                style = TabLabelStyle,
-                color = ink,
-                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+    CappedText {
+        SlidingRow(
+            natural = tabs.map { 1.dp },
+            selected = selected,
+            onSelect = onSelect,
+            role = Role.Tab,
+            height = 50.dp,
+            gap = 2.dp,
+            modifier = modifier.glass(CircleShape),
+            glider = bubbleSkin()
+        ) { index, active ->
+            val ink = if (active) Color.White else Water.OnDark2
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Icon(tabs[index].icon, contentDescription = null, tint = ink, modifier = Modifier.size(18.dp))
+                Text(
+                    tabs[index].label,
+                    style = TabLabelStyle,
+                    color = ink,
+                    fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
     }
 }

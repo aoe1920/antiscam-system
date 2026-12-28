@@ -75,6 +75,7 @@ import vn.edu.hcmus.smartguard.ui.water.WaterPickButton
 import vn.edu.hcmus.smartguard.ui.water.WaterSegmented
 import vn.edu.hcmus.smartguard.ui.water.primaryFill
 import vn.edu.hcmus.smartguard.ui.water.rememberImagePicker
+import vn.edu.hcmus.smartguard.ui.water.tightRoom
 
 private val OptionShape = RoundedCornerShape(20.dp)
 private const val PREVIEW_MAX_SIDE = 720
@@ -174,6 +175,7 @@ fun ReportWizard(controller: ReportController) {
 
 @Composable
 private fun StepPills(currentStep: Int) {
+    val tight = tightRoom()
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -183,6 +185,7 @@ private fun StepPills(currentStep: Int) {
     ) {
         ReportForm.STEP_TITLES.forEachIndexed { index, title ->
             val now = index == currentStep
+            val wide = now && tight
             val skin = when {
                 !now -> Modifier.background(Water.Now.step)
                 Water.Dark -> Modifier.background(Water.Now.rowOn).border(1.5.dp, Color(0x38EFB574), CircleShape)
@@ -190,12 +193,12 @@ private fun StepPills(currentStep: Int) {
             }
             Row(
                 modifier = Modifier
-                    .weight(1f)
+                    .weight(if (wide) 1.4f else 1f)
                     .fillMaxHeight()
                     .clip(CircleShape)
                     .then(skin)
-                    .padding(horizontal = 10.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                    .padding(horizontal = if (wide) 8.dp else 10.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(if (wide) 6.dp else 8.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(

@@ -74,6 +74,7 @@ import vn.edu.hcmus.smartguard.ui.theme.CapsuleTitleStyle
 import vn.edu.hcmus.smartguard.ui.theme.CircleDigitsStyle
 import vn.edu.hcmus.smartguard.ui.theme.TinyStyle
 import vn.edu.hcmus.smartguard.ui.theme.Water
+import vn.edu.hcmus.smartguard.ui.water.CappedText
 import vn.edu.hcmus.smartguard.ui.water.FrostCard
 import vn.edu.hcmus.smartguard.ui.water.NavyOrb
 import vn.edu.hcmus.smartguard.ui.water.ScoreOrb
@@ -82,8 +83,10 @@ import vn.edu.hcmus.smartguard.ui.water.WaterButtonKind
 import vn.edu.hcmus.smartguard.ui.water.WaterIcons
 import vn.edu.hcmus.smartguard.ui.water.WaterToggle
 import vn.edu.hcmus.smartguard.ui.water.frost
+import vn.edu.hcmus.smartguard.ui.water.isTight
 import vn.edu.hcmus.smartguard.ui.water.mist
 import vn.edu.hcmus.smartguard.ui.water.slate
+import vn.edu.hcmus.smartguard.ui.water.tightRoom
 
 private const val TIP_INTERVAL_MS = 6_000L
 private const val TICKS = 56
@@ -154,6 +157,7 @@ private fun TipsCapsule(today: DayStats, onOpen: () -> Unit) {
             caption = "lượt kiểm chứng\n$day",
             colors = NavyOrb,
             description = "${today.total} lượt kiểm chứng, $day",
+            size = if (isTight(LocalConfiguration.current.screenWidthDp, 1f)) 112.dp else 128.dp,
             onClick = onOpen
         )
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -183,9 +187,10 @@ private fun TipsCapsule(today: DayStats, onOpen: () -> Unit) {
                 modifier = Modifier.fillMaxWidth().clearAndSetSemantics { },
                 horizontalArrangement = Arrangement.Center
             ) {
+                val dotRoom = if (tightRoom()) 12.dp else 18.dp
                 repeat(ScamTips.size) { index ->
                     val active = index == pager.currentPage
-                    Box(Modifier.width(18.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.width(if (active) 18.dp else dotRoom), contentAlignment = Alignment.Center) {
                         Box(
                             Modifier
                                 .size(width = if (active) 18.dp else 6.dp, height = 6.dp)
@@ -201,6 +206,7 @@ private fun TipsCapsule(today: DayStats, onOpen: () -> Unit) {
 @Composable
 private fun StatCircles(today: DayStats, areaOn: Boolean, onArea: (Boolean) -> Unit, onOpen: () -> Unit) {
     val safe = today.safePercent
+    val tight = tightRoom()
     val circle = (LocalConfiguration.current.screenWidthDp * 0.26f).coerceIn(112f, 158f).dp
     val opens = Modifier.clickable(role = Role.Button, onClickLabel = "Mở chi tiết", onClick = onOpen)
     Row(
@@ -223,9 +229,14 @@ private fun StatCircles(today: DayStats, areaOn: Boolean, onArea: (Boolean) -> U
             CircleLabel("An toàn")
             Text(if (safe == null) "–" else "$safe%", style = CircleDigitsStyle, color = Water.OnDark, modifier = Modifier.padding(top = 3.dp))
         }
-        StatCircle(circle, Modifier.toggleable(value = areaOn, role = Role.Switch, onValueChange = onArea)) {
+        StatCircle(
+            circle,
+            Modifier
+                .toggleable(value = areaOn, role = Role.Switch, onValueChange = onArea)
+                .semantics { contentDescription = "Cảnh báo 3 km" }
+        ) {
             val dim = Modifier.alpha(if (areaOn) 1f else 0.52f)
-            CircleLabel("Cảnh báo 3 km", dim)
+            CircleLabel(if (tight) "3 km" else "Cảnh báo 3 km", dim.clearAndSetSemantics { })
             Icon(WaterIcons.MapPinThin, contentDescription = null, tint = Water.OnDark, modifier = dim.padding(top = 6.dp, bottom = 4.dp).size(26.dp))
             WaterToggle(areaOn)
         }
@@ -242,9 +253,10 @@ private fun RowScope.StatCircle(size: Dp, modifier: Modifier, content: @Composab
             .mist(CircleShape)
             .then(modifier),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-        content = content
-    )
+        verticalArrangement = Arrangement.Center
+    ) {
+        CappedText { content() }
+    }
 }
 
 @Composable
