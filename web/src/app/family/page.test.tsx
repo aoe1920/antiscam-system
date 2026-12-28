@@ -446,6 +446,34 @@ describe("Trang Gia đình", () => {
     expect(h.family.get).toHaveBeenCalledTimes(2);
   });
 
+  const comeBack = () => act(async () => void window.dispatchEvent(new Event("focus")));
+
+  it("người được mời đồng ý trên máy khác thì quay lại là thấy, lỗi mạng thì giữ danh sách", async () => {
+    render(<FamilyPage />);
+    await list();
+    expect(await item("0911 000 111")).toHaveAttribute("data-pending");
+    h.family.get.mockResolvedValue(view([member(ME, { is_owner: true, full_name: "Hoàng Minh" }), member("0911000111")]));
+    await comeBack();
+    expect(await item("0911 000 111")).not.toHaveAttribute("data-pending");
+    h.family.get.mockRejectedValue(httpError(503, { message: "Chưa kết nối được dữ liệu gia đình" }));
+    await new Promise((r) => setTimeout(r, 1_050));
+    await comeBack();
+    expect(h.family.get).toHaveBeenCalledTimes(3);
+    expect(await item("0911 000 111")).toBeInTheDocument();
+    expect(screen.queryByText("Chưa kết nối được dữ liệu gia đình")).toBeNull();
+  });
+
+  it("danh sách cũ về muộn không đè danh sách mới", async () => {
+    let late!: (v: unknown) => void;
+    h.family.get.mockReturnValueOnce(new Promise((r) => (late = r)));
+    render(<FamilyPage />);
+    h.family.get.mockResolvedValue(OWNED());
+    await comeBack();
+    await list();
+    await act(async () => late(view(null)));
+    expect(await list()).toBeInTheDocument();
+  });
+
   it("đăng xuất giữa chừng thì quay về màn mời đăng nhập", async () => {
     render(<FamilyPage />);
     await list();

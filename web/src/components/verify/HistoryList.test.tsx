@@ -35,6 +35,17 @@ describe("HistoryList", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Tìm thấy 1 lượt khớp “0365 862”");
   });
 
+  it("lượt quét QR và lượt kiểm tra link từ app hiện đúng loại", () => {
+    const items = [
+      row(1, { entity_type: "vietqr", entity_value: "1903812940" }),
+      row(2, { entity_type: "domain", entity_value: "https://vietcombank-xacthuc.top/" }),
+    ];
+    render(<HistoryList history={ready(items)} onRetry={() => {}} />);
+    expect(rowsOf()[0]).toHaveTextContent("QR");
+    expect(rowsOf()[1]).toHaveTextContent("Link");
+    expect(rowsOf()[1]).not.toHaveTextContent("domain");
+  });
+
   it("tìm theo mức rủi ro và theo loại, gõ không dấu", async () => {
     const user = userEvent.setup();
     const items = [

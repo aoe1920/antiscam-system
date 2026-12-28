@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { Bell } from "lucide-react";
 import PushToggle from "./PushToggle";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import { smartGuardApi } from "@/lib/api";
 import { formatDistance, toAreaAlerts, type AreaAlert } from "@/lib/area";
 import { toFamilyAlerts, type FamilyAlert } from "@/lib/family";
@@ -65,17 +66,16 @@ export default function NotifyBell() {
     setUnread(0);
     if (!me) return;
     fetchFamily();
-    const timer = window.setInterval(fetchFamily, FAMILY_POLL_MS);
     const sw = typeof navigator !== "undefined" ? navigator.serviceWorker : undefined;
     const onMessage = (e: MessageEvent) => {
       if (e.data && e.data.type === "sg-push") fetchFamily();
     };
     sw?.addEventListener("message", onMessage);
     return () => {
-      window.clearInterval(timer);
       sw?.removeEventListener("message", onMessage);
     };
   }, [me, fetchFamily]);
+  useAutoRefresh(fetchFamily, !!me, FAMILY_POLL_MS);
 
   const toggle = () => {
     const next = !open;

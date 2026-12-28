@@ -46,7 +46,7 @@ export async function pushState(phone: string): Promise<PushState> {
 export async function enablePush(phone: string): Promise<void> {
   if (!pushSupported()) throw new PushSetupError("failed", "Trình duyệt này chưa hỗ trợ thông báo.");
   const { enabled, public_key } = await smartGuardApi.push.publicKey();
-  if (!enabled || !public_key) throw new PushSetupError("server-off", "Máy chủ chưa bật thông báo trên máy tính. Hãy thử lại sau.");
+  if (!enabled || !public_key) throw new PushSetupError("server-off", "Máy chủ chưa bật thông báo đẩy. Hãy thử lại sau.");
   const permission = await Notification.requestPermission();
   if (permission !== "granted") {
     throw new PushSetupError("denied", "Bạn chưa cho phép thông báo. Mở cài đặt trang trong trình duyệt để cho phép rồi bật lại.");

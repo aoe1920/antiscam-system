@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 const fetchHistory = vi.fn();
@@ -61,6 +61,50 @@ describe("Trang Tổng quan", () => {
     expect(screen.getByRole("button", { name: "An toàn 50% hôm nay, mở chi tiết" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^4 lượt kiểm chứng/ })).toBeInTheDocument();
     expect(fetchHistory).toHaveBeenCalledWith(100);
+  });
+
+  const comeBack = () => act(async () => void window.dispatchEvent(new Event("focus")));
+  const records = (n: number) => Array.from({ length: n }, () => ({ risk_level: "CRITICAL", created_at: today(1) }));
+
+  it("đang mở mà máy khác vừa kiểm tra thì quay lại là thấy số mới", async () => {
+    fetchHistory.mockResolvedValue(records(1));
+    render(<OverviewPage />);
+    await screen.findByRole("button", { name: "Nguy hiểm 1 hôm nay, mở chi tiết" });
+    fetchHistory.mockResolvedValue(records(3));
+    await comeBack();
+    expect(screen.getByRole("button", { name: "Nguy hiểm 3 hôm nay, mở chi tiết" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^3 lượt kiểm chứng/ })).toBeInTheDocument();
+  });
+
+  it("làm mới bị lỗi mạng thì giữ số đang có", async () => {
+    fetchHistory.mockResolvedValue(records(2));
+    render(<OverviewPage />);
+    await screen.findByRole("button", { name: "Nguy hiểm 2 hôm nay, mở chi tiết" });
+    fetchHistory.mockRejectedValue(new Error("Network Error"));
+    await comeBack();
+    expect(screen.getByRole("button", { name: "Nguy hiểm 2 hôm nay, mở chi tiết" })).toBeInTheDocument();
+    expect(screen.queryByText(/Chưa tải được số liệu/)).not.toBeInTheDocument();
+  });
+
+  it("câu trả lời cũ về muộn không đè số mới", async () => {
+    let late!: (v: unknown) => void;
+    fetchHistory.mockReturnValueOnce(new Promise((r) => (late = r)));
+    render(<OverviewPage />);
+    fetchHistory.mockResolvedValue(records(3));
+    await comeBack();
+    await act(async () => late(records(1)));
+    expect(screen.getByRole("button", { name: "Nguy hiểm 3 hôm nay, mở chi tiết" })).toBeInTheDocument();
+  });
+
+  it("đổi tài khoản thì lấy lại số của tài khoản mới", async () => {
+    fetchHistory.mockResolvedValue(records(3));
+    render(<OverviewPage />);
+    await screen.findByRole("button", { name: "Nguy hiểm 3 hôm nay, mở chi tiết" });
+    fetchHistory.mockResolvedValue(records(1));
+    await act(async () => {
+      saveSession({ token: "t2", user: { user_id: "u-2", full_name: "B", phone: "0987654321", role: "user" }, expiresAt: Date.now() + 60_000 });
+    });
+    expect(screen.getByRole("button", { name: "Nguy hiểm 1 hôm nay, mở chi tiết" })).toBeInTheDocument();
   });
 
   it("lỗi mạng thì báo lỗi, không giả số 0", async () => {

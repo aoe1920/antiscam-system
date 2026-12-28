@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import OrbNews from "@/components/overview/OrbNews";
 import StatCircles from "@/components/overview/StatCircles";
 import QuickDock from "@/components/overview/QuickDock";
 import DetailSheet from "@/components/overview/DetailSheet";
 import AreaPanel from "@/components/area/AreaPanel";
 import { Map as MapIcon } from "lucide-react";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { AREA_RADIUS_KM } from "@/lib/area";
 import { HISTORY_MAX, smartGuardApi } from "@/lib/api";
@@ -25,19 +26,25 @@ export default function OverviewPage() {
   const [now, setNow] = useState<Date | null>(null);
   const [mapOpen, setMapOpen] = useState(false);
   const narrow = useMediaQuery("(max-width: 640px)");
-  const signedIn = !!useSession();
+  const owner = useSession()?.user.user_id ?? null;
+  const request = useRef(0);
+
+  const refresh = useCallback(async () => {
+    const id = ++request.current;
+    setNow(new Date());
+    try {
+      const data: unknown = owner ? await smartGuardApi.fetchHistory(HISTORY_MAX) : readLocalHistory();
+      if (id === request.current) setLoad({ state: "ready", summary: summarizeHistory(data, new Date()) });
+    } catch {
+      if (id === request.current) setLoad((shown) => (shown.state === "ready" ? shown : { state: "error" }));
+    }
+  }, [owner]);
 
   useEffect(() => {
-    setNow(new Date());
-    let alive = true;
-    const source: Promise<unknown> = signedIn ? smartGuardApi.fetchHistory(HISTORY_MAX) : Promise.resolve(readLocalHistory());
-    source
-      .then((data: unknown) => alive && setLoad({ state: "ready", summary: summarizeHistory(data, new Date()) }))
-      .catch(() => alive && setLoad({ state: "error" }));
-    return () => {
-      alive = false;
-    };
-  }, [signedIn]);
+    setLoad({ state: "loading" });
+    refresh();
+  }, [refresh]);
+  useAutoRefresh(refresh);
 
   const openSheet = useCallback(() => setSheet(true), []);
   const closeSheet = useCallback(() => setSheet(false), []);

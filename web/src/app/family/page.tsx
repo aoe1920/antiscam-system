@@ -6,6 +6,7 @@ import { Check } from "lucide-react";
 import MemberList from "@/components/family/MemberList";
 import InviteForm from "@/components/family/InviteForm";
 import MoreMenu, { type MoreMenuHandle } from "@/components/ui/MoreMenu";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import { smartGuardApi } from "@/lib/api";
 import { apiErrorMessage } from "@/lib/apiError";
 import { initialsOf } from "@/lib/auth";
@@ -47,12 +48,16 @@ export default function FamilyPage() {
     if (sent) sentHead.current?.focus();
   }, [sent]);
   const [busy, setBusy] = useState(false);
+  const request = useRef(0);
 
   const refresh = useCallback(async () => {
+    const id = ++request.current;
     if (!me) return;
     const [view, alerts] = await Promise.allSettled([smartGuardApi.family.get(me), smartGuardApi.family.alerts(me)]);
+    if (id !== request.current) return;
     if (view.status === "rejected") {
-      setLoad({ state: "error", message: apiErrorMessage(view.reason, LOAD_FAILED) });
+      const message = apiErrorMessage(view.reason, LOAD_FAILED);
+      setLoad((shown) => (shown.state === "ready" ? shown : { state: "error", message }));
       return;
     }
     setLoad({ state: "ready", view: toFamilyView(view.value), alerts: alerts.status === "fulfilled" ? toFamilyAlerts(alerts.value) : null });
@@ -65,6 +70,7 @@ export default function FamilyPage() {
     setSent(null);
     refresh();
   }, [refresh]);
+  useAutoRefresh(refresh, !!me && !busy);
 
   const act = async (job: () => Promise<unknown>, done: string, failed: string): Promise<boolean> => {
     setNotice(null);

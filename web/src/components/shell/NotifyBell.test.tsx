@@ -116,7 +116,7 @@ describe("NotifyBell khi đã đăng nhập", () => {
     await user.click(screen.getByRole("button", { name: "Thông báo" }));
     const panel = screen.getByRole("region", { name: "Thông báo" });
     expect(within(panel).getByRole("link", { name: "Đăng nhập" })).toHaveAttribute("href", "/login?next=/family");
-    expect(within(panel).queryByRole("group", { name: "Thông báo trên máy tính" })).toBeNull();
+    expect(within(panel).queryByRole("group", { name: "Thông báo trên máy này" })).toBeNull();
     expect(within(panel).queryByRole("link", { name: "Mở tab Gia đình" })).toBeNull();
     expect(h.family.alerts).not.toHaveBeenCalled();
   });
@@ -240,14 +240,14 @@ describe("NotifyBell khi đã đăng nhập", () => {
     expect(h.family.alerts).toHaveBeenCalledTimes(2);
   });
 
-  it("có công tắc thông báo trên máy tính ngay trong chuông", async () => {
+  it("có công tắc thông báo ngay trong chuông", async () => {
     signIn();
     installPush();
     h.push.publicKey.mockResolvedValue({ enabled: true, public_key: "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U" });
     const user = userEvent.setup();
     render(<NotifyBell />);
     await user.click(screen.getByRole("button", { name: "Thông báo" }));
-    const sw = await screen.findByRole("switch", { name: "Nhận cảnh báo trên máy tính này" });
+    const sw = await screen.findByRole("switch", { name: "Nhận cảnh báo trên máy này" });
     expect(sw).toHaveAccessibleDescription("Hiện cả khi bạn không mở SmartGuard");
     expect(sw).toHaveAttribute("aria-checked", "false");
   });

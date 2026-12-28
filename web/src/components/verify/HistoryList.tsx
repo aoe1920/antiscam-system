@@ -15,10 +15,12 @@ const TYPE_LABEL: Record<string, string> = {
   phone_number: "SĐT",
   bank_account: "STK",
   qr_code: "QR",
+  vietqr: "QR",
   content_text: "Nội dung",
   post_content: "Nội dung",
   text: "Nội dung",
   url: "Link",
+  domain: "Link",
 };
 
 interface Row {
