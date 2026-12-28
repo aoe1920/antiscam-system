@@ -37,6 +37,7 @@
   border-color: #ffd79996;
 }
 [data-theme="dark"] .theme-toggle .moon { color: #ffd596; }
+.theme-toggle .orbit { display: none; }
 html:not([data-theme="dark"]) .theme-day,
 html[data-theme="dark"] .theme-night { display: none; }
 
@@ -45,9 +46,72 @@ html[data-theme="dark"] .theme-night { display: none; }
   .theme-toggle:not([data-dragging]) svg { transition: opacity .4s; }
 }
 @media (max-width: 640px) {
-  .theme-toggle { width: 82px; height: 44px; --travel-x: 40px; }
-  .theme-toggle .theme-thumb { inset: 3px auto 3px 2px; width: 36px; }
-  .theme-toggle svg { width: 18px; }
+  .theme-toggle {
+    --angle: 35deg;
+    grid-template-columns: 1fr;
+    width: 44px;
+    height: 44px;
+    border-color: #fff5;
+    color: #fff4dd;
+    background: linear-gradient(161deg, #42657d9e, #122e46c9);
+    box-shadow: inset 0 1px 1px #fff3, 0 7px 22px #07132429;
+    touch-action: manipulation;
+  }
+  .theme-toggle:hover { border-color: #ffefd3d9; }
+  .theme-toggle:active { transform: scale(.95); }
+  .theme-toggle:focus-visible { outline: 3px solid #ffdf9c; outline-offset: 4px; }
+  .theme-toggle > :is(.theme-thumb, .sun, .moon) { display: none; }
+  .theme-toggle .orbit {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+  }
+  .orbit-ring {
+    position: absolute;
+    inset: 12%;
+    border: 1px solid #fff2;
+    border-top-color: #fff9;
+    border-radius: 50%;
+    transform: rotate(var(--angle));
+  }
+  .orbit-ring::after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 50%;
+    width: 11%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #fff3d2;
+    box-shadow: 0 0 6px #ffe6a9;
+    transform: translate(-50%, -50%);
+  }
+  .theme-toggle .orbit svg {
+    grid-area: 1 / 1;
+    width: 44%;
+    height: 44%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.65;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .orbit-moon { opacity: 0; transform: rotate(-95deg) scale(.4); }
+  [data-theme="dark"] .glass.theme-toggle {
+    --angle: 215deg;
+    border-color: #ffd69b61;
+    color: #ffdaa2;
+    background: linear-gradient(155deg, #39435a9e, #09142bdd);
+    box-shadow: inset 0 1px 1px #fff3, 0 7px 22px #07132429;
+  }
+  [data-theme="dark"] .orbit-sun { opacity: 0; transform: rotate(90deg) scale(.4); }
+  [data-theme="dark"] .orbit-moon { opacity: 1; transform: none; }
+}
+@media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
+  .theme-toggle { transition: transform .2s var(--ease), border-color .4s; }
+  .orbit-ring { transition: transform .62s cubic-bezier(.2, .8, .2, 1); }
+  .theme-toggle .orbit svg { transition: opacity .46s, transform .62s cubic-bezier(.2, .8, .2, 1); }
 }
 
 @media (max-width: 430px) {

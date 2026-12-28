@@ -37,6 +37,45 @@ describe("ThemeToggle", () => {
   });
 });
 
+describe("ThemeToggle: nút Quỹ Đạo trên điện thoại", () => {
+  const original = window.matchMedia;
+  const queries: string[] = [];
+  beforeEach(() => {
+    queries.length = 0;
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(44);
+    window.matchMedia = vi.fn((q: string) => {
+      queries.push(q);
+      return { matches: q === "(max-width: 640px)" };
+    }) as unknown as typeof window.matchMedia;
+  });
+  afterEach(() => {
+    window.matchMedia = original;
+    vi.restoreAllMocks();
+  });
+
+  it("có vòng quỹ đạo, mặt trời và mặt trăng riêng, ẩn với trình đọc màn hình", () => {
+    const { container } = render(<ThemeToggle />);
+    const orbit = container.querySelector(".orbit");
+    expect(orbit).toHaveAttribute("aria-hidden", "true");
+    for (const part of [".orbit-ring", "svg.orbit-sun", "svg.orbit-moon"]) {
+      expect(orbit?.querySelector(part)).not.toBeNull();
+    }
+  });
+
+  it("vuốt ngang trên nút không kéo núm, thả tay chỉ đổi theme một lần", () => {
+    render(<ThemeToggle />);
+    const btn = screen.getByRole("button");
+    fireEvent.pointerDown(btn, { clientX: 5, button: 0 });
+    fireEvent.pointerMove(btn, { clientX: 40 });
+    expect(btn.style.getPropertyValue("--slide")).toBe("");
+    expect(btn).not.toHaveAttribute("data-dragging");
+    fireEvent.pointerUp(btn, { clientX: 40 });
+    fireEvent.click(btn, { detail: 1 });
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(queries).toContain("(max-width: 640px)");
+  });
+});
+
 describe("ThemeToggle: kéo núm trượt", () => {
   beforeEach(() => { vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(100); });
   afterEach(() => { vi.restoreAllMocks(); });
