@@ -208,6 +208,8 @@ html:has(.journey[open]) { overflow: hidden; }
   text-wrap: balance;
 }
 .journey-head { z-index: 2; }
+.journey-tools { display: flex; gap: 10px; margin-left: auto; }
+.journey-tools .journey-play { width: 44px; padding: 0; }
 .journey-hint {
   position: absolute;
   bottom: max(6vh,32px);

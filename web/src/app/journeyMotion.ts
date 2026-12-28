@@ -2,6 +2,11 @@ const filmDuration = 12.10;
 export const duration = filmDuration + .32;
 const films = { wide: "/videos/intro-wide.mp4", tall: "/videos/intro-tall.mp4" };
 const patience = 900;
+const fps = 24;
+const handsOff = 2000;
+const gestureGap = 150;
+
+export type FilmState = "waiting" | "running" | "paused";
 
 function savesData() {
   const { connection } = navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } };
@@ -26,7 +31,7 @@ const captions = [
   [4.56, 5.79], [9.21, 10.21], [11.23, 11.83],
 ];
 
-export function bindJourney(modal: HTMLDialogElement, track: HTMLElement, complete: () => void) {
+export function bindJourney(modal: HTMLDialogElement, track: HTMLElement, complete: () => void, report: (state: FilmState) => void) {
   const layers = Array.from(modal.querySelectorAll<HTMLElement>(".journey-scene"));
   const copies = modal.querySelectorAll<HTMLElement>(".journey-copy");
   const quote = modal.querySelector<HTMLElement>(".journey-quote")!;
@@ -51,10 +56,99 @@ export function bindJourney(modal: HTMLDialogElement, track: HTMLElement, comple
   let frame = 0;
   let position = 0;
   let lastTime = 0;
+  let mode: "waiting" | "hand" | "auto" = "waiting";
+  let paused = false;
+  let playing = false;
+  let refused = false;
+  let touching = false;
+  let gesture = 0;
+  let restTimer = 0;
+  let filmTop = 0;
+
+  function filmRuns() {
+    return flightReady && !stalled && !reduced.matches;
+  }
+
+  function scrollRange() {
+    return Math.max(1, track.scrollHeight - track.clientHeight);
+  }
+
+  function placeOf(seconds: number) {
+    const last = Math.max(1, Math.round(video.duration * fps) - 1);
+    return clamp((seconds * fps - .5) / last) * filmDuration;
+  }
+
+  function playFilm() {
+    if (playing || swapping || video.seeking || document.hidden || !Number.isFinite(video.duration)) return;
+    if (Math.abs(placeOf(video.currentTime) - position) > .02) {
+      seekFlight();
+      return;
+    }
+    playing = true;
+    clearTimeout(stallTimer);
+    video.play()?.catch((reason: unknown) => {
+      playing = false;
+      if ((reason as DOMException)?.name === "NotAllowedError") refused = true;
+    });
+  }
+
+  function haltFilm() {
+    if (!playing) return;
+    playing = false;
+    video.pause();
+    useLocalFilm();
+  }
+
+  function useLocalFilm() {
+    if (localFilm && video.getAttribute("src") !== localFilm) openFilm(localFilm);
+  }
+
+  function startAuto() {
+    clearTimeout(restTimer);
+    mode = "auto";
+    paused = false;
+    report("running");
+    schedule();
+  }
+
+  function takeOver() {
+    clearTimeout(gesture);
+    gesture = 0;
+    if (mode === "auto") haltFilm();
+    mode = "hand";
+  }
+
+  function awaitRest(delay = handsOff) {
+    clearTimeout(restTimer);
+    if (paused || reduced.matches || video.error || !video.hasAttribute("src")) return;
+    restTimer = window.setTimeout(() => {
+      if (mode !== "hand" || touching) return;
+      if (frame || !filmRuns()) awaitRest(gestureGap);
+      else startAuto();
+    }, delay);
+  }
+
+  function holdGesture() {
+    clearTimeout(gesture);
+    gesture = window.setTimeout(() => {
+      gesture = 0;
+      if (touching) holdGesture();
+    }, gestureGap);
+  }
+
+  function toggle() {
+    if (mode === "waiting" || paused) {
+      startAuto();
+      return;
+    }
+    takeOver();
+    clearTimeout(restTimer);
+    paused = true;
+    report("paused");
+  }
 
   function seekFlight() {
-    if (!flightReady || video.seeking || !Number.isFinite(video.duration)) return;
-    const fps = 24;
+    if (!flightReady || playing || video.seeking || !Number.isFinite(video.duration)) return;
     const last = Math.max(0, Math.round(video.duration * fps) - 1);
     const target = Math.round(clamp(position / filmDuration) * last);
     if (Math.floor(video.currentTime * fps) !== target) {
@@ -109,6 +203,7 @@ export function bindJourney(modal: HTMLDialogElement, track: HTMLElement, comple
     clearTimeout(stallTimer);
     attempts = 0;
     swapping = flightReady;
+    playing = false;
     video.src = source;
     video.load();
     if (swapping) stallTimer = window.setTimeout(waitOnPhotos, patience);
@@ -131,7 +226,7 @@ export function bindJourney(modal: HTMLDialogElement, track: HTMLElement, comple
       if (download !== request) return;
       download = null;
       localFilm = URL.createObjectURL(film);
-      openFilm(localFilm);
+      if (!playing || video.readyState < 3) openFilm(localFilm);
     } catch {
       if (download !== request) return;
       download = null;
@@ -161,17 +256,23 @@ export function bindJourney(modal: HTMLDialogElement, track: HTMLElement, comple
     swapping = false;
     stalled = false;
     canvas.hidden = true;
+    playing = false;
+    clearTimeout(restTimer);
+    if (mode === "auto") takeOver();
+    if (mode !== "waiting") report("waiting");
+    paused = false;
     paint(position);
   }
 
   function paint(time: number) {
     const calm = reduced.matches;
     const imageHeight = Math.max(track.clientWidth / 1.78, track.clientHeight);
-    const useVideo = flightReady && !stalled && !calm;
+    const useVideo = filmRuns();
     if (useVideo) {
       flight.hidden = false;
       flight.style.opacity = "1";
-      seekFlight();
+      if (playing) context?.drawImage(video, 0, 0);
+      else if (mode !== "auto" || refused) seekFlight();
       day.paint(time);
       return;
     }
@@ -240,11 +341,38 @@ export function bindJourney(modal: HTMLDialogElement, track: HTMLElement, comple
     modal.style.opacity = String(1 - reveal);
   }
 
+  function syncScroll() {
+    if (gesture) return;
+    track.scrollTop = position / duration * scrollRange();
+    filmTop = track.scrollTop;
+  }
+
+  function drawAuto(elapsed: number) {
+    if (filmRuns()) {
+      if (position >= filmDuration) position = Math.min(duration, position + elapsed * .32 / 1350);
+      else if (refused) position = Math.min(filmDuration, position + placeOf((elapsed / 1000 * fps + .5) / fps));
+      else if (playing && !(video.paused && !video.ended)) position = Math.max(position, placeOf(video.currentTime));
+      else {
+        playing = false;
+        playFilm();
+      }
+    }
+    syncScroll();
+    paint(position);
+    if (position >= duration - .001) complete();
+    else frame = requestAnimationFrame(draw);
+  }
+
   function draw(now: number) {
     frame = 0;
-    const range = Math.max(1, track.scrollHeight - track.clientHeight);
-    const scroll = duration * clamp(track.scrollTop / range);
-    const dayActive = flightReady && !stalled && !reduced.matches;
+    if (mode === "auto") {
+      const elapsed = Math.max(0, Math.min(48, now - lastTime));
+      lastTime = now;
+      drawAuto(elapsed);
+      return;
+    }
+    const scroll = duration * clamp(track.scrollTop / scrollRange());
+    const dayActive = filmRuns();
     const target = dayActive && scroll >= filmDuration ? duration : scroll;
     const elapsed = Math.min(48, now - lastTime);
     lastTime = now;
@@ -270,15 +398,79 @@ export function bindJourney(modal: HTMLDialogElement, track: HTMLElement, comple
     lastTime = performance.now();
     frame = requestAnimationFrame(draw);
   }
+
+  function follow() {
+    const top = track.scrollTop;
+    const small = top < track.clientHeight * 1.5;
+    if (mode === "waiting" && filmRuns() && top > 0 && small) {
+      holdGesture();
+      startAuto();
+      return;
+    }
+    if (mode === "auto") {
+      if (gesture && small) {
+        holdGesture();
+        return;
+      }
+      if (!gesture && Math.abs(top - filmTop) < 1.5) return;
+    }
+    takeOver();
+    awaitRest();
+    schedule();
+  }
+
+  function grab() {
+    if (mode !== "auto" || gesture) return;
+    takeOver();
+    awaitRest();
+  }
+
+  function wheel(event: WheelEvent) {
+    if (Math.abs(event.deltaY) >= 1) grab();
+  }
+
+  function touch(event: TouchEvent) {
+    touching = event.touches.length > 0;
+    if (mode === "waiting") return;
+    if (touching) takeOver();
+    if (touching) clearTimeout(restTimer);
+    else if (mode === "hand") awaitRest();
+  }
+
+  function resize() {
+    if (mode === "auto") syncScroll();
+    schedule();
+  }
+
+  function visibility() {
+    if (!document.hidden || !playing) return;
+    playing = false;
+    video.pause();
+  }
+
+  track.addEventListener("wheel", wheel, { passive: true });
+  video.addEventListener("waiting", useLocalFilm);
+  document.addEventListener("visibilitychange", visibility);
+  for (const kind of ["touchstart", "touchend", "touchcancel"] as const) {
+    track.addEventListener(kind, touch, { passive: true });
+  }
   video.addEventListener("loadeddata", showFlight);
   video.addEventListener("seeked", showFlight);
   video.addEventListener("error", fallback);
   reduced.addEventListener("change", configureFlight);
   portrait.addEventListener("change", configureFlight);
   configureFlight();
-  track.addEventListener("scroll", schedule);
-  window.addEventListener("resize", schedule);
-  return () => {
+  track.addEventListener("scroll", follow);
+  window.addEventListener("resize", resize);
+  function unbind() {
+    clearTimeout(gesture);
+    clearTimeout(restTimer);
+    track.removeEventListener("wheel", wheel);
+    video.removeEventListener("waiting", useLocalFilm);
+    document.removeEventListener("visibilitychange", visibility);
+    for (const kind of ["touchstart", "touchend", "touchcancel"] as const) {
+      track.removeEventListener(kind, touch);
+    }
     day.reset();
     cancelAnimationFrame(firstFrameRetry);
     cancelAnimationFrame(frame);
@@ -291,9 +483,10 @@ export function bindJourney(modal: HTMLDialogElement, track: HTMLElement, comple
     dropDownload();
     video.removeAttribute("src");
     video.load();
-    track.removeEventListener("scroll", schedule);
-    window.removeEventListener("resize", schedule);
-  };
+    track.removeEventListener("scroll", follow);
+    window.removeEventListener("resize", resize);
+  }
+  return { unbind, toggle, grab };
 }
 
 const dayCues = [

@@ -34,6 +34,9 @@ let frameId = 0;
 let now = 0;
 let pixel = [120, 110, 100, 255];
 let seeking = false;
+let playback: { from: number; at: number } | null = null;
+let playRefusal = "";
+let hiddenTab = false;
 const drawn = vi.fn();
 const time = new WeakMap<HTMLMediaElement, number>();
 const patched: [object, string, PropertyDescriptor | undefined][] = [];
@@ -59,6 +62,9 @@ beforeEach(() => {
   now = 0;
   pixel = [120, 110, 100, 255];
   seeking = false;
+  playback = null;
+  playRefusal = "";
+  hiddenTab = false;
 
   vi.stubGlobal("matchMedia", (query: string) => {
     const upright = query.includes("aspect-ratio");
@@ -98,9 +104,32 @@ beforeEach(() => {
   patch(HTMLMediaElement.prototype, "readyState", { get: () => 4 });
   patch(HTMLMediaElement.prototype, "seeking", { get: () => seeking });
   patch(HTMLMediaElement.prototype, "currentTime", {
-    get(this: HTMLMediaElement) { return time.get(this) ?? 0; },
+    get(this: HTMLMediaElement) {
+      return playback ? Math.min(FILM, playback.at + (now - playback.from) / 1000) : time.get(this) ?? 0;
+    },
     set(this: HTMLMediaElement, value: number) { time.set(this, value); },
   });
+  patch(HTMLMediaElement.prototype, "paused", { get: () => !playback });
+  patch(HTMLMediaElement.prototype, "ended", {
+    get(this: HTMLMediaElement) { return Boolean(playback) && this.currentTime >= FILM; },
+  });
+  patch(HTMLMediaElement.prototype, "play", {
+    writable: true,
+    value: vi.fn(function (this: HTMLMediaElement) {
+      if (playRefusal) return Promise.reject(new DOMException("", playRefusal));
+      playback = { from: now, at: this.currentTime };
+      return Promise.resolve();
+    }),
+  });
+  patch(HTMLMediaElement.prototype, "pause", {
+    writable: true,
+    value: vi.fn(function (this: HTMLMediaElement) {
+      const stoppedAt = this.currentTime;
+      playback = null;
+      time.set(this, stoppedAt);
+    }),
+  });
+  patch(document, "hidden", { get: () => hiddenTab });
   patch(HTMLVideoElement.prototype, "videoWidth", { get: () => 1280 });
   patch(HTMLVideoElement.prototype, "videoHeight", { get: () => 720 });
   patch(HTMLCanvasElement.prototype, "getContext", {
@@ -157,6 +186,7 @@ function scrollToUnit(unit: number) {
 const unitAt = (seconds: number) => (seconds / LAST) * FILM_UNITS;
 
 function settleAt(seconds: number) {
+  scrollToUnit(2);
   scrollToUnit(unitAt(seconds));
   run(3000);
 }
@@ -417,6 +447,334 @@ describe("video chạy theo vị trí cuộn", () => {
     act(() => reducedListeners.forEach((fn) => fn()));
     expect(video()).not.toHaveAttribute("src");
     expect(dialog()).not.toHaveClass("is-day-film");
+  });
+});
+
+describe("tự chạy sau cú cuộn đầu tiên", () => {
+  const range = duration * HEIGHT;
+  const topOf = (seconds: number) => unitAt(seconds) * HEIGHT;
+  const wait = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
+  const button = (name: string) => screen.queryByRole("button", { name });
+  const finger = (type: string, count: number) =>
+    fireEvent(track(), Object.assign(new Event(type, { bubbles: true }), { touches: Array(count).fill({}) }));
+
+  beforeEach(() => { vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] }); });
+  afterEach(() => { vi.useRealTimers(); });
+
+  function nudge(pixels = 60) {
+    scrollToUnit(pixels / HEIGHT);
+    run(1);
+    run(1);
+    wait(200);
+  }
+
+  function play(seconds: number) {
+    run(Math.round(seconds * 1000 / 16));
+    if (!playback) fireEvent(video() ?? track(), new Event("seeked"));
+  }
+
+  function drag(seconds: number) {
+    track().scrollTop = topOf(seconds);
+    fireEvent.scroll(track());
+  }
+
+  it("chưa cuộn thì đứng yên ở khung đầu, để bao lâu cũng vậy", () => {
+    openFilm();
+    wait(20000);
+    play(20);
+    expect(playback).toBeNull();
+    expect(video().currentTime).toBeLessThan(1 / 24);
+    expect(visibleTitles().map((el) => el.className)).toEqual(["day-title day-start"]);
+    expect(button("Tạm dừng")).toBeNull();
+  });
+
+  it("cuộn một cái thì video chạy ngay, đúng tốc độ gốc", () => {
+    openFilm();
+    scrollToUnit(0.06);
+    run(2);
+    expect(playback).not.toBeNull();
+    play(10);
+    expect(video().currentTime).toBeGreaterThan(9.8);
+    expect(video().currentTime).toBeLessThan(10.3);
+    expect(button("Tạm dừng")).toBeInTheDocument();
+  });
+
+  it("bàn di còn trôi sau cú cuộn đầu thì video vẫn chạy, không bị khựng 2 giây", () => {
+    openFilm();
+    for (let i = 1; i <= 60; i++) {
+      scrollToUnit(0.9 * (1 - Math.exp(-i / 20)));
+      run(1);
+      wait(16);
+    }
+    expect(playback).not.toBeNull();
+    expect(video().currentTime).toBeGreaterThan(0.8);
+    expect(video().currentTime).toBeLessThan(1.1);
+  });
+
+  it("cú cuộn đầu mà kéo thật xa thì đi theo tay", () => {
+    openFilm();
+    scrollToUnit(0.3);
+    run(1);
+    scrollToUnit(unitAt(20));
+    expect(playback).toBeNull();
+    play(10);
+    expect(Math.abs(video().currentTime - 20)).toBeLessThan(1.5 / 24);
+  });
+
+  it("đang chạy thì vị trí cuộn đi theo video và không tự coi là người dùng cuộn", () => {
+    openFilm();
+    nudge();
+    play(8);
+    fireEvent.scroll(track());
+    expect(playback).not.toBeNull();
+    expect(Math.abs(track().scrollTop - topOf(video().currentTime))).toBeLessThan(HEIGHT * 0.02);
+  });
+
+  it.each([["tới", 14], ["lui", 4]])("đang chạy mà cuộn %s thì video đi theo tay, không tự chạy khi chưa đủ 2 giây", (_, place) => {
+    openFilm();
+    nudge();
+    play(9);
+    drag(place);
+    expect(playback).toBeNull();
+    play(6);
+    expect(Math.abs(video().currentTime - place)).toBeLessThan(1.5 / 24);
+    wait(1900);
+    play(1);
+    expect(playback).toBeNull();
+  });
+
+  it.each([
+    ["lăn chuột", () => fireEvent.wheel(track(), { deltaY: 3 })],
+    ["bấm phím mũi tên", () => fireEvent.keyDown(dialog()!, { key: "ArrowDown" })],
+  ])("đang chạy mà %s thì nhường tay ngay, không đợi trang cuộn xong", (_, reach) => {
+    openFilm();
+    nudge();
+    play(9);
+    reach();
+    expect(playback).toBeNull();
+    play(1);
+    wait(2000);
+    play(1);
+    expect(playback).not.toBeNull();
+  });
+
+  it("lăn ngang hoặc cú cuộn đầu còn dư đà thì không ngắt video", () => {
+    openFilm();
+    scrollToUnit(0.06);
+    run(2);
+    fireEvent.wheel(track(), { deltaY: 40 });
+    expect(playback).not.toBeNull();
+    wait(200);
+    play(1);
+    fireEvent.wheel(track(), { deltaX: 50, deltaY: 0 });
+    expect(playback).not.toBeNull();
+  });
+
+  it("bỏ tay ra 2 giây thì chạy tiếp từ chỗ đang đứng", () => {
+    openFilm();
+    nudge();
+    play(9);
+    drag(20);
+    play(6);
+    wait(2000);
+    play(5);
+    expect(playback).not.toBeNull();
+    expect(video().currentTime).toBeGreaterThan(24.7);
+    expect(video().currentTime).toBeLessThan(25.3);
+  });
+
+  it("cuộn thêm trong lúc chờ thì tính lại 2 giây từ đầu", () => {
+    openFilm();
+    nudge();
+    play(9);
+    drag(20);
+    play(6);
+    wait(1500);
+    drag(21);
+    play(3);
+    wait(1500);
+    play(1);
+    expect(playback).toBeNull();
+    wait(600);
+    play(1);
+    expect(playback).not.toBeNull();
+  });
+
+  it("ngón tay còn đặt trên màn hình thì chưa chạy tiếp, nhấc lên 2 giây mới chạy", () => {
+    openFilm();
+    nudge();
+    play(9);
+    finger("touchstart", 1);
+    expect(playback).toBeNull();
+    drag(12);
+    play(4);
+    wait(10000);
+    play(1);
+    expect(playback).toBeNull();
+    finger("touchend", 0);
+    wait(1900);
+    play(1);
+    expect(playback).toBeNull();
+    wait(200);
+    play(1);
+    expect(playback).not.toBeNull();
+  });
+
+  it("bấm Tạm dừng thì đứng hẳn, vẫn cuộn được; bấm Chạy tiếp mới chạy", () => {
+    openFilm();
+    nudge();
+    play(9);
+    fireEvent.click(button("Tạm dừng")!);
+    expect(playback).toBeNull();
+    drag(15);
+    play(6);
+    wait(30000);
+    play(3);
+    expect(playback).toBeNull();
+    expect(Math.abs(video().currentTime - 15)).toBeLessThan(1.5 / 24);
+    fireEvent.click(button("Chạy tiếp")!);
+    play(4);
+    expect(video().currentTime).toBeGreaterThan(18.7);
+    expect(button("Tạm dừng")).toBeInTheDocument();
+  });
+
+  it("để tự chạy tới hết thì tự đóng và nhớ đã xem", () => {
+    openFilm();
+    nudge();
+    play(FILM - 1);
+    expect(dialog()).toBeInTheDocument();
+    run(250);
+    expect(dialog()).toBeNull();
+    expect(localStorage.getItem(VIEWED)).toBe("1");
+  });
+
+  it("máy chặn tự phát thì tua từng khung, vẫn chạy hết", async () => {
+    playRefusal = "NotAllowedError";
+    openFilm();
+    nudge();
+    await act(async () => { await Promise.resolve(); });
+    play(10);
+    expect(video().currentTime).toBeGreaterThan(9.5);
+    expect(video().currentTime).toBeLessThan(10.3);
+    run(2300);
+    expect(dialog()).toBeNull();
+  });
+
+  it("lượt phát bị trình duyệt ngắt giữa chừng thì thử phát lại", async () => {
+    playRefusal = "AbortError";
+    openFilm();
+    nudge();
+    await act(async () => { await Promise.resolve(); });
+    playRefusal = "";
+    play(3);
+    expect(playback).not.toBeNull();
+    expect(video().currentTime).toBeGreaterThan(2.5);
+  });
+
+  it("chuyển sang tab khác thì ngừng, quay lại thì chạy tiếp từ chỗ cũ", () => {
+    openFilm();
+    nudge();
+    play(9);
+    hiddenTab = true;
+    fireEvent(document, new Event("visibilitychange"));
+    expect(playback).toBeNull();
+    const stopped = video().currentTime;
+    now += 60000;
+    hiddenTab = false;
+    fireEvent(document, new Event("visibilitychange"));
+    play(2);
+    expect(playback).not.toBeNull();
+    expect(video().currentTime).toBeLessThan(stopped + 2.2);
+  });
+
+  it("đang chạy mà phim tải xong thì không giật, tới khi người dùng cuộn mới đổi bản", async () => {
+    openFilm();
+    nudge();
+    play(3);
+    await downloads[0].finish();
+    expect(video()).toHaveAttribute("src", "/videos/intro-wide.mp4?stream");
+    expect(playback).not.toBeNull();
+    drag(8);
+    expect(video()).toHaveAttribute("src", "blob:film-1");
+  });
+
+  it("đang chạy mà mạng nghẽn thì chuyển sang bản đã tải và chạy tiếp", async () => {
+    openFilm();
+    nudge();
+    play(3);
+    await downloads[0].finish();
+    fireEvent(video(), new Event("waiting"));
+    expect(video()).toHaveAttribute("src", "blob:film-1");
+    playback = null;
+    time.set(video(), 0);
+    fireEvent.loadedData(video());
+    fireEvent(video(), new Event("seeked"));
+    play(2);
+    expect(playback).not.toBeNull();
+    expect(video().currentTime).toBeGreaterThan(4.5);
+  });
+
+  it("đổi cỡ cửa sổ lúc đang chạy thì vẫn chạy", () => {
+    openFilm();
+    nudge();
+    play(5);
+    track().scrollTop = topOf(5) * 0.7;
+    fireEvent(window, new Event("resize"));
+    fireEvent.scroll(track());
+    expect(playback).not.toBeNull();
+  });
+
+  it("giảm chuyển động thì không tự chạy và không có nút Tạm dừng", () => {
+    reduced = true;
+    render(<Page />);
+    scrollToUnit(1);
+    run(10);
+    wait(10000);
+    run(100);
+    expect(video().play).not.toHaveBeenCalled();
+    expect(button("Tạm dừng")).toBeNull();
+    expect(dialog()).toBeInTheDocument();
+  });
+
+  it("video hỏng giữa chừng thì về ảnh tĩnh, bỏ nút và vẫn cuộn được", () => {
+    openFilm();
+    nudge();
+    play(5);
+    fireEvent.error(video());
+    expect(dialog()).not.toHaveClass("is-day-film");
+    expect(button("Tạm dừng")).toBeNull();
+    scrollToUnit(range / HEIGHT);
+    run(3000);
+    expect(dialog()).toBeNull();
+  });
+
+  it("cuộn lúc phim chưa sẵn sàng thì phim tới là tự chạy tiếp", () => {
+    render(<Page />);
+    scrollToUnit(0.5);
+    run(200);
+    wait(2500);
+    expect(playback).toBeNull();
+    fireEvent.loadedData(video());
+    run(200);
+    wait(400);
+    play(1);
+    expect(playback).not.toBeNull();
+  });
+
+  it("đóng giữa lúc đang chạy thì không để lại hẹn giờ nào", () => {
+    openFilm();
+    nudge();
+    play(3);
+    drag(8);
+    play(5);
+    fireEvent.click(button("Bỏ qua")!);
+    expect(dialog()).toBeNull();
+    const before = now;
+    wait(60000);
+    run(10);
+    expect(now).toBe(before);
+    expect(vi.getTimerCount()).toBe(0);
+    expect(playback).toBeNull();
   });
 });
 
