@@ -277,9 +277,9 @@ class NLPService:
 
         excluded_spans: List[Tuple[int, int]] = []
         url_set = set()
-        for m in re.finditer(r"(?:https?://|(?<![A-Za-z0-9@:/])www\.)[^\s<>\"')]+", text, flags=re.IGNORECASE):
+        for m in re.finditer(r"(?:https?://|(?<![A-Za-z0-9@:/])www\.)[^\s<>\"')”’]+", text, flags=re.IGNORECASE):
             excluded_spans.append((m.start(), m.end()))
-            cleaned_url = m.group(0).rstrip(".,;:!?)]}")
+            cleaned_url = m.group(0).rstrip(".,;:!?)]}”’\"")
             if cleaned_url:
                 url_set.add(cleaned_url)
         for m in cls.BARE_DOMAIN_RE.finditer(text):
@@ -300,14 +300,16 @@ class NLPService:
         )
 
         phone_set = set()
-        phone_pattern = r"(?<![\w+])(?:\+84|0)(?:(?:3|5|7|8|9)\d{8}|2\d{8,9})(?!\d)"
+        phone_pattern = r"(?<![\w+])(?:\+84|0)(?:[\s.\-]?\d){9,10}(?!\d)"
         for m in re.finditer(phone_pattern, text):
             start, end = m.start(), m.end()
             if any(not (end <= s or start >= e) for s, e in excluded_spans):
                 continue
+            raw_digits = re.sub(r"\D", "", m.group(0))
+            norm_phone = ("0" + raw_digits[2:]) if m.group(0).startswith("+84") else raw_digits
+            if not re.fullmatch(r"0(?:(?:3|5|7|8|9)\d{8}|2\d{8,9})", norm_phone):
+                continue
             excluded_spans.append((start, end))
-            raw_phone = m.group(0)
-            norm_phone = ("0" + raw_phone[3:]) if raw_phone.startswith("+84") else raw_phone
             phone_set.add(norm_phone)
         phones = sorted(phone_set)
 

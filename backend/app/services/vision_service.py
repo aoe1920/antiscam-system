@@ -128,16 +128,29 @@ class VisionService:
             return VietQRData(is_valid=False)
 
         payload = payload.strip()
-        url_match = re.search(r"vietqr\.io/image/(\d+)-([A-Za-z0-9]+)", payload, re.IGNORECASE)
-        if url_match:
-            bank_bin = url_match.group(1)
-            account_no = url_match.group(2)
-            return VietQRData(
-                is_valid=True,
-                bank_bin=bank_bin,
-                account_number=account_no,
-                raw_payload=payload
-            )
+        if "://" in payload:
+            from urllib.parse import urlsplit
+            parts = urlsplit(payload)
+            host = (parts.hostname or "").lower()
+            if (
+                parts.scheme.lower() in ("http", "https")
+                and not parts.username
+                and not parts.password
+                and host in ("img.vietqr.io", "vietqr.io")
+            ):
+                url_match = re.fullmatch(
+                    r"/image/(\d{6})-([A-Za-z0-9]+)(?:-[A-Za-z0-9_]+)?\.(?:png|jpg|jpeg|webp)",
+                    parts.path,
+                    re.IGNORECASE,
+                )
+                if url_match:
+                    return VietQRData(
+                        is_valid=True,
+                        bank_bin=url_match.group(1),
+                        account_number=url_match.group(2),
+                        raw_payload=payload,
+                    )
+            return VietQRData(is_valid=False, raw_payload=payload)
 
         if not payload.startswith("000201"):
             return VietQRData(is_valid=False, raw_payload=payload)
@@ -163,17 +176,24 @@ class VisionService:
                 val = payload[idx:idx+length]
                 idx += length
 
-                if tag == "38":
+                if tag == "01":
+                    if val not in ("11", "12"):
+                        return VietQRData(is_valid=False, raw_payload=payload)
+                elif tag == "38":
+                    if has_tag_38:
+                        return VietQRData(is_valid=False, raw_payload=payload)
                     has_tag_38 = True
                     if not cls._parse_merchant_account_info(val, result):
                         return VietQRData(is_valid=False, raw_payload=payload)
+                elif tag == "53":
+                    if val != "704":
+                        return VietQRData(is_valid=False, raw_payload=payload)
                 elif tag == "54":
-                    try:
-                        parsed_amount = float(val)
-                        if parsed_amount < 0:
-                            return VietQRData(is_valid=False, raw_payload=payload)
-                        result.amount = parsed_amount
-                    except ValueError:
+                    if not re.fullmatch(r"\d+(?:\.\d{1,2})?", val):
+                        return VietQRData(is_valid=False, raw_payload=payload)
+                    result.amount = float(val)
+                elif tag == "58":
+                    if val.upper() != "VN":
                         return VietQRData(is_valid=False, raw_payload=payload)
                 elif tag == "62":
                     if not cls._parse_additional_data(val, result):
@@ -214,6 +234,9 @@ class VisionService:
 
             if tag == "00":
                 aid = val.strip().upper()
+            elif tag == "02":
+                if val.strip().upper() not in ("QRIBFTTA", "QRIBFTTC"):
+                    return False
             elif tag == "01":
                 s_idx = 0
                 s_n = len(val)
@@ -235,9 +258,11 @@ class VisionService:
                         result.bank_bin = s_val.strip()
                     elif s_tag == "01":
                         result.account_number = s_val.strip()
-        if aid is not None and aid != "A000000727":
+        if aid != "A000000727":
             return False
-        return bool(result.bank_bin and result.account_number)
+        if not result.bank_bin or not re.fullmatch(r"\d{6}", result.bank_bin):
+            return False
+        return bool(result.account_number)
 
     @classmethod
     def _parse_additional_data(cls, sub_payload: str, result: VietQRData) -> bool:
