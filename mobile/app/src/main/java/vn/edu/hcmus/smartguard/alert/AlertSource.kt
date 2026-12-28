@@ -2,6 +2,8 @@ package vn.edu.hcmus.smartguard.alert
 
 import androidx.annotation.DrawableRes
 import vn.edu.hcmus.smartguard.R
+import vn.edu.hcmus.smartguard.domain.AlertText
+import vn.edu.hcmus.smartguard.domain.RedAlert
 
 enum class AlertSource(val title: String, @DrawableRes val icon: Int, val tone: AlertTone) {
     CALL("Cuộc gọi nguy hiểm", R.drawable.ic_alert_call, AlertTone.RED),
@@ -19,4 +21,7 @@ enum class AlertSource(val title: String, @DrawableRes val icon: Int, val tone: 
             else -> "Đừng làm theo yêu cầu"
         }
     }
+
+    fun notice(alert: RedAlert): String =
+        if (this == FAMILY) "${alert.reason} ${AlertText.subject(alert)}" else AlertText.details(alert)
 }

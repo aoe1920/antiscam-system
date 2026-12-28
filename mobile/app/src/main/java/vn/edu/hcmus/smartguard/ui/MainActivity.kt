@@ -66,7 +66,7 @@ class MainActivity : ComponentActivity() {
     private fun handleAlertIntent(intent: Intent?) {
         val entity = intent?.getStringExtra(EXTRA_ENTITY) ?: return
         val score = intent.getStringExtra(EXTRA_SCORE)?.toDoubleOrNull() ?: 0.0
-        val reason = SosMessage.forGuardian(intent.getStringExtra(EXTRA_USER_ID))
+        val reason = SosMessage.forGuardian(intent.getStringExtra(EXTRA_USER_ID), intent.getStringExtra(EXTRA_SENDER_NAME))
         intent.removeExtra(EXTRA_ENTITY)
 
         RedAlertOverlayManager.show(this, AlertSource.FAMILY, RedAlert(entity, score, reason), fromUserTap = true)
@@ -85,5 +85,6 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_ENTITY = "suspicious_entity"
         const val EXTRA_SCORE = "credit_score"
         const val EXTRA_USER_ID = "user_id"
+        const val EXTRA_SENDER_NAME = "sender_name"
     }
 }

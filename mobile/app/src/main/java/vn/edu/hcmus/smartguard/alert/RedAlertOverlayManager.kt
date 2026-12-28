@@ -19,7 +19,6 @@ import android.view.WindowManager
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import vn.edu.hcmus.smartguard.R
-import vn.edu.hcmus.smartguard.domain.AlertText
 import vn.edu.hcmus.smartguard.domain.RedAlert
 import vn.edu.hcmus.smartguard.ui.MainActivity
 
@@ -117,7 +116,7 @@ object RedAlertOverlayManager {
             Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val details = AlertText.details(alert)
+        val details = source.notice(alert)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(source.icon)
             .setContentTitle(source.title)

@@ -3,6 +3,7 @@ package vn.edu.hcmus.smartguard.alert
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import vn.edu.hcmus.smartguard.domain.RedAlert
 
 class AlertSourceTest {
     @Test
@@ -41,6 +42,22 @@ class AlertSourceTest {
         for (type in expected.keys) {
             assertEquals("Hãy từ chối cuộc gọi", AlertSource.CALL.advice(type))
             assertEquals("Hãy gọi hỏi thăm ngay", AlertSource.FAMILY.advice(type))
+        }
+    }
+
+    @Test
+    fun aFamilyNoticeStartsWithWhoNeedsHelp() {
+        val reason = SosMessage.forGuardian("0900000001", "Nguyễn Văn An")
+        assertEquals(
+            "Nguyễn Văn An (0900 000 001) vừa gặp đối tượng nguy hiểm. 0977 000 111, 15 trên 100 điểm.",
+            AlertSource.FAMILY.notice(RedAlert("0977000111", 15.0, reason))
+        )
+    }
+
+    @Test
+    fun otherNoticesStartWithTheNumberOrLink() {
+        for (source in AlertSource.values().filter { it != AlertSource.FAMILY }) {
+            assertEquals("$source", "0977 000 111, 15 trên 100 điểm. Đã bị tố cáo", source.notice(RedAlert("0977000111", 15.0, "Đã bị tố cáo")))
         }
     }
 }

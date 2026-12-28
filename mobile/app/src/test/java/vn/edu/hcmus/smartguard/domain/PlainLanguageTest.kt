@@ -64,6 +64,6 @@ class PlainLanguageTest {
 
     @Test
     fun theGuardianAlertHasNoCodes() {
-        for (user in listOf(null, "", "0911111111")) assertPlain(SosMessage.forGuardian(user))
+        for (user in listOf(null, "", "0911111111")) assertPlain(SosMessage.forGuardian(user, null))
     }
 }
