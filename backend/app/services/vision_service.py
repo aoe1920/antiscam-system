@@ -430,7 +430,163 @@ class VisionService:
             elif digits_only < 1_000_000_000 and has_ty_word:
                 issues.append("Số tiền bằng số không khớp đơn vị hàng tỷ trong phần chữ")
 
+        from datetime import datetime as _dt
+        for dm in re.finditer(r"\b(\d{1,2})[/-](\d{1,2})[/-](20\d{2})\b", lowered):
+            day, month, year = int(dm.group(1)), int(dm.group(2)), int(dm.group(3))
+            try:
+                _dt(year, month, day)
+            except ValueError:
+                issues.append(f"Ngày giao dịch trên biên lai không tồn tại ({dm.group(0)})")
+
+        fake_markers = (
+            "bill fake",
+            "fake bill",
+            "taobill",
+            "tạo bill",
+            "mẫu biên lai",
+            "demo receipt",
+            "sample receipt",
+            "000000000000",
+        )
+        for marker in fake_markers:
+            if marker in lowered:
+                issues.append(f"Phát hiện dấu hiệu biên lai mẫu hoặc công cụ tạo bill giả ({marker})")
+                break
+
+        def _parse_money(raw: str) -> Optional[int]:
+            cleaned = re.sub(r"[^\d]", "", raw)
+            if not cleaned:
+                return None
+            return int(cleaned)
+
+        m_before = re.search(r"s[oố]\s*d[uư]\s*(?:tr[uư][oớ]c|đ[aầ]u)\s*[:\-]?\s*([\d.,]+)", lowered)
+        m_amount = re.search(r"(?:s[oố]\s*ti[eề]n|bi[eế]n\s*đ[oộ]ng)\s*[:\-+]?\s*([\d.,]+)", lowered)
+        m_after = re.search(r"s[oố]\s*d[uư]\s*(?:sau|cu[oố]i|hi[eệ]n\s*t[aạ]i)\s*[:\-]?\s*([\d.,]+)", lowered)
+        if m_before and m_amount and m_after:
+            v_before = _parse_money(m_before.group(1))
+            v_amount = _parse_money(m_amount.group(1))
+            v_after = _parse_money(m_after.group(1))
+            if v_before is not None and v_amount is not None and v_after is not None:
+                if abs((v_before - v_amount) - v_after) > 1 and abs((v_before + v_amount) - v_after) > 1:
+                    issues.append("Số dư trước, số tiền giao dịch và số dư sau không khớp phép tính")
+
         return issues
+
+    @classmethod
+    def compute_spectral_metrics(cls, image_bytes: bytes) -> Dict[str, float]:
+        if not image_bytes or Image is None:
+            raise ValueError("Invalid image bytes")
+        import numpy as np
+
+        with Image.open(BytesIO(image_bytes)) as img:
+            gray = img.convert("L").resize((256, 256))
+            arr = np.asarray(gray, dtype=np.float32)
+
+        if float(arr.std()) < 1.0:
+            return {
+                "mid_freq_ratio": 0.0,
+                "high_freq_ratio": 0.0,
+                "spectral_peak_ratio": 1.0,
+                "spectral_anomaly": 0.0,
+            }
+
+        win_1d = np.hanning(256).astype(np.float32)
+        window = np.outer(win_1d, win_1d)
+        centered = (arr - float(arr.mean())) * window
+        mag = np.log1p(np.abs(np.fft.fftshift(np.fft.fft2(centered))))
+
+        yy, xx = np.ogrid[:256, :256]
+        radius = np.sqrt((yy - 128) ** 2 + (xx - 128) ** 2)
+        max_r = 128.0
+        total_energy = float(mag.sum()) + 1e-6
+        mid_mask = (radius >= 0.15 * max_r) & (radius < 0.45 * max_r)
+        high_mask = (radius >= 0.45 * max_r) & (radius <= max_r)
+        outer_vals = mag[radius >= 0.5 * max_r]
+
+        mid_ratio = float(mag[mid_mask].sum()) / total_energy
+        high_ratio = float(mag[high_mask].sum()) / total_energy
+        outer_median = float(np.median(outer_vals)) + 1e-6
+        peak_ratio = float(np.percentile(outer_vals, 99.9)) / outer_median
+
+        anomaly = 1.0 if (high_ratio < 0.08 or high_ratio > 0.72 or peak_ratio > 2.45) else 0.0
+        return {
+            "mid_freq_ratio": round(mid_ratio, 4),
+            "high_freq_ratio": round(high_ratio, 4),
+            "spectral_peak_ratio": round(peak_ratio, 4),
+            "spectral_anomaly": anomaly,
+        }
+
+    @classmethod
+    def compute_noise_metrics(cls, image_bytes: bytes) -> Dict[str, float]:
+        if not image_bytes or Image is None:
+            raise ValueError("Invalid image bytes")
+        import numpy as np
+
+        with Image.open(BytesIO(image_bytes)) as img:
+            gray = img.convert("L")
+            arr = np.asarray(gray, dtype=np.float32)
+
+        h, w = arr.shape
+        if h < 32 or w < 32:
+            return {
+                "median_noise_std": 0.0,
+                "p95_noise_std": 0.0,
+                "max_noise_std": 0.0,
+                "noise_inconsistency_ratio": 1.0,
+                "noise_splice_anomaly": 0.0,
+            }
+
+        lap = (
+            arr[:-2, 1:-1]
+            + arr[2:, 1:-1]
+            + arr[1:-1, :-2]
+            + arr[1:-1, 2:]
+            - 4.0 * arr[1:-1, 1:-1]
+        )
+        lh, lw = lap.shape
+        block = 16
+        bh = lh // block
+        bw = lw // block
+        cropped = lap[: bh * block, : bw * block]
+        stds = cropped.reshape(bh, block, bw, block).std(axis=(1, 3)).ravel()
+        nonzero = stds[stds > 0.25]
+        if nonzero.size < 4:
+            return {
+                "median_noise_std": 0.0,
+                "p95_noise_std": 0.0,
+                "max_noise_std": 0.0,
+                "noise_inconsistency_ratio": 1.0,
+                "noise_splice_anomaly": 0.0,
+            }
+        median_std = float(np.median(nonzero))
+        p95_std = float(np.percentile(nonzero, 95))
+        max_std = float(nonzero.max())
+        ratio = p95_std / max(median_std, 1.0)
+        anomaly = 1.0 if (ratio >= 6.5 and p95_std >= 18.0) else 0.0
+        return {
+            "median_noise_std": round(median_std, 3),
+            "p95_noise_std": round(p95_std, 3),
+            "max_noise_std": round(max_std, 3),
+            "noise_inconsistency_ratio": round(ratio, 3),
+            "noise_splice_anomaly": anomaly,
+        }
+
+    @classmethod
+    def extract_c2pa_signals(cls, image_bytes: bytes) -> bool:
+        if not image_bytes:
+            return False
+        window = (image_bytes[:65536] + image_bytes[-16384:]).lower()
+        return any(
+            marker in window
+            for marker in (
+                b"c2pa",
+                b"jumb",
+                b"trainedalgorithmicmedia",
+                b"compositewithtrainedalgorithmicmedia",
+                b"digitalsourcetype",
+                b"urn:uuid:d8fec3d6",
+            )
+        )
 
     @classmethod
     def compute_ela_metrics(cls, image_bytes: bytes, quality: int = 90) -> Dict[str, float]:
@@ -495,8 +651,10 @@ class VisionService:
                         text_blobs.append(f"{tag_id}:{str(val)[:300]}")
         except Exception:
             pass
-        header_sample = image_bytes[:8192].decode("latin-1", errors="ignore")
+        header_sample = image_bytes[:65536].decode("latin-1", errors="ignore")
+        tail_sample = image_bytes[-16384:].decode("latin-1", errors="ignore")
         text_blobs.append(header_sample)
+        text_blobs.append(tail_sample)
         joined = " ".join(text_blobs).lower()
         for sig in cls.EDITING_AND_AI_SIGNATURES:
             if sig in joined and sig not in hits:
@@ -577,21 +735,46 @@ class VisionService:
         is_duplicate = min_dist <= max_phash_distance
 
         ela = cls.compute_ela_metrics(image_bytes)
+        spectral = cls.compute_spectral_metrics(image_bytes)
+        noise = cls.compute_noise_metrics(image_bytes)
+        c2pa_detected = cls.extract_c2pa_signals(image_bytes)
         signatures = cls.extract_metadata_signatures(image_bytes)
         anomalies: List[str] = []
         anomaly_score = 0.0
+        ai_score = 0.0
+
+        if c2pa_detected:
+            anomalies.append("Phát hiện dấu vết Content Credentials / C2PA hoặc JUMBF trong cấu trúc tệp ảnh")
+            anomaly_score += 30.0
+            ai_score += 35.0
 
         if signatures:
             anomalies.append(
                 f"Phát hiện dấu vết phần mềm chỉnh sửa / công cụ sinh ảnh trong metadata: {', '.join(signatures)}"
             )
             anomaly_score += 45.0
+            ai_score += 40.0
 
         if ela["max_splice_ratio"] >= 11.5 and ela["max_block_ela"] >= 8.5:
             anomalies.append(
                 f"Phân tích mức lỗi nén ELA phát hiện vùng cắt ghép cục bộ bất thường (tỷ lệ {ela['max_splice_ratio']}x)"
             )
             anomaly_score += 38.0
+            ai_score += 20.0
+
+        if spectral["spectral_anomaly"] > 0.0:
+            anomalies.append(
+                f"Phân tích phổ tần số FFT phát hiện phân bố năng lượng cao bất thường (high={spectral['high_freq_ratio']}, peak={spectral['spectral_peak_ratio']}x)"
+            )
+            anomaly_score += 22.0
+            ai_score += 25.0
+
+        if noise["noise_splice_anomaly"] > 0.0:
+            anomalies.append(
+                f"Phân tích nhiễu cảm biến Laplacian phát hiện vùng nhiễu không đồng nhất (tỷ lệ {noise['noise_inconsistency_ratio']}x)"
+            )
+            anomaly_score += 28.0
+            ai_score += 22.0
 
         w, h = ela["width"], ela["height"]
         if min(w, h) < 260:
@@ -624,6 +807,7 @@ class VisionService:
         for inc in vision_ai["inconsistencies"]:
             anomalies.append(f"Bất thường thị giác: {inc}")
             anomaly_score += 25.0
+            ai_score += 18.0
 
         combined_text = " ".join(part for part in (caption_text.strip(), vision_ai["ocr_text"]) if part).strip()
         for sem_issue in cls.check_receipt_semantic_consistency(combined_text):
@@ -631,6 +815,7 @@ class VisionService:
             anomaly_score += 40.0
 
         anomaly_score = round(min(100.0, anomaly_score), 1)
+        ai_likelihood_score = round(min(95.0, ai_score), 1)
         if is_duplicate or anomaly_score >= 65.0:
             verdict = "HIGH_RISK_FORGERY_OR_SCAM"
         elif anomaly_score >= 25.0 or anomalies:
@@ -641,12 +826,16 @@ class VisionService:
         return {
             "verdict": verdict,
             "anomaly_score": anomaly_score,
+            "ai_likelihood_score": ai_likelihood_score,
+            "c2pa_detected": c2pa_detected,
             "calculated_phash": phash,
             "is_duplicate_scam_image": is_duplicate,
             "min_hamming_distance": min_dist,
             "matched_scam_phash": matched_hash if is_duplicate else None,
             "metadata_signatures": signatures,
             "ela_metrics": ela,
+            "spectral_metrics": spectral,
+            "noise_metrics": noise,
             "embedded_qr": qr_info,
             "ocr_text": combined_text,
             "extracted_account": vision_ai["extracted_account"]

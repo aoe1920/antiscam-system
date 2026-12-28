@@ -127,6 +127,26 @@ def test_receipt_forensics_and_audio_voice_coercion_endpoints():
     )
     assert dup_check["is_duplicate_scam_image"] is True
     assert dup_check["verdict"] == "HIGH_RISK_FORGERY_OR_SCAM"
+    assert "spectral_metrics" in dup_check
+    assert "noise_metrics" in dup_check
+    assert "ai_likelihood_score" in dup_check
+    assert dup_check["c2pa_detected"] is False
+
+    c2pa_meta = PngImagePlugin.PngInfo()
+    c2pa_meta.add_text("Description", "c2pa urn:uuid:d8fec3d6 trainedAlgorithmicMedia")
+    c2pa_buf = BytesIO()
+    clean_img.save(c2pa_buf, format="PNG", pnginfo=c2pa_meta)
+    c2pa_res = VisionService.inspect_transfer_receipt(c2pa_buf.getvalue(), known_scam_hashes=[])
+    assert c2pa_res["c2pa_detected"] is True
+    assert c2pa_res["ai_likelihood_score"] >= 35.0
+    assert any("C2PA" in a for a in c2pa_res["anomalies"])
+
+    sem_issues = VisionService.check_receipt_semantic_consistency(
+        "Ngày 31/02/2026 Số dư trước: 5.000.000 Số tiền: 1.000.000 Số dư sau: 9.000.000 bill fake"
+    )
+    assert any("không tồn tại" in i for i in sem_issues)
+    assert any("không khớp phép tính" in i for i in sem_issues)
+    assert any("bill fake" in i for i in sem_issues)
 
     wav_buf = BytesIO()
     framerate = 16000
