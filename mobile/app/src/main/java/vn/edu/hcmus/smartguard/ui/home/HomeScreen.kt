@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
@@ -42,7 +43,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -50,6 +53,7 @@ import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -59,6 +63,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import vn.edu.hcmus.smartguard.R
 import vn.edu.hcmus.smartguard.data.local.DayStatsStore
+import vn.edu.hcmus.smartguard.data.local.ThemeStore
 import vn.edu.hcmus.smartguard.domain.LookupMode
 import vn.edu.hcmus.smartguard.domain.SosStatus
 import vn.edu.hcmus.smartguard.ui.MainActivity
@@ -70,13 +75,18 @@ import vn.edu.hcmus.smartguard.ui.area.AreaController
 import vn.edu.hcmus.smartguard.ui.area.AreaSheet
 import vn.edu.hcmus.smartguard.ui.graph.EntityGraphView
 import vn.edu.hcmus.smartguard.ui.lookup.ResultDetailSheet
+import vn.edu.hcmus.smartguard.ui.overview.OverviewActions
+import vn.edu.hcmus.smartguard.ui.overview.OverviewTab
 import vn.edu.hcmus.smartguard.ui.overview.TodaySheet
 import vn.edu.hcmus.smartguard.ui.qr.VietQrScannerDialog
 import vn.edu.hcmus.smartguard.ui.report.ReportController
 import vn.edu.hcmus.smartguard.ui.report.ReportTab
 import vn.edu.hcmus.smartguard.ui.theme.Water
 import vn.edu.hcmus.smartguard.ui.theme.WordmarkStyle
+import vn.edu.hcmus.smartguard.ui.water.OrbitSwitch
 import vn.edu.hcmus.smartguard.ui.water.WaterBackground
+import vn.edu.hcmus.smartguard.ui.water.WaterIcons
+import vn.edu.hcmus.smartguard.ui.water.WaterTab
 import vn.edu.hcmus.smartguard.ui.water.WaterTabBar
 import vn.edu.hcmus.smartguard.ui.water.frost
 import vn.edu.hcmus.smartguard.ui.water.glass
@@ -84,11 +94,15 @@ import vn.edu.hcmus.smartguard.ui.water.glass
 private const val TAB_OVERVIEW = 0
 private const val TAB_LOOKUP = 1
 private const val TAB_REPORT = 2
-private const val TAB_HISTORY = 3
-private const val TAB_FAMILY = 4
+private const val TAB_FAMILY = 3
 private val TabBarGap = 10.dp
 
-private val Tabs = listOf("Tổng quan", "Kiểm chứng", "Tố cáo", "Lịch sử", "Gia đình")
+private val Tabs = listOf(
+    WaterTab("Tổng quan", WaterIcons.Home),
+    WaterTab("Kiểm chứng", WaterIcons.ShieldCheck),
+    WaterTab("Tố cáo", WaterIcons.Flag),
+    WaterTab("Gia đình", WaterIcons.Users)
+)
 
 private enum class HomeSheet { AREA, ACCOUNT, TODAY, DETAIL, SETUP }
 
@@ -119,6 +133,8 @@ fun HomeScreen(activity: MainActivity) {
     var tab by rememberSaveable { mutableIntStateOf(TAB_OVERVIEW) }
     var permissions by remember { mutableStateOf(PermissionChecker.read(context)) }
     var runtimePermanentlyDenied by remember { mutableStateOf(false) }
+    var areaOn by rememberSaveable { mutableStateOf(true) }
+    var historyJump by remember { mutableIntStateOf(0) }
     var showQrScanner by remember { mutableStateOf(false) }
     val scrollStates = Tabs.map { rememberScrollState() }
 
@@ -131,6 +147,7 @@ fun HomeScreen(activity: MainActivity) {
     fun open(next: Int) {
         focusManager.clearFocus()
         controller.clearStatus()
+        historyJump = 0
         tab = next
     }
 
@@ -208,35 +225,41 @@ fun HomeScreen(activity: MainActivity) {
                 .safeDrawingPadding()
         ) {
             TabContent(scrollStates[tab], dockHeight, if (tabsVisible) tabBarHeight else 0) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    BrandPill()
-                    Spacer(Modifier.weight(1f))
-                    AreaBell(area) { show(HomeSheet.AREA) }
-                    AccountButton { show(HomeSheet.ACCOUNT) }
-                }
+                TopBar(
+                    dark = Water.Dark,
+                    onTheme = ThemeStore::choose,
+                    bell = { AreaBell(area) { show(HomeSheet.AREA) } },
+                    account = { AccountButton { show(HomeSheet.ACCOUNT) } }
+                )
+                SkyGap()
                 when (tab) {
                     TAB_OVERVIEW -> OverviewTab(
-                        permissions = permissions,
-                        actions = permissionActions,
                         controller = controller,
                         today = today,
+                        permissions = permissions,
+                        permissionActions = permissionActions,
+                        areaOn = areaOn,
+                        onArea = { areaOn = it },
                         sosEnabled = !sos.sending,
-                        onSos = sendSos,
-                        onOpenMap = { show(HomeSheet.AREA) },
-                        onOpenToday = { show(HomeSheet.TODAY) },
-                        onLookup = {
-                            controller.selectMode(it)
-                            open(TAB_LOOKUP)
-                        },
-                        onScanQr = {
-                            controller.selectMode(LookupMode.QR)
-                            open(TAB_LOOKUP)
-                            showQrScanner = true
-                        }
+                        actions = OverviewActions(
+                            openToday = { show(HomeSheet.TODAY) },
+                            openMap = { show(HomeSheet.AREA) },
+                            lookup = {
+                                controller.selectMode(it)
+                                open(TAB_LOOKUP)
+                            },
+                            scanQr = {
+                                controller.selectMode(LookupMode.QR)
+                                open(TAB_LOOKUP)
+                                showQrScanner = true
+                            },
+                            report = { open(TAB_REPORT) },
+                            history = {
+                                open(TAB_LOOKUP)
+                                historyJump += 1
+                            },
+                            sos = sendSos
+                        )
                     )
                     TAB_LOOKUP -> LookupTab(
                         controller = controller,
@@ -248,10 +271,11 @@ fun HomeScreen(activity: MainActivity) {
                         onReport = {
                             reports.prefill(it)
                             open(TAB_REPORT)
-                        }
+                        },
+                        onOpenFamily = { open(TAB_FAMILY) },
+                        historyJump = historyJump
                     )
                     TAB_REPORT -> ReportTab(reports)
-                    TAB_HISTORY -> HistoryTab(controller) { open(TAB_FAMILY) }
                     else -> FamilyTab(
                         controller = controller,
                         onSave = { act(controller::saveMyPhone) },
@@ -322,16 +346,45 @@ private fun TabContent(scroll: ScrollState, dockHeight: Int, tabBarHeight: Int, 
 }
 
 @Composable
-private fun BrandPill() {
+private fun SkyGap() {
+    val config = LocalConfiguration.current
+    val moon = Water.Dark && config.screenHeightDp > config.screenWidthDp && config.screenHeightDp >= 600
+    Spacer(Modifier.height(if (moon) 92.dp else 4.dp))
+}
+
+@Composable
+private fun TopBar(dark: Boolean, onTheme: (Boolean) -> Unit, bell: @Composable () -> Unit, account: @Composable () -> Unit) {
     Row(
-        modifier = Modifier
-            .glass(CircleShape)
-            .padding(start = 8.dp, end = 20.dp, top = 8.dp, bottom = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Image(painterResource(R.drawable.brand_icon), contentDescription = null, modifier = Modifier.size(34.dp))
-        Text("SmartGuard", style = WordmarkStyle, color = Water.OnDark)
+        Box(modifier = Modifier.weight(1f)) { BrandPill(dark) }
+        OrbitSwitch(dark = dark, onChange = onTheme)
+        bell()
+        account()
+    }
+}
+
+@Composable
+private fun BrandPill(dark: Boolean) {
+    val room = LocalConfiguration.current.screenWidthDp / LocalDensity.current.fontScale
+    val named = room > 370f
+    Row(
+        modifier = Modifier
+            .heightIn(min = 44.dp)
+            .glass(CircleShape)
+            .semantics(mergeDescendants = true) { contentDescription = "SmartGuard" }
+            .padding(start = 6.dp, end = if (named) 12.dp else 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Image(
+            painterResource(if (dark) R.drawable.brand_mark_night else R.drawable.brand_mark_day),
+            contentDescription = null,
+            modifier = Modifier.size(34.dp)
+        )
+        if (named) Text("SmartGuard", style = WordmarkStyle, color = Color.White, maxLines = 1, modifier = Modifier.clearAndSetSemantics { })
     }
 }
 

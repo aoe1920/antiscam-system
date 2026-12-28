@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -195,5 +196,20 @@ class DayStatsTest {
         ledger.record(storage, RiskTone.CRITICAL, now)
         collector.join()
         assertEquals(listOf(0, 1), received)
+    }
+
+    @Test
+    fun safePercentIsUnknownWithoutChecks() {
+        assertNull(DayStats.empty("2026-12-28").safePercent)
+    }
+
+    @Test
+    fun safePercentRoundsLikeTheWeb() {
+        fun of(safe: Int, other: Int) =
+            DayStats("2026-12-28", mapOf(RiskTone.SAFE to safe, RiskTone.CRITICAL to other)).safePercent
+        assertEquals(0, of(0, 3))
+        assertEquals(33, of(1, 2))
+        assertEquals(67, of(2, 1))
+        assertEquals(100, of(4, 0))
     }
 }

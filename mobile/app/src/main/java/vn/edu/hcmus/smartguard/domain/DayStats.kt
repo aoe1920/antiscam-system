@@ -2,6 +2,7 @@ package vn.edu.hcmus.smartguard.domain
 
 import java.time.Instant
 import java.time.ZoneId
+import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -30,6 +31,8 @@ data class DayStats(
     val unknown: Int get() = countOf(RiskTone.UNKNOWN)
 
     val isEmpty: Boolean get() = total == 0
+
+    val safePercent: Int? get() = if (isEmpty) null else (safe * 100.0 / total).roundToInt()
 
     fun forDay(targetDayKey: String): DayStats {
         if (targetDayKey != dayKey) return empty(targetDayKey)

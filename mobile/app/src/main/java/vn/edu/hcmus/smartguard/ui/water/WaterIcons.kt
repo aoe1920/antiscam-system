@@ -70,12 +70,43 @@ object WaterIcons {
             "0 0 1 8.91 14"
     )
 
-    private fun icon(name: String, path: String): ImageVector =
+    val Home = icon("Home", "M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M9 22V12h6v10")
+    val ShieldCheck = icon(
+        "ShieldCheck",
+        "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 " +
+            "1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z M9 12l2 2 4-4"
+    )
+    val Users = icon(
+        "Users",
+        "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 3a4 4 0 1 0 0 8 4 4 0 1 0 0-8z M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75"
+    )
+    val OrbitSun = icon(
+        "OrbitSun",
+        "M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 1 0 0-9z M12 1v2.5 M12 20.5V23 M1 12h2.5 M20.5 12H23 M4.2 4.2 6 6 M18 18l1.8 1.8 " +
+            "M4.2 19.8 6 18 M18 6l1.8-1.8",
+        stroke = 1.65f
+    )
+    val OrbitMoon = icon("OrbitMoon", "M21 13a9.1 9.1 0 1 1-10-10 7.9 7.9 0 0 0 10 10z M18 2v5 M15.5 4.5h5", stroke = 1.65f)
+    val History = icon("History", "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8 M3 3v5h5 M12 7v5l4 2")
+    val More = icon("More", "M12 5h.01 M12 12h.01 M12 19h.01", stroke = 3f)
+    val Check = icon("Check", "M20 6 9 17l-5-5", stroke = 2.6f)
+    val WarningThin = icon(
+        "WarningThin",
+        "M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z M12 9v4 M12 17h.01",
+        stroke = 1.5f
+    )
+    val MapPinThin = icon(
+        "MapPinThin",
+        "M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z M12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6z",
+        stroke = 1.5f
+    )
+
+    private fun icon(name: String, path: String, stroke: Float = 2f): ImageVector =
         ImageVector.Builder(name, defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
             .addPath(
                 pathData = addPathNodes(path),
                 stroke = SolidColor(Color.Black),
-                strokeLineWidth = 2f,
+                strokeLineWidth = stroke,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round
             )

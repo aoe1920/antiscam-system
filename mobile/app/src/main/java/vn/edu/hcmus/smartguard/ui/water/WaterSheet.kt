@@ -1,7 +1,11 @@
 package vn.edu.hcmus.smartguard.ui.water
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,6 +26,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -29,21 +34,28 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import vn.edu.hcmus.smartguard.ui.theme.DeepWater
+import vn.edu.hcmus.smartguard.ui.theme.SheetTitleStyle
 import vn.edu.hcmus.smartguard.ui.theme.Water
 
-private val SheetShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-private val Scrim = Color(0x99091024)
-private val FieldBorder = Color(0x801D2536)
+private val SheetShape = RoundedCornerShape(36.dp)
+private val SheetGap = 8.dp
+private val Scrim = Color(0x7304121E)
+private val Rise = tween<Float>(durationMillis = 420, easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f))
+
+enum class SheetTone { Glass, Frost }
 
 @Composable
 fun WaterSheet(
@@ -51,14 +63,18 @@ fun WaterSheet(
     onClose: () -> Unit,
     subtitle: String? = null,
     fullHeight: Boolean = false,
+    tone: SheetTone = SheetTone.Glass,
     content: @Composable ColumnScope.() -> Unit
 ) {
     BackHandler(onBack = onClose)
+    val shown = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { shown.animateTo(1f, Rise) }
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val tallest = maxHeight * 0.94f
+        val tallest = maxHeight * 0.88f
         Box(
             Modifier
                 .matchParentSize()
+                .alpha(shown.value)
                 .background(Scrim)
                 .pointerInput(onClose) { detectTapGestures { onClose() } }
         )
@@ -67,40 +83,58 @@ fun WaterSheet(
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .statusBarsPadding()
+                .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
+                .padding(SheetGap)
+                .graphicsLayer {
+                    alpha = shown.value
+                    translationY = (1f - shown.value) * 72.dp.toPx()
+                }
                 .then(if (fullHeight) Modifier.height(tallest) else Modifier.heightIn(max = tallest))
-                .clip(SheetShape)
-                .background(Water.Sheet)
+                .then(if (tone == SheetTone.Glass) Modifier.glassSheet(SheetShape) else Modifier.frost(SheetShape))
                 .pointerInput(Unit) { detectTapGestures { } }
                 .semantics { paneTitle = title }
-                .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
-                .padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        title,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = Water.Ink,
-                        modifier = Modifier.semantics { heading() }
-                    )
-                    if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.labelSmall, color = Water.Ink2)
-                }
-                IconButton(onClick = onClose) {
-                    Icon(WaterIcons.Close, contentDescription = "Đóng", tint = Water.Ink, modifier = Modifier.size(20.dp))
-                }
-            }
-            CompositionLocalProvider(LocalFieldBorder provides FieldBorder) {
-                if (fullHeight) {
-                    content()
-                } else {
-                    Column(
-                        modifier = Modifier.verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                        content = content
-                    )
-                }
+            if (tone == SheetTone.Glass) {
+                DeepWater { SheetBody(title, subtitle, fullHeight, onClose, content) }
+            } else {
+                SheetBody(title, subtitle, fullHeight, onClose, content)
             }
         }
+    }
+}
+
+@Composable
+private fun ColumnScope.SheetBody(
+    title: String,
+    subtitle: String?,
+    fullHeight: Boolean,
+    onClose: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, style = SheetTitleStyle, color = Water.Ink, modifier = Modifier.semantics { heading() })
+            if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.labelSmall, color = Water.Ink2)
+        }
+        IconButton(
+            onClick = onClose,
+            modifier = Modifier
+                .size(48.dp)
+                .background(Water.Now.soft, CircleShape)
+                .border(1.5.dp, Water.Now.softEdge, CircleShape)
+        ) {
+            Icon(WaterIcons.Close, contentDescription = "Đóng", tint = Water.Ink, modifier = Modifier.size(18.dp))
+        }
+    }
+    if (fullHeight) {
+        content()
+    } else {
+        Column(
+            modifier = Modifier.verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            content = content
+        )
     }
 }

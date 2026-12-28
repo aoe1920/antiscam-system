@@ -60,8 +60,6 @@ import vn.edu.hcmus.smartguard.domain.ReportDraft
 import vn.edu.hcmus.smartguard.domain.ReportField
 import vn.edu.hcmus.smartguard.domain.ReportForm
 import vn.edu.hcmus.smartguard.domain.ReportTargetType
-import vn.edu.hcmus.smartguard.domain.RiskTone
-import vn.edu.hcmus.smartguard.ui.home.orb
 import vn.edu.hcmus.smartguard.ui.theme.Water
 import vn.edu.hcmus.smartguard.ui.water.FrostCard
 import vn.edu.hcmus.smartguard.ui.water.WaterButton
@@ -196,7 +194,7 @@ private fun StepProgressBar(currentStep: Int) {
                     .weight(1f)
                     .height(4.dp)
                     .clip(CircleShape)
-                    .background(if (index <= currentStep) Water.Navy else Water.Hairline)
+                    .background(if (index <= currentStep) Water.Link else Water.Hairline)
             )
         }
     }
@@ -300,10 +298,10 @@ private fun IncidentOptionRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(OptionShape)
-            .background(if (selected) Water.Link.copy(alpha = 0.1f) else Water.Sheet.copy(alpha = 0.65f))
+            .background(if (selected) Water.Now.rowOn else Water.Now.row)
             .border(
                 width = if (selected) 1.5.dp else 1.dp,
-                color = if (selected) Water.Link else Water.Hairline,
+                color = if (selected) Water.Now.rowOnEdge else Water.Now.rowEdge,
                 shape = OptionShape
             )
             .selectable(
@@ -456,7 +454,7 @@ private fun EvidenceStep(
                 colors = CheckboxDefaults.colors(
                     checkedColor = Water.Link,
                     uncheckedColor = Water.Ink2,
-                    checkmarkColor = Water.OnDark
+                    checkmarkColor = Water.Now.primaryInk
                 )
             )
             Text(
@@ -509,7 +507,7 @@ private fun ReportDoneCard(receipt: ReportReceipt, onRestart: () -> Unit) {
                 Icon(
                     WaterIcons.CheckCircle,
                     contentDescription = null,
-                    tint = RiskTone.SAFE.orb().mid,
+                    tint = Water.Good,
                     modifier = Modifier.size(28.dp)
                 )
                 Text(

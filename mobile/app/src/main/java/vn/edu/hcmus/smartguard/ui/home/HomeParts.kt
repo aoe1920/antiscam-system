@@ -25,7 +25,7 @@ import vn.edu.hcmus.smartguard.domain.RiskTone
 import vn.edu.hcmus.smartguard.ui.theme.Water
 import vn.edu.hcmus.smartguard.ui.water.OrbColors
 import vn.edu.hcmus.smartguard.ui.water.WaterIcons
-import vn.edu.hcmus.smartguard.ui.water.frost
+import vn.edu.hcmus.smartguard.ui.water.capsule
 
 private val CapsuleShape = RoundedCornerShape(76.dp)
 
@@ -37,7 +37,7 @@ fun Capsule(content: @Composable RowScope.() -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .frost(CapsuleShape)
+            .capsule(CapsuleShape)
             .padding(start = 10.dp, top = 10.dp, bottom = 10.dp, end = 20.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -51,7 +51,7 @@ fun DangerNote(text: String, onDismiss: (() -> Unit)? = null) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(24.dp))
-            .background(Water.Danger)
+            .background(Water.AlarmVeil)
             .padding(start = 18.dp, end = if (onDismiss == null) 18.dp else 4.dp, top = 6.dp, bottom = 6.dp)
             .heightIn(min = 48.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -86,4 +86,12 @@ fun RiskTone.orb(): OrbColors = when (this) {
     RiskTone.CAUTION -> OrbColors(Color(0xFFE8B23A), Color(0xFFB07A0C), Color(0xFF6A4705))
     RiskTone.HIGH_RISK -> OrbColors(Color(0xFFEC8A55), Color(0xFFB4521F), Color(0xFF6B2C0C))
     RiskTone.CRITICAL -> OrbColors(Color(0xFFE0565C), Color(0xFFA3202B), Color(0xFF5E0E17))
+}
+
+fun RiskTone.bar(): Color = when (this) {
+    RiskTone.SAFE -> Color(0xFF7EE0B0)
+    RiskTone.UNKNOWN -> Color(0xFF9EC5E8)
+    RiskTone.CAUTION -> Color(0xFFFFD166)
+    RiskTone.HIGH_RISK -> Color(0xFFFFA774)
+    RiskTone.CRITICAL -> Color(0xFFFF7B7B)
 }

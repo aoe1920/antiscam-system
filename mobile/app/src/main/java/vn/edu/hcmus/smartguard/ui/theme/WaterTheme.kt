@@ -1,9 +1,14 @@
 package vn.edu.hcmus.smartguard.ui.theme
 
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -12,16 +17,37 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import vn.edu.hcmus.smartguard.R
 
+private val LocalWaterPalette = staticCompositionLocalOf { DayPalette }
+
 object Water {
-    val Ink = Color(0xFF1D2536)
-    val Ink2 = Color(0xFF3F4D66)
-    val Link = Color(0xFF2E4A86)
-    val Danger = Color(0xFFA3202B)
-    val Hairline = Color(0x1F1D2536)
-    val OnDark = Color(0xFFF2F6FF)
-    val OnDark2 = Color(0xFFE6EDF8)
-    val Navy = Color(0xFF101D42)
-    val Sheet = Color(0xFFF1F4FA)
+    val Alarm = Color(0xFFA3202B)
+    val AlarmVeil = Color(0xDBA3202B)
+    val Badge = Color(0xFFD23744)
+
+    val Now: WaterPalette
+        @Composable @ReadOnlyComposable get() = LocalWaterPalette.current
+    val Dark: Boolean
+        @Composable @ReadOnlyComposable get() = Now.dark
+    val Ink: Color
+        @Composable @ReadOnlyComposable get() = Now.ink
+    val Ink2: Color
+        @Composable @ReadOnlyComposable get() = Now.ink2
+    val Link: Color
+        @Composable @ReadOnlyComposable get() = Now.link
+    val Danger: Color
+        @Composable @ReadOnlyComposable get() = Now.danger
+    val Good: Color
+        @Composable @ReadOnlyComposable get() = Now.good
+    val Warn: Color
+        @Composable @ReadOnlyComposable get() = Now.warn
+    val Hairline: Color
+        @Composable @ReadOnlyComposable get() = Now.hairline
+    val OnDark: Color
+        @Composable @ReadOnlyComposable get() = Now.onDark
+    val OnDark2: Color
+        @Composable @ReadOnlyComposable get() = Now.onDark2
+    val Sheet: Color
+        @Composable @ReadOnlyComposable get() = Now.sheet
 }
 
 private val Jakarta = FontFamily(
@@ -32,29 +58,54 @@ private val Jakarta = FontFamily(
 
 private val Fraunces = FontFamily(Font(R.font.fraunces_regular, FontWeight.Normal))
 
-private val WaterColors = lightColorScheme(
-    primary = Water.Link,
-    onPrimary = Water.OnDark,
-    secondary = Water.Link,
-    onSecondary = Water.OnDark,
-    background = Water.Sheet,
-    onBackground = Water.Ink,
-    surface = Water.Sheet,
-    onSurface = Water.Ink,
-    surfaceVariant = Water.Sheet,
-    onSurfaceVariant = Water.Ink2,
-    surfaceContainerHigh = Water.Sheet,
-    surfaceTint = Water.Sheet,
-    outline = Water.Ink2,
-    error = Water.Danger
+private val DayColors = lightColorScheme(
+    primary = DayPalette.link,
+    onPrimary = DayPalette.primaryInk,
+    secondary = DayPalette.link,
+    onSecondary = DayPalette.primaryInk,
+    background = DayPalette.sheet,
+    onBackground = DayPalette.ink,
+    surface = DayPalette.sheet,
+    onSurface = DayPalette.ink,
+    surfaceVariant = DayPalette.sheet,
+    onSurfaceVariant = DayPalette.ink2,
+    surfaceContainerHigh = DayPalette.sheet,
+    surfaceTint = DayPalette.sheet,
+    outline = DayPalette.ink2,
+    error = DayPalette.danger
+)
+
+private val NightColors = darkColorScheme(
+    primary = NightPalette.link,
+    onPrimary = NightPalette.primaryInk,
+    secondary = NightPalette.link,
+    onSecondary = NightPalette.primaryInk,
+    background = NightPalette.sheet,
+    onBackground = NightPalette.ink,
+    surface = NightPalette.sheet,
+    onSurface = NightPalette.ink,
+    surfaceVariant = NightPalette.sheet,
+    onSurfaceVariant = NightPalette.ink2,
+    surfaceContainerHigh = NightPalette.sheet,
+    surfaceTint = NightPalette.sheet,
+    outline = NightPalette.ink2,
+    error = NightPalette.danger
 )
 
 private fun sans(size: Int, line: Int, weight: FontWeight = FontWeight.Normal) =
     TextStyle(fontFamily = Jakarta, fontSize = size.sp, lineHeight = line.sp, fontWeight = weight)
 
-val WordmarkStyle = TextStyle(fontFamily = Fraunces, fontSize = 20.sp, lineHeight = 28.sp)
+val WordmarkStyle = TextStyle(fontFamily = Fraunces, fontSize = 17.sp, lineHeight = 24.sp)
 
 val OrbDigitsStyle = sans(30, 34).copy(fontFeatureSettings = "tnum")
+
+val CircleDigitsStyle = sans(25, 28).copy(fontFeatureSettings = "tnum")
+
+val OrbCaptionStyle = sans(11, 15)
+
+val TabLabelStyle = sans(11, 14, FontWeight.Medium)
+
+val SheetTitleStyle = sans(22, 28, FontWeight.SemiBold)
 
 private val Title = sans(17, 23, FontWeight.SemiBold)
 private val Body = sans(15, 22)
@@ -74,6 +125,23 @@ private val WaterTypography = Typography(
 )
 
 @Composable
-fun SmartGuardTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = WaterColors, typography = WaterTypography, content = content)
+fun SmartGuardTheme(dark: Boolean = false, content: @Composable () -> Unit) {
+    val palette = if (dark) NightPalette else DayPalette
+    MaterialTheme(colorScheme = if (dark) NightColors else DayColors, typography = WaterTypography) {
+        CompositionLocalProvider(
+            LocalWaterPalette provides palette,
+            LocalContentColor provides palette.ink,
+            content = content
+        )
+    }
+}
+
+@Composable
+fun DeepWater(content: @Composable () -> Unit) {
+    val palette = if (Water.Dark) NightPalette else DeepPalette
+    CompositionLocalProvider(
+        LocalWaterPalette provides palette,
+        LocalContentColor provides palette.ink,
+        content = content
+    )
 }

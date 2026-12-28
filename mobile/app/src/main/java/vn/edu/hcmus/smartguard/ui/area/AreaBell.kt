@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -33,14 +34,14 @@ fun AreaBell(controller: AreaController, onClick: () -> Unit) {
 
     Box(
         modifier = Modifier
-            .size(48.dp)
+            .size(44.dp)
             .semantics(mergeDescendants = true) { contentDescription = description }
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Box(
             modifier = Modifier
-                .size(48.dp)
+                .size(44.dp)
                 .glass(CircleShape),
             contentAlignment = Alignment.Center
         ) {
@@ -48,7 +49,7 @@ fun AreaBell(controller: AreaController, onClick: () -> Unit) {
                 imageVector = WaterIcons.Bell,
                 contentDescription = null,
                 tint = Water.OnDark,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(18.dp)
             )
         }
         if (badge != null) {
@@ -57,8 +58,8 @@ fun AreaBell(controller: AreaController, onClick: () -> Unit) {
                     .align(Alignment.TopEnd)
                     .defaultMinSize(minWidth = 20.dp, minHeight = 20.dp)
                     .clip(CircleShape)
-                    .background(Water.Danger)
-                    .border(1.5.dp, Water.OnDark, CircleShape)
+                    .background(Water.Badge)
+                    .border(1.5.dp, Color(0xD9FFFFFF), CircleShape)
                     .padding(horizontal = 5.dp)
                     .clearAndSetSemantics { },
                 contentAlignment = Alignment.Center
@@ -66,7 +67,7 @@ fun AreaBell(controller: AreaController, onClick: () -> Unit) {
                 Text(
                     text = badge,
                     style = MaterialTheme.typography.labelSmall,
-                    color = Water.OnDark,
+                    color = Color.White,
                     maxLines = 1
                 )
             }

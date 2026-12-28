@@ -22,10 +22,8 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import vn.edu.hcmus.smartguard.domain.DisputeField
-import vn.edu.hcmus.smartguard.domain.RiskTone
 import vn.edu.hcmus.smartguard.ui.home.DangerNote
 import vn.edu.hcmus.smartguard.ui.home.Note
-import vn.edu.hcmus.smartguard.ui.home.orb
 import vn.edu.hcmus.smartguard.ui.theme.Water
 import vn.edu.hcmus.smartguard.ui.water.FrostCard
 import vn.edu.hcmus.smartguard.ui.water.WaterButton
@@ -144,7 +142,7 @@ private fun DisputeDoneCard(receipt: DisputeReceipt, onRestart: () -> Unit) {
                 Icon(
                     WaterIcons.CheckCircle,
                     contentDescription = null,
-                    tint = RiskTone.SAFE.orb().mid,
+                    tint = Water.Good,
                     modifier = Modifier.size(28.dp)
                 )
                 Text(

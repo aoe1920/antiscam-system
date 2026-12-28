@@ -1,30 +1,20 @@
 package vn.edu.hcmus.smartguard.ui.home
 
-import android.provider.Settings
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,44 +28,28 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.delay
 import vn.edu.hcmus.smartguard.data.remote.EntityVerifier
 import vn.edu.hcmus.smartguard.data.remote.LookupOutcome
-import vn.edu.hcmus.smartguard.domain.DayStats
 import vn.edu.hcmus.smartguard.domain.HistoryEntry
 import vn.edu.hcmus.smartguard.domain.LookupMode
 import vn.edu.hcmus.smartguard.domain.ReportTarget
 import vn.edu.hcmus.smartguard.domain.RiskTone
-import vn.edu.hcmus.smartguard.domain.ScamTips
 import vn.edu.hcmus.smartguard.ui.lookup.PostImageRow
-import vn.edu.hcmus.smartguard.ui.overview.TodayCard
 import vn.edu.hcmus.smartguard.ui.theme.Water
 import vn.edu.hcmus.smartguard.ui.water.FrostCard
-import vn.edu.hcmus.smartguard.ui.water.NavyOrb
 import vn.edu.hcmus.smartguard.ui.water.ScoreOrb
 import vn.edu.hcmus.smartguard.ui.water.WaterButton
 import vn.edu.hcmus.smartguard.ui.water.WaterButtonKind
 import vn.edu.hcmus.smartguard.ui.water.WaterField
 import vn.edu.hcmus.smartguard.ui.water.WaterIcons
 import vn.edu.hcmus.smartguard.ui.water.WaterSegmented
-import vn.edu.hcmus.smartguard.ui.water.mist
-import vn.edu.hcmus.smartguard.ui.water.slate
-
-private const val TIP_INTERVAL_MS = 6_000L
 
 data class PermissionActions(
     val callScreening: () -> Unit,
@@ -86,211 +60,6 @@ data class PermissionActions(
 )
 
 @Composable
-fun OverviewTab(
-    permissions: PermissionState,
-    actions: PermissionActions,
-    controller: HomeController,
-    today: DayStats,
-    sosEnabled: Boolean,
-    onSos: () -> Unit,
-    onOpenMap: () -> Unit,
-    onOpenToday: () -> Unit,
-    onLookup: (LookupMode) -> Unit,
-    onScanQr: () -> Unit
-) {
-    val runtimeGranted = permissions.notifications && permissions.location && permissions.contacts
-    val checks = listOfNotNull(
-        permissions.callScreening.takeIf { permissions.callScreeningSupported },
-        permissions.notificationListener,
-        permissions.overlay,
-        runtimeGranted
-    )
-
-    controller.banner?.let { DangerNote(it, onDismiss = controller::dismissBanner) }
-    TipsCapsule(ready = checks.count { it }, total = checks.size)
-
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        ProtectionCircle(
-            label = if (permissions.callScreeningSupported) "Lọc cuộc gọi" else "Cần Android 10",
-            icon = WaterIcons.Phone,
-            on = permissions.callScreening,
-            enabled = permissions.callScreeningSupported,
-            onEnable = actions.callScreening
-        )
-        ProtectionCircle("Đọc tin nhắn", WaterIcons.Message, permissions.notificationListener, onEnable = actions.notificationListener)
-        ProtectionCircle("Cảnh báo nổi", WaterIcons.Warning, permissions.overlay, onEnable = actions.overlay)
-    }
-
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        QuickPill("Tra SĐT", WaterIcons.Phone) { onLookup(LookupMode.PHONE) }
-        QuickPill("Tra STK", WaterIcons.Card) { onLookup(LookupMode.BANK) }
-        QuickPill("Quét QR", WaterIcons.Qr, onScanQr)
-    }
-    Row { QuickPill("Xem bản đồ cảnh báo 3 km", WaterIcons.Map, onOpenMap) }
-
-    FrostCard("SOS khẩn cấp") {
-        Text(
-            if (controller.sosEntity.isBlank()) {
-                "Báo ngay cho người thân đã xác nhận bảo hộ bạn."
-            } else {
-                "Báo ngay cho người thân đã xác nhận bảo hộ bạn, kèm nội dung đang tra cứu: ${controller.sosEntity}"
-            },
-            style = MaterialTheme.typography.bodyMedium,
-            color = Water.Ink2,
-            maxLines = 4,
-            overflow = TextOverflow.Ellipsis
-        )
-        WaterButton(
-            "Gửi SOS",
-            onClick = onSos,
-            kind = WaterButtonKind.Danger,
-            enabled = sosEnabled,
-            minHeight = 56.dp,
-            modifier = Modifier.fillMaxWidth()
-        )
-    }
-
-    TodayCard(today, onOpenToday)
-
-    FrostCard("Quyền bảo vệ nền") {
-        Text(
-            "SmartGuard đọc thông báo SMS, Zalo, Messenger, Telegram, Viber, WhatsApp, Gmail để tìm SĐT lạ, số tài khoản " +
-                "và đường dẫn. App không gửi nội dung tin nhắn đi và bỏ qua số có trong danh bạ. Khi phát hiện nguy hiểm, " +
-                "app tự gửi SOS cho người bảo hộ của bạn.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = Water.Ink2
-        )
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text("Thông báo, vị trí SOS, danh bạ", style = MaterialTheme.typography.titleSmall, color = Water.Ink)
-                Text(if (runtimeGranted) "Đã bật" else "Chưa bật", style = MaterialTheme.typography.labelSmall, color = Water.Ink2)
-            }
-            if (!runtimeGranted) WaterButton(actions.runtimeLabel, onClick = actions.runtime, kind = WaterButtonKind.Soft)
-        }
-    }
-}
-
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun TipsCapsule(ready: Int, total: Int) {
-    val resolver = LocalContext.current.contentResolver
-    val moving = remember { Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f }
-    val pager = rememberPagerState { ScamTips.size }
-    if (moving) {
-        LaunchedEffect(pager.settledPage) {
-            delay(TIP_INTERVAL_MS)
-            if (!pager.isScrollInProgress) pager.animateScrollToPage((pager.settledPage + 1) % ScamTips.size)
-        }
-    }
-    Capsule {
-        ScoreOrb(
-            value = "$ready/$total",
-            caption = "lớp bảo vệ",
-            colors = NavyOrb,
-            description = "Đã bật $ready trên $total lớp bảo vệ"
-        )
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            HorizontalPager(state = pager, beyondBoundsPageCount = ScamTips.size, pageSpacing = 12.dp) { page ->
-                val item = ScamTips[page]
-                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(item.tag, style = MaterialTheme.typography.labelSmall, color = Water.Ink2)
-                    Text(item.title, style = MaterialTheme.typography.titleSmall, color = Water.Ink)
-                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Icon(
-                            WaterIcons.Tip,
-                            contentDescription = null,
-                            tint = Water.Ink2,
-                            modifier = Modifier.padding(top = 2.dp).size(13.dp)
-                        )
-                        Text(item.tip, style = MaterialTheme.typography.labelSmall, color = Water.Ink2)
-                    }
-                }
-            }
-            Row(
-                modifier = Modifier.clearAndSetSemantics { },
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                repeat(ScamTips.size) { index ->
-                    val active = index == pager.currentPage
-                    Box(
-                        Modifier
-                            .size(width = if (active) 16.dp else 6.dp, height = 6.dp)
-                            .clip(CircleShape)
-                            .background(if (active) Water.Ink else Color(0x591D2536))
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun RowScope.ProtectionCircle(
-    label: String,
-    icon: ImageVector,
-    on: Boolean,
-    enabled: Boolean = true,
-    onEnable: () -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .weight(1f)
-            .aspectRatio(1f)
-            .mist(CircleShape)
-            .clickable(enabled = enabled && !on, role = Role.Button, onClickLabel = "Bật", onClick = onEnable)
-            .semantics(mergeDescendants = true) { stateDescription = if (on) "Đã bật" else "Chưa bật" }
-            .padding(horizontal = 10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically)
-    ) {
-        Icon(icon, contentDescription = null, tint = Water.OnDark, modifier = Modifier.size(20.dp))
-        Text(label, style = MaterialTheme.typography.labelSmall, color = Water.OnDark, textAlign = TextAlign.Center, maxLines = 2)
-        if (enabled) Toggle(on)
-    }
-}
-
-@Composable
-private fun Toggle(on: Boolean) {
-    Box(
-        modifier = Modifier
-            .size(width = 40.dp, height = 22.dp)
-            .clip(CircleShape)
-            .background(if (on) Water.Navy else Color(0x33FFFFFF))
-            .border(1.dp, Color(0x40FFFFFF), CircleShape)
-            .padding(3.dp),
-        contentAlignment = if (on) Alignment.CenterEnd else Alignment.CenterStart
-    ) {
-        Box(Modifier.size(16.dp).clip(CircleShape).background(if (on) Color.White else Color(0xB3FFFFFF)))
-    }
-}
-
-@Composable
-private fun RowScope.QuickPill(label: String, icon: ImageVector, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .weight(1f)
-            .slate(CircleShape)
-            .clickable(role = Role.Button, onClick = onClick)
-            .heightIn(min = 48.dp)
-            .padding(start = 6.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(7.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier.size(34.dp).clip(CircleShape).background(Color(0x8F141C2A)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(icon, contentDescription = null, tint = Water.OnDark2, modifier = Modifier.size(15.dp))
-        }
-        Text(label, style = MaterialTheme.typography.labelSmall, color = Water.OnDark, modifier = Modifier.weight(1f))
-    }
-}
-
-@Composable
 fun LookupTab(
     controller: HomeController,
     sosEnabled: Boolean,
@@ -298,7 +67,9 @@ fun LookupTab(
     onScanQr: () -> Unit,
     onSos: () -> Unit,
     onDetail: () -> Unit,
-    onReport: (ReportTarget) -> Unit
+    onReport: (ReportTarget) -> Unit,
+    onOpenFamily: () -> Unit,
+    historyJump: Int
 ) {
     val clipboard = LocalClipboardManager.current
     val mode = controller.mode
@@ -314,6 +85,7 @@ fun LookupTab(
                 "Dán",
                 onClick = { clipboard.getText()?.text?.takeIf { it.isNotBlank() }?.let(controller::edit) },
                 kind = WaterButtonKind.Soft,
+                compact = true,
                 leading = WaterIcons.Paste
             )
         }
@@ -365,6 +137,7 @@ fun LookupTab(
         }
     }
     controller.result?.let { ResultView(it, sosEnabled, onSos, onDetail, onReport) }
+    HistoryCard(controller, onOpenFamily, historyJump)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -461,10 +234,13 @@ private fun ResultView(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun HistoryTab(controller: HomeController, onOpenFamily: () -> Unit) {
-    LaunchedEffect(Unit) { controller.loadHistory() }
-    FrostCard("Lịch sử kiểm tra") {
+private fun HistoryCard(controller: HomeController, onOpenFamily: () -> Unit, jump: Int) {
+    val place = remember { BringIntoViewRequester() }
+    LaunchedEffect(controller.result) { controller.loadHistory() }
+    LaunchedEffect(jump, controller.history) { if (jump > 0) place.bringIntoView() }
+    FrostCard("Lịch sử kiểm tra", modifier = Modifier.bringIntoViewRequester(place)) {
         when (val state = controller.history) {
             HistoryState.NeedPhone -> {
                 Note("Lưu SĐT của bạn ở tab Gia đình để xem lịch sử của riêng bạn.")

@@ -16,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -27,10 +26,6 @@ import vn.edu.hcmus.smartguard.ui.water.WaterIcons
 import vn.edu.hcmus.smartguard.ui.water.WaterSheet
 
 private val RowShape = RoundedCornerShape(22.dp)
-private val RowBg = Color(0xFFFFFFFF)
-private val RowBorder = Color(0x1A1D2536)
-private val GrantedGreen = Color(0xFF1D8A5E)
-private val GrantedBg = Color(0x181D8A5E)
 
 @Composable
 fun PermissionSetupSheet(
@@ -94,7 +89,6 @@ fun PermissionSetupSheet(
             text = if (allCoreGranted) "Hoàn tất, vào ứng dụng" else "Để sau, vào ứng dụng ngay",
             onClick = onDone,
             kind = if (allCoreGranted) WaterButtonKind.Primary else WaterButtonKind.Soft,
-            minHeight = 52.dp,
             modifier = Modifier.fillMaxWidth()
         )
     }
@@ -113,8 +107,8 @@ private fun SetupRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RowShape)
-            .background(if (granted) GrantedBg else RowBg)
-            .border(1.dp, if (granted) GrantedGreen.copy(alpha = 0.3f) else RowBorder, RowShape)
+            .background(Water.Now.row)
+            .border(1.dp, if (granted) Water.Good.copy(alpha = 0.5f) else Water.Now.rowEdge, RowShape)
             .padding(horizontal = 14.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -122,7 +116,7 @@ private fun SetupRow(
         Icon(
             if (granted) WaterIcons.CheckCircle else icon,
             contentDescription = null,
-            tint = if (granted) GrantedGreen else Water.Link,
+            tint = if (granted) Water.Good else Water.Link,
             modifier = Modifier.size(26.dp)
         )
         Column(
@@ -145,14 +139,14 @@ private fun SetupRow(
             Text(
                 "Đã bật",
                 style = MaterialTheme.typography.labelMedium,
-                color = GrantedGreen
+                color = Water.Good
             )
         } else {
             WaterButton(
                 text = actionLabel,
                 onClick = onAction,
                 kind = WaterButtonKind.Primary,
-                minHeight = 42.dp
+                compact = true
             )
         }
     }

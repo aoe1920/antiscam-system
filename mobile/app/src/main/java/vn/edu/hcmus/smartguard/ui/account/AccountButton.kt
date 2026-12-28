@@ -30,7 +30,7 @@ fun AccountButton(onClick: () -> Unit) {
     val initials = signedIn?.user?.initials.orEmpty()
     Box(
         modifier = Modifier
-            .size(48.dp)
+            .size(44.dp)
             .glass(CircleShape)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label },
