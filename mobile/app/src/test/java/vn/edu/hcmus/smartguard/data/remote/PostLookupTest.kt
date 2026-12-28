@@ -108,13 +108,12 @@ class PostLookupTest {
 
         assertEquals(content.trim(), outcome.subject)
         assertEquals(content.trim(), outcome.entity)
-        assertEquals(content.trim(), outcome.alert?.entity)
+        assertTrue(outcome.dangerous)
         assertFalse(outcome.subject.contains("post_analysis"))
         assertFalse(outcome.entity.contains("post_analysis"))
-        assertFalse(outcome.alert?.entity.orEmpty().contains("post_analysis"))
 
         assertEquals(RiskTone.CRITICAL, outcome.risk.tone)
-        assertEquals("Đòi chuyển cọc hoặc phí trước", outcome.alert?.reason)
+        assertEquals(listOf("Đòi chuyển cọc hoặc phí trước"), outcome.tactics)
         assertEquals("1029384756", outcome.graphKey)
         assertNull(outcome.reportTarget)
         assertNull(outcome.notice)
@@ -174,7 +173,7 @@ class PostLookupTest {
             val outcome = LookupService(FakeEntityApi(), posts).lookupPost("Tin nhắn cần tra", sampleImage, null)
             assertEquals("Chưa xác thực được", outcome.risk.label)
             assertEquals("–", outcome.risk.score)
-            assertNull(outcome.alert)
+            assertFalse(outcome.dangerous)
             assertNull(outcome.graphKey)
             assertNull(outcome.reportTarget)
             assertNull(outcome.notice)
@@ -199,7 +198,7 @@ class PostLookupTest {
         assertEquals(RiskTone.CRITICAL, outcome.risk.tone)
         assertEquals("0", outcome.risk.score)
         assertEquals("Nội dung có nhiều dấu hiệu lừa đảo.", outcome.reason)
-        assertEquals("Nội dung nguy hiểm", outcome.alert?.entity)
+        assertTrue(outcome.dangerous)
     }
 
     @Test

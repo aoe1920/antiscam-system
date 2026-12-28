@@ -11,7 +11,6 @@ import vn.edu.hcmus.smartguard.domain.PlainLanguage
 import vn.edu.hcmus.smartguard.domain.ReportTarget
 import vn.edu.hcmus.smartguard.domain.ResultDetail
 import vn.edu.hcmus.smartguard.domain.ResultReason
-import vn.edu.hcmus.smartguard.domain.RedAlert
 import vn.edu.hcmus.smartguard.domain.RiskDisplay
 import vn.edu.hcmus.smartguard.domain.RiskPolicy
 import vn.edu.hcmus.smartguard.domain.RiskTone
@@ -23,7 +22,7 @@ data class LookupOutcome(
     val reason: String,
     val tactics: List<String> = emptyList(),
     val facts: List<Pair<String, String>> = emptyList(),
-    val alert: RedAlert? = null,
+    val dangerous: Boolean = false,
     val entity: String = subject,
     val detail: ResultDetail = ResultDetail(),
     val graphKey: String? = null,
@@ -95,7 +94,7 @@ class LookupService(
             risk = risk,
             reason = reason,
             facts = facts,
-            alert = if (dangerous) RedAlert(account, check.credit_score, reason, EntityVerifier.TYPE_BANK) else null,
+            dangerous = dangerous,
             graphKey = graphKey,
             reportTarget = reportTarget
         )
@@ -120,7 +119,7 @@ class LookupService(
             risk = risk,
             reason = if (tactics.isNotEmpty() && reason == tactics.joinToString("; ")) ResultReason.TACTICS else reason,
             tactics = tactics,
-            alert = if (dangerous) RedAlert(entityValue, verdict.credit_score, reason, verdict.entity_type) else null,
+            dangerous = dangerous,
             entity = entityValue,
             detail = if (unverified) ResultDetail() else ResultDetail.from(verdict),
             graphKey = graphKey,

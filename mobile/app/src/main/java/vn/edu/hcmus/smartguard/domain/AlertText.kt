@@ -8,6 +8,6 @@ object AlertText {
         return if (value.length <= MAX_ENTITY_LENGTH) value else value.take(MAX_ENTITY_LENGTH - 1) + "…"
     }
 
-    fun banner(alert: RedAlert): String =
+    fun details(alert: RedAlert): String =
         "${alert.label}, ${RiskDisplay.formatScore(alert.creditScore)} trên 100 điểm. ${alert.reason}"
 }

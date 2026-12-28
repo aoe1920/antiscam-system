@@ -82,6 +82,7 @@ import vn.edu.hcmus.smartguard.ui.MainActivity
 import vn.edu.hcmus.smartguard.ui.account.AccountButton
 import vn.edu.hcmus.smartguard.ui.account.AccountController
 import vn.edu.hcmus.smartguard.ui.account.AccountPanel
+import vn.edu.hcmus.smartguard.ui.account.ProtectionLayers
 import vn.edu.hcmus.smartguard.ui.account.SignInCard
 import vn.edu.hcmus.smartguard.ui.area.AreaController
 import vn.edu.hcmus.smartguard.ui.area.AreaSheet
@@ -99,6 +100,7 @@ import vn.edu.hcmus.smartguard.ui.report.ReportController
 import vn.edu.hcmus.smartguard.ui.report.ReportTab
 import vn.edu.hcmus.smartguard.ui.theme.Water
 import vn.edu.hcmus.smartguard.ui.theme.WordmarkStyle
+import vn.edu.hcmus.smartguard.ui.water.FrostCard
 import vn.edu.hcmus.smartguard.ui.water.OrbitSwitch
 import vn.edu.hcmus.smartguard.ui.water.WaterBackground
 import vn.edu.hcmus.smartguard.ui.water.WaterIcons
@@ -232,7 +234,6 @@ fun HomeScreen(activity: MainActivity) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 permissions = PermissionChecker.read(context)
-                controller.refreshBanner()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -290,16 +291,15 @@ fun HomeScreen(activity: MainActivity) {
                     account = { AccountButton(::openAccount) }
                 )
                 Spacer(Modifier.height(12.dp + sky))
-                if (signingIn) SignInCard(account) { signingIn = false } else when (tab) {
+                if (signingIn) {
+                    SignInCard(account) { signingIn = false }
+                    FrostCard(title = null) { ProtectionLayers(permissions, permissionActions) }
+                } else when (tab) {
                     TAB_OVERVIEW -> OverviewTab(
-                        controller = controller,
                         today = today,
                         dayKey = onThisPhone.dayKey,
-                        permissions = permissions,
-                        permissionActions = permissionActions,
                         areaOn = areaOn,
                         onArea = { areaOn = it },
-                        sosEnabled = !sos.sending,
                         stage = page - if (sky > 0.dp) 300.dp else 230.dp,
                         actions = OverviewActions(
                             openToday = { show(HomeSheet.TODAY) },
@@ -317,8 +317,7 @@ fun HomeScreen(activity: MainActivity) {
                             history = {
                                 open(TAB_LOOKUP)
                                 historyJump += 1
-                            },
-                            sos = sendSos
+                            }
                         )
                     )
                     TAB_LOOKUP -> LookupTab(
@@ -396,7 +395,7 @@ fun HomeScreen(activity: MainActivity) {
                 onClose = close
             )
             HomeSheet.AREA -> AreaSheet(area, close)
-            HomeSheet.ACCOUNT -> AccountPanel(close)
+            HomeSheet.ACCOUNT -> AccountPanel(permissions, permissionActions, close)
             HomeSheet.TODAY -> TodaySheet(today, onThisPhone.dayKey, controller.countOnThisPhone, close)
             HomeSheet.SETUP -> PermissionSetupSheet(permissions, permissionActions, close)
             HomeSheet.DETAIL -> controller.result?.let { outcome ->

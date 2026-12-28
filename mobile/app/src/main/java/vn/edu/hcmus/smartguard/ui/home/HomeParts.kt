@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,7 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -51,17 +49,17 @@ fun Capsule(content: @Composable RowScope.() -> Unit) {
 }
 
 @Composable
-fun DangerNote(text: String, lead: String? = null, icon: ImageVector = WaterIcons.Stop, onDismiss: (() -> Unit)? = null) {
+fun DangerNote(text: String, lead: String? = null) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(24.dp))
             .background(Water.AlarmVeil)
-            .padding(start = 18.dp, end = if (onDismiss == null) 18.dp else 4.dp, top = 12.dp, bottom = 12.dp),
+            .padding(horizontal = 18.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+        Icon(WaterIcons.Stop, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
         Text(
             buildAnnotatedString {
                 if (lead != null) {
@@ -74,11 +72,6 @@ fun DangerNote(text: String, lead: String? = null, icon: ImageVector = WaterIcon
             color = Color.White,
             modifier = Modifier.weight(1f)
         )
-        if (onDismiss != null) {
-            IconButton(onClick = onDismiss) {
-                Icon(WaterIcons.Close, contentDescription = "Đóng cảnh báo", tint = Color.White, modifier = Modifier.size(20.dp))
-            }
-        }
     }
 }
 

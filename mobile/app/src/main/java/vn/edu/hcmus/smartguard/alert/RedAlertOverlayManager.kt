@@ -36,7 +36,6 @@ object RedAlertOverlayManager {
 
     fun show(context: Context, source: AlertSource, alert: RedAlert, fromUserTap: Boolean = false) {
         val app = context.applicationContext
-        AlertOverlayState.emitRedAlert(source, alert)
         if (!fromUserTap) {
             AlertSound.play(app)
             showHighPriorityNotification(app, source, alert)
@@ -118,7 +117,7 @@ object RedAlertOverlayManager {
             Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val details = AlertText.banner(alert)
+        val details = AlertText.details(alert)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(source.icon)
             .setContentTitle(source.title)

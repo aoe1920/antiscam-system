@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -41,6 +42,8 @@ import vn.edu.hcmus.smartguard.domain.AccountForm
 import vn.edu.hcmus.smartguard.domain.AccountMode
 import vn.edu.hcmus.smartguard.ui.home.DangerNote
 import vn.edu.hcmus.smartguard.ui.home.Note
+import vn.edu.hcmus.smartguard.ui.home.PermissionActions
+import vn.edu.hcmus.smartguard.ui.home.PermissionState
 import vn.edu.hcmus.smartguard.ui.theme.Water
 import vn.edu.hcmus.smartguard.ui.water.CardHeading
 import vn.edu.hcmus.smartguard.ui.water.FrostCard
@@ -76,13 +79,15 @@ fun SignInCard(controller: AccountController, onDone: () -> Unit) {
 }
 
 @Composable
-fun AccountPanel(onClose: () -> Unit) {
+fun AccountPanel(permissions: PermissionState, permissionActions: PermissionActions, onClose: () -> Unit) {
     val session = SessionStore.session.collectAsState().value ?: return
     val user = session.user
-    WaterPanel(label = "Tài khoản", onClose = onClose, edge = 16.dp, width = 280.dp, gap = 8.dp) {
+    WaterPanel(label = "Tài khoản", onClose = onClose, edge = 16.dp, gap = 8.dp) {
         Text(user.displayName, style = MaterialTheme.typography.titleSmall, color = Water.Ink, modifier = Modifier.semantics { heading() })
         Note("${user.identifier} · ${user.role.label}")
         if (session.isAdmin) Note(ADMIN_WEB_ONLY_NOTE)
+        HorizontalDivider(color = Water.Hairline, modifier = Modifier.padding(vertical = 6.dp))
+        ProtectionLayers(permissions, permissionActions)
         Text(
             "Đăng xuất",
             style = MaterialTheme.typography.titleSmall,

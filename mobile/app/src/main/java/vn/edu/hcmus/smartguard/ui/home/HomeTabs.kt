@@ -167,7 +167,7 @@ private fun ResultView(
     onReport: (ReportTarget) -> Unit
 ) {
     val risk = result.risk
-    val danger = result.alert != null || risk.tone == RiskTone.CRITICAL || risk.tone == RiskTone.HIGH_RISK
+    val danger = result.dangerous || risk.tone == RiskTone.CRITICAL || risk.tone == RiskTone.HIGH_RISK
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (danger) DangerNote("Không chuyển tiền, không gửi mã OTP cho đến khi xác minh được người này.", lead = "Dừng lại.")
         Capsule {

@@ -70,8 +70,8 @@ fun PermissionSetupSheet(
 
         SetupRow(
             icon = WaterIcons.Warning,
-            title = "Hiện khung cảnh báo đỏ",
-            detail = "Cho phép bật khung cảnh báo nổi đè màn hình.",
+            title = "Hiện thẻ cảnh báo",
+            detail = "Hiện đè lên app đang mở khi có cuộc gọi, tin nhắn lừa đảo.",
             granted = permissions.overlay,
             actionLabel = "Bật ngay",
             onAction = actions.overlay

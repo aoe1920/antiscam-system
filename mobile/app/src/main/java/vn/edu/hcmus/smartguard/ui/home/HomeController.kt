@@ -11,9 +11,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import vn.edu.hcmus.smartguard.alert.AlertOverlayState
-import vn.edu.hcmus.smartguard.alert.AlertSource
-import vn.edu.hcmus.smartguard.alert.RedAlertOverlayManager
 import vn.edu.hcmus.smartguard.data.device.DeviceRegistrar
 import vn.edu.hcmus.smartguard.data.device.LocationHelper
 import vn.edu.hcmus.smartguard.data.device.PickedImage
@@ -55,8 +52,6 @@ class HomeController(private val context: Context, private val scope: CoroutineS
         private set
     var inputError by mutableStateOf<String?>(null)
         private set
-    var banner by mutableStateOf(AlertOverlayState.latestBanner)
-        private set
     var result by mutableStateOf<LookupOutcome?>(null)
         private set
 
@@ -64,7 +59,7 @@ class HomeController(private val context: Context, private val scope: CoroutineS
         private set
 
     val query: String get() = drafts[mode].orEmpty()
-    val sosEntity: String get() = result?.entity ?: query.trim()
+    private val sosEntity: String get() = result?.entity ?: query.trim()
     val sos: StateFlow<SosStatus> = sosSender.status
 
     private val feed = HistoryFeed(scope) { me ->
@@ -103,15 +98,6 @@ class HomeController(private val context: Context, private val scope: CoroutineS
         inputError = message
     }
 
-    fun refreshBanner() {
-        banner = AlertOverlayState.latestBanner
-    }
-
-    fun dismissBanner() {
-        AlertOverlayState.latestBanner = null
-        banner = null
-    }
-
     fun clearStatus() {
         statusText = null
     }
@@ -147,10 +133,6 @@ class HomeController(private val context: Context, private val scope: CoroutineS
         val outcome = find()
         result = outcome
         DayStatsStore.record(context, outcome.risk)
-        outcome.alert?.let {
-            RedAlertOverlayManager.show(context, AlertSource.CHECK, it)
-            refreshBanner()
-        }
     }
 
     fun editUserPhone(text: String) {

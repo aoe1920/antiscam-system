@@ -25,7 +25,6 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -43,12 +42,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
@@ -65,22 +62,14 @@ import vn.edu.hcmus.smartguard.domain.DayStats
 import vn.edu.hcmus.smartguard.domain.LookupMode
 import vn.edu.hcmus.smartguard.domain.ScamTips
 import vn.edu.hcmus.smartguard.ui.home.Capsule
-import vn.edu.hcmus.smartguard.ui.home.DangerNote
-import vn.edu.hcmus.smartguard.ui.home.HomeController
-import vn.edu.hcmus.smartguard.ui.home.Note
-import vn.edu.hcmus.smartguard.ui.home.PermissionActions
-import vn.edu.hcmus.smartguard.ui.home.PermissionState
 import vn.edu.hcmus.smartguard.ui.theme.CapsuleSubStyle
 import vn.edu.hcmus.smartguard.ui.theme.CapsuleTitleStyle
 import vn.edu.hcmus.smartguard.ui.theme.CircleDigitsStyle
 import vn.edu.hcmus.smartguard.ui.theme.TinyStyle
 import vn.edu.hcmus.smartguard.ui.theme.Water
 import vn.edu.hcmus.smartguard.ui.water.CappedText
-import vn.edu.hcmus.smartguard.ui.water.FrostCard
 import vn.edu.hcmus.smartguard.ui.water.NavyOrb
 import vn.edu.hcmus.smartguard.ui.water.ScoreOrb
-import vn.edu.hcmus.smartguard.ui.water.WaterButton
-import vn.edu.hcmus.smartguard.ui.water.WaterButtonKind
 import vn.edu.hcmus.smartguard.ui.water.WaterIcons
 import vn.edu.hcmus.smartguard.ui.water.WaterToggle
 import vn.edu.hcmus.smartguard.ui.water.frost
@@ -98,33 +87,19 @@ data class OverviewActions(
     val lookup: (LookupMode) -> Unit,
     val scanQr: () -> Unit,
     val report: () -> Unit,
-    val history: () -> Unit,
-    val sos: () -> Unit
+    val history: () -> Unit
 )
 
 @Composable
 fun OverviewTab(
-    controller: HomeController,
     today: DayStats?,
     dayKey: String,
-    permissions: PermissionState,
-    permissionActions: PermissionActions,
     areaOn: Boolean,
     onArea: (Boolean) -> Unit,
-    sosEnabled: Boolean,
     stage: Dp,
     actions: OverviewActions
 ) {
     Column(modifier = Modifier.centredIn(stage)) {
-        controller.banner?.let {
-            DangerNote(
-                text = it.text,
-                lead = "${it.source.title}:",
-                icon = ImageVector.vectorResource(it.source.icon),
-                onDismiss = controller::dismissBanner
-            )
-            Spacer(Modifier.height(18.dp))
-        }
         TipsCapsule(today?.total, dayKey, actions.openToday)
         Spacer(Modifier.height(22.dp))
         StatCircles(today, areaOn, onArea, actions.openToday)
@@ -135,8 +110,6 @@ fun OverviewTab(
             MapPill(actions.openMap)
         }
     }
-    SosCard(controller.sosEntity, sosEnabled, actions.sos)
-    ProtectionCard(permissions, permissionActions)
 }
 
 private fun Modifier.centredIn(stage: Dp): Modifier = layout { measurable, constraints ->
@@ -352,104 +325,5 @@ private fun MapPill(onClick: () -> Unit) {
             Icon(WaterIcons.Map, contentDescription = null, tint = Water.Ink, modifier = Modifier.size(16.dp))
             Text("Xem bản đồ cảnh báo 3 km", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Medium, color = Water.Ink)
         }
-    }
-}
-
-@Composable
-private fun SosCard(entity: String, enabled: Boolean, onSos: () -> Unit) {
-    FrostCard(title = null) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("SOS khẩn cấp", style = MaterialTheme.typography.titleMedium, color = Water.Ink)
-                Text(
-                    if (entity.isBlank()) "Báo ngay cho người thân của bạn." else "Báo ngay cho người thân, kèm nội dung đang tra: $entity",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = Water.Ink2,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            WaterButton("Gửi SOS", onClick = onSos, kind = WaterButtonKind.Danger, enabled = enabled, minHeight = 44.dp)
-        }
-    }
-}
-
-@Composable
-private fun ProtectionCard(permissions: PermissionState, actions: PermissionActions) {
-    val runtimeOn = permissions.notifications && permissions.location && permissions.contacts
-    val layers = listOfNotNull(
-        permissions.callScreening.takeIf { permissions.callScreeningSupported },
-        permissions.notificationListener,
-        permissions.overlay,
-        runtimeOn
-    )
-    FrostCard("Lớp bảo vệ trên máy này") {
-        Note("Đang bật ${layers.count { it }}/${layers.size} lớp.")
-        Column {
-            LayerRow(
-                icon = WaterIcons.Phone,
-                title = "Lọc cuộc gọi",
-                detail = if (permissions.callScreeningSupported) "Kiểm tra số lạ ngay khi máy đổ chuông." else "Cần Android 10 trở lên.",
-                on = permissions.callScreening,
-                enabled = permissions.callScreeningSupported,
-                onEnable = actions.callScreening
-            )
-            HorizontalDivider(color = Water.Hairline)
-            LayerRow(
-                icon = WaterIcons.Message,
-                title = "Đọc tin nhắn",
-                detail = "Tìm số lạ, số tài khoản, đường dẫn trong thông báo SMS, Zalo, Messenger, Telegram, Viber, WhatsApp, Gmail.",
-                on = permissions.notificationListener,
-                onEnable = actions.notificationListener
-            )
-            HorizontalDivider(color = Water.Hairline)
-            LayerRow(
-                icon = WaterIcons.Warning,
-                title = "Cảnh báo nổi",
-                detail = "Hiện khung đỏ đè lên màn hình khi gặp nguy hiểm.",
-                on = permissions.overlay,
-                onEnable = actions.overlay
-            )
-            HorizontalDivider(color = Water.Hairline)
-            LayerRow(
-                icon = WaterIcons.Bell,
-                title = "Thông báo, vị trí, danh bạ",
-                detail = "Nhận SOS của người thân, gửi vị trí khi cần, bỏ qua số đã lưu.",
-                on = runtimeOn,
-                onEnable = actions.runtime
-            )
-        }
-        Text(
-            "App không gửi nội dung tin nhắn đi. Khi phát hiện nguy hiểm, app tự báo cho người thân của bạn.",
-            style = MaterialTheme.typography.labelSmall,
-            color = Water.Ink2
-        )
-    }
-}
-
-@Composable
-private fun LayerRow(
-    icon: ImageVector,
-    title: String,
-    detail: String,
-    on: Boolean,
-    enabled: Boolean = true,
-    onEnable: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(enabled = enabled && !on, role = Role.Button, onClickLabel = "Bật", onClick = onEnable)
-            .semantics(mergeDescendants = true) { stateDescription = if (on) "Đã bật" else "Chưa bật" }
-            .padding(vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(icon, contentDescription = null, tint = Water.Link, modifier = Modifier.size(20.dp))
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, style = MaterialTheme.typography.titleSmall, color = Water.Ink)
-            Text(detail, style = MaterialTheme.typography.labelSmall, color = Water.Ink2)
-        }
-        if (enabled) WaterToggle(on)
     }
 }
