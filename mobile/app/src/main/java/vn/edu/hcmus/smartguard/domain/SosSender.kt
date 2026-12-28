@@ -10,6 +10,8 @@ import kotlinx.coroutines.launch
 import vn.edu.hcmus.smartguard.data.remote.SosTriggerPayload
 import vn.edu.hcmus.smartguard.util.runSuspendCatching
 
+const val SOS_WITHOUT_ENTITY = "Không rõ"
+
 data class SosStatus(val sending: Boolean = false, val message: String? = null, val finishedAt: Long? = null) {
     val text: String?
         get() = finishedAt?.let {
@@ -37,7 +39,7 @@ class SosSender(
                 trigger(
                     SosTriggerPayload(
                         user_id = userPhone,
-                        suspicious_entity = entity.trim().take(MAX_ENTITY_LENGTH).ifEmpty { "Không rõ" },
+                        suspicious_entity = entity.trim().take(MAX_ENTITY_LENGTH).ifEmpty { SOS_WITHOUT_ENTITY },
                         credit_score = 10.0,
                         incident_type = "MANUAL_BUTTON",
                         lat = location?.first,

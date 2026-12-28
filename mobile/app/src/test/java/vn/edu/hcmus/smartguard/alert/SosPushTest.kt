@@ -8,6 +8,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import vn.edu.hcmus.smartguard.domain.AreaAlert
 import vn.edu.hcmus.smartguard.domain.LatLng
+import vn.edu.hcmus.smartguard.domain.SOS_WITHOUT_ENTITY
 
 class SosPushTest {
 
@@ -178,6 +179,29 @@ class SosPushTest {
             0L
         )
         assertEquals(SosMessage.forGuardian("0900000001"), parsed?.reason)
+    }
+
+    @Test
+    fun anSosWithoutAnEntityNeverShowsUnknownToTheGuardian() {
+        for (entity in listOf(null, "", "  ", "Không rõ", " Không rõ ")) {
+            val data = mutableMapOf(
+                "user_id" to "0900000001",
+                "credit_score" to "10.0",
+                "message" to "Người thân (0900000001) tiếp xúc thực thể nguy hiểm: Không rõ"
+            )
+            if (entity != null) data["suspicious_entity"] = entity
+            val parsed = SosPush.parse(data, 0L)
+            assertNotNull("entity='$entity'", parsed)
+            assertNull("entity='$entity'", parsed?.entity)
+            assertEquals("Người thân (0900000001) vừa bấm SOS. Hãy gọi lại ngay.", parsed?.reason)
+            assertEquals("0900000001", parsed?.actions?.callPhone)
+        }
+    }
+
+    @Test
+    fun whatTheSosButtonSendsWithoutAnEntityIsReadBackAsPressedByHand() {
+        val parsed = SosPush.parse(mapOf("suspicious_entity" to SOS_WITHOUT_ENTITY, "user_id" to "0900000001"), 0L)
+        assertNull(parsed?.entity)
     }
 
     @Test

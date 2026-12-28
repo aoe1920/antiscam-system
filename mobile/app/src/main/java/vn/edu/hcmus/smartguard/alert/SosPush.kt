@@ -6,6 +6,7 @@ import java.util.Locale
 import vn.edu.hcmus.smartguard.domain.AreaAlert
 import vn.edu.hcmus.smartguard.domain.LatLng
 import vn.edu.hcmus.smartguard.domain.PhoneValidator
+import vn.edu.hcmus.smartguard.domain.SOS_WITHOUT_ENTITY
 
 data class SosAlertActions(
     val callPhone: String? = null,
@@ -13,7 +14,7 @@ data class SosAlertActions(
 )
 
 data class ParsedSosPush(
-    val entity: String,
+    val entity: String?,
     val creditScore: Double,
     val reason: String,
     val actions: SosAlertActions
@@ -41,10 +42,14 @@ object SosPush {
         if (rawType.isEmpty() && rawEntity.isEmpty() && rawUserId.isEmpty()) {
             return null
         }
-        val entity = rawEntity.ifEmpty { "Không rõ" }
+        val entity = rawEntity.takeUnless { it.isEmpty() || it == SOS_WITHOUT_ENTITY }
         val creditScore = data["credit_score"]?.trim()?.toDoubleOrNull() ?: 0.0
         val senderName = sanitizeSenderName(data["sender_name"])
-        val baseReason = SosMessage.forGuardian(rawUserId.ifEmpty { null }, senderName)
+        val baseReason = if (entity == null) {
+            SosMessage.pressedByHand(rawUserId, senderName)
+        } else {
+            SosMessage.forGuardian(rawUserId, senderName)
+        }
         val delayedLine = formatDelayedSentTime(sentTimeMs, nowMs)
         val reason = if (delayedLine != null) "$baseReason\n$delayedLine" else baseReason
         val actions = SosAlertActions(

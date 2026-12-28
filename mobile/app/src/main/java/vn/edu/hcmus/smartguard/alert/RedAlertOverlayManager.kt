@@ -48,7 +48,7 @@ object RedAlertOverlayManager {
 
     fun show(
         context: Context,
-        entity: String,
+        entity: String?,
         creditScore: Double,
         reason: String,
         fromUserTap: Boolean = false,
@@ -75,7 +75,7 @@ object RedAlertOverlayManager {
 
     private fun showOverlay(
         context: Context,
-        entity: String,
+        entity: String?,
         creditScore: Double,
         reason: String,
         actions: SosAlertActions
@@ -112,26 +112,38 @@ object RedAlertOverlayManager {
         }
 
         val titleView = TextView(context).apply {
-            text = context.getString(R.string.alert_overlay_title)
+            text = context.getString(if (entity == null) R.string.alert_sos_title else R.string.alert_overlay_title)
             setTextColor(Color.WHITE)
             textSize = 20f
             setTypeface(null, Typeface.BOLD)
         }
 
         val bodyView = TextView(context).apply {
-            text = context.getString(
-                R.string.alert_overlay_body,
-                AlertText.entity(entity),
-                RiskDisplay.formatScore(creditScore),
+            text = if (entity == null) {
                 reason
-            )
+            } else {
+                context.getString(
+                    R.string.alert_overlay_body,
+                    AlertText.entity(entity),
+                    RiskDisplay.formatScore(creditScore),
+                    reason
+                )
+            }
             setTextColor(Color.WHITE)
             textSize = 16f
             setPadding(0, dp(6), 0, dp(8))
         }
 
+        val hasActions = actions.callPhone != null || actions.location != null
         val maxBodyHeight = minOf(metrics.heightPixels * BODY_MAX_HEIGHT_PERCENT / 100, dp(200))
-        val scrollContainer = ScrollView(context).apply {
+        val scrollContainer = object : ScrollView(context) {
+            override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+                super.onMeasure(
+                    widthMeasureSpec,
+                    if (hasActions) MeasureSpec.makeMeasureSpec(maxBodyHeight, MeasureSpec.AT_MOST) else heightMeasureSpec
+                )
+            }
+        }.apply {
             isVerticalScrollBarEnabled = true
             addView(
                 bodyView,
@@ -177,11 +189,7 @@ object RedAlertOverlayManager {
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
-                if (actions.callPhone != null || actions.location != null) {
-                    height = maxBodyHeight
-                }
-            }
+            )
         )
 
         actions.callPhone?.let { phone ->
@@ -260,7 +268,7 @@ object RedAlertOverlayManager {
 
     private fun showHighPriorityNotification(
         context: Context,
-        entity: String,
+        entity: String?,
         creditScore: Double,
         reason: String,
         actions: SosAlertActions
@@ -283,11 +291,15 @@ object RedAlertOverlayManager {
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_warning)
             .setContentTitle(
-                context.getString(
-                    R.string.alert_notification_title,
-                    AlertText.entity(entity),
-                    RiskDisplay.formatScore(creditScore)
-                )
+                if (entity == null) {
+                    context.getString(R.string.alert_sos_title)
+                } else {
+                    context.getString(
+                        R.string.alert_notification_title,
+                        AlertText.entity(entity),
+                        RiskDisplay.formatScore(creditScore)
+                    )
+                }
             )
             .setContentText(reason)
             .setStyle(NotificationCompat.BigTextStyle().bigText(reason))

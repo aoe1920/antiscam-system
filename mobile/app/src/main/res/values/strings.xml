@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">SmartGuard</string>
     <string name="alert_overlay_title">Cảnh báo nguy hiểm</string>
+    <string name="alert_sos_title">Người thân cần bạn hỗ trợ</string>
     <string name="alert_overlay_body">%1$s\nĐiểm tín nhiệm: %2$s trên 100\n%3$s</string>
     <string name="alert_overlay_close">Đóng cảnh báo</string>
     <string name="alert_overlay_call_family">Gọi ngay cho người thân</string>
