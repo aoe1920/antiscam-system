@@ -96,10 +96,10 @@ export function bindJourney(modal: HTMLDialogElement, track: HTMLElement, comple
     if (!playing) return;
     playing = false;
     video.pause();
-    useLocalFilm();
+    openLocalFilm();
   }
 
-  function useLocalFilm() {
+  function openLocalFilm() {
     if (localFilm && video.getAttribute("src") !== localFilm) openFilm(localFilm);
   }
 
@@ -449,7 +449,7 @@ export function bindJourney(modal: HTMLDialogElement, track: HTMLElement, comple
   }
 
   track.addEventListener("wheel", wheel, { passive: true });
-  video.addEventListener("waiting", useLocalFilm);
+  video.addEventListener("waiting", openLocalFilm);
   document.addEventListener("visibilitychange", visibility);
   for (const kind of ["touchstart", "touchend", "touchcancel"] as const) {
     track.addEventListener(kind, touch, { passive: true });
@@ -466,7 +466,7 @@ export function bindJourney(modal: HTMLDialogElement, track: HTMLElement, comple
     clearTimeout(gesture);
     clearTimeout(restTimer);
     track.removeEventListener("wheel", wheel);
-    video.removeEventListener("waiting", useLocalFilm);
+    video.removeEventListener("waiting", openLocalFilm);
     document.removeEventListener("visibilitychange", visibility);
     for (const kind of ["touchstart", "touchend", "touchcancel"] as const) {
       track.removeEventListener(kind, touch);
