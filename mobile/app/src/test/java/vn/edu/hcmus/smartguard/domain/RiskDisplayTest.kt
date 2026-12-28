@@ -46,4 +46,16 @@ class RiskDisplayTest {
         assertEquals(RiskTone.HIGH_RISK, RiskDisplay.of("SOMETHING_NEW", 25.0, null).tone)
         assertEquals("Chưa rõ", RiskDisplay.of(null, null, null).label)
     }
+
+    @Test
+    fun aRaisedLevelIsExplainedInsteadOfShowingTheWrongRange() {
+        assertEquals("50–79", RiskDisplay.of("CAUTION", 79.0, null).range)
+        assertEquals("25–49", RiskDisplay.of("HIGH_RISK", 30.0, null).range)
+        assertEquals("0–24", RiskDisplay.of("CRITICAL", 24.0, null).range)
+        assertEquals("0–24", RiskDisplay.of("CRITICAL", null, null).range)
+        assertEquals("25–49", RiskDisplay.of("HIGH_RISK", 10.0, null).range)
+        assertEquals(RiskDisplay.RAISED, RiskDisplay.of("CAUTION", 100.0, null).range)
+        assertEquals(RiskDisplay.RAISED, RiskDisplay.of("HIGH_RISK", 60.0, null).range)
+        assertEquals(RiskDisplay.RAISED, RiskDisplay.of("CRITICAL", 25.0, null).range)
+    }
 }

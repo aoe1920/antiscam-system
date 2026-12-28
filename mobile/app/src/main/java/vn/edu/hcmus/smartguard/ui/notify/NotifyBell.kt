@@ -40,7 +40,7 @@ fun NotifyBell(unread: Int, onClick: () -> Unit) {
         contentAlignment = Alignment.Center
     ) {
         Box(modifier = Modifier.size(44.dp).glass(CircleShape), contentAlignment = Alignment.Center) {
-            Icon(WaterIcons.Bell, contentDescription = null, tint = Water.OnDark, modifier = Modifier.size(18.dp))
+            Icon(WaterIcons.Bell, contentDescription = null, tint = Water.OnDark, modifier = Modifier.size(20.dp))
         }
         if (badge != null) {
             Text(

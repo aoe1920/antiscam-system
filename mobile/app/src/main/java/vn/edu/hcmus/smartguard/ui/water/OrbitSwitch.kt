@@ -85,8 +85,8 @@ private fun DrawScope.drawOrbit(angle: Float) {
             style = Stroke(line)
         )
         val dot = ring * 0.055f
-        val glow = dot + 5.dp.toPx()
-        drawCircle(Brush.radialGradient(listOf(Color(0xB3FFE6A9), Color(0x00FFE6A9)), center = top, radius = glow), radius = glow, center = top)
+        val glow = dot + 3.5.dp.toPx()
+        drawCircle(Brush.radialGradient(listOf(Color(0x99FFE6A9), Color(0x00FFE6A9)), center = top, radius = glow), radius = glow, center = top)
         drawCircle(Color(0xFFFFF3D2), radius = dot, center = top)
     }
 }
