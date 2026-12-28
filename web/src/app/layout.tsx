@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import WaterFx from "@/components/water/WaterFx";
 import WaterShimmer from "@/components/water/WaterShimmer";
+import Intro from "./Intro";
 import TopBar from "@/components/shell/TopBar";
 import "./globals.css";
 import "./amber.css";
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="sea" aria-hidden="true" />
         <WaterShimmer />
         <WaterFx />
+        <Intro />
         <div className="w-full px-4 pt-5 sm:px-6 lg:px-8">
           <TopBar />
         </div>
