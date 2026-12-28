@@ -96,7 +96,7 @@ describe("Trang Kiểm tra", () => {
     await user.click(screen.getByRole("button", { name: "Kiểm tra" }));
     expect(api.verifyEntity).toHaveBeenCalledWith("phone_number", "0987654321");
     expect(await screen.findByTestId("result-score")).toHaveTextContent("85");
-    expect(screen.getByText(/Nguy hiểm · 0–24/)).toBeInTheDocument();
+    expect(screen.getByText("Nguy hiểm · Nâng mức do có dấu hiệu lừa đảo")).toBeInTheDocument();
     expect(screen.getByRole("alert")).toHaveTextContent("Dừng lại");
     expect(api.fetchEntityGraph).toHaveBeenCalledWith("0987654321", 3);
     expect(screen.getByRole("link", { name: "Tố cáo số này" })).toHaveAttribute("href", "/report?type=phone_number&value=0987654321");

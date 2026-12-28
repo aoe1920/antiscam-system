@@ -73,6 +73,11 @@ export function levelFromScore(score: number): RiskLevel {
   return "CRITICAL";
 }
 
+export function rangeText(risk: RiskInfo, score: number | null): string {
+  const raised = score !== null && RISK_ORDER.indexOf(risk.level) > RISK_ORDER.indexOf(levelFromScore(score));
+  return raised ? "Nâng mức do có dấu hiệu lừa đảo" : risk.range;
+}
+
 export function riskOf(level?: string | null, score?: number): RiskInfo {
   if (isLevel(level)) return RISK[level];
   if (typeof score === "number") return RISK[levelFromScore(score)];

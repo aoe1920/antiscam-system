@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { OctagonAlert } from "lucide-react";
-import { formatScore } from "@/lib/risk";
+import { formatScore, rangeText } from "@/lib/risk";
 import type { ResultView } from "@/lib/verifyResult";
 
 interface Props {
@@ -57,7 +57,7 @@ export default function ResultCapsule({ view, onOpenDetail }: Props) {
           )}
           <p className="vf-level" data-level={risk.level}>
             <span className="vf-dot" style={{ background: low }} aria-hidden="true" />
-            {risk.label} · {risk.range}
+            {risk.label} · {rangeText(risk, score)}
           </p>
           {view.tactics.length > 0 && (
             <ul className="vf-tactics" aria-label="Dấu hiệu thao túng">
