@@ -159,14 +159,14 @@ class LookupRepository:
         return record
 
     @classmethod
-    def list_history(cls, user_id: Optional[str] = None, limit: int = 20) -> List[Dict[str, Any]]:
-        user_id = normalize_user_key(user_id)
-        pg_items = SupabasePgStore.list_lookup_history(user_id=user_id, limit=limit)
+    def list_history(cls, user_id: str, limit: int = 20) -> List[Dict[str, Any]]:
+        owner = normalize_user_key(user_id)
+        if not owner:
+            return []
+        pg_items = SupabasePgStore.list_lookup_history(user_id=owner, limit=limit)
         if pg_items:
             return pg_items
-        items = cls.HISTORY
-        if user_id:
-            items = [item for item in items if item.get("user_id") == user_id]
+        items = [item for item in cls.HISTORY if item.get("user_id") == owner]
         return items[: max(1, min(limit, 100))]
 
 

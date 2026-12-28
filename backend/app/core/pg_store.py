@@ -667,36 +667,24 @@ class SupabasePgStore:
             pass
 
     @classmethod
-    def list_lookup_history(cls, user_id: Optional[str] = None, limit: int = 20) -> List[Dict[str, Any]]:
+    def list_lookup_history(cls, user_id: str, limit: int = 20) -> List[Dict[str, Any]]:
         dsn = cls.dsn()
-        if not dsn:
+        if not dsn or not user_id:
             return []
         try:
             with psycopg.connect(dsn, row_factory=dict_row) as conn:
                 with conn.cursor() as cur:
-                    if user_id:
-                        cur.execute(
-                            """
-                            SELECT id::text AS id, user_id::text AS user_id, channel, entity_type, entity_value,
-                                   credit_score, risk_level, penalty_breakdown, what_if_text, created_at::text AS created_at
-                            FROM lookup_history
-                            WHERE user_id = (SELECT id FROM users WHERE id::text = %s OR phone = %s LIMIT 1)
-                            ORDER BY created_at DESC
-                            LIMIT %s;
-                            """,
-                            (str(user_id), str(user_id), max(1, min(limit, 100))),
-                        )
-                    else:
-                        cur.execute(
-                            """
-                            SELECT id::text AS id, user_id::text AS user_id, channel, entity_type, entity_value,
-                                   credit_score, risk_level, penalty_breakdown, what_if_text, created_at::text AS created_at
-                            FROM lookup_history
-                            ORDER BY created_at DESC
-                            LIMIT %s;
-                            """,
-                            (max(1, min(limit, 100)),),
-                        )
+                    cur.execute(
+                        """
+                        SELECT id::text AS id, user_id::text AS user_id, channel, entity_type, entity_value,
+                               credit_score, risk_level, penalty_breakdown, what_if_text, created_at::text AS created_at
+                        FROM lookup_history
+                        WHERE user_id = (SELECT id FROM users WHERE id::text = %s OR phone = %s LIMIT 1)
+                        ORDER BY created_at DESC
+                        LIMIT %s;
+                        """,
+                        (str(user_id), str(user_id), max(1, min(limit, 100))),
+                    )
                     return [dict(r) for r in cur.fetchall()]
         except Exception:
             return []

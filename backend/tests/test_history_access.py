@@ -1,0 +1,94 @@
+import pytest
+from fastapi.testclient import TestClient
+
+from backend.app.core.config import settings
+from backend.app.core.pg_store import SupabasePgStore
+from backend.app.core.security import create_access_token
+from backend.app.main import app
+from backend.app.services.repositories import LookupRepository
+
+client = TestClient(app)
+
+URL = "/api/v1/verify/history"
+ME = "0933200100"
+OTHER = "0933200200"
+MY_ID = "usr-hist-me"
+
+
+def _bearer(phone: str = ME, sub: str = MY_ID, role: str = "user", expires: int = 600) -> dict:
+    token = create_access_token({"sub": sub, "phone": phone, "role": role}, expires_delta=expires)
+    return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.fixture(autouse=True)
+def _history(monkeypatch):
+    monkeypatch.setattr(LookupRepository, "HISTORY", [])
+    for owner, value in ((ME, "0987000001"), (OTHER, "0987000002"), (None, "0987000003"), (MY_ID, "0987000004")):
+        LookupRepository.save("phone_number", value, 90.0, "SAFE", {}, channel="WEB", user_id=owner)
+
+
+def _values(res) -> list:
+    assert res.status_code == 200, res.text
+    return [item["entity_value"] for item in res.json()["data"]]
+
+
+def _error(res) -> tuple:
+    return res.status_code, res.json()["detail"]["code"]
+
+
+@pytest.mark.parametrize("params", [{}, {"user_id": ""}, {"user_id": "   "}, {"limit": 100}])
+def test_history_needs_an_owner(params):
+    assert _error(client.get(URL, params=params)) == (401, "HISTORY_AUTH_REQUIRED")
+
+
+def test_signed_in_user_only_sees_own_history():
+    assert _values(client.get(URL, headers=_bearer())) == ["0987000001"]
+    assert _values(client.get(URL, params={"user_id": ME}, headers=_bearer())) == ["0987000001"]
+    assert _values(client.get(URL, params={"user_id": "+84 933 200 100"}, headers=_bearer())) == ["0987000001"]
+    assert _values(client.get(URL, params={"user_id": MY_ID}, headers=_bearer())) == ["0987000004"]
+
+
+@pytest.mark.parametrize("role", ["user", "admin"])
+def test_signed_in_user_cannot_read_another_account(role):
+    res = client.get(URL, params={"user_id": OTHER}, headers=_bearer(role=role))
+    assert _error(res) == (403, "HISTORY_IDENTITY_MISMATCH")
+    assert "data" not in res.json()
+
+
+def test_bad_tokens_are_rejected_even_with_matching_phone():
+    good = _bearer()["Authorization"]
+    bad = [
+        "abc",
+        "Bearer ",
+        "Bearer abc.def.ghi",
+        good.replace("Bearer ", "Basic "),
+        good.replace("Bearer ", "Digest "),
+        good[:-3] + "AAA",
+        _bearer(expires=-5)["Authorization"],
+        f"Bearer {create_access_token({'role': 'user'})}",
+    ]
+    for value in bad:
+        res = client.get(URL, params={"user_id": ME}, headers={"Authorization": value})
+        assert _error(res) == (401, "TOKEN_EXPIRED_OR_INVALID"), value
+
+
+def test_released_app_without_token_keeps_working_until_flag_is_on(monkeypatch):
+    assert _values(client.get(URL, params={"user_id": ME})) == ["0987000001"]
+    monkeypatch.setattr(settings, "HISTORY_REQUIRE_AUTH", True)
+    assert _error(client.get(URL, params={"user_id": ME})) == (401, "HISTORY_AUTH_REQUIRED")
+    assert _values(client.get(URL, params={"user_id": ME}, headers=_bearer())) == ["0987000001"]
+
+
+def test_storage_layer_refuses_queries_without_owner(monkeypatch):
+    asked = []
+
+    def _fetch(cls, user_id, limit=20):
+        asked.append(user_id)
+        return []
+
+    monkeypatch.setattr(SupabasePgStore, "list_lookup_history", classmethod(_fetch))
+    assert LookupRepository.list_history("") == []
+    assert LookupRepository.list_history("  ") == []
+    assert asked == []
+    assert [i["entity_value"] for i in LookupRepository.list_history(ME)] == ["0987000001"]
+    assert asked == [ME]

@@ -1,11 +1,13 @@
 import base64
 from io import BytesIO
 from typing import Any, Dict, Optional
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Query, Request, UploadFile, status
 from pydantic import BaseModel, Field
 
+from backend.app.core.config import settings
 from backend.app.core.database import get_neo4j_driver
 from backend.app.core.runtime_infra import AsyncTaskQueue, HotLookupCache
+from backend.app.core.security import decode_access_token
 from backend.app.schemas.verification import (
     EntityType,
     VerifyEntityRequest,
@@ -13,7 +15,7 @@ from backend.app.schemas.verification import (
 )
 from backend.app.services.audio_service import AudioService
 from backend.app.services.graph_service import GraphService
-from backend.app.services.repositories import ConfigRepository, LookupRepository, OutboxSyncService
+from backend.app.services.repositories import ConfigRepository, LookupRepository, OutboxSyncService, normalize_user_key
 from backend.app.services.url_service import UrlService
 from backend.app.services.verification_service import VerificationService
 from backend.app.services.vision_service import VisionService
@@ -280,9 +282,43 @@ async def verify_post(
     }
 
 
+def _history_owner(user_id: Optional[str], authorization: Optional[str]) -> str:
+    requested = normalize_user_key(user_id)
+    if not authorization:
+        if requested is None or settings.HISTORY_REQUIRE_AUTH:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail={"code": "HISTORY_AUTH_REQUIRED", "message": "Vui lòng đăng nhập để xem lịch sử kiểm chứng"},
+            )
+        return requested
+    claims = decode_access_token(authorization[7:].strip()) if authorization.startswith("Bearer ") else None
+    own_keys = [
+        key
+        for key in (normalize_user_key((claims or {}).get("phone")), normalize_user_key((claims or {}).get("sub")))
+        if key
+    ]
+    if not own_keys:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"code": "TOKEN_EXPIRED_OR_INVALID", "message": "Phiên đăng nhập không hợp lệ hoặc đã hết hạn"},
+        )
+    if requested is None:
+        return own_keys[0]
+    if requested not in own_keys:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={"code": "HISTORY_IDENTITY_MISMATCH", "message": "Không được xem lịch sử kiểm chứng của tài khoản khác"},
+        )
+    return requested
+
+
 @router.get("/history", summary="Tra cứu lịch sử các lần kiểm chứng (FR-2.8, TC-21)")
-async def get_lookup_history(user_id: Optional[str] = Query(None), limit: int = Query(20, ge=1, le=100)):
-    records = LookupRepository.list_history(user_id=user_id, limit=limit)
+async def get_lookup_history(
+    user_id: Optional[str] = Query(None),
+    limit: int = Query(20, ge=1, le=100),
+    authorization: Optional[str] = Header(None),
+):
+    records = LookupRepository.list_history(user_id=_history_owner(user_id, authorization), limit=limit)
     return {
         "success": True,
         "data": records,
