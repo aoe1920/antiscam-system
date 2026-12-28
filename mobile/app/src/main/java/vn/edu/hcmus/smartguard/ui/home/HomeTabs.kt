@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -35,6 +36,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import vn.edu.hcmus.smartguard.data.remote.EntityVerifier
@@ -106,7 +108,8 @@ fun LookupTab(
             placeholder = mode.example,
             minLines = if (mode == LookupMode.TEXT) 5 else 1,
             maxLines = if (mode == LookupMode.TEXT) 8 else 1,
-            isError = controller.inputError != null
+            isError = controller.inputError != null,
+            keyboardOptions = keyboardFor(mode)
         )
         if (mode == LookupMode.TEXT) {
             PostImageRow(
@@ -321,4 +324,10 @@ private fun HistoryRow(entry: HistoryEntry) {
         )
         Text(entry.score, style = MaterialTheme.typography.titleSmall, color = Water.Ink)
     }
+}
+
+internal fun keyboardFor(mode: LookupMode): KeyboardOptions = when (mode) {
+    LookupMode.PHONE -> KeyboardOptions(keyboardType = KeyboardType.Phone)
+    LookupMode.BANK -> KeyboardOptions(keyboardType = KeyboardType.Number)
+    LookupMode.TEXT, LookupMode.QR -> KeyboardOptions.Default
 }

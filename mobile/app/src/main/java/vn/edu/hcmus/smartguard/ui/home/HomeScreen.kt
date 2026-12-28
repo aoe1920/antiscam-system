@@ -73,6 +73,7 @@ import vn.edu.hcmus.smartguard.data.local.AlertSeenStore
 import vn.edu.hcmus.smartguard.data.local.DayStatsStore
 import vn.edu.hcmus.smartguard.data.local.SessionStore
 import vn.edu.hcmus.smartguard.data.local.ThemeStore
+import vn.edu.hcmus.smartguard.domain.AccountMode
 import vn.edu.hcmus.smartguard.domain.AccountPhone
 import vn.edu.hcmus.smartguard.domain.LookupMode
 import vn.edu.hcmus.smartguard.domain.SosStatus
@@ -186,6 +187,7 @@ fun HomeScreen(activity: MainActivity) {
         } else {
             focusManager.clearFocus()
             sheet = null
+            if (!signingIn) account.selectMode(AccountMode.LOGIN)
             signingIn = true
         }
     }
