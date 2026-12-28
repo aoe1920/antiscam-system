@@ -57,6 +57,7 @@ fun VietQrScannerDialog(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
+    val activity = context as? Activity
     val lifecycleOwner = LocalLifecycleOwner.current
     var hasCameraPermission by remember {
         mutableStateOf(
@@ -64,7 +65,7 @@ fun VietQrScannerDialog(
                 PackageManager.PERMISSION_GRANTED
         )
     }
-    var permissionDenied by remember { mutableStateOf(false) }
+    var permanentlyDenied by remember { mutableStateOf(false) }
     var galleryError by remember { mutableStateOf<String?>(null) }
     val scanned = remember { AtomicBoolean(false) }
     val executor = remember { Executors.newSingleThreadExecutor() }
@@ -83,7 +84,7 @@ fun VietQrScannerDialog(
                 val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
                     PackageManager.PERMISSION_GRANTED
                 hasCameraPermission = granted
-                if (granted) permissionDenied = false
+                if (granted) permanentlyDenied = false
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -103,7 +104,9 @@ fun VietQrScannerDialog(
         contract = ActivityResultContracts.RequestPermission(),
         onResult = { granted ->
             hasCameraPermission = granted
-            if (!granted) permissionDenied = true
+            // Tính lại sau mỗi lần từ chối: từ lần thứ hai Android không hiện hộp thoại xin quyền nữa.
+            permanentlyDenied = !granted && activity != null &&
+                !ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.CAMERA)
         }
     )
 
@@ -135,10 +138,6 @@ fun VietQrScannerDialog(
             permissionLauncher.launch(Manifest.permission.CAMERA)
         }
     }
-
-    val activity = context as? Activity
-    val permanentlyDenied = permissionDenied && activity != null &&
-        !ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.CAMERA)
 
     AlertDialog(
         onDismissRequest = onDismiss,
