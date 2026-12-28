@@ -148,7 +148,7 @@ class HomeController(private val context: Context, private val scope: CoroutineS
         result = outcome
         DayStatsStore.record(context, outcome.risk)
         outcome.alert?.let {
-            RedAlertOverlayManager.show(context, AlertSource.CHECK, it.entity, it.creditScore, it.reason)
+            RedAlertOverlayManager.show(context, AlertSource.CHECK, it)
             refreshBanner()
         }
     }

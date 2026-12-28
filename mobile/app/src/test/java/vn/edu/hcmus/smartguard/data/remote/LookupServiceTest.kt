@@ -11,6 +11,7 @@ import org.junit.Test
 import retrofit2.HttpException
 import retrofit2.Response
 import vn.edu.hcmus.smartguard.domain.LookupRequest
+import vn.edu.hcmus.smartguard.domain.RedAlert
 import vn.edu.hcmus.smartguard.domain.RiskTone
 
 class LookupServiceTest {
@@ -73,6 +74,16 @@ class LookupServiceTest {
     }
 
     @Test
+    fun aDangerousCheckRemembersWhatKindOfThingWasChecked() {
+        for (type in listOf("phone_number", "bank_account", "content_text")) {
+            assertEquals(type, entity(type, verdict(type, 5.0, "CRITICAL")).alert?.entityType)
+        }
+        val link = LookupService(FakeApi(url = { UrlInspectDto("https://a.top", "a.top", true, null, null, 95.0, false, null) }))
+        val outcome = runBlocking { link.lookup(LookupRequest.Entity("domain", "https://a.top"), null) }
+        assertEquals("domain", outcome.alert?.entityType)
+    }
+
+    @Test
     fun offlineStillShowsAFullCardWithoutAScore() {
         val outcomes = listOf("phone_number", "bank_account", "content_text", "domain").map { entity(it, null) } +
             qr { throw IOException("offline") }
@@ -96,7 +107,7 @@ class LookupServiceTest {
         val outcome = qr { qrData(VietQrRiskDto(15.0, "CRITICAL", true)) }
         assertComplete(outcome)
         assertEquals("Nguy hiểm", outcome.risk.label)
-        assertEquals(RedAlert("123456789", 15.0, outcome.reason), outcome.alert)
+        assertEquals(RedAlert("123456789", 15.0, outcome.reason, "bank_account"), outcome.alert)
         assertEquals(
             listOf("Ngân hàng" to "Vietcombank", "Số tài khoản" to "123456789", "Số tiền" to "1.000.000 đ", "Nội dung" to "Dat coc"),
             outcome.facts

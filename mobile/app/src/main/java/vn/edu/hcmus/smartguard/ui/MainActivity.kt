@@ -20,6 +20,7 @@ import vn.edu.hcmus.smartguard.alert.SosMessage
 import vn.edu.hcmus.smartguard.data.device.DeviceRegistrar
 import vn.edu.hcmus.smartguard.data.local.ThemeStore
 import vn.edu.hcmus.smartguard.data.remote.SmartGuardNetwork
+import vn.edu.hcmus.smartguard.domain.RedAlert
 import vn.edu.hcmus.smartguard.ui.home.HomeScreen
 import vn.edu.hcmus.smartguard.ui.theme.SmartGuardTheme
 
@@ -68,7 +69,7 @@ class MainActivity : ComponentActivity() {
         val reason = SosMessage.forGuardian(intent.getStringExtra(EXTRA_USER_ID))
         intent.removeExtra(EXTRA_ENTITY)
 
-        RedAlertOverlayManager.show(this, AlertSource.FAMILY, entity, score, reason, fromUserTap = true)
+        RedAlertOverlayManager.show(this, AlertSource.FAMILY, RedAlert(entity, score, reason), fromUserTap = true)
     }
 
     fun requestCallScreeningRole() {

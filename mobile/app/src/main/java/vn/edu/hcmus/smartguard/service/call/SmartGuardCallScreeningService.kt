@@ -17,6 +17,7 @@ import vn.edu.hcmus.smartguard.data.local.LocalOfflineBlacklist
 import vn.edu.hcmus.smartguard.data.remote.EntityVerifier
 import vn.edu.hcmus.smartguard.data.remote.SmartGuardNetwork
 import vn.edu.hcmus.smartguard.domain.AlertReason
+import vn.edu.hcmus.smartguard.domain.RedAlert
 import vn.edu.hcmus.smartguard.domain.RiskDisplay
 import vn.edu.hcmus.smartguard.service.AutoSos
 
@@ -32,7 +33,8 @@ class SmartGuardCallScreeningService : CallScreeningService() {
             lookup = { EntityVerifier.verify(EntityVerifier.TYPE_PHONE, it, UserPrefs.getUserPhone(app), SmartGuardNetwork.fastApi) },
             offline = LocalOfflineBlacklist::checkOffline,
             showAlert = { number, verdict ->
-                RedAlertOverlayManager.show(app, AlertSource.CALL, number, verdict.credit_score, AlertReason.of(verdict))
+                val alert = RedAlert(number, verdict.credit_score, AlertReason.of(verdict), EntityVerifier.TYPE_PHONE)
+                RedAlertOverlayManager.show(app, AlertSource.CALL, alert)
             },
             sendSos = { number, verdict -> AutoSos.send(app, number, verdict, AutoSos.FROM_CALL) },
             onChecked = { DayStatsStore.record(app, RiskDisplay.of(it.risk_level, it.credit_score, it.is_whitelisted)) }

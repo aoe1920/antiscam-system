@@ -16,6 +16,7 @@ import vn.edu.hcmus.smartguard.data.local.DayStatsStore
 import vn.edu.hcmus.smartguard.data.local.UserPrefs
 import vn.edu.hcmus.smartguard.data.remote.EntityVerifier
 import vn.edu.hcmus.smartguard.domain.AlertReason
+import vn.edu.hcmus.smartguard.domain.RedAlert
 import vn.edu.hcmus.smartguard.domain.RiskDisplay
 import vn.edu.hcmus.smartguard.service.AutoSos
 
@@ -30,7 +31,8 @@ class SmartGuardNotificationListenerService : NotificationListenerService() {
             isInContacts = { ContactsHelper.isInContacts(app, it) },
             lookup = { type, value -> EntityVerifier.verify(type, value, UserPrefs.getUserPhone(app)) },
             showAlert = { source, entity, verdict ->
-                RedAlertOverlayManager.show(app, source, entity, verdict.credit_score, AlertReason.of(verdict))
+                val alert = RedAlert(entity, verdict.credit_score, AlertReason.of(verdict), verdict.entity_type)
+                RedAlertOverlayManager.show(app, source, alert)
             },
             sendSos = { entity, verdict -> AutoSos.send(app, entity, verdict, AutoSos.FROM_MESSAGE) },
             onChecked = { DayStatsStore.record(app, RiskDisplay.of(it.risk_level, it.credit_score, it.is_whitelisted)) }

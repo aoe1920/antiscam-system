@@ -7,6 +7,7 @@ import vn.edu.hcmus.smartguard.alert.RedAlertOverlayManager
 import vn.edu.hcmus.smartguard.alert.SosMessage
 import vn.edu.hcmus.smartguard.data.device.DeviceRegistrar
 import vn.edu.hcmus.smartguard.domain.PlainLanguage
+import vn.edu.hcmus.smartguard.domain.RedAlert
 import vn.edu.hcmus.smartguard.service.FamilySignal
 
 class SmartGuardFcmService : FirebaseMessagingService() {
@@ -23,9 +24,7 @@ class SmartGuardFcmService : FirebaseMessagingService() {
         RedAlertOverlayManager.show(
             context = this,
             source = AlertSource.FAMILY,
-            entity = suspiciousEntity,
-            creditScore = creditScore,
-            reason = alertNote
+            alert = RedAlert(suspiciousEntity, creditScore, alertNote)
         )
         FamilySignal.raise()
     }
