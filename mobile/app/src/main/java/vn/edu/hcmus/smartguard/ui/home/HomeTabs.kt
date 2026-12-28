@@ -140,14 +140,7 @@ fun OverviewTab(
             maxLines = 4,
             overflow = TextOverflow.Ellipsis
         )
-        WaterButton(
-            "Gửi SOS",
-            onClick = onSos,
-            kind = WaterButtonKind.Danger,
-            enabled = sosEnabled,
-            minHeight = 56.dp,
-            modifier = Modifier.fillMaxWidth()
-        )
+        SosButton("Gửi SOS", enabled = sosEnabled, onSos = onSos, minHeight = 56.dp)
     }
 
     TodayCard(today, onOpenToday)
@@ -433,13 +426,7 @@ private fun ResultView(
         }
         result.notice?.let { Note(it) }
         if (danger) {
-            WaterButton(
-                "Gửi SOS cho người thân",
-                onClick = onSos,
-                kind = WaterButtonKind.Danger,
-                enabled = sosEnabled,
-                modifier = Modifier.fillMaxWidth()
-            )
+            SosButton("Gửi SOS cho người thân", enabled = sosEnabled, onSos = onSos)
         }
         val hasDetail = !result.detail.isEmpty || result.graphKey != null
         if (hasDetail || result.reportTarget != null) {

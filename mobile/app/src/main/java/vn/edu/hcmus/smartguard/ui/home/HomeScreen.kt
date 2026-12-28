@@ -29,6 +29,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -292,7 +293,8 @@ fun HomeScreen(activity: MainActivity) {
 private fun TabContent(scroll: ScrollState, dockHeight: Int, tabBarHeight: Int, content: @Composable () -> Unit) {
     val density = LocalDensity.current
     val dock = with(density) { dockHeight.toDp() }
-    val hiddenBehindTabs = with(density) { ((tabBarHeight + TabBarGap.roundToPx()) / 2).coerceAtMost(dockHeight).toDp() }
+    val hiddenPx = with(density) { ((tabBarHeight + TabBarGap.roundToPx()) / 2).coerceAtMost(dockHeight) }
+    val hiddenBehindTabs = with(density) { hiddenPx.toDp() }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -300,7 +302,9 @@ private fun TabContent(scroll: ScrollState, dockHeight: Int, tabBarHeight: Int, 
             .verticalScroll(scroll)
             .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = dock - hiddenBehindTabs + 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) { content() }
+    ) {
+        CompositionLocalProvider(LocalDockCover provides dockHeight - hiddenPx) { content() }
+    }
 }
 
 @Composable
