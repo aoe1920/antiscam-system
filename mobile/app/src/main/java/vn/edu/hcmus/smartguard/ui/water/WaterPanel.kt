@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.dp
 import vn.edu.hcmus.smartguard.ui.theme.DeepWater
 
 private val PanelShape = RoundedCornerShape(26.dp)
-private val PanelTop = 68.dp
+private val PanelTop = 69.dp
 private val PanelEase = tween<Float>(durationMillis = 300, easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f))
 
 @Composable
@@ -65,7 +65,7 @@ fun WaterPanel(
                 .pointerInput(Unit) { detectTapGestures { } }
                 .semantics { paneTitle = label }
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 18.dp, vertical = 16.dp),
+                .padding(horizontal = 19.dp, vertical = 17.dp),
             verticalArrangement = Arrangement.spacedBy(gap)
         ) { DeepWater { content() } }
     }

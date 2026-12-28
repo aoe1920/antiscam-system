@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,16 +25,14 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
@@ -52,19 +51,23 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -85,7 +88,7 @@ fun FrostCard(title: String?, modifier: Modifier = Modifier, gap: Dp = 12.dp, co
         modifier = modifier
             .fillMaxWidth()
             .frost(CardShape)
-            .padding(18.dp),
+            .padding(19.dp),
         verticalArrangement = Arrangement.spacedBy(gap)
     ) {
         if (title != null) {
@@ -159,10 +162,14 @@ fun WaterButton(
         WaterButtonKind.Danger -> Color.White
     }
     val style = if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge
-    val iconSize = if (compact) 15.dp else 18.dp
+    val iconSize = when {
+        compact -> 15.dp
+        leading != null -> 16.dp
+        else -> 18.dp
+    }
+    val side = if (leading == null) 24.dp else 21.dp
     Row(
         modifier = modifier
-            .then(if (compact) Modifier.minimumInteractiveComponentSize() else Modifier)
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
@@ -177,9 +184,14 @@ fun WaterButton(
                 role = Role.Button,
                 onClick = onClick
             )
-            .heightIn(min = if (compact) 36.dp else minHeight)
-            .padding(horizontal = if (compact) 14.dp else 24.dp, vertical = if (compact) 6.dp else 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 8.dp, Alignment.CenterHorizontally),
+            .heightIn(min = if (compact) 34.dp else minHeight)
+            .padding(
+                start = if (compact) (if (leading == null) 15.dp else 12.dp) else side,
+                end = if (compact) 15.dp else side,
+                top = if (compact) 5.dp else 10.dp,
+                bottom = if (compact) 5.dp else 10.dp
+            ),
+        horizontalArrangement = Arrangement.spacedBy(if (compact || leading != null) 6.dp else 8.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (leading != null) Icon(leading, contentDescription = null, tint = ink, modifier = Modifier.size(iconSize))
@@ -189,17 +201,15 @@ fun WaterButton(
 }
 
 @Composable
-fun WaterLink(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+fun WaterLink(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, small: Boolean = false) {
     Text(
         text,
-        style = MaterialTheme.typography.titleSmall,
+        style = if (small) MaterialTheme.typography.labelMedium else MaterialTheme.typography.titleSmall,
         color = Water.Link,
         textDecoration = TextDecoration.Underline,
         modifier = modifier
             .clip(RoundedCornerShape(8.dp))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .heightIn(min = 36.dp)
-            .wrapContentHeight(Alignment.CenterVertically)
     )
 }
 
@@ -210,13 +220,12 @@ fun WaterPickButton(text: String, onClick: () -> Unit, modifier: Modifier = Modi
         style = MaterialTheme.typography.labelSmall,
         color = Water.Ink,
         modifier = modifier
-            .minimumInteractiveComponentSize()
             .alpha(if (enabled) 1f else 0.6f)
             .clip(CircleShape)
             .background(Water.Now.soft)
             .dashedEdge(Water.Ink2.copy(alpha = 0.6f), corner = null)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 9.dp)
+            .padding(horizontal = 17.dp, vertical = 10.dp)
     )
 }
 
@@ -286,6 +295,8 @@ fun Avatar(text: String, modifier: Modifier = Modifier, size: Dp = 42.dp) {
     }
 }
 
+private val FieldShape = RoundedCornerShape(20.dp)
+
 @Composable
 fun WaterField(
     value: String,
@@ -297,51 +308,68 @@ fun WaterField(
     maxLines: Int = minLines,
     isError: Boolean = false,
     leading: ImageVector? = null,
+    pill: Boolean = false,
     enabled: Boolean = true,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     trailing: @Composable (() -> Unit)? = null
 ) {
-    OutlinedTextField(
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val palette = Water.Now
+    val shape = if (pill) CircleShape else FieldShape
+    val style = if (pill) MaterialTheme.typography.bodyMedium else FieldStyle
+    val edge = when {
+        isError -> Water.Danger
+        focused -> Water.Link
+        else -> palette.fieldEdge
+    }
+    BasicTextField(
         value = value,
         onValueChange = onValueChange,
         enabled = enabled,
         keyboardOptions = keyboardOptions,
         visualTransformation = visualTransformation,
-        trailingIcon = trailing,
-        placeholder = placeholder?.let { { Text(it, style = FieldStyle) } },
-        leadingIcon = leading?.let { { Icon(it, contentDescription = null, modifier = Modifier.size(18.dp)) } },
-        modifier = modifier
-            .fillMaxWidth()
-            .semantics { contentDescription = label },
-        shape = RoundedCornerShape(20.dp),
+        interactionSource = interaction,
         singleLine = maxLines == 1,
         minLines = minLines,
         maxLines = maxLines,
-        isError = isError,
-        textStyle = FieldStyle,
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedTextColor = Water.Ink,
-            unfocusedTextColor = Water.Ink,
-            errorTextColor = Water.Ink,
-            disabledTextColor = Water.Ink2,
-            focusedContainerColor = Water.Now.fieldFocus,
-            unfocusedContainerColor = Water.Now.field,
-            errorContainerColor = Water.Now.field,
-            disabledContainerColor = Water.Now.field,
-            focusedPlaceholderColor = Water.Now.placeholder,
-            unfocusedPlaceholderColor = Water.Now.placeholder,
-            errorPlaceholderColor = Water.Now.placeholder,
-            disabledPlaceholderColor = Water.Now.placeholder,
-            focusedLeadingIconColor = Water.Ink2,
-            unfocusedLeadingIconColor = Water.Ink2,
-            cursorColor = Water.Link,
-            focusedBorderColor = Water.Link,
-            unfocusedBorderColor = Water.Now.fieldEdge,
-            disabledBorderColor = Water.Now.fieldEdge,
-            errorBorderColor = Water.Danger
-        )
-    )
+        textStyle = style.copy(color = if (enabled) Water.Ink else Water.Ink2),
+        cursorBrush = SolidColor(Water.Link),
+        modifier = modifier
+            .fillMaxWidth()
+            .semantics {
+                contentDescription = label
+                if (isError) error("Chưa hợp lệ")
+            }
+    ) { inner ->
+        Row(
+            modifier = Modifier
+                .clip(shape)
+                .background(if (focused) palette.fieldFocus else palette.field)
+                .border(if (focused || isError) 2.dp else 1.dp, edge, shape)
+                .heightIn(min = if (pill) 40.dp else 54.dp)
+                .padding(start = if (pill) 15.dp else 17.dp, end = if (trailing != null) 4.dp else if (pill) 15.dp else 17.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (leading != null) Icon(leading, contentDescription = null, tint = Water.Ink2, modifier = Modifier.size(15.dp))
+            Box(Modifier.weight(1f).padding(vertical = if (pill) 4.dp else 15.dp)) {
+                if (value.isEmpty() && placeholder != null) {
+                    Text(
+                        placeholder,
+                        style = style,
+                        color = palette.placeholder,
+                        maxLines = maxLines,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.clearAndSetSemantics { }
+                    )
+                }
+                inner()
+            }
+            trailing?.invoke()
+        }
+    }
 }
 
 @Composable
@@ -408,19 +436,19 @@ fun ScoreOrb(
     description: String,
     modifier: Modifier = Modifier,
     size: Dp = 128.dp,
+    glow: Color? = null,
     onClick: (() -> Unit)? = null
 ) {
     val night = Water.Dark
+    val lit = night && glow == null
     Box(
         modifier = modifier
             .size(size)
-            .clip(CircleShape)
             .drawBehind {
-                drawRect(if (night) NightHalo else DayHalo)
-                if (night) {
-                    drawCircle(Color(0xB0FFD5B6), radius = this.size.minDimension / 2 - 0.5.dp.toPx(), style = Stroke(1.dp.toPx()))
-                    drawNightGlow(this.size.width * 0.414f)
-                }
+                drawCircle(if (night) NightHalo else DayHalo)
+                if (night) drawCircle(Color(0xB0FFD5B6), radius = this.size.minDimension / 2 - 0.5.dp.toPx(), style = Stroke(1.dp.toPx()))
+                val face = this.size.width * 0.414f
+                if (glow != null) drawSoftGlow(face, glow) else if (night) drawNightGlow(face)
             },
         contentAlignment = Alignment.Center
     ) {
@@ -429,15 +457,17 @@ fun ScoreOrb(
                 .size(size * 0.828f)
                 .clip(CircleShape)
                 .drawBehind {
-                    if (night && colors == NavyOrb) {
+                    if (lit) {
                         drawRect(NightFace)
                     } else {
                         drawRect(CornerBrush(0.68f, 0.72f, 0f to colors.low, 0.58f to colors.mid, 0.94f to colors.high))
                     }
                 }
-                .innerGlow(CircleShape, if (night) Color(0x7AFFC18A) else Color(0x9E7EA8FF), x = 2.dp, y = 1.dp, blur = 7.dp)
+                .then(
+                    if (glow == null) Modifier.innerGlow(CircleShape, if (night) Color(0x7AFFC18A) else Color(0x9E7EA8FF), x = 2.dp, y = 1.dp, blur = 7.dp) else Modifier
+                )
                 .drawBehind { drawRect(if (night) NightSpot else DaySpot) }
-                .then(if (night) Modifier.border(1.dp, Color(0xFFFFEBCB), CircleShape) else Modifier)
+                .then(if (lit) Modifier.border(1.dp, Color(0xFFFFEBCB), CircleShape) else Modifier)
                 .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClickLabel = "Mở chi tiết", onClick = onClick) else Modifier)
                 .semantics(mergeDescendants = true) { contentDescription = description }
                 .padding(horizontal = 8.dp),
@@ -448,6 +478,24 @@ fun ScoreOrb(
             Text(caption, style = OrbCaptionStyle, color = Color(0xE0D6E2F8), textAlign = TextAlign.Center)
         }
     }
+}
+
+private fun DrawScope.drawSoftGlow(face: Float, glow: Color) {
+    val reach = face + 34.dp.toPx()
+    fun stop(share: Float, strength: Float) = (face + (reach - face) * share) / reach to glow.copy(alpha = glow.alpha * strength)
+    drawCircle(
+        Brush.radialGradient(
+            0f to glow.copy(alpha = glow.alpha * 0.5f),
+            stop(0f, 0.5f),
+            stop(0.25f, 0.31f),
+            stop(0.5f, 0.16f),
+            stop(0.75f, 0.06f),
+            1f to glow.copy(alpha = 0f),
+            center = center,
+            radius = reach
+        ),
+        radius = reach
+    )
 }
 
 private fun DrawScope.drawNightGlow(face: Float) {
@@ -482,14 +530,19 @@ private fun bubbleSkin(): Modifier = if (Water.Dark) gliderSkin() else {
 
 @Composable
 fun WaterSegmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
-    val style = MaterialTheme.typography.labelMedium
+    val style = MaterialTheme.typography.titleSmall
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val natural = remember(options, style, density) {
+        options.map { with(density) { measurer.measure(it, style, maxLines = 1).size.width.toDp() } + 24.dp }
+    }
     SlidingRow(
-        weights = options.map { it.length.coerceIn(3, 18) + 5f },
+        natural = natural,
         selected = selected,
         onSelect = onSelect,
         role = Role.RadioButton,
-        height = 44.dp,
-        padding = 4.dp,
+        height = 40.dp,
+        gap = 4.dp,
         modifier = modifier.slate(CircleShape),
         glider = gliderSkin()
     ) { index, active ->
@@ -498,10 +551,18 @@ fun WaterSegmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit
             style = style,
             color = if (active) Water.Now.gliderInk else Water.OnDark2,
             textAlign = TextAlign.Center,
-            maxLines = 2,
+            maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
     }
+}
+
+internal fun shareWidth(natural: List<Dp>, room: Dp): List<Dp> {
+    val total = natural.fold(0.dp) { sum, width -> sum + width }
+    if (total <= 0.dp || room <= 0.dp) return natural.map { 0.dp }
+    if (total > room) return natural.map { it * (room / total) }
+    val extra = (room - total) / natural.size
+    return natural.map { it + extra }
 }
 
 @Immutable
@@ -510,12 +571,12 @@ data class WaterTab(val label: String, val icon: ImageVector)
 @Composable
 fun WaterTabBar(tabs: List<WaterTab>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     SlidingRow(
-        weights = tabs.map { 1f },
+        natural = tabs.map { 1.dp },
         selected = selected,
         onSelect = onSelect,
         role = Role.Tab,
         height = 50.dp,
-        padding = 5.dp,
+        gap = 2.dp,
         modifier = modifier.glass(CircleShape),
         glider = bubbleSkin()
     ) { index, active ->
@@ -536,29 +597,32 @@ fun WaterTabBar(tabs: List<WaterTab>, selected: Int, onSelect: (Int) -> Unit, mo
 
 @Composable
 private fun SlidingRow(
-    weights: List<Float>,
+    natural: List<Dp>,
     selected: Int,
     onSelect: (Int) -> Unit,
     role: Role,
     height: Dp,
-    padding: Dp,
+    gap: Dp,
     modifier: Modifier,
     glider: Modifier,
     item: @Composable (index: Int, active: Boolean) -> Unit
 ) {
-    val total = weights.sum()
-    BoxWithConstraints(modifier = modifier.fillMaxWidth().padding(padding)) {
-        val unit = maxWidth / total
+    BoxWithConstraints(modifier = modifier.fillMaxWidth().padding(6.dp)) {
+        val widths = shareWidth(natural, maxWidth - gap * (natural.size - 1))
         val slide = spring<Dp>(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow)
-        val x by animateDpAsState(unit * weights.take(selected).sum(), slide, label = "gliderX")
-        val width by animateDpAsState(unit * weights[selected], slide, label = "gliderWidth")
-        Box(Modifier.offset(x = x).width(width).height(height).clip(CircleShape).then(glider))
-        Row(modifier = Modifier.height(height).selectableGroup()) {
-            weights.forEachIndexed { index, weight ->
+        val start = widths.take(selected.coerceAtLeast(0)).fold(0.dp) { sum, width -> sum + width + gap }
+        val x by animateDpAsState(start, slide, label = "gliderX")
+        val width by animateDpAsState(widths[selected.coerceAtLeast(0)], slide, label = "gliderWidth")
+        if (selected >= 0) Box(Modifier.offset(x = x).width(width).height(height).clip(CircleShape).then(glider))
+        Row(
+            modifier = Modifier.height(height).selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(gap)
+        ) {
+            widths.forEachIndexed { index, own ->
                 val active = index == selected
                 Box(
                     modifier = Modifier
-                        .width(unit * weight)
+                        .width(own)
                         .fillMaxHeight()
                         .clip(CircleShape)
                         .selectable(selected = active, role = role, onClick = { onSelect(index) }),

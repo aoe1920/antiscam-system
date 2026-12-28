@@ -47,6 +47,7 @@ import vn.edu.hcmus.smartguard.domain.RiskTone
 import vn.edu.hcmus.smartguard.ui.lookup.PostImageRow
 import vn.edu.hcmus.smartguard.ui.theme.CapsuleSubStyle
 import vn.edu.hcmus.smartguard.ui.theme.CapsuleTitleStyle
+import vn.edu.hcmus.smartguard.ui.theme.PhoneMetaStyle
 import vn.edu.hcmus.smartguard.ui.theme.TinyStyle
 import vn.edu.hcmus.smartguard.ui.theme.Water
 import vn.edu.hcmus.smartguard.ui.water.FrostCard
@@ -103,7 +104,7 @@ fun LookupTab(
             onValueChange = controller::edit,
             label = mode.hint,
             placeholder = mode.example,
-            minLines = if (mode == LookupMode.TEXT) 4 else 1,
+            minLines = if (mode == LookupMode.TEXT) 5 else 1,
             maxLines = if (mode == LookupMode.TEXT) 8 else 1,
             isError = controller.inputError != null
         )
@@ -164,59 +165,63 @@ private fun ResultView(
 ) {
     val risk = result.risk
     val danger = result.alert != null || risk.tone == RiskTone.CRITICAL || risk.tone == RiskTone.HIGH_RISK
-    if (danger) DangerNote("Dừng lại. Không chuyển tiền, không gửi mã OTP cho đến khi xác minh được người này.")
-    Capsule {
-        ScoreOrb(
-            value = risk.score,
-            caption = risk.caption,
-            colors = risk.tone.orb(),
-            description = "Điểm tín nhiệm ${risk.score}, ${risk.caption}, mức ${risk.label}",
-            onClick = onDetail
-        )
-        Column(modifier = Modifier.weight(1f)) {
-            Text("Kết quả kiểm tra", style = CapsuleSubStyle, color = Water.Ink2)
-            Text(
-                result.subject,
-                style = CapsuleTitleStyle,
-                color = Water.Ink,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 2.dp).semantics { heading() }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (danger) DangerNote("Không chuyển tiền, không gửi mã OTP cho đến khi xác minh được người này.", lead = "Dừng lại.")
+        Capsule {
+            ScoreOrb(
+                value = risk.score,
+                caption = risk.caption,
+                colors = risk.tone.orb(),
+                glow = risk.tone.glow(),
+                description = "Điểm tín nhiệm ${risk.score}, ${risk.caption}, mức ${risk.label}",
+                onClick = onDetail
             )
-            result.detail.phoneMeta?.takeIf { result.facts.isEmpty() }?.let {
-                Text("${it.kind} · ${it.origin}", style = MaterialTheme.typography.labelSmall, color = Water.Ink2, modifier = Modifier.padding(top = 4.dp))
-            }
-            Row(
-                modifier = Modifier.padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                LevelDot(risk.tone)
-                Text("${risk.label} · ${risk.range}", style = MaterialTheme.typography.titleSmall, color = Water.Ink2)
-            }
-            if (result.tactics.isNotEmpty()) TacticChips(result.tactics)
-            FlowRow(
-                modifier = Modifier.padding(top = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(18.dp)
-            ) {
-                WaterLink("Xem chi tiết", onClick = onDetail)
-                result.reportTarget?.takeIf { risk.tone != RiskTone.SAFE }?.let { target ->
-                    WaterLink(
-                        if (target.type == EntityVerifier.TYPE_BANK) "Tố cáo tài khoản này" else "Tố cáo số này",
-                        onClick = { onReport(target) }
-                    )
+            Column(modifier = Modifier.weight(1f)) {
+                Text("Kết quả kiểm tra", style = CapsuleSubStyle, color = Water.Ink2)
+                Text(
+                    result.subject,
+                    style = CapsuleTitleStyle,
+                    color = Water.Ink,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 2.dp).semantics { heading() }
+                )
+                result.detail.phoneMeta?.takeIf { result.facts.isEmpty() }?.let {
+                    Text("${it.kind} · ${it.origin}", style = PhoneMetaStyle, color = Water.Ink2, modifier = Modifier.padding(top = 4.dp))
+                }
+                Row(
+                    modifier = Modifier.padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    LevelDot(risk.tone)
+                    Text("${risk.label} · ${risk.range}", style = MaterialTheme.typography.titleSmall, color = Water.Ink2)
+                }
+                if (result.tactics.isNotEmpty()) TacticChips(result.tactics)
+                FlowRow(
+                    modifier = Modifier.padding(top = 12.dp, bottom = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    WaterLink("Xem chi tiết", onClick = onDetail)
+                    result.reportTarget?.takeIf { risk.tone != RiskTone.SAFE }?.let { target ->
+                        WaterLink(
+                            if (target.type == EntityVerifier.TYPE_BANK) "Tố cáo tài khoản này" else "Tố cáo số này",
+                            onClick = { onReport(target) }
+                        )
+                    }
                 }
             }
         }
-    }
-    if (danger) {
-        WaterButton(
-            "Gửi SOS cho người thân",
-            onClick = onSos,
-            kind = WaterButtonKind.Danger,
-            enabled = sosEnabled,
-            modifier = Modifier.fillMaxWidth()
-        )
+        if (danger) {
+            WaterButton(
+                "Gửi SOS cho người thân",
+                onClick = onSos,
+                kind = WaterButtonKind.Danger,
+                enabled = sosEnabled,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
     }
 }
 
@@ -248,7 +253,7 @@ private fun HistoryCard(controller: HomeController, onSignIn: () -> Unit, jump: 
     val place = remember { BringIntoViewRequester() }
     LaunchedEffect(controller.result) { controller.loadHistory() }
     LaunchedEffect(jump, controller.history) { if (jump > 0) place.bringIntoView() }
-    FrostCard("Lịch sử kiểm tra", modifier = Modifier.bringIntoViewRequester(place)) {
+    FrostCard("Lịch sử kiểm tra", gap = 10.dp, modifier = Modifier.bringIntoViewRequester(place)) {
         when (val state = controller.history) {
             HistoryState.NeedSignIn -> {
                 Note("Đăng nhập để xem lịch sử của riêng bạn, dùng chung trên web và app.")
@@ -276,7 +281,8 @@ private fun HistoryList(entries: List<HistoryEntry>) {
         onValueChange = { search = it },
         label = "Tìm trong lịch sử kiểm tra",
         placeholder = "Tìm số, nội dung, mức rủi ro…",
-        leading = WaterIcons.Search
+        leading = WaterIcons.Search,
+        pill = true
     )
     val query = search.trim()
     val shown = if (query.isEmpty()) entries.take(HISTORY_SHOWN) else entries.filter { it.matches(query) }

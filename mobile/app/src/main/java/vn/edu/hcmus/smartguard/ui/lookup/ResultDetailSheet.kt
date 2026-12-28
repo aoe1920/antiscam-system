@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
@@ -28,14 +29,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import vn.edu.hcmus.smartguard.data.remote.LookupOutcome
 import vn.edu.hcmus.smartguard.domain.PenaltyRow
 import vn.edu.hcmus.smartguard.domain.PhoneMeta
 import vn.edu.hcmus.smartguard.domain.ResultReason
 import vn.edu.hcmus.smartguard.ui.home.bar
+import vn.edu.hcmus.smartguard.ui.theme.DetailStyle
 import vn.edu.hcmus.smartguard.ui.theme.TinyStyle
 import vn.edu.hcmus.smartguard.ui.theme.Water
 import vn.edu.hcmus.smartguard.ui.water.WaterSheet
+
+private val SectionStyle = TinyStyle.copy(fontWeight = FontWeight.SemiBold, lineHeight = 16.sp, letterSpacing = 0.12.em)
+private val AdvisoryStyle = TinyStyle.copy(lineHeight = 19.5.sp)
+private val ReasonStyle = DetailStyle.copy(fontSize = 15.sp, lineHeight = 24.4.sp)
 
 @Composable
 fun ResultDetailSheet(
@@ -48,10 +55,11 @@ fun ResultDetailSheet(
     WaterSheet(
         title = outcome.risk.label,
         onClose = onClose,
-        subtitle = outcome.subject.takeIf { it.isNotBlank() }
+        subtitle = outcome.subject.takeIf { it.isNotBlank() },
+        gap = 24.dp
     ) {
         if (outcome.reason.isNotBlank() && outcome.reason != ResultReason.TACTICS) {
-            Text(outcome.reason, style = MaterialTheme.typography.bodyMedium, color = Water.Ink)
+            Text(outcome.reason, style = ReasonStyle, color = Water.Ink)
         }
 
         detail.phoneMeta?.let { meta ->
@@ -86,8 +94,8 @@ fun ResultDetailSheet(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             modifier = Modifier.semantics(mergeDescendants = true) { }
                         ) {
-                            Text("•", style = MaterialTheme.typography.bodyMedium, color = Water.Ink2)
-                            Text(tactic, style = MaterialTheme.typography.bodyMedium, color = Water.Ink, modifier = Modifier.weight(1f))
+                            Text("•", style = DetailStyle, color = Water.Ink2)
+                            Text(tactic, style = DetailStyle, color = Water.Ink, modifier = Modifier.weight(1f))
                         }
                     }
                 }
@@ -103,7 +111,7 @@ fun ResultDetailSheet(
                             modifier = Modifier.semantics(mergeDescendants = true) { }
                         ) {
                             Text("${index + 1}.", style = MaterialTheme.typography.labelMedium, color = Water.Ink2)
-                            Text(step, style = MaterialTheme.typography.bodyMedium, color = Water.Ink, modifier = Modifier.weight(1f))
+                            Text(step, style = DetailStyle, color = Water.Ink, modifier = Modifier.weight(1f))
                         }
                     }
                 }
@@ -119,7 +127,7 @@ fun ResultDetailSheet(
                             modifier = Modifier.semantics(mergeDescendants = true) { }
                         ) {
                             Text(group.label, style = MaterialTheme.typography.labelMedium, color = Water.Ink2)
-                            Text(group.values.joinToString(", "), style = MaterialTheme.typography.bodyMedium, color = Water.Ink)
+                            Text(group.values.joinToString(", "), style = DetailStyle, color = Water.Ink)
                         }
                     }
                 }
@@ -139,7 +147,7 @@ private fun DetailSection(title: String, content: @Composable ColumnScope.() -> 
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
             title.uppercase(),
-            style = TinyStyle.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.12.em),
+            style = SectionStyle,
             color = Water.Ink2,
             modifier = Modifier.semantics { heading() }
         )
@@ -154,7 +162,7 @@ private fun PhoneMetaBlock(meta: PhoneMeta) {
         KeyValueRow("Loại thuê bao", meta.kind)
         KeyValueRow("Khu vực / Đầu số", meta.origin)
         meta.advisory?.let {
-            Text(it, style = MaterialTheme.typography.labelSmall, color = Water.Ink2)
+            Text(it, style = AdvisoryStyle, color = Water.Ink2, modifier = Modifier.padding(top = 4.dp))
         }
     }
 }
@@ -165,10 +173,10 @@ private fun KeyValueRow(label: String, value: String) {
         modifier = Modifier
             .fillMaxWidth()
             .semantics(mergeDescendants = true) { },
-        horizontalArrangement = Arrangement.spacedBy(16.dp)
+        horizontalArrangement = Arrangement.spacedBy(15.dp)
     ) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = Water.Ink2, modifier = Modifier.width(118.dp))
-        Text(value, style = MaterialTheme.typography.bodyMedium, color = Water.Ink, modifier = Modifier.weight(1f))
+        Text(label, style = DetailStyle, color = Water.Ink2, modifier = Modifier.width(109.dp))
+        Text(value, style = DetailStyle, color = Water.Ink, modifier = Modifier.weight(1f))
     }
 }
 
@@ -193,11 +201,11 @@ private fun PenaltyBarRow(row: PenaltyRow, barColor: Color) {
                         append(" · trọng số ${row.weightText}")
                     }
                 },
-                style = MaterialTheme.typography.bodyMedium,
+                style = DetailStyle,
                 color = Water.Ink,
                 modifier = Modifier.weight(1f)
             )
-            Text("${row.score}", style = MaterialTheme.typography.titleSmall, color = Water.Ink)
+            Text("${row.score}", style = DetailStyle, fontWeight = FontWeight.Bold, color = Water.Ink)
         }
         Box(
             modifier = Modifier

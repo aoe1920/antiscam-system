@@ -45,7 +45,7 @@ fun DisputePane(controller: ReportController) {
             label = "Mã báo cáo bị khiếu nại",
             value = draft.reportId,
             onValueChange = controller::setDisputeReportId,
-            placeholder = "Mã hồ sơ nhận được khi tố cáo",
+            placeholder = "rep_xxxxxxxx",
             error = errors[DisputeField.REPORT_ID],
             maxLines = 2,
             enabled = !busy,

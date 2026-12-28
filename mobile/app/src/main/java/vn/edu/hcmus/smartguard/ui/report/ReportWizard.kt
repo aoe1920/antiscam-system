@@ -24,10 +24,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -77,7 +76,7 @@ import vn.edu.hcmus.smartguard.ui.water.WaterSegmented
 import vn.edu.hcmus.smartguard.ui.water.primaryFill
 import vn.edu.hcmus.smartguard.ui.water.rememberImagePicker
 
-private val OptionShape = RoundedCornerShape(18.dp)
+private val OptionShape = RoundedCornerShape(20.dp)
 private const val PREVIEW_MAX_SIDE = 720
 
 @Composable
@@ -186,7 +185,7 @@ private fun StepPills(currentStep: Int) {
             val now = index == currentStep
             val skin = when {
                 !now -> Modifier.background(Water.Now.step)
-                Water.Dark -> Modifier.background(Water.Now.rowOn).border(1.5.dp, Water.Now.rowOnEdge, CircleShape)
+                Water.Dark -> Modifier.background(Water.Now.rowOn).border(1.5.dp, Color(0x38EFB574), CircleShape)
                 else -> Modifier.primaryFill(CircleShape)
             }
             Row(
@@ -257,13 +256,15 @@ private fun IncidentStep(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text("Loại lừa đảo", style = MaterialTheme.typography.labelMedium, color = Water.Ink)
-        IncidentType.entries.forEach { incident ->
-            IncidentOptionRow(
-                incident = incident,
-                selected = draft.incident == incident,
-                enabled = enabled,
-                onSelect = { onSelectIncident(incident) }
-            )
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            IncidentType.entries.forEach { incident ->
+                IncidentOptionRow(
+                    incident = incident,
+                    selected = draft.incident == incident,
+                    enabled = enabled,
+                    onSelect = { onSelectIncident(incident) }
+                )
+            }
         }
         if (incidentError != null) {
             Text(
@@ -322,24 +323,44 @@ private fun IncidentOptionRow(
                 role = Role.RadioButton,
                 onClick = onSelect
             )
-            .heightIn(min = 48.dp)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(horizontal = 15.dp, vertical = 13.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        RadioButton(
-            selected = selected,
-            onClick = null,
-            enabled = enabled,
-            colors = RadioButtonDefaults.colors(
-                selectedColor = Water.Link,
-                unselectedColor = Water.Ink2
-            )
-        )
+        RadioMark(selected)
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(incident.label, style = MaterialTheme.typography.titleSmall, color = Water.Ink)
+            Text(incident.label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Water.Ink)
             Text(incident.hint, style = TinyStyle, color = Water.Ink2)
         }
+    }
+}
+
+@Composable
+private fun RadioMark(selected: Boolean) {
+    val edge = if (selected) Water.Link else Water.Ink2
+    Box(
+        modifier = Modifier
+            .padding(top = 4.dp)
+            .size(13.dp)
+            .background(if (Water.Dark) Color.Transparent else Color.White, CircleShape)
+            .border(1.dp, edge, CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        if (selected) Box(Modifier.size(7.dp).background(edge, CircleShape))
+    }
+}
+
+@Composable
+private fun CheckMark(checked: Boolean) {
+    val shape = RoundedCornerShape(3.dp)
+    Box(
+        modifier = Modifier
+            .padding(top = 4.dp)
+            .size(14.dp)
+            .background(if (checked) Water.Link else if (Water.Dark) Color.Transparent else Color.White, shape)
+            .border(1.dp, if (checked) Water.Link else Water.Ink2, shape),
+        contentAlignment = Alignment.Center
+    ) {
+        if (checked) Icon(WaterIcons.Check, contentDescription = null, tint = Water.Now.primaryInk, modifier = Modifier.size(11.dp))
     }
 }
 
@@ -425,28 +446,17 @@ private fun EvidenceStep(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(OptionShape)
+                .clip(RoundedCornerShape(6.dp))
                 .toggleable(
                     value = draft.agreed,
                     enabled = enabled,
                     role = Role.Checkbox,
                     onValueChange = onChangeAgreed
                 )
-                .heightIn(min = 48.dp)
-                .padding(vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(vertical = 3.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Checkbox(
-                checked = draft.agreed,
-                onCheckedChange = null,
-                enabled = enabled,
-                colors = CheckboxDefaults.colors(
-                    checkedColor = Water.Link,
-                    uncheckedColor = Water.Ink2,
-                    checkmarkColor = Water.Now.primaryInk
-                )
-            )
+            CheckMark(draft.agreed)
             Text(
                 "Tôi cam kết thông tin trên là đúng sự thật và chịu trách nhiệm nếu tố cáo sai.",
                 style = MaterialTheme.typography.bodyMedium,

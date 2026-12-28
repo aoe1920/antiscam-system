@@ -119,6 +119,7 @@ private val DayOrbit = Surface(
     elevation = 6.dp
 )
 private val DaySlate = Surface(SolidColor(Color(0xC7222C3E)), edge = Color(0x24FFFFFF), elevation = 4.dp)
+private val DayFoot = Surface(SolidColor(Color(0x80141C2A)), edge = Color.Transparent)
 private val DayMist = Surface(SolidColor(Color(0xBA42526B)), edge = Color(0x24FFFFFF), elevation = 4.dp)
 
 private val NightTint = AngleBrush(150f, 0f to Color(0xBA49374B), 0.45f to Color(0xCC1A192E), 1f to Color(0xDC100F22))
@@ -126,6 +127,7 @@ private val NightRim = Color(0x70FFCAA1)
 private val NightShadow = Color(0x99040516)
 
 private val NightSurface = Surface(NightTint, edge = NightRim, elevation = 6.dp, shadow = NightShadow)
+private val NightFoot = Surface(NightTint, edge = Color.Transparent)
 private val NightGlass = Surface(
     tint = NightTint,
     edge = NightRim,
@@ -191,6 +193,8 @@ fun Modifier.glassSheet(shape: Shape): Modifier = lakeSurface(shape, DaySheet, N
 fun Modifier.orbitGlass(shape: Shape): Modifier = lakeSurface(shape, DayOrbit, NightOrbit)
 
 fun Modifier.slate(shape: Shape): Modifier = lakeSurface(shape, DaySlate, NightSurface)
+
+fun Modifier.foot(shape: Shape): Modifier = lakeSurface(shape, DayFoot, NightFoot)
 
 fun Modifier.mist(shape: Shape): Modifier = lakeSurface(shape, DayMist, NightSurface)
 

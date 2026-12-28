@@ -99,10 +99,13 @@ fun AreaSheet(controller: AreaController, onClose: () -> Unit) {
 
     WaterSheet(
         title = "Bản đồ cảnh báo 3 km",
-        subtitle = if (controller.usingCurrentLocation) SUBTITLE_CURRENT else SUBTITLE_DEFAULT,
         onClose = onClose,
-        gap = 12.dp
+        gap = 12.dp,
+        lead = 6.dp,
+        side = 17.dp,
+        tall = 0.86f
     ) {
+        Note(if (controller.usingCurrentLocation) SUBTITLE_CURRENT else SUBTITLE_DEFAULT)
         WaterButton(
             text = if (controller.locating) "Đang lấy vị trí…" else "Dùng vị trí của tôi",
             onClick = requestLocation,
@@ -175,7 +178,7 @@ private fun AlertListSection(
                     Note("Chưa có cảnh báo nào trong khu vực này.")
                 }
             } else {
-                Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     load.alerts.forEach { alert ->
                         AlertListRow(
                             alert = alert,

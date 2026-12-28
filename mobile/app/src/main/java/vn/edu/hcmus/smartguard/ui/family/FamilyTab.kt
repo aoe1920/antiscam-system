@@ -133,7 +133,8 @@ private fun SignInCard(onSignIn: () -> Unit) {
 
 @Composable
 private fun OwnNumberCard(phone: String, onEdit: (String) -> Unit, onSave: () -> Unit) {
-    FrostCard(title = "Số của bạn trên máy này") {
+    FrostCard(title = null, gap = 16.dp) {
+        CardHeading("Số của bạn trên máy này")
         Note("Chưa đăng nhập vẫn gửi được SOS: lưu số của bạn để người thân biết ai đang cần giúp.")
         WaterFormField(
             label = "SĐT của bạn",

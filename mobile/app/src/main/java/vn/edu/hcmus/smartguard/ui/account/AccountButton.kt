@@ -39,7 +39,7 @@ fun AccountButton(onClick: () -> Unit) {
         if (initials.isNotEmpty()) {
             Text(
                 initials,
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.titleMedium,
                 color = Water.OnDark,
                 maxLines = 1,
                 modifier = Modifier.clearAndSetSemantics { }

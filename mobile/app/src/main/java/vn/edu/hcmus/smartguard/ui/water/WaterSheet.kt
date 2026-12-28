@@ -30,7 +30,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -48,6 +47,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import vn.edu.hcmus.smartguard.ui.theme.CardHeadingStyle
 import vn.edu.hcmus.smartguard.ui.theme.DeepWater
+import vn.edu.hcmus.smartguard.ui.theme.DetailStyle
 import vn.edu.hcmus.smartguard.ui.theme.SheetTitleStyle
 import vn.edu.hcmus.smartguard.ui.theme.Water
 
@@ -65,13 +65,16 @@ fun WaterSheet(
     subtitle: String? = null,
     tone: SheetTone = SheetTone.Glass,
     gap: Dp = 16.dp,
+    lead: Dp = 20.dp,
+    side: Dp = 25.dp,
+    tall: Float = 0.72f,
     content: @Composable ColumnScope.() -> Unit
 ) {
     BackHandler(onBack = onClose)
     val shown = remember { Animatable(0f) }
     LaunchedEffect(Unit) { shown.animateTo(1f, Rise) }
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val tallest = maxHeight * 0.88f
+        val tallest = maxHeight * tall
         Box(
             Modifier
                 .matchParentSize()
@@ -94,8 +97,8 @@ fun WaterSheet(
                 .then(if (tone == SheetTone.Glass) Modifier.glassSheet(SheetShape) else Modifier.frost(SheetShape))
                 .pointerInput(Unit) { detectTapGestures { } }
                 .semantics { paneTitle = title }
-                .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+                .padding(start = side, end = if (side > 21.dp) 21.dp else side, top = 21.dp, bottom = 21.dp),
+            verticalArrangement = Arrangement.spacedBy(lead)
         ) {
             if (tone == SheetTone.Glass) {
                 DeepWater { SheetBody(title, subtitle, gap, tone, onClose, content) }
@@ -115,10 +118,10 @@ private fun ColumnScope.SheetBody(
     onClose: () -> Unit,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(modifier = Modifier.weight(1f)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(title, style = if (tone == SheetTone.Glass) SheetTitleStyle else CardHeadingStyle, color = Water.Ink, modifier = Modifier.semantics { heading() })
-            if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.labelSmall, color = Water.Ink2)
+            if (subtitle != null) Text(subtitle, style = DetailStyle, color = Water.Ink2)
         }
         IconButton(
             onClick = onClose,

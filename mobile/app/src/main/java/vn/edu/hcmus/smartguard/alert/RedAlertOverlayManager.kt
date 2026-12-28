@@ -27,6 +27,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
 import vn.edu.hcmus.smartguard.R
 import vn.edu.hcmus.smartguard.domain.AlertText
 import vn.edu.hcmus.smartguard.domain.RiskDisplay
@@ -93,11 +94,14 @@ object RedAlertOverlayManager {
             setPadding(dp(20), dp(16), dp(20), dp(16))
         }
 
+        val regular = font(context, R.font.plus_jakarta_sans_regular, Typeface.DEFAULT)
+        val strong = font(context, R.font.plus_jakarta_sans_semibold, Typeface.DEFAULT_BOLD)
+
         val titleView = TextView(context).apply {
             text = context.getString(R.string.alert_overlay_title)
             setTextColor(Color.WHITE)
             textSize = 20f
-            setTypeface(null, Typeface.BOLD)
+            typeface = strong
         }
 
         val bodyView = TextView(context).apply {
@@ -109,6 +113,7 @@ object RedAlertOverlayManager {
             )
             setTextColor(Color.WHITE)
             textSize = 16f
+            typeface = regular
             setPadding(0, dp(6), 0, dp(8))
         }
 
@@ -116,6 +121,7 @@ object RedAlertOverlayManager {
             text = context.getString(R.string.alert_overlay_close)
             isAllCaps = false
             textSize = 16f
+            typeface = strong
             stateListAnimator = null
             minHeight = dp(48)
             setTextColor(Color.parseColor("#7A1620"))
@@ -143,6 +149,9 @@ object RedAlertOverlayManager {
             mainHandler.postDelayed(task, AUTO_DISMISS_MS)
         }
     }
+
+    private fun font(context: Context, id: Int, fallback: Typeface): Typeface =
+        runCatching { ResourcesCompat.getFont(context, id) }.getOrNull() ?: fallback
 
     private fun removeOverlay(context: Context) {
         autoDismissTask?.let { mainHandler.removeCallbacks(it) }

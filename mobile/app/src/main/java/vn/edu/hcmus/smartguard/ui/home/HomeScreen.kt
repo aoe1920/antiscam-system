@@ -4,17 +4,20 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -23,6 +26,7 @@ import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -57,6 +61,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.Lifecycle
@@ -75,7 +80,8 @@ import vn.edu.hcmus.smartguard.service.FamilySignal
 import vn.edu.hcmus.smartguard.ui.MainActivity
 import vn.edu.hcmus.smartguard.ui.account.AccountButton
 import vn.edu.hcmus.smartguard.ui.account.AccountController
-import vn.edu.hcmus.smartguard.ui.account.AccountSheet
+import vn.edu.hcmus.smartguard.ui.account.AccountPanel
+import vn.edu.hcmus.smartguard.ui.account.SignInCard
 import vn.edu.hcmus.smartguard.ui.area.AreaController
 import vn.edu.hcmus.smartguard.ui.area.AreaSheet
 import vn.edu.hcmus.smartguard.ui.family.FamilyController
@@ -104,7 +110,7 @@ private const val TAB_OVERVIEW = 0
 private const val TAB_LOOKUP = 1
 private const val TAB_REPORT = 2
 private const val TAB_FAMILY = 3
-private val TabBarGap = 10.dp
+private val TabBarGap = 12.dp
 
 private val Tabs = listOf(
     WaterTab("Tổng quan", WaterIcons.Home),
@@ -146,12 +152,14 @@ fun HomeScreen(activity: MainActivity) {
         mutableStateOf<HomeSheet?>(if (openSetup) HomeSheet.SETUP else null)
     }
     var tab by rememberSaveable { mutableIntStateOf(TAB_OVERVIEW) }
+    var signingIn by rememberSaveable { mutableStateOf(false) }
     var permissions by remember { mutableStateOf(PermissionChecker.read(context)) }
     var runtimePermanentlyDenied by remember { mutableStateOf(false) }
     var areaOn by rememberSaveable { mutableStateOf(true) }
     var historyJump by remember { mutableIntStateOf(0) }
     var showQrScanner by remember { mutableStateOf(false) }
     val scrollStates = Tabs.map { rememberScrollState() }
+    val signInScroll = rememberScrollState()
 
     fun act(action: () -> Unit) {
         focusManager.clearFocus()
@@ -163,6 +171,7 @@ fun HomeScreen(activity: MainActivity) {
         focusManager.clearFocus()
         controller.clearStatus()
         historyJump = 0
+        signingIn = false
         tab = next
         if (next == TAB_FAMILY) family.refresh()
     }
@@ -171,6 +180,18 @@ fun HomeScreen(activity: MainActivity) {
         focusManager.clearFocus()
         sheet = next
     }
+
+    fun openAccount() {
+        if (session?.isExpired() == false) {
+            show(HomeSheet.ACCOUNT)
+        } else {
+            focusManager.clearFocus()
+            sheet = null
+            signingIn = true
+        }
+    }
+
+    BackHandler(enabled = signingIn && sheet == null) { signingIn = false }
 
     LaunchedEffect(accountPhone) {
         controller.followAccount(accountPhone)
@@ -246,6 +267,8 @@ fun HomeScreen(activity: MainActivity) {
 
     WaterBackground {
         val tabsVisible = !WindowInsets.isImeVisible
+        val page = screenRoom()
+        val sky = nightSky(page)
         var dockHeight by remember { mutableIntStateOf(0) }
         var tabBarHeight by remember { mutableIntStateOf(0) }
         Box(
@@ -254,15 +277,20 @@ fun HomeScreen(activity: MainActivity) {
                 .then(if (sheet != null) Modifier.clearAndSetSemantics { } else Modifier)
                 .safeDrawingPadding()
         ) {
-            TabContent(scrollStates[tab], dockHeight, if (tabsVisible) tabBarHeight else 0) {
+            TabContent(
+                scroll = if (signingIn) signInScroll else scrollStates[tab],
+                dockHeight = dockHeight,
+                tabBarHeight = if (tabsVisible) tabBarHeight else 0,
+                foot = { SiteFoot() }
+            ) {
                 TopBar(
                     dark = Water.Dark,
                     onTheme = ThemeStore::choose,
                     bell = { NotifyBell(family.unread) { show(HomeSheet.NOTIFY) } },
-                    account = { AccountButton { show(HomeSheet.ACCOUNT) } }
+                    account = { AccountButton(::openAccount) }
                 )
-                SkyGap()
-                when (tab) {
+                Spacer(Modifier.height(12.dp + sky))
+                if (signingIn) SignInCard(account) { signingIn = false } else when (tab) {
                     TAB_OVERVIEW -> OverviewTab(
                         controller = controller,
                         today = today,
@@ -271,6 +299,7 @@ fun HomeScreen(activity: MainActivity) {
                         areaOn = areaOn,
                         onArea = { areaOn = it },
                         sosEnabled = !sos.sending,
+                        stage = page - if (sky > 0.dp) 300.dp else 230.dp,
                         actions = OverviewActions(
                             openToday = { show(HomeSheet.TODAY) },
                             openMap = { show(HomeSheet.AREA) },
@@ -302,7 +331,7 @@ fun HomeScreen(activity: MainActivity) {
                             reports.prefill(it)
                             open(TAB_REPORT)
                         },
-                        onSignIn = { show(HomeSheet.ACCOUNT) },
+                        onSignIn = ::openAccount,
                         historyJump = historyJump
                     )
                     TAB_REPORT -> ReportTab(reports)
@@ -311,7 +340,7 @@ fun HomeScreen(activity: MainActivity) {
                         savedPhone = controller.userPhone,
                         onEditPhone = controller::editUserPhone,
                         onSavePhone = { act(controller::saveMyPhone) },
-                        onSignIn = { show(HomeSheet.ACCOUNT) }
+                        onSignIn = ::openAccount
                     )
                 }
             }
@@ -322,14 +351,14 @@ fun HomeScreen(activity: MainActivity) {
                     .padding(horizontal = 16.dp)
             ) {
                 StatusBar(
-                    text = if (controller.loading && tab != TAB_LOOKUP) "Đang xử lý…" else controller.statusText,
+                    text = if (controller.loading && (signingIn || tab != TAB_LOOKUP)) "Đang xử lý…" else controller.statusText,
                     loading = controller.loading,
                     sos = sos
                 )
                 if (tabsVisible) {
                     WaterTabBar(
                         tabs = Tabs,
-                        selected = tab,
+                        selected = if (signingIn) -1 else tab,
                         onSelect = ::open,
                         modifier = Modifier
                             .onSizeChanged { tabBarHeight = it.height }
@@ -358,7 +387,7 @@ fun HomeScreen(activity: MainActivity) {
                         Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
                     )
                 },
-                onSignIn = { show(HomeSheet.ACCOUNT) },
+                onSignIn = ::openAccount,
                 onOpenFamily = {
                     close()
                     open(TAB_FAMILY)
@@ -366,7 +395,7 @@ fun HomeScreen(activity: MainActivity) {
                 onClose = close
             )
             HomeSheet.AREA -> AreaSheet(area, close)
-            HomeSheet.ACCOUNT -> AccountSheet(account, close)
+            HomeSheet.ACCOUNT -> AccountPanel(close)
             HomeSheet.TODAY -> TodaySheet(today, close)
             HomeSheet.SETUP -> PermissionSetupSheet(permissions, permissionActions, close)
             HomeSheet.DETAIL -> controller.result?.let { outcome ->
@@ -378,25 +407,44 @@ fun HomeScreen(activity: MainActivity) {
 }
 
 @Composable
-private fun TabContent(scroll: ScrollState, dockHeight: Int, tabBarHeight: Int, content: @Composable () -> Unit) {
+private fun TabContent(
+    scroll: ScrollState,
+    dockHeight: Int,
+    tabBarHeight: Int,
+    foot: @Composable () -> Unit,
+    content: @Composable () -> Unit
+) {
     val density = LocalDensity.current
     val dock = with(density) { dockHeight.toDp() }
     val hiddenBehindTabs = with(density) { ((tabBarHeight + TabBarGap.roundToPx()) / 2).coerceAtMost(dockHeight).toDp() }
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(bottom = hiddenBehindTabs)
-            .verticalScroll(scroll)
-            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = dock - hiddenBehindTabs + 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) { content() }
+    BoxWithConstraints(modifier = Modifier.fillMaxSize().padding(bottom = hiddenBehindTabs)) {
+        val room = maxHeight
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(scroll)
+                .heightIn(min = room)
+                .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = dock - hiddenBehindTabs + 16.dp),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(18.dp)) { content() }
+            Box(Modifier.padding(top = 40.dp)) { foot() }
+        }
+    }
 }
 
 @Composable
-private fun SkyGap() {
+private fun screenRoom(): Dp {
+    val insets = WindowInsets.systemBars.asPaddingValues()
     val config = LocalConfiguration.current
-    val moon = Water.Dark && config.screenHeightDp > config.screenWidthDp && config.screenHeightDp >= 600
-    Spacer(Modifier.height(if (moon) 92.dp else 4.dp))
+    return config.screenHeightDp.dp + insets.calculateBottomPadding()
+}
+
+@Composable
+private fun nightSky(page: Dp): Dp {
+    val config = LocalConfiguration.current
+    val upright = config.screenHeightDp > config.screenWidthDp && config.screenWidthDp <= 640
+    return if (Water.Dark && upright) (page * 0.06f + 18.dp).coerceAtLeast(60.dp) else 0.dp
 }
 
 @Composable
@@ -419,11 +467,11 @@ private fun BrandPill(dark: Boolean) {
     val named = room > 370f
     Row(
         modifier = Modifier
-            .heightIn(min = 44.dp)
+            .heightIn(min = 46.dp)
             .glass(CircleShape)
             .semantics(mergeDescendants = true) { contentDescription = "SmartGuard" }
-            .padding(start = 6.dp, end = if (named) 12.dp else 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+            .padding(start = 6.dp, end = if (named) 13.dp else 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Image(

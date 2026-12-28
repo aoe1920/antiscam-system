@@ -17,13 +17,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import vn.edu.hcmus.smartguard.domain.DayLabel
 import vn.edu.hcmus.smartguard.domain.DayStats
 import vn.edu.hcmus.smartguard.domain.DayStatsRow
-import vn.edu.hcmus.smartguard.ui.home.LevelDot
+import vn.edu.hcmus.smartguard.domain.RiskTone
 import vn.edu.hcmus.smartguard.ui.home.bar
+import vn.edu.hcmus.smartguard.ui.theme.DetailStyle
 import vn.edu.hcmus.smartguard.ui.theme.Water
 import vn.edu.hcmus.smartguard.ui.water.WaterSheet
 
@@ -41,13 +45,12 @@ fun TodaySheet(stats: DayStats, onClose: () -> Unit) {
                 color = Water.Ink2
             )
         } else {
-            val numberStyle = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum")
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                for (row in stats.rows()) {
-                    LevelStatRow(row = row, numberStyle = numberStyle)
+                for (row in stats.rows().filter { it.tone != RiskTone.UNKNOWN || it.count > 0 }) {
+                    LevelStatRow(row)
                 }
             }
         }
@@ -55,10 +58,7 @@ fun TodaySheet(stats: DayStats, onClose: () -> Unit) {
 }
 
 @Composable
-private fun LevelStatRow(
-    row: DayStatsRow,
-    numberStyle: TextStyle
-) {
+private fun LevelStatRow(row: DayStatsRow) {
     val rowDescription = "${row.label}: ${row.count} lượt, ${row.percent}%"
     Column(
         modifier = Modifier
@@ -71,22 +71,14 @@ private fun LevelStatRow(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                modifier = Modifier.weight(1f),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                LevelDot(row.tone)
-                Text(
-                    row.label,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Water.Ink
-                )
-            }
+            Text(row.label, style = DetailStyle, color = Water.Ink, modifier = Modifier.weight(1f))
             Text(
-                "${row.count} · ${row.percent}%",
-                style = numberStyle,
-                color = Water.Ink
+                buildAnnotatedString {
+                    withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = Water.Ink)) { append("${row.count}") }
+                    append(" · ${row.percent}%")
+                },
+                style = DetailStyle,
+                color = Water.Ink2
             )
         }
         Box(

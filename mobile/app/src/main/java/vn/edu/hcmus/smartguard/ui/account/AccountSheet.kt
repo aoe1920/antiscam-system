@@ -20,7 +20,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,56 +39,45 @@ import vn.edu.hcmus.smartguard.data.local.SessionStore
 import vn.edu.hcmus.smartguard.domain.AccountField
 import vn.edu.hcmus.smartguard.domain.AccountForm
 import vn.edu.hcmus.smartguard.domain.AccountMode
-import vn.edu.hcmus.smartguard.domain.Session
 import vn.edu.hcmus.smartguard.ui.home.DangerNote
 import vn.edu.hcmus.smartguard.ui.home.Note
 import vn.edu.hcmus.smartguard.ui.theme.Water
-import vn.edu.hcmus.smartguard.ui.water.SheetTone
+import vn.edu.hcmus.smartguard.ui.water.CardHeading
+import vn.edu.hcmus.smartguard.ui.water.FrostCard
 import vn.edu.hcmus.smartguard.ui.water.WaterButton
 import vn.edu.hcmus.smartguard.ui.water.WaterFormField
 import vn.edu.hcmus.smartguard.ui.water.WaterIcons
 import vn.edu.hcmus.smartguard.ui.water.WaterPanel
 import vn.edu.hcmus.smartguard.ui.water.WaterSegmented
-import vn.edu.hcmus.smartguard.ui.water.WaterSheet
 
 private val ActionShape = RoundedCornerShape(14.dp)
 private const val NO_LOGIN_NEEDED_NOTE = "Không cần đăng nhập vẫn tra cứu và gửi SOS được."
 private const val ADMIN_WEB_ONLY_NOTE = "Trang quản trị chỉ có trên bản web."
 
 @Composable
-fun AccountSheet(controller: AccountController, onClose: () -> Unit) {
+fun SignInCard(controller: AccountController, onDone: () -> Unit) {
     val session by SessionStore.session.collectAsState()
-    val signedIn = session?.takeIf { !it.isExpired() }
-    val handleClose: () -> Unit = {
-        controller.clearSensitive()
-        onClose()
-    }
+    val signedIn = session?.isExpired() == false
+    val focusManager = LocalFocusManager.current
 
     LaunchedEffect(Unit) { SessionStore.pruneExpired() }
-    DisposableEffect(controller) {
-        onDispose { controller.clearSensitive() }
-    }
-
-    val title = when {
-        controller.mode == AccountMode.REGISTER -> "Tạo tài khoản SmartGuard"
-        else -> "Đăng nhập SmartGuard"
-    }
-
-    val cameToSignIn = remember { signedIn == null }
-    LaunchedEffect(signedIn != null) { if (cameToSignIn && signedIn != null) handleClose() }
-
-    if (signedIn != null) {
-        if (!cameToSignIn) AccountPanel(signedIn, onClose = handleClose) {
-            SessionStore.clear()
-            handleClose()
+    LaunchedEffect(signedIn) {
+        if (signedIn) {
+            focusManager.clearFocus()
+            onDone()
         }
-    } else {
-        WaterSheet(title = title, onClose = handleClose, tone = SheetTone.Frost) { AuthFormContent(controller = controller) }
+    }
+    DisposableEffect(controller) { onDispose { controller.clearSensitive() } }
+
+    FrostCard(title = null, gap = 16.dp) {
+        CardHeading(if (controller.mode == AccountMode.REGISTER) "Tạo tài khoản SmartGuard" else "Đăng nhập SmartGuard")
+        AuthFormContent(controller)
     }
 }
 
 @Composable
-private fun AccountPanel(session: Session, onClose: () -> Unit, onSignOut: () -> Unit) {
+fun AccountPanel(onClose: () -> Unit) {
+    val session = SessionStore.session.collectAsState().value ?: return
     val user = session.user
     WaterPanel(label = "Tài khoản", onClose = onClose, edge = 16.dp, width = 280.dp, gap = 8.dp) {
         Text(user.displayName, style = MaterialTheme.typography.titleSmall, color = Water.Ink, modifier = Modifier.semantics { heading() })
@@ -105,7 +93,10 @@ private fun AccountPanel(session: Session, onClose: () -> Unit, onSignOut: () ->
                 .clip(ActionShape)
                 .background(Water.Now.row)
                 .border(1.dp, Water.Now.rowEdge, ActionShape)
-                .clickable(role = Role.Button, onClick = onSignOut)
+                .clickable(role = Role.Button) {
+                    onClose()
+                    SessionStore.clear()
+                }
                 .heightIn(min = 44.dp)
                 .wrapContentHeight(Alignment.CenterVertically)
                 .padding(horizontal = 14.dp)
@@ -262,7 +253,7 @@ private fun PasswordVisibilityButton(
     IconButton(
         onClick = onToggle,
         enabled = enabled,
-        modifier = Modifier.size(48.dp)
+        modifier = Modifier.size(44.dp)
     ) {
         Icon(
             imageVector = if (revealed) WaterIcons.EyeOff else WaterIcons.Eye,

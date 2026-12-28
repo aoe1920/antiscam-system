@@ -54,8 +54,8 @@ fun MoreMenu(label: String, items: List<MoreItem>, modifier: Modifier = Modifier
             modifier = Modifier
                 .size(40.dp)
                 .clip(CircleShape)
-                .background(Water.Now.soft)
-                .border(1.dp, Water.Now.softEdge, CircleShape)
+                .background(if (night) Water.Now.soft else Color(0xB3FFFFFF))
+                .border(1.dp, if (night) Water.Now.softEdge else Color(0xF2FFFFFF), CircleShape)
                 .clickable(role = Role.Button) { open = !open }
                 .semantics { contentDescription = label },
             contentAlignment = Alignment.Center

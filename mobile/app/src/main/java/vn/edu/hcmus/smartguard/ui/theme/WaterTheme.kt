@@ -15,6 +15,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.sp
 import vn.edu.hcmus.smartguard.R
@@ -56,7 +57,8 @@ private val Jakarta = FontFamily(
     Font(R.font.plus_jakarta_sans_light, FontWeight.Light),
     Font(R.font.plus_jakarta_sans_regular, FontWeight.Normal),
     Font(R.font.plus_jakarta_sans_medium, FontWeight.Medium),
-    Font(R.font.plus_jakarta_sans_semibold, FontWeight.SemiBold)
+    Font(R.font.plus_jakarta_sans_semibold, FontWeight.SemiBold),
+    Font(R.font.plus_jakarta_sans_bold, FontWeight.Bold)
 )
 
 private val Fraunces = FontFamily(Font(R.font.fraunces_regular, FontWeight.Normal))
@@ -108,15 +110,19 @@ private fun sans(size: Double, line: Double = size * 1.5, weight: FontWeight = F
 
 val WordmarkStyle = TextStyle(fontFamily = Fraunces, fontSize = 17.sp, lineHeight = 24.sp)
 
-val OrbDigitsStyle = sans(30.0, 34.0, FontWeight.Light).copy(fontFeatureSettings = "tnum")
+val OrbDigitsStyle = sans(30.0, 30.0, FontWeight.Light).copy(fontFeatureSettings = "tnum")
 
-val CircleDigitsStyle = sans(25.0, 28.0, FontWeight.Light).copy(fontFeatureSettings = "tnum")
+val CircleDigitsStyle = sans(24.0, 24.0, FontWeight.Light).copy(fontFeatureSettings = "tnum")
 
 val OrbCaptionStyle = sans(9.5, 12.5)
 
 val CapsuleSubStyle = sans(10.5)
 
-val CapsuleTitleStyle = sans(15.5, 18.6, FontWeight.Medium)
+val CapsuleTitleStyle = sans(15.5, 18.6, FontWeight.Medium).copy(lineBreak = LineBreak.Heading)
+
+val PanelTitleStyle = sans(16.0, weight = FontWeight.SemiBold)
+
+val AlertLineStyle = sans(13.0, 18.85)
 
 val TinyStyle = sans(12.0)
 
@@ -126,7 +132,11 @@ val TabLabelStyle = sans(11.0, 14.0, FontWeight.Medium)
 
 val CardHeadingStyle = sans(19.0, weight = FontWeight.SemiBold)
 
-val SheetTitleStyle = sans(22.0, 28.0, FontWeight.SemiBold)
+val SheetTitleStyle = sans(24.0, 30.0, FontWeight.SemiBold).copy(letterSpacing = (-0.6).sp)
+
+val DetailStyle = sans(14.0, 20.0)
+
+val PhoneMetaStyle = sans(12.5, weight = FontWeight.Medium)
 
 private val Title = sans(15.0, weight = FontWeight.SemiBold)
 private val Body = sans(14.0)
