@@ -29,7 +29,7 @@ class SmartGuardNotificationListenerService : NotificationListenerService() {
         MessageGuard(
             sosScope = AutoSos.scope,
             isInContacts = { ContactsHelper.isInContacts(app, it) },
-            lookup = { type, value -> EntityVerifier.verify(type, value, UserPrefs.getUserPhone(app)) },
+            lookup = { type, value -> EntityVerifier.verify(type, value, ownerOf(type, UserPrefs.getUserPhone(app))) },
             showAlert = { source, entity, verdict ->
                 val alert = RedAlert(entity, verdict.credit_score, AlertReason.of(verdict), verdict.entity_type)
                 RedAlertOverlayManager.show(app, source, alert)
@@ -56,6 +56,8 @@ class SmartGuardNotificationListenerService : NotificationListenerService() {
             "com.whatsapp",
             GMAIL
         )
+
+        fun ownerOf(type: String, phone: String?): String? = phone.takeIf { type != EntityVerifier.TYPE_DOMAIN }
 
         fun sourceOf(pkg: String): AlertSource = if (pkg == GMAIL) AlertSource.EMAIL else AlertSource.MESSAGE
 

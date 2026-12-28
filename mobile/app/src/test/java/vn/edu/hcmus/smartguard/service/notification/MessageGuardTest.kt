@@ -6,6 +6,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Test
 import vn.edu.hcmus.smartguard.alert.AlertSource
 import vn.edu.hcmus.smartguard.data.remote.VerificationDto
@@ -49,6 +50,15 @@ class MessageGuardTest {
         receive("Goi 0900000001", AlertSource.MESSAGE)
         receive("Bam https://a.top", AlertSource.EMAIL)
         assertEquals(listOf(AlertSource.MESSAGE, AlertSource.EMAIL), sources)
+    }
+
+    @Test
+    fun aLinkFromAMessageIsNotKeptInThePersonalHistory() {
+        assertNull(SmartGuardNotificationListenerService.ownerOf("domain", "0900000001"))
+        for (type in listOf("phone_number", "bank_account")) {
+            assertEquals(type, "0900000001", SmartGuardNotificationListenerService.ownerOf(type, "0900000001"))
+            assertNull(type, SmartGuardNotificationListenerService.ownerOf(type, null))
+        }
     }
 
     @Test
