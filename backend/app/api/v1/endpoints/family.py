@@ -58,6 +58,11 @@ class UnsubscribeRequest(BaseModel):
 
 
 def _me(phone: str, authorization: Optional[str]) -> str:
+    if not authorization:
+        raise HTTPException(
+            status_code=401,
+            detail={"code": "FAMILY_AUTH_REQUIRED", "message": "Vui lòng đăng nhập để dùng tính năng gia đình"},
+        )
     me = _normalize_vn_phone(phone)
     _verify_sos_caller_identity([me], authorization)
     return me
