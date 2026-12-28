@@ -13,10 +13,12 @@ import vn.edu.hcmus.smartguard.alert.AlertSource
 import vn.edu.hcmus.smartguard.alert.RedAlertOverlayManager
 import vn.edu.hcmus.smartguard.data.device.ContactsHelper
 import vn.edu.hcmus.smartguard.data.local.DayStatsStore
+import vn.edu.hcmus.smartguard.data.local.ReportedMessageStore
 import vn.edu.hcmus.smartguard.data.local.UserPrefs
 import vn.edu.hcmus.smartguard.data.remote.EntityVerifier
 import vn.edu.hcmus.smartguard.domain.AlertReason
 import vn.edu.hcmus.smartguard.domain.RedAlert
+import vn.edu.hcmus.smartguard.domain.ReportedMessages
 import vn.edu.hcmus.smartguard.domain.RiskDisplay
 import vn.edu.hcmus.smartguard.service.AutoSos
 
@@ -35,6 +37,7 @@ class SmartGuardNotificationListenerService : NotificationListenerService() {
                 RedAlertOverlayManager.show(app, source, alert)
             },
             sendSos = { entity, verdict -> AutoSos.send(app, entity, verdict, AutoSos.FROM_MESSAGE) },
+            reported = ReportedMessages(ReportedMessageStore(app)),
             onChecked = { DayStatsStore.record(app, RiskDisplay.of(it.risk_level, it.credit_score, it.is_whitelisted)) }
         )
     }
@@ -82,7 +85,7 @@ class SmartGuardNotificationListenerService : NotificationListenerService() {
         val text = collectText(notification.extras ?: return)
         if (text.isBlank()) return
 
-        scope.launch { guard.handle(sourceOf(pkg), text) }
+        scope.launch { guard.handle(sourceOf(pkg), text, notification.`when`) }
     }
 
     override fun onDestroy() {
