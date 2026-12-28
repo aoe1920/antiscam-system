@@ -9,8 +9,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,13 +24,16 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import vn.edu.hcmus.smartguard.data.remote.LookupOutcome
 import vn.edu.hcmus.smartguard.domain.PenaltyRow
 import vn.edu.hcmus.smartguard.domain.PhoneMeta
 import vn.edu.hcmus.smartguard.domain.ResultReason
-import vn.edu.hcmus.smartguard.ui.home.orb
+import vn.edu.hcmus.smartguard.ui.home.bar
+import vn.edu.hcmus.smartguard.ui.theme.TinyStyle
 import vn.edu.hcmus.smartguard.ui.theme.Water
 import vn.edu.hcmus.smartguard.ui.water.WaterSheet
 
@@ -41,7 +44,7 @@ fun ResultDetailSheet(
     graph: @Composable () -> Unit
 ) {
     val detail = outcome.detail
-    val barColor = outcome.risk.tone.orb().mid
+    val barColor = outcome.risk.tone.bar()
     WaterSheet(
         title = outcome.risk.label,
         onClose = onClose,
@@ -134,11 +137,10 @@ fun ResultDetailSheet(
 @Composable
 private fun DetailSection(title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        HorizontalDivider(color = Water.Hairline)
         Text(
-            title,
-            style = MaterialTheme.typography.titleSmall,
-            color = Water.Ink,
+            title.uppercase(),
+            style = TinyStyle.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.12.em),
+            color = Water.Ink2,
             modifier = Modifier.semantics { heading() }
         )
         content()
@@ -163,10 +165,10 @@ private fun KeyValueRow(label: String, value: String) {
         modifier = Modifier
             .fillMaxWidth()
             .semantics(mergeDescendants = true) { },
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = Water.Ink2, modifier = Modifier.weight(0.42f))
-        Text(value, style = MaterialTheme.typography.bodyMedium, color = Water.Ink, modifier = Modifier.weight(0.58f))
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = Water.Ink2, modifier = Modifier.width(118.dp))
+        Text(value, style = MaterialTheme.typography.bodyMedium, color = Water.Ink, modifier = Modifier.weight(1f))
     }
 }
 
@@ -202,7 +204,7 @@ private fun PenaltyBarRow(row: PenaltyRow, barColor: Color) {
                 .fillMaxWidth()
                 .height(8.dp)
                 .clip(CircleShape)
-                .background(Water.Hairline)
+                .background(Color(0x1AFFFFFF))
         ) {
             if (row.score > 0) {
                 Box(

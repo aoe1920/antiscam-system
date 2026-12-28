@@ -112,15 +112,6 @@ data class AreaAlert(
         fun isFreshLocation(timeMs: Long, nowMs: Long): Boolean =
             timeMs > 0L && nowMs - timeMs <= LOCATION_MAX_AGE_MS && timeMs - nowMs <= CLOCK_SKEW_MS
 
-        fun formatAlertBadge(count: Int): String? = when {
-            count <= 0 -> null
-            count > 9 -> "9+"
-            else -> count.toString()
-        }
-
-        fun bellDescription(count: Int): String =
-            if (count > 0) "Cảnh báo quanh bạn, $count cảnh báo" else "Cảnh báo quanh bạn"
-
         fun googleMapsUrl(coords: LatLng): String =
             "https://www.google.com/maps/search/?api=1&query=${coords.lat},${coords.lng}"
     }

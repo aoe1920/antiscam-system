@@ -59,17 +59,6 @@ data class RegisterDevicePayload(
     val device_state: String = "ONLINE"
 )
 
-data class LinkGuardianPayload(
-    val user_phone: String,
-    val guardian_phone: String,
-    val relationship: String
-)
-
-data class ConfirmGuardianPayload(
-    val user_phone: String,
-    val guardian_phone: String
-)
-
 data class VerificationDto(
     val entity_type: String,
     val entity_value: String,

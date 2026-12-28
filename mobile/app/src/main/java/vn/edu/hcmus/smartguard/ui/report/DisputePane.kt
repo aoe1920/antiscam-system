@@ -1,12 +1,6 @@
 package vn.edu.hcmus.smartguard.ui.report
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -14,21 +8,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.withStyle
 import vn.edu.hcmus.smartguard.domain.DisputeField
 import vn.edu.hcmus.smartguard.ui.home.DangerNote
 import vn.edu.hcmus.smartguard.ui.home.Note
 import vn.edu.hcmus.smartguard.ui.theme.Water
+import vn.edu.hcmus.smartguard.ui.water.CardHeading
 import vn.edu.hcmus.smartguard.ui.water.FrostCard
 import vn.edu.hcmus.smartguard.ui.water.WaterButton
+import vn.edu.hcmus.smartguard.ui.water.WaterButtonKind
 import vn.edu.hcmus.smartguard.ui.water.WaterFormField
-import vn.edu.hcmus.smartguard.ui.water.WaterIcons
 
 @Composable
 fun DisputePane(controller: ReportController) {
@@ -43,7 +37,8 @@ fun DisputePane(controller: ReportController) {
     val errors = controller.disputeErrors
     val busy = controller.disputeSubmitting
 
-    FrostCard(title = "Khiếu nại gỡ nhãn cảnh báo") {
+    FrostCard(title = null) {
+        CardHeading("Khiếu nại gỡ nhãn cảnh báo")
         Note("Dành cho chủ tài khoản hoặc số điện thoại bị gắn nhãn nhầm. Hồ sơ được xử lý trong 48 giờ làm việc.")
 
         WaterFormField(
@@ -121,51 +116,22 @@ fun DisputePane(controller: ReportController) {
                 controller.submitDispute()
             },
             enabled = !busy,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.align(Alignment.End)
         )
     }
 }
 
 @Composable
 private fun DisputeDoneCard(receipt: DisputeReceipt, onRestart: () -> Unit) {
-    FrostCard(title = null) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .semantics { liveRegion = LiveRegionMode.Polite },
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    WaterIcons.CheckCircle,
-                    contentDescription = null,
-                    tint = Water.Good,
-                    modifier = Modifier.size(28.dp)
-                )
-                Text(
-                    "Đã nhận khiếu nại",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = Water.Ink,
-                    modifier = Modifier.semantics { heading() }
-                )
-            }
-            Text("Mã khiếu nại", style = MaterialTheme.typography.labelMedium, color = Water.Ink2)
-            Text(receipt.id, style = MaterialTheme.typography.titleSmall, color = Water.Ink)
-            if (receipt.deadline.isNotEmpty()) {
-                Text(
-                    "Hạn xử lý trước ${receipt.deadline}.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Water.Ink2
-                )
-            }
+    DoneCard(
+        title = "Đã nhận khiếu nại",
+        body = {
+            append("Mã khiếu nại ")
+            withStyle(CodeStyle) { append(receipt.id) }
+            append(".")
+            if (receipt.deadline.isNotEmpty()) append(" Hạn xử lý trước ${receipt.deadline}.")
         }
-        WaterButton(
-            text = "Gửi khiếu nại khác",
-            onClick = onRestart,
-            modifier = Modifier.fillMaxWidth()
-        )
+    ) {
+        WaterButton(text = "Gửi khiếu nại khác", onClick = onRestart, kind = WaterButtonKind.Soft)
     }
 }

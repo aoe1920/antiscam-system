@@ -61,20 +61,29 @@ import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.delay
 import vn.edu.hcmus.smartguard.R
+import vn.edu.hcmus.smartguard.data.local.AlertSeenStore
 import vn.edu.hcmus.smartguard.data.local.DayStatsStore
+import vn.edu.hcmus.smartguard.data.local.SessionStore
 import vn.edu.hcmus.smartguard.data.local.ThemeStore
+import vn.edu.hcmus.smartguard.domain.AccountPhone
 import vn.edu.hcmus.smartguard.domain.LookupMode
 import vn.edu.hcmus.smartguard.domain.SosStatus
+import vn.edu.hcmus.smartguard.service.FamilySignal
 import vn.edu.hcmus.smartguard.ui.MainActivity
 import vn.edu.hcmus.smartguard.ui.account.AccountButton
 import vn.edu.hcmus.smartguard.ui.account.AccountController
 import vn.edu.hcmus.smartguard.ui.account.AccountSheet
-import vn.edu.hcmus.smartguard.ui.area.AreaBell
 import vn.edu.hcmus.smartguard.ui.area.AreaController
 import vn.edu.hcmus.smartguard.ui.area.AreaSheet
+import vn.edu.hcmus.smartguard.ui.family.FamilyController
+import vn.edu.hcmus.smartguard.ui.family.FamilyTab
 import vn.edu.hcmus.smartguard.ui.graph.EntityGraphView
 import vn.edu.hcmus.smartguard.ui.lookup.ResultDetailSheet
+import vn.edu.hcmus.smartguard.ui.notify.NotifyBell
+import vn.edu.hcmus.smartguard.ui.notify.NotifyPanel
 import vn.edu.hcmus.smartguard.ui.overview.OverviewActions
 import vn.edu.hcmus.smartguard.ui.overview.OverviewTab
 import vn.edu.hcmus.smartguard.ui.overview.TodaySheet
@@ -104,7 +113,9 @@ private val Tabs = listOf(
     WaterTab("Gia đình", WaterIcons.Users)
 )
 
-private enum class HomeSheet { AREA, ACCOUNT, TODAY, DETAIL, SETUP }
+private enum class HomeSheet { NOTIFY, AREA, ACCOUNT, TODAY, DETAIL, SETUP }
+
+private const val FAMILY_POLL_MS = 60_000L
 
 private const val PREFS_ONBOARDING = "smartguard_onboarding"
 private const val KEY_SETUP_SEEN = "permissions_setup_seen"
@@ -120,7 +131,11 @@ fun HomeScreen(activity: MainActivity) {
     val controller = remember { HomeController(context, scope) }
     val reports = remember { ReportController(scope) }
     val area = remember { AreaController(context, scope) }
-    val account = remember { AccountController(scope, onSignedIn = controller::adoptPhone) }
+    val account = remember { AccountController(scope, onSignedIn = controller::followAccount) }
+    val family = remember { FamilyController(scope, AlertSeenStore(context)) }
+    val session by SessionStore.session.collectAsState()
+    val accountPhone = AccountPhone.of(session)
+    val familySignal by FamilySignal.count.collectAsState()
     val sos by controller.sos.collectAsState()
     val todayFlow = remember { DayStatsStore.flow(context) }
     var today by remember { mutableStateOf(DayStatsStore.today(context)) }
@@ -149,6 +164,7 @@ fun HomeScreen(activity: MainActivity) {
         controller.clearStatus()
         historyJump = 0
         tab = next
+        if (next == TAB_FAMILY) family.refresh()
     }
 
     fun show(next: HomeSheet) {
@@ -156,6 +172,20 @@ fun HomeScreen(activity: MainActivity) {
         sheet = next
     }
 
+    LaunchedEffect(accountPhone) {
+        controller.followAccount(accountPhone)
+        family.follow(accountPhone)
+    }
+    LaunchedEffect(familySignal) { if (familySignal > 0) family.refreshAlerts() }
+    LaunchedEffect(accountPhone, lifecycleOwner) {
+        if (accountPhone == null) return@LaunchedEffect
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                delay(FAMILY_POLL_MS)
+                family.refreshAlerts()
+            }
+        }
+    }
     LaunchedEffect(todayFlow) { todayFlow.collect { today = it } }
     LaunchedEffect(reports.section, reports.reportStep, reports.reportReceipt, reports.disputeReceipt) {
         scrollStates[TAB_REPORT].scrollTo(0)
@@ -228,7 +258,7 @@ fun HomeScreen(activity: MainActivity) {
                 TopBar(
                     dark = Water.Dark,
                     onTheme = ThemeStore::choose,
-                    bell = { AreaBell(area) { show(HomeSheet.AREA) } },
+                    bell = { NotifyBell(family.unread) { show(HomeSheet.NOTIFY) } },
                     account = { AccountButton { show(HomeSheet.ACCOUNT) } }
                 )
                 SkyGap()
@@ -272,15 +302,16 @@ fun HomeScreen(activity: MainActivity) {
                             reports.prefill(it)
                             open(TAB_REPORT)
                         },
-                        onOpenFamily = { open(TAB_FAMILY) },
+                        onSignIn = { show(HomeSheet.ACCOUNT) },
                         historyJump = historyJump
                     )
                     TAB_REPORT -> ReportTab(reports)
                     else -> FamilyTab(
-                        controller = controller,
-                        onSave = { act(controller::saveMyPhone) },
-                        onInvite = { act(controller::inviteGuardian) },
-                        onConfirm = { act(controller::confirmProtected) }
+                        family = family,
+                        savedPhone = controller.userPhone,
+                        onEditPhone = controller::editUserPhone,
+                        onSavePhone = { act(controller::saveMyPhone) },
+                        onSignIn = { show(HomeSheet.ACCOUNT) }
                     )
                 }
             }
@@ -318,6 +349,22 @@ fun HomeScreen(activity: MainActivity) {
             sheet = null
         }
         when (sheet) {
+            HomeSheet.NOTIFY -> NotifyPanel(
+                family = family,
+                area = area,
+                alertsOn = permissions.notifications,
+                onAlertSettings = {
+                    context.startActivity(
+                        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                    )
+                },
+                onSignIn = { show(HomeSheet.ACCOUNT) },
+                onOpenFamily = {
+                    close()
+                    open(TAB_FAMILY)
+                },
+                onClose = close
+            )
             HomeSheet.AREA -> AreaSheet(area, close)
             HomeSheet.ACCOUNT -> AccountSheet(account, close)
             HomeSheet.TODAY -> TodaySheet(today, close)

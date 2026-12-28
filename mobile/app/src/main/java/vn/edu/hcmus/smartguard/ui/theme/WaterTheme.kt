@@ -10,10 +10,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.sp
 import vn.edu.hcmus.smartguard.R
 
@@ -51,6 +53,7 @@ object Water {
 }
 
 private val Jakarta = FontFamily(
+    Font(R.font.plus_jakarta_sans_light, FontWeight.Light),
     Font(R.font.plus_jakarta_sans_regular, FontWeight.Normal),
     Font(R.font.plus_jakarta_sans_medium, FontWeight.Medium),
     Font(R.font.plus_jakarta_sans_semibold, FontWeight.SemiBold)
@@ -92,24 +95,42 @@ private val NightColors = darkColorScheme(
     error = NightPalette.danger
 )
 
-private fun sans(size: Int, line: Int, weight: FontWeight = FontWeight.Normal) =
-    TextStyle(fontFamily = Jakarta, fontSize = size.sp, lineHeight = line.sp, fontWeight = weight)
+private val WholeLine = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
+
+private fun sans(size: Double, line: Double = size * 1.5, weight: FontWeight = FontWeight.Normal) = TextStyle(
+    fontFamily = Jakarta,
+    fontSize = size.sp,
+    lineHeight = line.sp,
+    lineHeightStyle = WholeLine,
+    platformStyle = PlatformTextStyle(includeFontPadding = false),
+    fontWeight = weight
+)
 
 val WordmarkStyle = TextStyle(fontFamily = Fraunces, fontSize = 17.sp, lineHeight = 24.sp)
 
-val OrbDigitsStyle = sans(30, 34).copy(fontFeatureSettings = "tnum")
+val OrbDigitsStyle = sans(30.0, 34.0, FontWeight.Light).copy(fontFeatureSettings = "tnum")
 
-val CircleDigitsStyle = sans(25, 28).copy(fontFeatureSettings = "tnum")
+val CircleDigitsStyle = sans(25.0, 28.0, FontWeight.Light).copy(fontFeatureSettings = "tnum")
 
-val OrbCaptionStyle = sans(11, 15)
+val OrbCaptionStyle = sans(9.5, 12.5)
 
-val TabLabelStyle = sans(11, 14, FontWeight.Medium)
+val CapsuleSubStyle = sans(10.5)
 
-val SheetTitleStyle = sans(22, 28, FontWeight.SemiBold)
+val CapsuleTitleStyle = sans(15.5, 18.6, FontWeight.Medium)
 
-private val Title = sans(17, 23, FontWeight.SemiBold)
-private val Body = sans(15, 22)
-private val Small = sans(13, 18)
+val TinyStyle = sans(12.0)
+
+val FieldStyle = sans(16.0)
+
+val TabLabelStyle = sans(11.0, 14.0, FontWeight.Medium)
+
+val CardHeadingStyle = sans(19.0, weight = FontWeight.SemiBold)
+
+val SheetTitleStyle = sans(22.0, 28.0, FontWeight.SemiBold)
+
+private val Title = sans(15.0, weight = FontWeight.SemiBold)
+private val Body = sans(14.0)
+private val Small = sans(13.0)
 
 private val WaterTypography = Typography(
     headlineSmall = Title,
@@ -119,7 +140,7 @@ private val WaterTypography = Typography(
     bodyLarge = Body,
     bodyMedium = Body,
     bodySmall = Small,
-    labelLarge = Body.copy(fontWeight = FontWeight.SemiBold),
+    labelLarge = Title,
     labelMedium = Small.copy(fontWeight = FontWeight.SemiBold),
     labelSmall = Small
 )

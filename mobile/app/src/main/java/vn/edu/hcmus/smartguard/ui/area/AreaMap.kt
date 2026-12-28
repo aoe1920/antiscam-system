@@ -6,12 +6,14 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color as AndroidColor
+import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
 import android.graphics.drawable.BitmapDrawable
 import android.net.Uri
 import android.view.MotionEvent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,13 +21,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,13 +45,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -67,11 +77,11 @@ import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polygon
 import vn.edu.hcmus.smartguard.domain.AreaAlert
 import vn.edu.hcmus.smartguard.domain.LatLng
-import vn.edu.hcmus.smartguard.ui.home.LevelDot
+import vn.edu.hcmus.smartguard.ui.home.bar
+import vn.edu.hcmus.smartguard.ui.theme.OrbCaptionStyle
+import vn.edu.hcmus.smartguard.ui.theme.TinyStyle
 import vn.edu.hcmus.smartguard.ui.theme.Water
-import vn.edu.hcmus.smartguard.ui.water.WaterButton
 import vn.edu.hcmus.smartguard.ui.water.WaterIcons
-import vn.edu.hcmus.smartguard.ui.water.WaterSegmented
 
 private const val MODE_STREET = 0
 private const val MODE_SATELLITE = 1
@@ -83,8 +93,20 @@ private const val PIN_RED = 0xFFE5484D.toInt()
 private const val PIN_SELECTED_HALO = 0x4DE5484D
 
 private val MapTypes = listOf("Bản đồ", "Vệ tinh")
-private val MapShape = RoundedCornerShape(20.dp)
-private val StripShape = RoundedCornerShape(18.dp)
+private val MapShape = RoundedCornerShape(22.dp)
+private val ControlShape = RoundedCornerShape(4.dp)
+private val PopupShape = RoundedCornerShape(10.dp)
+private val NightActive = Color(0xFF483747)
+private const val DAY_GROUND = 0xFFE5E3DF.toInt()
+private const val NIGHT_GROUND = 0xFF161629.toInt()
+private val NightTiles = ColorMatrixColorFilter(
+    floatArrayOf(
+        -0.2867f, -0.9645f, -0.0974f, 0f, 343.8908f,
+        -0.3295f, -1.1084f, -0.1119f, 0f, 395.1999f,
+        -0.3876f, -1.3040f, -0.1316f, 0f, 464.9290f,
+        0f, 0f, 0f, 1f, 0f
+    )
+)
 
 private val StreetTileSource = object : OnlineTileSourceBase(
     "SmartGuardOSM",
@@ -124,7 +146,8 @@ fun AreaMap(
     alerts: List<AreaAlert>,
     selectedAlert: AreaAlert?,
     focusSeq: Int,
-    showInfo: Boolean,
+    large: Boolean,
+    onToggleLarge: () -> Unit,
     onSelectAlert: (AreaAlert) -> Unit,
     onClearSelection: () -> Unit,
     modifier: Modifier = Modifier
@@ -177,8 +200,16 @@ fun AreaMap(
         }
     }
 
-    LaunchedEffect(mapMode) {
-        mapView.setTileSource(if (mapMode == MODE_SATELLITE) SatelliteTileSource else StreetTileSource)
+    val night = Water.Dark
+    LaunchedEffect(mapMode, night) {
+        val street = mapMode == MODE_STREET
+        mapView.setTileSource(if (street) StreetTileSource else SatelliteTileSource)
+        mapView.overlayManager.tilesOverlay.apply {
+            setColorFilter(if (street && night) NightTiles else null)
+            loadingBackgroundColor = if (night) NIGHT_GROUND else DAY_GROUND
+            loadingLineColor = if (night) NIGHT_GROUND else DAY_GROUND
+        }
+        mapView.setBackgroundColor(if (night) NIGHT_GROUND else DAY_GROUND)
         mapView.invalidate()
     }
 
@@ -195,7 +226,7 @@ fun AreaMap(
 
     LaunchedEffect(center, laidOut) {
         if (laidOut == IntSize.Zero || (selectedAlert != null && fittedCenter == center)) return@LaunchedEffect
-        fitCircle(mapView, center, animated = fittedCenter != null)
+        fitCircle(mapView, center, animated = fittedCenter != null && fittedCenter != center)
         fittedCenter = center
     }
 
@@ -208,165 +239,153 @@ fun AreaMap(
     val pinCount = alerts.count { it.coords != null }
     val mapDescription = "Bản đồ: vòng tròn ${AreaAlert.AREA_RADIUS_KM} km và $pinCount điểm cảnh báo"
 
-    Column(
+    Box(
         modifier = modifier
             .fillMaxWidth()
             .clip(MapShape)
-            .border(1.dp, Water.Hairline, MapShape)
-            .background(Water.Sheet)
+            .border(1.dp, Color(0x73FFFFFF), MapShape)
     ) {
-        Box(
+        AndroidView(
+            factory = { mapView },
             modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-        ) {
-            AndroidView(
-                factory = { mapView },
-                modifier = Modifier
-                    .fillMaxSize()
-                    .onSizeChanged { laidOut = it }
-                    .semantics { contentDescription = mapDescription }
-            )
+                .fillMaxSize()
+                .onSizeChanged { laidOut = it }
+                .semantics { contentDescription = mapDescription }
+        )
 
-            WaterSegmented(
-                options = MapTypes,
-                selected = mapMode,
-                onSelect = { mapMode = it },
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(8.dp)
-                    .widthIn(max = 204.dp)
-            )
+        Row(modifier = Modifier.align(Alignment.TopStart).padding(10.dp).clip(ControlShape).background(ground()).selectableGroup()) {
+            MapTypes.forEachIndexed { index, label ->
+                val active = index == mapMode
+                Text(
+                    label,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+                    color = if (active) activeInk() else controlInk(),
+                    modifier = Modifier
+                        .background(if (active && night) NightActive else Color.Transparent)
+                        .selectable(selected = active, role = Role.RadioButton, onClick = { mapMode = index })
+                        .height(34.dp)
+                        .wrapContentHeight(Alignment.CenterVertically)
+                        .padding(horizontal = 13.dp)
+                )
+            }
+        }
 
+        MapControlButton(
+            icon = if (large) WaterIcons.Shrink else WaterIcons.Expand,
+            description = if (large) "Thu nhỏ khung bản đồ" else "Mở rộng khung bản đồ",
+            onClick = onToggleLarge,
+            modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).clip(ControlShape)
+        )
+
+        if (selectedAlert == null) {
             Column(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(8.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                MapControlButton(
-                    icon = WaterIcons.Plus,
-                    description = "Phóng to bản đồ",
-                    onClick = { mapView.controller.zoomIn() }
-                )
-                MapControlButton(
-                    icon = WaterIcons.Minus,
-                    description = "Thu nhỏ bản đồ",
-                    onClick = { mapView.controller.zoomOut() }
-                )
                 MapControlButton(
                     icon = WaterIcons.Locate,
                     description = "Về tâm vị trí trên bản đồ",
-                    onClick = { fitCircle(mapView, center, animated = true) }
+                    onClick = { fitCircle(mapView, center, animated = true) },
+                    modifier = Modifier.clip(CircleShape)
                 )
+                Column(modifier = Modifier.clip(ControlShape).background(ground())) {
+                    MapControlButton(WaterIcons.Plus, "Phóng to bản đồ", onClick = { mapView.controller.zoomIn() })
+                    Box(Modifier.padding(horizontal = 6.dp).size(width = 28.dp, height = 1.dp).background(controlInk().copy(alpha = 0.18f)))
+                    MapControlButton(WaterIcons.Minus, "Thu nhỏ bản đồ", onClick = { mapView.controller.zoomOut() })
+                }
             }
-
-            if (selectedAlert != null && showInfo) {
-                AlertInfoStrip(
-                    alert = selectedAlert,
-                    onDismiss = onClearSelection,
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(8.dp)
-                )
-            }
+        } else {
+            AlertPopup(
+                alert = selectedAlert,
+                onDismiss = onClearSelection,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(start = 10.dp, end = 10.dp, bottom = 24.dp)
+            )
         }
 
         Text(
             text = if (mapMode == MODE_SATELLITE) ATTRIBUTION_SATELLITE else ATTRIBUTION_STREET,
-            style = MaterialTheme.typography.labelSmall,
-            color = Water.Ink2,
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Water.Sheet)
-                .padding(horizontal = 10.dp, vertical = 4.dp)
+            style = OrbCaptionStyle,
+            color = controlInk(),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.align(Alignment.BottomEnd).background(ground().copy(alpha = 0.8f)).padding(horizontal = 6.dp, vertical = 1.dp)
         )
     }
 }
 
 @Composable
-private fun MapControlButton(icon: ImageVector, description: String, onClick: () -> Unit) {
-    IconButton(
-        onClick = onClick,
-        modifier = Modifier
-            .size(48.dp)
-            .clip(CircleShape)
-            .background(Water.Sheet)
-            .border(1.dp, Water.Hairline, CircleShape)
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = description,
-            tint = Water.Ink,
-            modifier = Modifier.size(20.dp)
-        )
-    }
-}
+private fun ground(): Color = if (Water.Dark) Color(NIGHT_GROUND) else Color.White
 
 @Composable
-internal fun AlertInfoStrip(alert: AreaAlert, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    Column(
+private fun controlInk(): Color = if (Water.Dark) Color(0xFFF9F5FF) else Color(0xFF5F6368)
+
+@Composable
+private fun activeInk(): Color = if (Water.Dark) Water.Link else Color(0xFF202124)
+
+@Composable
+private fun MapControlButton(icon: ImageVector, description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
         modifier = modifier
-            .fillMaxWidth()
-            .clip(StripShape)
-            .background(Water.Sheet)
-            .border(1.dp, Water.Hairline, StripShape)
-            .pointerInput(Unit) { detectTapGestures { } }
-            .padding(start = 14.dp, end = 6.dp, top = 8.dp, bottom = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+            .size(40.dp)
+            .background(ground())
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.Top
+        Icon(icon, contentDescription = null, tint = controlInk(), modifier = Modifier.size(18.dp))
+    }
+}
+
+@Composable
+private fun AlertPopup(alert: AreaAlert, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    Row(
+        modifier = modifier
+            .clip(PopupShape)
+            .background(ground())
+            .pointerInput(Unit) { detectTapGestures { } }
+            .padding(start = 14.dp, top = 4.dp, bottom = 6.dp)
+            .semantics { liveRegion = LiveRegionMode.Polite }
+    ) {
+        Column(
+            modifier = Modifier.weight(1f, fill = false).padding(top = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp)
         ) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(top = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Text(
-                    text = alert.title,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = Water.Ink,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    LevelDot(alert.tone)
-                    Text(
-                        text = alert.metaLine,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Water.Ink2
-                    )
-                }
+            Text(
+                alert.title,
+                style = MaterialTheme.typography.labelMedium,
+                color = if (Water.Dark) Color(0xFFFFF9F4) else Color(0xFF202124),
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(8.dp).clip(CircleShape).background(alert.tone.bar()))
+                Text(alert.metaLine, style = TinyStyle, color = controlInk())
             }
-            IconButton(
-                onClick = onDismiss,
-                modifier = Modifier.size(48.dp)
-            ) {
-                Icon(
-                    imageVector = WaterIcons.Close,
-                    contentDescription = "Đóng thông tin cảnh báo",
-                    tint = Water.Ink,
-                    modifier = Modifier.size(20.dp)
+            if (alert.coords != null) {
+                Text(
+                    "Mở trên Google Maps",
+                    style = TinyStyle,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (Water.Dark) Water.Link else Color(USER_BLUE),
+                    modifier = Modifier
+                        .clickable(role = Role.Button) { openInGoogleMaps(context, alert.coords) }
+                        .heightIn(min = 32.dp)
+                        .wrapContentHeight(Alignment.CenterVertically)
                 )
             }
         }
-        if (alert.coords != null) {
-            WaterButton(
-                text = "Mở trên Google Maps",
-                onClick = { openInGoogleMaps(context, alert.coords) },
-                leading = WaterIcons.External,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(end = 8.dp)
-            )
+        Box(
+            modifier = Modifier
+                .size(44.dp)
+                .clip(CircleShape)
+                .clickable(role = Role.Button, onClick = onDismiss)
+                .semantics { contentDescription = "Đóng thông tin cảnh báo" },
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(WaterIcons.Close, contentDescription = null, tint = controlInk(), modifier = Modifier.size(16.dp))
         }
     }
 }

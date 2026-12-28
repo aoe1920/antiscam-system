@@ -30,7 +30,7 @@ import vn.edu.hcmus.smartguard.ui.water.capsule
 private val CapsuleShape = RoundedCornerShape(76.dp)
 
 @Composable
-fun Note(text: String) = Text(text, style = MaterialTheme.typography.bodyMedium, color = Water.Ink2)
+fun Note(text: String) = Text(text, style = MaterialTheme.typography.labelSmall, color = Water.Ink2)
 
 @Composable
 fun Capsule(content: @Composable RowScope.() -> Unit) {
@@ -38,7 +38,7 @@ fun Capsule(content: @Composable RowScope.() -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .capsule(CapsuleShape)
-            .padding(start = 10.dp, top = 10.dp, bottom = 10.dp, end = 20.dp),
+            .padding(start = 10.dp, top = 10.dp, bottom = 10.dp, end = 24.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
         content = content
@@ -71,12 +71,12 @@ fun DangerNote(text: String, onDismiss: (() -> Unit)? = null) {
 fun LevelDot(tone: RiskTone, modifier: Modifier = Modifier) {
     Box(
         modifier
-            .size(12.dp)
+            .size(14.dp)
             .clip(CircleShape)
             .background(Color(0xB3FFFFFF))
-            .padding(1.5.dp)
+            .padding(2.dp)
             .clip(CircleShape)
-            .background(tone.orb().mid)
+            .background(tone.orb().low)
     )
 }
 

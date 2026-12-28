@@ -54,6 +54,14 @@ object WaterIcons {
     )
     val CheckCircle = icon("CheckCircle", "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z M8.5 12.5l2.5 2.5 4.5-5")
     val Back = icon("Back", "M19 12H5 M12 19l-7-7 7-7")
+    val Expand = icon(
+        "Expand",
+        "M8 3H5a2 2 0 0 0-2 2v3 M21 8V5a2 2 0 0 0-2-2h-3 M3 16v3a2 2 0 0 0 2 2h3 M16 21h3a2 2 0 0 0 2-2v-3"
+    )
+    val Shrink = icon(
+        "Shrink",
+        "M8 3v3a2 2 0 0 1-2 2H3 M21 8h-3a2 2 0 0 1-2-2V3 M3 16h3a2 2 0 0 1 2 2v3 M16 21v-3a2 2 0 0 1 2-2h3"
+    )
     val Plus = icon("Plus", "M12 5v14 M5 12h14")
     val Minus = icon("Minus", "M5 12h14")
     val Eye = icon("Eye", "M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z")

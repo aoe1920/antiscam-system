@@ -144,20 +144,6 @@ class AreaAlertTest {
     }
 
     @Test
-    fun bellBadgeAndAccessibilityDescriptionReflectAlertCount() {
-        assertNull(AreaAlert.formatAlertBadge(0))
-        assertNull(AreaAlert.formatAlertBadge(-2))
-        assertEquals("1", AreaAlert.formatAlertBadge(1))
-        assertEquals("9", AreaAlert.formatAlertBadge(9))
-        assertEquals("9+", AreaAlert.formatAlertBadge(10))
-        assertEquals("9+", AreaAlert.formatAlertBadge(42))
-
-        assertEquals("Cảnh báo quanh bạn", AreaAlert.bellDescription(0))
-        assertEquals("Cảnh báo quanh bạn, 3 cảnh báo", AreaAlert.bellDescription(3))
-        assertEquals("Cảnh báo quanh bạn, 12 cảnh báo", AreaAlert.bellDescription(12))
-    }
-
-    @Test
     fun googleMapsUrlAndLocateMessagesMatchAppWording() {
         assertEquals(
             "https://www.google.com/maps/search/?api=1&query=10.763,106.683",

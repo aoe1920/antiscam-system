@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -65,9 +66,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import vn.edu.hcmus.smartguard.ui.theme.CardHeadingStyle
+import vn.edu.hcmus.smartguard.ui.theme.FieldStyle
 import vn.edu.hcmus.smartguard.ui.theme.OrbCaptionStyle
 import vn.edu.hcmus.smartguard.ui.theme.OrbDigitsStyle
 import vn.edu.hcmus.smartguard.ui.theme.TabLabelStyle
@@ -76,13 +80,13 @@ import vn.edu.hcmus.smartguard.ui.theme.Water
 private val CardShape = RoundedCornerShape(28.dp)
 
 @Composable
-fun FrostCard(title: String?, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+fun FrostCard(title: String?, modifier: Modifier = Modifier, gap: Dp = 12.dp, content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier = modifier
             .fillMaxWidth()
             .frost(CardShape)
             .padding(18.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(gap)
     ) {
         if (title != null) {
             Text(
@@ -94,6 +98,11 @@ fun FrostCard(title: String?, modifier: Modifier = Modifier, content: @Composabl
         }
         content()
     }
+}
+
+@Composable
+fun CardHeading(text: String, modifier: Modifier = Modifier) {
+    Text(text, style = CardHeadingStyle, color = Water.Ink, modifier = modifier.semantics { heading() })
 }
 
 data class OrbColors(val high: Color, val mid: Color, val low: Color)
@@ -169,7 +178,7 @@ fun WaterButton(
                 onClick = onClick
             )
             .heightIn(min = if (compact) 36.dp else minHeight)
-            .padding(horizontal = if (compact) 14.dp else 20.dp, vertical = if (compact) 6.dp else 10.dp),
+            .padding(horizontal = if (compact) 14.dp else 24.dp, vertical = if (compact) 6.dp else 10.dp),
         horizontalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 8.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -177,6 +186,21 @@ fun WaterButton(
         Text(text, style = style, color = ink, textAlign = TextAlign.Center)
         if (trailing != null) Icon(trailing, contentDescription = null, tint = ink, modifier = Modifier.size(iconSize))
     }
+}
+
+@Composable
+fun WaterLink(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleSmall,
+        color = Water.Link,
+        textDecoration = TextDecoration.Underline,
+        modifier = modifier
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .heightIn(min = 36.dp)
+            .wrapContentHeight(Alignment.CenterVertically)
+    )
 }
 
 @Composable
@@ -285,7 +309,7 @@ fun WaterField(
         keyboardOptions = keyboardOptions,
         visualTransformation = visualTransformation,
         trailingIcon = trailing,
-        placeholder = placeholder?.let { { Text(it, style = MaterialTheme.typography.bodyMedium) } },
+        placeholder = placeholder?.let { { Text(it, style = FieldStyle) } },
         leadingIcon = leading?.let { { Icon(it, contentDescription = null, modifier = Modifier.size(18.dp)) } },
         modifier = modifier
             .fillMaxWidth()
@@ -295,7 +319,7 @@ fun WaterField(
         minLines = minLines,
         maxLines = maxLines,
         isError = isError,
-        textStyle = MaterialTheme.typography.bodyMedium,
+        textStyle = FieldStyle,
         colors = OutlinedTextFieldDefaults.colors(
             focusedTextColor = Water.Ink,
             unfocusedTextColor = Water.Ink,
@@ -336,7 +360,7 @@ fun WaterFormField(
     visualTransformation: VisualTransformation = VisualTransformation.None,
     trailing: @Composable (() -> Unit)? = null
 ) {
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             label,
             style = MaterialTheme.typography.labelMedium,
@@ -359,7 +383,8 @@ fun WaterFormField(
         if (error != null) {
             Text(
                 error,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
                 color = Water.Danger,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
             )

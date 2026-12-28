@@ -26,6 +26,7 @@ data class WaterPalette(
     val rowEdge: Color,
     val rowOn: Color,
     val rowOnEdge: Color,
+    val step: Color,
     val dot: Color,
     val dotOff: Color,
     val switchOn: Color,
@@ -62,6 +63,7 @@ val DayPalette = WaterPalette(
     rowEdge = Color(0xD9FFFFFF),
     rowOn = Color(0xDBFFFFFF),
     rowOnEdge = Color(0xFF2E4A86),
+    step = Color(0x70FFFFFF),
     dot = Color(0xFF1D2536),
     dotOff = Color(0x381D2536),
     switchOn = Color(0xDB182336),
@@ -98,6 +100,7 @@ val NightPalette = WaterPalette(
     rowEdge = Color(0x52F5D2BE),
     rowOn = Color(0xFF453244),
     rowOnEdge = Color(0xFFFFDAA2),
+    step = Color(0x6E0B0C20),
     dot = Color(0xFFFFDAA2),
     dotOff = Color(0x52FFF9F5),
     switchOn = Color(0xA6956538),
@@ -131,6 +134,7 @@ val DeepPalette = DayPalette.copy(
     rowEdge = Color(0x47FFFFFF),
     rowOn = Color(0x38FFFFFF),
     rowOnEdge = Color(0xFFFFFFFF),
+    step = Color(0x1FFFFFFF),
     dot = Color(0xFFFFFFFF),
     dotOff = Color(0x52FFFFFF)
 )

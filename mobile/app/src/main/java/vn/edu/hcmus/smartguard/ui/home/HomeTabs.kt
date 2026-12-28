@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
@@ -33,6 +33,8 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import vn.edu.hcmus.smartguard.data.remote.EntityVerifier
@@ -40,8 +42,12 @@ import vn.edu.hcmus.smartguard.data.remote.LookupOutcome
 import vn.edu.hcmus.smartguard.domain.HistoryEntry
 import vn.edu.hcmus.smartguard.domain.LookupMode
 import vn.edu.hcmus.smartguard.domain.ReportTarget
+import vn.edu.hcmus.smartguard.domain.RiskDisplay
 import vn.edu.hcmus.smartguard.domain.RiskTone
 import vn.edu.hcmus.smartguard.ui.lookup.PostImageRow
+import vn.edu.hcmus.smartguard.ui.theme.CapsuleSubStyle
+import vn.edu.hcmus.smartguard.ui.theme.CapsuleTitleStyle
+import vn.edu.hcmus.smartguard.ui.theme.TinyStyle
 import vn.edu.hcmus.smartguard.ui.theme.Water
 import vn.edu.hcmus.smartguard.ui.water.FrostCard
 import vn.edu.hcmus.smartguard.ui.water.ScoreOrb
@@ -49,7 +55,10 @@ import vn.edu.hcmus.smartguard.ui.water.WaterButton
 import vn.edu.hcmus.smartguard.ui.water.WaterButtonKind
 import vn.edu.hcmus.smartguard.ui.water.WaterField
 import vn.edu.hcmus.smartguard.ui.water.WaterIcons
+import vn.edu.hcmus.smartguard.ui.water.WaterLink
 import vn.edu.hcmus.smartguard.ui.water.WaterSegmented
+
+private const val HISTORY_SHOWN = 10
 
 data class PermissionActions(
     val callScreening: () -> Unit,
@@ -68,7 +77,7 @@ fun LookupTab(
     onSos: () -> Unit,
     onDetail: () -> Unit,
     onReport: (ReportTarget) -> Unit,
-    onOpenFamily: () -> Unit,
+    onSignIn: () -> Unit,
     historyJump: Int
 ) {
     val clipboard = LocalClipboardManager.current
@@ -129,15 +138,19 @@ fun LookupTab(
                 Spacer(Modifier.weight(1f))
             }
             WaterButton(
-                if (controller.loading) "Đang kiểm tra" else "Kiểm tra",
+                if (controller.loading) "Đang kiểm tra…" else "Kiểm tra",
                 onClick = onLookup,
                 enabled = !controller.loading,
-                trailing = WaterIcons.Forward
+                trailing = if (controller.loading) null else WaterIcons.Forward
             )
+        }
+        controller.result?.let { shown ->
+            val message = if (shown.risk == RiskDisplay.UNVERIFIED) shown.reason else shown.notice
+            message?.let { Note(it) }
         }
     }
     controller.result?.let { ResultView(it, sosEnabled, onSos, onDetail, onReport) }
-    HistoryCard(controller, onOpenFamily, historyJump)
+    HistoryCard(controller, onSignIn, historyJump)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -157,99 +170,94 @@ private fun ResultView(
             value = risk.score,
             caption = risk.caption,
             colors = risk.tone.orb(),
-            description = "Điểm tín nhiệm ${risk.score}, ${risk.caption}"
+            description = "Điểm tín nhiệm ${risk.score}, ${risk.caption}, mức ${risk.label}",
+            onClick = onDetail
         )
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Kết quả kiểm tra", style = MaterialTheme.typography.labelSmall, color = Water.Ink2)
+        Column(modifier = Modifier.weight(1f)) {
+            Text("Kết quả kiểm tra", style = CapsuleSubStyle, color = Water.Ink2)
             Text(
                 result.subject,
-                style = MaterialTheme.typography.titleMedium,
+                style = CapsuleTitleStyle,
                 color = Water.Ink,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.semantics { heading() }
+                modifier = Modifier.padding(top = 2.dp).semantics { heading() }
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                LevelDot(risk.tone, Modifier.padding(top = 6.dp))
-                Column(modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
-                    Text(risk.label, style = MaterialTheme.typography.titleSmall, color = Water.Ink)
-                    Text(risk.range, style = MaterialTheme.typography.labelSmall, color = Water.Ink2)
+            result.detail.phoneMeta?.takeIf { result.facts.isEmpty() }?.let {
+                Text("${it.kind} · ${it.origin}", style = MaterialTheme.typography.labelSmall, color = Water.Ink2, modifier = Modifier.padding(top = 4.dp))
+            }
+            Row(
+                modifier = Modifier.padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                LevelDot(risk.tone)
+                Text("${risk.label} · ${risk.range}", style = MaterialTheme.typography.titleSmall, color = Water.Ink2)
+            }
+            if (result.tactics.isNotEmpty()) TacticChips(result.tactics)
+            FlowRow(
+                modifier = Modifier.padding(top = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(18.dp)
+            ) {
+                WaterLink("Xem chi tiết", onClick = onDetail)
+                result.reportTarget?.takeIf { risk.tone != RiskTone.SAFE }?.let { target ->
+                    WaterLink(
+                        if (target.type == EntityVerifier.TYPE_BANK) "Tố cáo tài khoản này" else "Tố cáo số này",
+                        onClick = { onReport(target) }
+                    )
                 }
             }
         }
     }
-    FrostCard("Vì sao có kết quả này") {
-        Text(result.reason, style = MaterialTheme.typography.bodyMedium, color = Water.Ink)
-        if (result.tactics.isNotEmpty()) {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                result.tactics.forEach {
-                    Text(
-                        it,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color(0xFF6A4705),
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .background(Color(0xE6FFE2A0))
-                            .padding(horizontal = 10.dp, vertical = 4.dp)
-                    )
-                }
-            }
-        }
-        result.facts.forEach { (name, value) ->
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(name, style = MaterialTheme.typography.bodyMedium, color = Water.Ink2, modifier = Modifier.weight(0.42f))
-                Text(value, style = MaterialTheme.typography.bodyMedium, color = Water.Ink, modifier = Modifier.weight(0.58f))
-            }
-        }
-        result.notice?.let { Note(it) }
-        if (danger) {
-            WaterButton(
-                "Gửi SOS cho người thân",
-                onClick = onSos,
-                kind = WaterButtonKind.Danger,
-                enabled = sosEnabled,
-                modifier = Modifier.fillMaxWidth()
+    if (danger) {
+        WaterButton(
+            "Gửi SOS cho người thân",
+            onClick = onSos,
+            kind = WaterButtonKind.Danger,
+            enabled = sosEnabled,
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TacticChips(tactics: List<String>) {
+    FlowRow(
+        modifier = Modifier.padding(top = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        tactics.forEach {
+            Text(
+                it,
+                style = TinyStyle,
+                color = Color(0xFF6A4705),
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(Color(0xE6FFE2A0))
+                    .padding(horizontal = 10.dp, vertical = 4.dp)
             )
-        }
-        val hasDetail = !result.detail.isEmpty || result.graphKey != null
-        if (hasDetail || result.reportTarget != null) {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                if (hasDetail) WaterButton("Xem chi tiết", onClick = onDetail, kind = WaterButtonKind.Soft)
-                result.reportTarget?.let { target ->
-                    WaterButton(
-                        if (target.type == EntityVerifier.TYPE_BANK) "Tố cáo tài khoản này" else "Tố cáo số này",
-                        onClick = { onReport(target) },
-                        kind = WaterButtonKind.Soft,
-                        leading = WaterIcons.Flag
-                    )
-                }
-            }
         }
     }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun HistoryCard(controller: HomeController, onOpenFamily: () -> Unit, jump: Int) {
+private fun HistoryCard(controller: HomeController, onSignIn: () -> Unit, jump: Int) {
     val place = remember { BringIntoViewRequester() }
     LaunchedEffect(controller.result) { controller.loadHistory() }
     LaunchedEffect(jump, controller.history) { if (jump > 0) place.bringIntoView() }
     FrostCard("Lịch sử kiểm tra", modifier = Modifier.bringIntoViewRequester(place)) {
         when (val state = controller.history) {
-            HistoryState.NeedPhone -> {
-                Note("Lưu SĐT của bạn ở tab Gia đình để xem lịch sử của riêng bạn.")
-                WaterButton("Đến tab Gia đình", onClick = onOpenFamily, modifier = Modifier.fillMaxWidth())
+            HistoryState.NeedSignIn -> {
+                Note("Đăng nhập để xem lịch sử của riêng bạn, dùng chung trên web và app.")
+                WaterLink("Đăng nhập", onClick = onSignIn)
             }
             HistoryState.Loading -> Note("Đang tải…")
             HistoryState.Failed -> {
                 Note("Chưa tải được lịch sử.")
-                WaterButton("Thử lại", onClick = controller::loadHistory, kind = WaterButtonKind.Soft, modifier = Modifier.fillMaxWidth())
+                WaterLink("Thử lại", onClick = controller::loadHistory)
             }
             is HistoryState.Ready -> HistoryList(state.entries)
         }
@@ -270,8 +278,16 @@ private fun HistoryList(entries: List<HistoryEntry>) {
         placeholder = "Tìm số, nội dung, mức rủi ro…",
         leading = WaterIcons.Search
     )
-    val shown = entries.filter { it.matches(search) }
-    if (shown.isEmpty()) Note("Không có lượt nào khớp “${search.trim()}”.")
+    val query = search.trim()
+    val shown = if (query.isEmpty()) entries.take(HISTORY_SHOWN) else entries.filter { it.matches(query) }
+    if (query.isNotEmpty()) {
+        Text(
+            if (shown.isEmpty()) "Không có lượt nào khớp “$query”." else "Tìm thấy ${shown.size} lượt khớp “$query”",
+            style = MaterialTheme.typography.labelSmall,
+            color = Water.Ink2,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+        )
+    }
     Column {
         shown.forEachIndexed { index, entry ->
             if (index > 0) HorizontalDivider(color = Water.Hairline)
@@ -283,37 +299,20 @@ private fun HistoryList(entries: List<HistoryEntry>) {
 @Composable
 private fun HistoryRow(entry: HistoryEntry) {
     Row(
-        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { }.padding(vertical = 10.dp),
+        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { stateDescription = entry.risk.label }.padding(vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         LevelDot(entry.risk.tone)
-        Text(entry.type, style = MaterialTheme.typography.labelMedium, color = Water.Ink2, modifier = Modifier.widthIn(min = 58.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(entry.value, style = MaterialTheme.typography.bodyMedium, color = Water.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(
-                listOfNotNull(entry.risk.label, entry.time).joinToString(" · "),
-                style = MaterialTheme.typography.labelSmall,
-                color = Water.Ink2
-            )
-        }
+        Text(entry.type, style = TinyStyle, fontWeight = FontWeight.SemiBold, color = Water.Ink2, modifier = Modifier.width(56.dp))
+        Text(
+            entry.value,
+            style = MaterialTheme.typography.bodyMedium,
+            color = Water.Ink,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
         Text(entry.score, style = MaterialTheme.typography.titleSmall, color = Water.Ink)
-    }
-}
-
-@Composable
-fun FamilyTab(controller: HomeController, onSave: () -> Unit, onInvite: () -> Unit, onConfirm: () -> Unit) {
-    val enabled = !controller.loading
-    FrostCard("SĐT của bạn") {
-        WaterField(controller.userPhone, { controller.userPhone = it }, "SĐT của bạn", placeholder = "SĐT của bạn")
-        WaterButton("Lưu SĐT của tôi", onSave, Modifier.fillMaxWidth(), enabled = enabled)
-    }
-    FrostCard("Nhờ người thân bảo hộ") {
-        WaterField(controller.guardianPhone, { controller.guardianPhone = it }, "SĐT người thân", placeholder = "SĐT người thân")
-        WaterButton("Gửi lời mời bảo hộ", onInvite, Modifier.fillMaxWidth(), enabled = enabled)
-    }
-    FrostCard("Bảo hộ cho người khác") {
-        WaterField(controller.protectedPhone, { controller.protectedPhone = it }, "SĐT người nhờ bạn bảo hộ", placeholder = "SĐT người nhờ bạn")
-        WaterButton("Xác nhận lời mời bảo hộ", onConfirm, Modifier.fillMaxWidth(), enabled = enabled)
     }
 }

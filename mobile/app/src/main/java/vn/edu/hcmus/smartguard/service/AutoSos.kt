@@ -20,15 +20,14 @@ object AutoSos {
     suspend fun send(app: Context, entity: String, verdict: VerificationDto, incidentType: String) {
         val ownerPhone = UserPrefs.getUserPhone(app) ?: return
         val location = LocationHelper.lastKnown(app)
-        SmartGuardNetwork.sosApi.triggerSos(
-            SosTriggerPayload(
-                user_id = ownerPhone,
-                suspicious_entity = entity.take(MAX_ENTITY_LENGTH),
-                credit_score = verdict.credit_score,
-                incident_type = incidentType,
-                lat = location?.first,
-                lng = location?.second
-            )
+        val payload = SosTriggerPayload(
+            user_id = ownerPhone,
+            suspicious_entity = entity.take(MAX_ENTITY_LENGTH),
+            credit_score = verdict.credit_score,
+            incident_type = incidentType,
+            lat = location?.first,
+            lng = location?.second
         )
+        SmartGuardNetwork.ownerSosApi.call(ownerPhone) { it.triggerSos(payload) }
     }
 }

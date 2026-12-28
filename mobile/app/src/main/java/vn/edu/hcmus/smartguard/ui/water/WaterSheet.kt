@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
@@ -45,7 +44,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import vn.edu.hcmus.smartguard.ui.theme.CardHeadingStyle
 import vn.edu.hcmus.smartguard.ui.theme.DeepWater
 import vn.edu.hcmus.smartguard.ui.theme.SheetTitleStyle
 import vn.edu.hcmus.smartguard.ui.theme.Water
@@ -62,8 +63,8 @@ fun WaterSheet(
     title: String,
     onClose: () -> Unit,
     subtitle: String? = null,
-    fullHeight: Boolean = false,
     tone: SheetTone = SheetTone.Glass,
+    gap: Dp = 16.dp,
     content: @Composable ColumnScope.() -> Unit
 ) {
     BackHandler(onBack = onClose)
@@ -89,7 +90,7 @@ fun WaterSheet(
                     alpha = shown.value
                     translationY = (1f - shown.value) * 72.dp.toPx()
                 }
-                .then(if (fullHeight) Modifier.height(tallest) else Modifier.heightIn(max = tallest))
+                .heightIn(max = tallest)
                 .then(if (tone == SheetTone.Glass) Modifier.glassSheet(SheetShape) else Modifier.frost(SheetShape))
                 .pointerInput(Unit) { detectTapGestures { } }
                 .semantics { paneTitle = title }
@@ -97,9 +98,9 @@ fun WaterSheet(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             if (tone == SheetTone.Glass) {
-                DeepWater { SheetBody(title, subtitle, fullHeight, onClose, content) }
+                DeepWater { SheetBody(title, subtitle, gap, tone, onClose, content) }
             } else {
-                SheetBody(title, subtitle, fullHeight, onClose, content)
+                SheetBody(title, subtitle, gap, tone, onClose, content)
             }
         }
     }
@@ -109,13 +110,14 @@ fun WaterSheet(
 private fun ColumnScope.SheetBody(
     title: String,
     subtitle: String?,
-    fullHeight: Boolean,
+    gap: Dp,
+    tone: SheetTone,
     onClose: () -> Unit,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = SheetTitleStyle, color = Water.Ink, modifier = Modifier.semantics { heading() })
+            Text(title, style = if (tone == SheetTone.Glass) SheetTitleStyle else CardHeadingStyle, color = Water.Ink, modifier = Modifier.semantics { heading() })
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.labelSmall, color = Water.Ink2)
         }
         IconButton(
@@ -128,13 +130,9 @@ private fun ColumnScope.SheetBody(
             Icon(WaterIcons.Close, contentDescription = "Đóng", tint = Water.Ink, modifier = Modifier.size(18.dp))
         }
     }
-    if (fullHeight) {
-        content()
-    } else {
-        Column(
-            modifier = Modifier.verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            content = content
-        )
-    }
+    Column(
+        modifier = Modifier.verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(gap),
+        content = content
+    )
 }

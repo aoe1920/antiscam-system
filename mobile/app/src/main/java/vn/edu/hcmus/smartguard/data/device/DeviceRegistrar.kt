@@ -32,7 +32,7 @@ object DeviceRegistrar {
         }
         CoroutineScope(Dispatchers.IO).launch {
             runCatching {
-                SmartGuardNetwork.api.registerDevice(RegisterDevicePayload(user_phone = phone, fcm_token = token))
+                SmartGuardNetwork.ownerApi.call(phone) { it.registerDevice(RegisterDevicePayload(user_phone = phone, fcm_token = token)) }
             }.onSuccess {
                 UserPrefs.setPendingToken(app, null)
             }.onFailure {

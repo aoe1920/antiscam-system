@@ -6,6 +6,7 @@ import vn.edu.hcmus.smartguard.alert.RedAlertOverlayManager
 import vn.edu.hcmus.smartguard.alert.SosMessage
 import vn.edu.hcmus.smartguard.data.device.DeviceRegistrar
 import vn.edu.hcmus.smartguard.domain.PlainLanguage
+import vn.edu.hcmus.smartguard.service.FamilySignal
 
 class SmartGuardFcmService : FirebaseMessagingService() {
 
@@ -24,6 +25,7 @@ class SmartGuardFcmService : FirebaseMessagingService() {
             creditScore = creditScore,
             reason = alertNote
         )
+        FamilySignal.raise()
     }
 
     override fun onNewToken(token: String) {

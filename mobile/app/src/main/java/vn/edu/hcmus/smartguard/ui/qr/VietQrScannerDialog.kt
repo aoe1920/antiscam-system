@@ -16,14 +16,16 @@ import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -31,8 +33,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
@@ -47,8 +51,13 @@ import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
+import vn.edu.hcmus.smartguard.ui.home.Note
+import vn.edu.hcmus.smartguard.ui.theme.Water
 import vn.edu.hcmus.smartguard.ui.water.WaterButton
 import vn.edu.hcmus.smartguard.ui.water.WaterButtonKind
+import vn.edu.hcmus.smartguard.ui.water.WaterSheet
+
+private val ViewShape = RoundedCornerShape(20.dp)
 
 @OptIn(ExperimentalGetImage::class)
 @Composable
@@ -140,103 +149,108 @@ fun VietQrScannerDialog(
     val permanentlyDenied = permissionDenied && activity != null &&
         !ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.CAMERA)
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Quét mã QR") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (!hasCameraPermission) {
-                    Text("SmartGuard cần quyền Camera để quét mã QR.")
-                    if (permanentlyDenied) {
-                        WaterButton("Mở cài đặt ứng dụng", onClick = {
-                            context.startActivity(
-                                Intent(
-                                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                    Uri.parse("package:${context.packageName}")
-                                )
+    WaterSheet(
+        title = "Quét mã QR",
+        subtitle = "Đưa mã QR vào giữa khung, hệ thống tự đọc khi rõ nét.",
+        onClose = onDismiss
+    ) {
+        if (!hasCameraPermission) {
+            Note("SmartGuard cần quyền Camera để quét mã QR.")
+            if (permanentlyDenied) {
+                WaterButton("Mở cài đặt ứng dụng", onClick = {
+                    context.startActivity(
+                        Intent(
+                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.parse("package:${context.packageName}")
+                        )
+                    )
+                })
+            } else {
+                WaterButton("Cấp quyền Camera", onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) })
+            }
+        } else {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .widthIn(max = 360.dp)
+                    .fillMaxWidth()
+                    .aspectRatio(1f)
+                    .clip(ViewShape)
+                    .background(Color(0xFF0C1630))
+            ) {
+                AndroidView(
+                    modifier = Modifier.fillMaxSize(),
+                    factory = { ctx ->
+                        val previewView = PreviewView(ctx).apply {
+                            implementationMode = PreviewView.ImplementationMode.COMPATIBLE
+                            layoutParams = ViewGroup.LayoutParams(
+                                ViewGroup.LayoutParams.MATCH_PARENT,
+                                ViewGroup.LayoutParams.MATCH_PARENT
                             )
-                        })
-                    } else {
-                        WaterButton("Cấp quyền Camera", onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) })
-                    }
-                } else {
-                    AndroidView(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 8.dp)
-                            .height(300.dp)
-                            .clipToBounds(),
-                        factory = { ctx ->
-                            val previewView = PreviewView(ctx).apply {
-                                implementationMode = PreviewView.ImplementationMode.COMPATIBLE
-                                layoutParams = ViewGroup.LayoutParams(
-                                    ViewGroup.LayoutParams.MATCH_PARENT,
-                                    ViewGroup.LayoutParams.MATCH_PARENT
+                        }
+                        val cameraProviderFuture = ProcessCameraProvider.getInstance(ctx)
+
+                        cameraProviderFuture.addListener({
+                            if (disposed.get()) return@addListener
+                            val provider = runCatching { cameraProviderFuture.get() }.getOrNull()
+                                ?: return@addListener
+                            cameraProviderHolder[0] = provider
+                            val preview = Preview.Builder().build().also {
+                                it.setSurfaceProvider(previewView.surfaceProvider)
+                            }
+                            val analysis = ImageAnalysis.Builder()
+                                .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                                .build()
+
+                            analysis.setAnalyzer(executor) { imageProxy ->
+                                val mediaImage = imageProxy.image
+                                if (mediaImage != null && !scanned.get()) {
+                                    val inputImage = InputImage.fromMediaImage(
+                                        mediaImage,
+                                        imageProxy.imageInfo.rotationDegrees
+                                    )
+                                    scanner.process(inputImage)
+                                        .addOnSuccessListener { barcodes ->
+                                            val raw = barcodes.firstOrNull()?.rawValue
+                                            if (!disposed.get() && !raw.isNullOrBlank() &&
+                                                scanned.compareAndSet(false, true)
+                                            ) {
+                                                runCatching { provider.unbindAll() }
+                                                onQrDetected(raw)
+                                            }
+                                        }
+                                        .addOnCompleteListener { imageProxy.close() }
+                                } else {
+                                    imageProxy.close()
+                                }
+                            }
+
+                            runCatching {
+                                provider.unbindAll()
+                                provider.bindToLifecycle(
+                                    lifecycleOwner,
+                                    CameraSelector.DEFAULT_BACK_CAMERA,
+                                    preview,
+                                    analysis
                                 )
                             }
-                            val cameraProviderFuture = ProcessCameraProvider.getInstance(ctx)
+                        }, ContextCompat.getMainExecutor(ctx))
 
-                            cameraProviderFuture.addListener({
-                                if (disposed.get()) return@addListener
-                                val provider = runCatching { cameraProviderFuture.get() }.getOrNull()
-                                    ?: return@addListener
-                                cameraProviderHolder[0] = provider
-                                val preview = Preview.Builder().build().also {
-                                    it.setSurfaceProvider(previewView.surfaceProvider)
-                                }
-                                val analysis = ImageAnalysis.Builder()
-                                    .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-                                    .build()
-
-                                analysis.setAnalyzer(executor) { imageProxy ->
-                                    val mediaImage = imageProxy.image
-                                    if (mediaImage != null && !scanned.get()) {
-                                        val inputImage = InputImage.fromMediaImage(
-                                            mediaImage,
-                                            imageProxy.imageInfo.rotationDegrees
-                                        )
-                                        scanner.process(inputImage)
-                                            .addOnSuccessListener { barcodes ->
-                                                val raw = barcodes.firstOrNull()?.rawValue
-                                                if (!disposed.get() && !raw.isNullOrBlank() &&
-                                                    scanned.compareAndSet(false, true)
-                                                ) {
-                                                    runCatching { provider.unbindAll() }
-                                                    onQrDetected(raw)
-                                                }
-                                            }
-                                            .addOnCompleteListener { imageProxy.close() }
-                                    } else {
-                                        imageProxy.close()
-                                    }
-                                }
-
-                                runCatching {
-                                    provider.unbindAll()
-                                    provider.bindToLifecycle(
-                                        lifecycleOwner,
-                                        CameraSelector.DEFAULT_BACK_CAMERA,
-                                        preview,
-                                        analysis
-                                    )
-                                }
-                            }, ContextCompat.getMainExecutor(ctx))
-
-                            previewView
-                        }
-                    )
-                }
-                WaterButton("Chọn ảnh QR từ thư viện", kind = WaterButtonKind.Soft, onClick = {
-                    galleryError = null
-                    galleryLauncher.launch("image/*")
-                })
-                galleryError?.let { Text(it) }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Đóng")
+                        previewView
+                    }
+                )
+                Box(
+                    Modifier
+                        .fillMaxSize(0.64f)
+                        .align(Alignment.Center)
+                        .border(2.dp, Color(0xD9FFFFFF), RoundedCornerShape(16.dp))
+                )
             }
         }
-    )
+        WaterButton("Chọn ảnh QR từ thư viện", kind = WaterButtonKind.Soft, onClick = {
+            galleryError = null
+            galleryLauncher.launch("image/*")
+        })
+        galleryError?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Water.Danger) }
+    }
 }

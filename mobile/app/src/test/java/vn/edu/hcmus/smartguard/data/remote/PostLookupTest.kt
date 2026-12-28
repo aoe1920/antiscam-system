@@ -33,8 +33,6 @@ class PostLookupTest {
         override suspend fun verifyVietQr(body: VietQrPayload) = ApiEnvelope(true, qr(), null)
         override suspend fun triggerSos(body: SosTriggerPayload): Map<String, Any> = error("unused")
         override suspend fun registerDevice(body: RegisterDevicePayload): Map<String, Any> = error("unused")
-        override suspend fun linkGuardian(body: LinkGuardianPayload): Map<String, Any> = error("unused")
-        override suspend fun confirmGuardian(body: ConfirmGuardianPayload): Map<String, Any> = error("unused")
         override suspend fun getHistory(userId: String?, limit: Int): ApiEnvelope<List<Map<String, Any>>> = error("unused")
         override suspend fun keepAlive(): Map<String, Any> = error("unused")
     }

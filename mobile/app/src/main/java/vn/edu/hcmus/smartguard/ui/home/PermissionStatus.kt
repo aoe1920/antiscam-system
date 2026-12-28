@@ -33,8 +33,7 @@ object PermissionChecker {
             notificationListener = NotificationManagerCompat.getEnabledListenerPackages(context)
                 .contains(context.packageName),
             overlay = Settings.canDrawOverlays(context),
-            notifications = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-                granted(context, Manifest.permission.POST_NOTIFICATIONS),
+            notifications = NotificationManagerCompat.from(context).areNotificationsEnabled(),
             location = hasAnyLocation(context),
             contacts = granted(context, Manifest.permission.READ_CONTACTS)
         )

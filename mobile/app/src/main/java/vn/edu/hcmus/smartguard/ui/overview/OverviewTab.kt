@@ -61,8 +61,10 @@ import vn.edu.hcmus.smartguard.ui.home.HomeController
 import vn.edu.hcmus.smartguard.ui.home.Note
 import vn.edu.hcmus.smartguard.ui.home.PermissionActions
 import vn.edu.hcmus.smartguard.ui.home.PermissionState
+import vn.edu.hcmus.smartguard.ui.theme.CapsuleSubStyle
+import vn.edu.hcmus.smartguard.ui.theme.CapsuleTitleStyle
 import vn.edu.hcmus.smartguard.ui.theme.CircleDigitsStyle
-import vn.edu.hcmus.smartguard.ui.theme.OrbCaptionStyle
+import vn.edu.hcmus.smartguard.ui.theme.TinyStyle
 import vn.edu.hcmus.smartguard.ui.theme.Water
 import vn.edu.hcmus.smartguard.ui.water.FrostCard
 import vn.edu.hcmus.smartguard.ui.water.NavyOrb
@@ -135,20 +137,20 @@ private fun TipsCapsule(today: DayStats, onOpen: () -> Unit) {
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(
                         "Mẹo phòng tránh · ${item.tag}",
-                        style = OrbCaptionStyle,
+                        style = CapsuleSubStyle,
                         color = Water.Ink2,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-                    Text(item.title, style = MaterialTheme.typography.titleSmall, color = Water.Ink)
+                    Text(item.title, style = CapsuleTitleStyle, color = Water.Ink)
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         Icon(
                             WaterIcons.Tip,
                             contentDescription = null,
                             tint = Water.Ink2,
-                            modifier = Modifier.padding(top = 2.dp).size(13.dp)
+                            modifier = Modifier.padding(top = 2.dp).size(12.dp)
                         )
-                        Text(item.tip, style = MaterialTheme.typography.labelSmall, color = Water.Ink2)
+                        Text(item.tip, style = TinyStyle, color = Water.Ink2)
                     }
                 }
             }
@@ -220,7 +222,7 @@ private fun RowScope.StatCircle(modifier: Modifier, content: @Composable ColumnS
 
 @Composable
 private fun CircleLabel(text: String, modifier: Modifier = Modifier) {
-    Text(text, style = OrbCaptionStyle, color = Water.OnDark2, textAlign = TextAlign.Center, maxLines = 1, modifier = modifier)
+    Text(text, style = CapsuleSubStyle, color = Water.OnDark2, textAlign = TextAlign.Center, maxLines = 1, modifier = modifier)
 }
 
 @Composable
