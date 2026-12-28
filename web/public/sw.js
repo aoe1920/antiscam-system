@@ -14,8 +14,8 @@ self.addEventListener("push", (event) => {
     .then((list) => list.forEach((c) => c.postMessage({ type: "sg-push", kind: data.type || "" })));
   const show = self.registration.showNotification(data.title || "SmartGuard", {
     body: data.body || "",
-    icon: "/images/smartguard-icon.png",
-    badge: "/images/smartguard-icon.png",
+    icon: "/icon.png",
+    badge: "/icon.png",
     tag: data.alert_id || data.type || "smartguard",
     renotify: sos,
     requireInteraction: sos,
