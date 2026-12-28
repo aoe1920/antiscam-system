@@ -685,7 +685,7 @@ class SupabasePgStore:
                         """,
                         (str(user_id), str(user_id), max(1, min(limit, 100))),
                     )
-                    return [dict(r) for r in cur.fetchall()]
+                    return [cls._history_item(dict(r)) for r in cur.fetchall()]
         except Exception:
             return []
 
@@ -773,6 +773,14 @@ class SupabasePgStore:
         except Exception:
             pass
 
+    @staticmethod
+    def _history_item(row: Dict[str, Any]) -> Dict[str, Any]:
+        details = dict(row.get("penalty_breakdown") or {})
+        if "is_whitelisted" in details:
+            row["is_whitelisted"] = details.pop("is_whitelisted") is True
+        row["penalty_breakdown"] = details
+        return row
+
     @classmethod
     def insert_lookup_history(cls, entry: Dict[str, Any]) -> None:
         dsn = cls.dsn()
@@ -788,14 +796,18 @@ class SupabasePgStore:
             if channel not in ("WEB", "ANDROID", "API"):
                 channel = "API"
             user_key = str(entry.get("user_id") or "")[:64]
+            details = dict(entry.get("penalty_breakdown") or {})
+            if "is_whitelisted" in entry:
+                details["is_whitelisted"] = entry["is_whitelisted"]
             with PgConnectionPool.connection(dsn, max_idle=settings.PG_POOL_MAX_IDLE) as conn:
                 with conn.cursor() as cur:
                     cur.execute(
                         """
-                        INSERT INTO lookup_history (user_id, channel, entity_type, entity_value, credit_score, risk_level, penalty_breakdown, what_if_text)
-                        VALUES ((SELECT id FROM users WHERE id::text = %s OR phone = %s LIMIT 1), %s, %s, %s, %s, %s, %s::jsonb, %s);
+                        INSERT INTO lookup_history (id, user_id, channel, entity_type, entity_value, credit_score, risk_level, penalty_breakdown, what_if_text, created_at)
+                        VALUES (%s, (SELECT id FROM users WHERE id::text = %s OR phone = %s LIMIT 1), %s, %s, %s, %s, %s, %s::jsonb, %s, %s);
                         """,
                         (
+                            entry["id"],
                             user_key,
                             user_key,
                             channel,
@@ -803,8 +815,9 @@ class SupabasePgStore:
                             entry["entity_value"][:255],
                             float(entry["credit_score"]),
                             entry["risk_level"],
-                            json.dumps(entry.get("penalty_breakdown") or {}),
+                            json.dumps(details),
                             entry.get("what_if_text") or "",
+                            entry["created_at"],
                         ),
                     )
         except Exception:

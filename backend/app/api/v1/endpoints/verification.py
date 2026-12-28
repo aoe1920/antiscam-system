@@ -16,6 +16,7 @@ from backend.app.schemas.verification import (
 from backend.app.services.audio_service import AudioService
 from backend.app.services.graph_service import GraphService
 from backend.app.services.repositories import ConfigRepository, LookupRepository, OutboxSyncService, normalize_user_key
+from backend.app.services.scoring_service import ScoringService
 from backend.app.services.url_service import UrlService
 from backend.app.services.verification_service import VerificationService
 from backend.app.services.vision_service import VisionService
@@ -34,11 +35,15 @@ class VerifyEntityContractRequest(BaseModel):
 
 class VietQRContractRequest(BaseModel):
     qr_payload: str
+    user_id: Optional[str] = None
+    channel: str = "API"
 
 
 class UrlInspectRequest(BaseModel):
     url: str = Field(..., min_length=3)
     simulate_external_failure: bool = False
+    user_id: Optional[str] = None
+    channel: str = "API"
 
 
 class ImageHashContractRequest(BaseModel):
@@ -94,6 +99,7 @@ async def verify_entity(
         what_if_scenarios=res.what_if_scenarios,
         channel=payload.channel,
         user_id=payload.user_id,
+        is_whitelisted=res.is_whitelisted,
     )
     return {
         "success": True,
@@ -124,7 +130,20 @@ async def verify_vietqr(
             "credit_score": verify_res.credit_score,
             "risk_level": verify_res.risk_level.value,
             "trigger_sos": verify_res.trigger_sos,
+            "is_whitelisted": verify_res.is_whitelisted,
         }
+        if normalize_user_key(payload.user_id):
+            LookupRepository.save(
+                entity_type="vietqr",
+                entity_value=data.account_number,
+                credit_score=verify_res.credit_score,
+                risk_level=verify_res.risk_level.value,
+                penalty_breakdown=verify_res.penalties.model_dump(),
+                what_if_scenarios=verify_res.what_if_scenarios,
+                channel=payload.channel,
+                user_id=payload.user_id,
+                is_whitelisted=verify_res.is_whitelisted,
+            )
 
     return {
         "success": True,
@@ -196,6 +215,19 @@ async def verify_url(payload: UrlInspectRequest):
         raise HTTPException(
             status_code=400,
             detail={"code": "INVALID_URL", "message": str(exc)},
+        )
+    result["is_whitelisted"] = not result["is_malicious"] and UrlService.is_whitelisted_domain(result["domain"])
+    if normalize_user_key(payload.user_id):
+        score, level = ScoringService.score_url(result["url_penalty"], result["is_malicious"])
+        LookupRepository.save(
+            entity_type="domain",
+            entity_value=result["normalized_url"],
+            credit_score=score,
+            risk_level=level.value,
+            penalty_breakdown={"url_penalty": result["url_penalty"]},
+            channel=payload.channel,
+            user_id=payload.user_id,
+            is_whitelisted=result["is_whitelisted"],
         )
     return {
         "success": True,
@@ -274,6 +306,7 @@ async def verify_post(
         what_if_scenarios=res.what_if_scenarios,
         channel="WEB",
         user_id=user_id,
+        is_whitelisted=res.is_whitelisted,
     )
     return {
         "success": True,

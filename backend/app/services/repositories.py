@@ -141,6 +141,7 @@ class LookupRepository:
         what_if_scenarios: Optional[List[str]] = None,
         channel: str = "API",
         user_id: Optional[str] = None,
+        is_whitelisted: Optional[bool] = None,
     ) -> Dict[str, Any]:
         record = {
             "id": str(uuid.uuid4()),
@@ -154,6 +155,8 @@ class LookupRepository:
             "what_if_text": "\n".join(what_if_scenarios or []),
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
+        if is_whitelisted is not None:
+            record["is_whitelisted"] = is_whitelisted
         cls.HISTORY.insert(0, record)
         AsyncTaskQueue.fire_and_forget(SupabasePgStore.insert_lookup_history, record)
         return record
@@ -163,10 +166,12 @@ class LookupRepository:
         owner = normalize_user_key(user_id)
         if not owner:
             return []
-        pg_items = SupabasePgStore.list_lookup_history(user_id=owner, limit=limit)
-        if pg_items:
-            return pg_items
+        stored = SupabasePgStore.list_lookup_history(user_id=owner, limit=limit)
         items = [item for item in cls.HISTORY if item.get("user_id") == owner]
+        if stored:
+            newest = datetime.fromisoformat(stored[0]["created_at"])
+            waiting = [i for i in items if datetime.fromisoformat(i["created_at"]) > newest]
+            items = waiting + stored
         return items[: max(1, min(limit, 100))]
 
 

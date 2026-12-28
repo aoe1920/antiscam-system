@@ -7,6 +7,21 @@ class ScoringService:
     W_PSYCHOLOGY = 0.25
     W_COMMUNITY = 0.20
     W_IMAGE = 0.15
+    MAX_CRITICAL_SCORE = 24.9
+
+    @classmethod
+    def score_url(cls, url_penalty: float, is_malicious: bool) -> Tuple[float, RiskLevel]:
+        score = round(100.0 - max(0.0, min(100.0, float(url_penalty))), 1)
+        if is_malicious:
+            return min(score, cls.MAX_CRITICAL_SCORE), RiskLevel.CRITICAL
+        cfg = ConfigRepository.get_all()
+        if score >= float(cfg.get("threshold_safe", 80.0)):
+            return score, RiskLevel.SAFE
+        if score >= float(cfg.get("threshold_caution", 50.0)):
+            return score, RiskLevel.CAUTION
+        if score >= float(cfg.get("threshold_high_risk", 25.0)):
+            return score, RiskLevel.HIGH_RISK
+        return score, RiskLevel.CRITICAL
 
     @classmethod
     def calculate_score(
