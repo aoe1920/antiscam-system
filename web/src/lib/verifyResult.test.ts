@@ -21,6 +21,11 @@ describe("fromVerification", () => {
     expect(v.risk.level).toBe("HIGH_RISK");
   });
 
+  it("không dùng mã post_analysis của máy chủ làm tiêu đề, còn nội dung thật thì giữ", () => {
+    expect(fromVerification({ ...base, entity_value: "post_analysis" }).subject).toBe("");
+    expect(fromVerification(base).subject).toBe("Cho thuê phòng");
+  });
+
   it("đổi mã đòn tâm lý sang tiếng Việt, giữ mã lạ", () => {
     const v = fromVerification({ ...base, detected_tactics: ["DEPOSIT", "NEW_TRICK"] });
     expect(v.tactics).toEqual([

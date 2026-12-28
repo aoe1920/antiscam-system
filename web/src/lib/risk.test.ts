@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatScore, levelFromScore, riskOf } from "./risk";
+import { RISK, UNVERIFIED_RISK, VERIFIED_SAFE_RISK, formatScore, levelFromScore, rangeText, riskOf } from "./risk";
 
 describe("levelFromScore", () => {
   it("dùng đúng ngưỡng của ScoringService ở các mép", () => {
@@ -45,5 +45,26 @@ describe("formatScore", () => {
     expect(formatScore(120)).toBe("100");
     expect(formatScore(-3)).toBe("0");
     expect(formatScore(Number.NaN)).toBe("–");
+  });
+});
+
+describe("rangeText", () => {
+  it("điểm nằm đúng khoảng của mức thì ghi khoảng điểm", () => {
+    expect(rangeText(RISK.HIGH_RISK, 49.9)).toBe("25–49");
+    expect(rangeText(RISK.CRITICAL, 15)).toBe("0–24");
+    expect(rangeText(RISK.CAUTION, 50)).toBe("50–79");
+    expect(rangeText(RISK.CAUTION, 10)).toBe("50–79");
+  });
+
+  it("mức bị nâng cao hơn điểm thì nói lý do thay vì ghi khoảng điểm sai", () => {
+    expect(rangeText(RISK.HIGH_RISK, 67.7)).toBe("Nâng mức do có dấu hiệu lừa đảo");
+    expect(rangeText(RISK.CAUTION, 88)).toBe("Nâng mức do có dấu hiệu lừa đảo");
+    expect(rangeText(RISK.CRITICAL, 33)).toBe("Nâng mức do có dấu hiệu lừa đảo");
+  });
+
+  it("không có điểm, chưa có ghi nhận hoặc đã xác minh thì giữ chữ cũ", () => {
+    expect(rangeText(RISK.CRITICAL, null)).toBe("0–24");
+    expect(rangeText(UNVERIFIED_RISK, 100)).toBe("Cần cảnh giác");
+    expect(rangeText(VERIFIED_SAFE_RISK, 100)).toBe("Đã xác minh chính thức");
   });
 });

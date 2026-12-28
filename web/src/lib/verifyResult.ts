@@ -49,6 +49,8 @@ export interface ResultView {
   reportHref: string | null;
 }
 
+const POST_PLACEHOLDER = "post_analysis";
+
 const reportLink = (type: "phone_number" | "bank_account", value: string | null) =>
   value ? `/report?${new URLSearchParams({ type, value }).toString()}` : null;
 
@@ -72,7 +74,7 @@ export function fromVerification(d: VerificationResponseData): ResultView {
   const graphKey = d.extracted_entities?.bank_accounts?.[0] || firstPhone || null;
   const isPhone = d.entity_type === "phone_number";
   const isEntity = isPhone || d.entity_type === "bank_account";
-  const rawEntityVal = str(d.entity_value);
+  const rawEntityVal = d.entity_value === POST_PLACEHOLDER ? null : str(d.entity_value);
   return {
     risk: verifiedRiskOf(d.risk_level, score ?? undefined, isWhitelisted),
     score,

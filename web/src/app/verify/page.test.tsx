@@ -7,6 +7,7 @@ const h = vi.hoisted(() => ({
     fetchHistory: vi.fn(),
     verifyEntity: vi.fn(),
     verifyPost: vi.fn(),
+    verifyUrl: vi.fn(),
     verifyVietQR: vi.fn(),
     decodeQrImage: vi.fn(),
     verifyImagePhash: vi.fn(),
@@ -95,7 +96,7 @@ describe("Trang Kiểm tra", () => {
     await user.click(screen.getByRole("button", { name: "Kiểm tra" }));
     expect(api.verifyEntity).toHaveBeenCalledWith("phone_number", "0987654321");
     expect(await screen.findByTestId("result-score")).toHaveTextContent("85");
-    expect(screen.getByText(/Nguy hiểm · 0–24/)).toBeInTheDocument();
+    expect(screen.getByText("Nguy hiểm · Nâng mức do có dấu hiệu lừa đảo")).toBeInTheDocument();
     expect(screen.getByRole("alert")).toHaveTextContent("Dừng lại");
     expect(api.fetchEntityGraph).toHaveBeenCalledWith("0987654321", 3);
     expect(screen.getByRole("link", { name: "Tố cáo số này" })).toHaveAttribute("href", "/report?type=phone_number&value=0987654321");
@@ -231,6 +232,23 @@ describe("Trang Kiểm tra", () => {
       if (media) Object.defineProperty(navigator, "mediaDevices", media);
       else delete (navigator as { mediaDevices?: unknown }).mediaDevices;
     }
+  });
+
+  it("lần kiểm tra sau bị lỗi thì gỡ kết quả của lần trước", async () => {
+    h.search.current = new URLSearchParams("type=phone");
+    api.verifyEntity.mockResolvedValueOnce(resp({ is_whitelisted: true }));
+    const user = userEvent.setup();
+    render(<VerifyPage />);
+    const field = screen.getByLabelText(/Số điện thoại cần kiểm tra/);
+    await user.type(field, "0987654321");
+    await user.click(screen.getByRole("button", { name: "Kiểm tra" }));
+    expect(await screen.findByTestId("result-score")).toBeInTheDocument();
+    api.verifyEntity.mockRejectedValueOnce({ code: "ERR_NETWORK", message: "Network Error" });
+    await user.clear(field);
+    await user.type(field, "0911222333");
+    await user.click(screen.getByRole("button", { name: "Kiểm tra" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Không kết nối được máy chủ");
+    expect(screen.queryByTestId("result-score")).toBeNull();
   });
 
   it("ảnh không có mã VietQR thì báo lỗi, không gọi kiểm tra", async () => {
@@ -459,5 +477,64 @@ describe("Trang Kiểm tra", () => {
     await user.click(await screen.findByRole("button", { name: "Dán từ bộ nhớ tạm" }));
     expect(await screen.findByText(/Bộ nhớ tạm đang trống/)).toBeInTheDocument();
     expect(field).toHaveValue("1903");
+  });
+
+  describe("dán một đường dẫn vào ô Nội dung", () => {
+    const post = (over: Record<string, unknown> = {}) =>
+      resp({ entity_type: "content_text", entity_value: "post_analysis", credit_score: 76.2, risk_level: "CAUTION", ...over });
+    const bad = { normalized_url: "https://vietcombank-xacthuc.top/", is_malicious: true, threat_type: "FAKE_BANK", target_brand: "VIETCOMBANK", url_penalty: 95 };
+    const check = async (text: string) => {
+      const user = userEvent.setup();
+      render(<VerifyPage />);
+      await user.type(screen.getByRole("textbox"), text);
+      await user.click(screen.getByRole("button", { name: "Kiểm tra" }));
+      return user;
+    };
+
+    it("link giả ngân hàng thì báo Nguy hiểm dù điểm bài đăng chỉ ở mức Thận trọng, và báo gia đình", async () => {
+      api.verifyPost.mockResolvedValue(post());
+      api.verifyUrl.mockResolvedValue(bad);
+      api.sos.trigger.mockResolvedValue({ deliveries: [] });
+      await check("vietcombank-xacthuc.top");
+      expect(await screen.findByTestId("result-score")).toHaveTextContent(/^5/);
+      expect(screen.getByText(/Nguy hiểm · 0–24/)).toBeInTheDocument();
+      expect(screen.getByRole("alert")).toHaveTextContent("Dừng lại");
+      expect(screen.getByRole("heading", { name: "https://vietcombank-xacthuc.top" })).toBeInTheDocument();
+      expect(api.verifyUrl).toHaveBeenCalledWith("https://vietcombank-xacthuc.top");
+      expect(api.verifyPost).toHaveBeenCalledWith({ content: "https://vietcombank-xacthuc.top", image_hashes: [] });
+      await waitFor(() => expect(api.sos.trigger).toHaveBeenCalledTimes(1));
+      expect(api.sos.trigger.mock.calls[0][0]).toMatchObject({ suspicious_entity: "https://vietcombank-xacthuc.top/", credit_score: 5 });
+    });
+
+    it("tin nhắn thường không gọi kiểm tra đường dẫn và không lộ mã nội bộ của máy chủ", async () => {
+      api.verifyPost.mockResolvedValue(post());
+      await check("Cho thuê phòng, xem tại https://abc.vn nhé");
+      expect(await screen.findByRole("heading", { name: "Nội dung đã dán" })).toBeInTheDocument();
+      expect(screen.queryByText(/post_analysis/)).toBeNull();
+      expect(api.verifyUrl).not.toHaveBeenCalled();
+      expect(api.verifyPost).toHaveBeenCalledWith({ content: "Cho thuê phòng, xem tại https://abc.vn nhé", image_hashes: [] });
+      expect(screen.queryByText(/Chưa kiểm tra riêng được/)).toBeNull();
+    });
+
+    it("kiểm tra đường dẫn lỗi thì vẫn hiện kết quả nội dung và nói rõ là chưa đủ", async () => {
+      api.verifyPost.mockResolvedValue(post());
+      api.verifyUrl.mockRejectedValue({ response: { status: 503 } });
+      await check("https://vietcombank-xacthuc.top");
+      expect(await screen.findByText(/Thận trọng · 50–79/)).toBeInTheDocument();
+      expect(screen.getByText(/Chưa kiểm tra riêng được đường dẫn này/)).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: "https://vietcombank-xacthuc.top" })).toBeInTheDocument();
+    });
+
+    it("kiểm tra nội dung lỗi thì vẫn hiện kết quả của đường dẫn; cả hai lỗi thì báo lỗi", async () => {
+      api.verifyPost.mockRejectedValue({ code: "ERR_NETWORK", message: "Network Error" });
+      api.verifyUrl.mockResolvedValueOnce(bad);
+      api.sos.trigger.mockResolvedValue({ deliveries: [] });
+      const user = await check("https://vietcombank-xacthuc.top");
+      expect(await screen.findByText(/Nguy hiểm · 0–24/)).toBeInTheDocument();
+      api.verifyUrl.mockRejectedValueOnce({ code: "ERR_NETWORK", message: "Network Error" });
+      await user.click(screen.getByRole("button", { name: "Kiểm tra" }));
+      expect(await screen.findByText(/Không kết nối được/)).toBeInTheDocument();
+      expect(screen.queryByTestId("result-score")).toBeNull();
+    });
   });
 });

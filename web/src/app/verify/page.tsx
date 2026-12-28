@@ -15,6 +15,7 @@ import { HISTORY_MAX, currentUserKey, smartGuardApi } from "@/lib/api";
 import { alertFamily } from "@/lib/familyAlert";
 import { apiErrorMessage } from "@/lib/apiError";
 import { formatPhoneAsTyped } from "@/lib/phone";
+import { asLink, toLinkVerdict, withLinkVerdict } from "@/lib/linkCheck";
 import { useSession } from "@/lib/useSession";
 import { MODES, POST_MAX, checkInput, parseMode, type VerifyMode } from "@/lib/verifyInput";
 import { fromVerification, fromVietQR, type ResultView } from "@/lib/verifyResult";
@@ -109,6 +110,12 @@ function VerifyScreen() {
     }
   };
 
+  const failWith = (message: string) => {
+    setError(message);
+    setResult(null);
+    setGraph({ state: "none" });
+  };
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (busy) return;
@@ -137,7 +144,7 @@ function VerifyScreen() {
         }
         const checked = checkInput("qr", raw);
         if (!checked.ok) {
-          setError(useQrImage ? "Ảnh này không chứa mã VietQR." : checked.error);
+          failWith(useQrImage ? "Ảnh này không chứa mã VietQR." : checked.error);
           return;
         }
         view = fromVietQR(await smartGuardApi.verifyVietQR(checked.value));
@@ -151,7 +158,19 @@ function VerifyScreen() {
             if (id === req.current) setNote("Không đọc được ảnh nên chỉ kiểm tra phần chữ.");
           }
         }
-        view = fromVerification(await smartGuardApi.verifyPost({ content: raw.trim(), image_hashes: hashes }));
+        const link = asLink(raw);
+        const [post, url] = await Promise.allSettled([
+          smartGuardApi.verifyPost({ content: link ?? raw.trim(), image_hashes: hashes }),
+          link ? smartGuardApi.verifyUrl(link) : null,
+        ]);
+        const verdict = link && url.status === "fulfilled" ? toLinkVerdict(link, url.value) : null;
+        if (post.status === "rejected" && !verdict) throw post.reason;
+        const postView = post.status === "fulfilled" ? fromVerification(post.value) : null;
+        if (link && verdict) view = withLinkVerdict(link, verdict, postView);
+        else {
+          view = link ? { ...postView!, subject: link } : postView!;
+          if (link && id === req.current) setNote("Chưa kiểm tra riêng được đường dẫn này nên kết quả có thể chưa đủ. Thử lại sau ít phút.");
+        }
       } else {
         const checked = checkInput(mode, raw);
         if (!checked.ok) return;
@@ -170,7 +189,7 @@ function VerifyScreen() {
       if (view.graphKey) loadGraph(view.graphKey, id);
       else setGraph({ state: "none" });
     } catch (err) {
-      if (id === req.current) setError(apiErrorMessage(err));
+      if (id === req.current) failWith(apiErrorMessage(err));
     } finally {
       if (id === req.current) setBusy(false);
     }
