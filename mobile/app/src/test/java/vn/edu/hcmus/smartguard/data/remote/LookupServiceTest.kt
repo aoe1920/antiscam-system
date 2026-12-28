@@ -21,7 +21,12 @@ class LookupServiceTest {
     ) : SmartGuardApiService {
         override suspend fun verifyEntity(body: VerifyEntityPayload) = ApiEnvelope(true, entity(), null)
         override suspend fun verifyUrl(body: UrlInspectPayload) = ApiEnvelope(true, url(), null)
-        override suspend fun verifyVietQr(body: VietQrPayload) = ApiEnvelope(true, qr(), null)
+        var lastQr: VietQrPayload? = null
+
+        override suspend fun verifyVietQr(body: VietQrPayload): ApiEnvelope<VietQrDataDto> {
+            lastQr = body
+            return ApiEnvelope(true, qr(), null)
+        }
         override suspend fun triggerSos(body: SosTriggerPayload): Map<String, Any> = error("unused")
         override suspend fun registerDevice(body: RegisterDevicePayload): Map<String, Any> = error("unused")
         override suspend fun getHistory(userId: String?, limit: Int): ApiEnvelope<List<Map<String, Any>>> = error("unused")
@@ -77,6 +82,13 @@ class LookupServiceTest {
             assertEquals("–", outcome.risk.score)
             assertNull(outcome.alert)
         }
+    }
+
+    @Test
+    fun aQrCheckIsKeptUnderTheAccount() = runBlocking {
+        val api = FakeApi(qr = { qrData(VietQrRiskDto(15.0, "CRITICAL", true)) })
+        LookupService(api).lookup(LookupRequest.VietQr("000201"), "0900000001")
+        assertEquals(VietQrPayload("000201", "0900000001", "ANDROID"), api.lastQr)
     }
 
     @Test

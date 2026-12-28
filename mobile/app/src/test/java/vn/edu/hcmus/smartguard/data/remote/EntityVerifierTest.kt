@@ -62,6 +62,21 @@ class EntityVerifierTest {
     }
 
     @Test
+    fun everyKindOfCheckIsKeptUnderTheAccount() = runBlocking {
+        val api = FakeApi()
+        EntityVerifier.verify("domain", "https://vcb-xacminh.top/login", "0900000001", api)
+        assertEquals("0900000001", api.lastUrl?.user_id)
+        assertEquals("ANDROID", api.lastUrl?.channel)
+        for (type in listOf("phone_number", "bank_account", "content_text")) {
+            EntityVerifier.verify(type, "0977000111", "0900000001", api)
+            assertEquals(type, "0900000001", api.lastEntity?.user_id)
+            assertEquals(type, "ANDROID", api.lastEntity?.channel)
+        }
+        EntityVerifier.verify("domain", "https://vcb-xacminh.top/login", api = api)
+        assertNull(api.lastUrl?.user_id)
+    }
+
+    @Test
     fun domainGoesToUrlEndpoint() = runBlocking {
         val api = FakeApi()
         val v = EntityVerifier.verify("domain", "https://vcb-xacminh.top/login", api = api)

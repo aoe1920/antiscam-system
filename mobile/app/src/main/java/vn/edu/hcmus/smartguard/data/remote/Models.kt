@@ -9,7 +9,9 @@ data class VerifyEntityPayload(
 )
 
 data class UrlInspectPayload(
-    val url: String
+    val url: String,
+    val user_id: String? = null,
+    val channel: String = "ANDROID"
 )
 
 data class UrlInspectDto(
@@ -25,7 +27,9 @@ data class UrlInspectDto(
 )
 
 data class VietQrPayload(
-    val qr_payload: String
+    val qr_payload: String,
+    val user_id: String? = null,
+    val channel: String = "ANDROID"
 )
 
 data class VietQrRiskDto(

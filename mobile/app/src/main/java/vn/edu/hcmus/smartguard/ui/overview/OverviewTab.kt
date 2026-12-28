@@ -104,7 +104,8 @@ data class OverviewActions(
 @Composable
 fun OverviewTab(
     controller: HomeController,
-    today: DayStats,
+    today: DayStats?,
+    dayKey: String,
     permissions: PermissionState,
     permissionActions: PermissionActions,
     areaOn: Boolean,
@@ -118,7 +119,7 @@ fun OverviewTab(
             DangerNote(it, onDismiss = controller::dismissBanner)
             Spacer(Modifier.height(18.dp))
         }
-        TipsCapsule(today, actions.openToday)
+        TipsCapsule(today?.total, dayKey, actions.openToday)
         Spacer(Modifier.height(22.dp))
         StatCircles(today, areaOn, onArea, actions.openToday)
         Spacer(Modifier.height(24.dp))
@@ -140,7 +141,7 @@ private fun Modifier.centredIn(stage: Dp): Modifier = layout { measurable, const
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun TipsCapsule(today: DayStats, onOpen: () -> Unit) {
+private fun TipsCapsule(total: Int?, dayKey: String, onOpen: () -> Unit) {
     val resolver = LocalContext.current.contentResolver
     val moving = remember { Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f }
     val pager = rememberPagerState { ScamTips.size }
@@ -150,13 +151,13 @@ private fun TipsCapsule(today: DayStats, onOpen: () -> Unit) {
             if (!pager.isScrollInProgress) pager.animateScrollToPage((pager.settledPage + 1) % ScamTips.size)
         }
     }
-    val day = DayLabel.of(today.dayKey)
+    val day = DayLabel.of(dayKey)
     Capsule {
         ScoreOrb(
-            value = "${today.total}",
+            value = total?.toString() ?: "–",
             caption = "lượt kiểm chứng\n$day",
             colors = NavyOrb,
-            description = "${today.total} lượt kiểm chứng, $day",
+            description = if (total == null) "Số lượt kiểm chứng, $day: đang tải" else "$total lượt kiểm chứng, $day",
             size = if (isTight(LocalConfiguration.current.screenWidthDp, 1f)) 112.dp else 128.dp,
             onClick = onOpen
         )
@@ -204,8 +205,8 @@ private fun TipsCapsule(today: DayStats, onOpen: () -> Unit) {
 }
 
 @Composable
-private fun StatCircles(today: DayStats, areaOn: Boolean, onArea: (Boolean) -> Unit, onOpen: () -> Unit) {
-    val safe = today.safePercent
+private fun StatCircles(today: DayStats?, areaOn: Boolean, onArea: (Boolean) -> Unit, onOpen: () -> Unit) {
+    val safe = today?.safePercent
     val tight = tightRoom()
     val circle = (LocalConfiguration.current.screenWidthDp * 0.26f).coerceIn(112f, 158f).dp
     val opens = Modifier.clickable(role = Role.Button, onClickLabel = "Mở chi tiết", onClick = onOpen)
@@ -213,10 +214,10 @@ private fun StatCircles(today: DayStats, areaOn: Boolean, onArea: (Boolean) -> U
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)
     ) {
-        StatCircle(circle, opens.semantics(mergeDescendants = true) { contentDescription = "Nguy hiểm hôm nay: ${today.dangerous}" }) {
+        StatCircle(circle, opens.semantics(mergeDescendants = true) { contentDescription = if (today == null) "Nguy hiểm hôm nay: đang tải" else "Nguy hiểm hôm nay: ${today.dangerous}" }) {
             CircleLabel("Nguy hiểm")
             Icon(WaterIcons.WarningThin, contentDescription = null, tint = Water.OnDark, modifier = Modifier.padding(top = 6.dp, bottom = 1.dp).size(28.dp))
-            Text("${today.dangerous}", style = CircleDigitsStyle, color = Water.OnDark)
+            Text(today?.dangerous?.toString() ?: "–", style = CircleDigitsStyle, color = Water.OnDark)
         }
         StatCircle(
             circle,

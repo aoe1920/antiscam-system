@@ -37,9 +37,11 @@ interface SmartGuardApiService {
     @GET("verify/history")
     suspend fun getHistory(
         @Query("user_id") userId: String? = null,
-        @Query("limit") limit: Int = 20
+        @Query("limit") limit: Int = HISTORY_MAX
     ): ApiEnvelope<List<Map<String, Any>>>
 }
+
+const val HISTORY_MAX = 100
 
 object SmartGuardNetwork {
     private fun buildClient(connectMs: Long, readMs: Long): OkHttpClient {

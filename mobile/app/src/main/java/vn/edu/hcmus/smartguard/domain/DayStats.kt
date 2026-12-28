@@ -42,6 +42,9 @@ data class DayStats(
         )
     }
 
+    fun countedLikeTheWeb(): DayStats =
+        copy(counts = counts + mapOf(RiskTone.SAFE to safe + unknown, RiskTone.UNKNOWN to 0))
+
     fun increment(tone: RiskTone, targetDayKey: String): DayStats {
         val base = forDay(targetDayKey)
         val updated = base.counts.toMutableMap()
@@ -51,55 +54,44 @@ data class DayStats(
 
     fun rows(): List<DayStatsRow> {
         val sum = total
-        val percents = distributePercents(sum)
         return RiskTone.entries.map { tone ->
             DayStatsRow(
                 tone = tone,
                 label = labelOf(tone),
                 count = countOf(tone),
-                percent = percents[tone] ?: 0
+                percent = if (sum == 0) 0 else (countOf(tone) * 100.0 / sum).roundToInt()
             )
         }
-    }
-
-    private fun distributePercents(sum: Int): Map<RiskTone, Int> {
-        if (sum <= 0) return RiskTone.entries.associateWith { 0 }
-        val floors = LinkedHashMap<RiskTone, Int>()
-        val remainders = LinkedHashMap<RiskTone, Long>()
-        var floorTotal = 0
-        for (tone in RiskTone.entries) {
-            val count = countOf(tone).toLong()
-            if (count == 0L) {
-                floors[tone] = 0
-                remainders[tone] = 0L
-            } else {
-                val scaled = count * 100L
-                val floor = (scaled / sum).toInt()
-                floors[tone] = floor
-                remainders[tone] = scaled % sum
-                floorTotal += floor
-            }
-        }
-        val leftover = (100 - floorTotal).coerceAtLeast(0)
-        if (leftover > 0) {
-            val order = RiskTone.entries
-                .filter { countOf(it) > 0 }
-                .sortedWith(
-                    compareByDescending<RiskTone> { remainders[it] ?: 0L }
-                        .thenByDescending { countOf(it) }
-                        .thenBy { it.ordinal }
-                )
-            for (index in 0 until minOf(leftover, order.size)) {
-                val tone = order[index]
-                floors[tone] = (floors[tone] ?: 0) + 1
-            }
-        }
-        return floors
     }
 
     companion object {
         fun empty(dayKey: String): DayStats =
             DayStats(dayKey = dayKey, counts = RiskTone.entries.associateWith { 0 })
+
+        fun fromHistory(records: List<Map<String, Any?>>, now: Long, zone: ZoneId = ZoneId.systemDefault()): DayStats {
+            val today = dayKey(now, zone)
+            val counts = records
+                .filter { record ->
+                    val at = ServerTime.parse(record["created_at"] as? String)
+                    at != null && dayKey(at.toEpochMilli(), zone) == today
+                }
+                .mapNotNull(::toneOf)
+                .groupingBy { it }
+                .eachCount()
+            return DayStats(today, counts).forDay(today)
+        }
+
+        private fun toneOf(record: Map<String, Any?>): RiskTone? {
+            val level = (record["risk_level"] as? String)?.takeIf { it in RiskPolicy.LEVELS }
+                ?: (record["credit_score"] as? Number)?.toDouble()?.takeIf(Double::isFinite)?.let(RiskPolicy::levelForScore)
+            return when (level) {
+                "SAFE" -> RiskTone.SAFE
+                "CAUTION" -> RiskTone.CAUTION
+                "HIGH_RISK" -> RiskTone.HIGH_RISK
+                "CRITICAL" -> RiskTone.CRITICAL
+                else -> null
+            }
+        }
 
         fun dayKey(now: Long, zone: ZoneId = ZoneId.systemDefault()): String =
             Instant.ofEpochMilli(now).atZone(zone).toLocalDate().toString()

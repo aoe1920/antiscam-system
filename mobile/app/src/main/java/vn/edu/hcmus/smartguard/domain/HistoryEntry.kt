@@ -26,6 +26,7 @@ data class HistoryEntry(
             "phone_number" to "SĐT",
             "bank_account" to "STK",
             "qr_code" to "QR",
+            "vietqr" to "QR",
             "content_text" to "Nội dung",
             "post_content" to "Nội dung",
             "text" to "Nội dung",

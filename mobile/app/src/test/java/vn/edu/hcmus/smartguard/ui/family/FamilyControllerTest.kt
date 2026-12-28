@@ -194,6 +194,59 @@ class FamilyControllerTest {
     }
 
     @Test
+    fun changesMadeOnAnotherDeviceShowUpByThemselves() {
+        controller.follow(an)
+        assertNull(controller.view?.family)
+
+        api.view = { home() }
+        api.alerts = { alerts(late) }
+        controller.poll()
+        assertEquals("f-1", controller.view?.family?.id)
+        assertEquals(1, controller.unread)
+
+        api.view = { throw IOException("offline") }
+        controller.poll()
+        assertEquals("f-1", controller.view?.family?.id)
+        assertEquals(3, api.views.size)
+    }
+
+    @Test
+    fun pollingNeedsAnAccountAndWaitsForTheRunningCall() {
+        controller.poll()
+        assertEquals(emptyList<String>(), api.views)
+
+        val slow = CompletableDeferred<ApiEnvelope<FamilyViewDto>>()
+        api.view = { slow.await() }
+        controller.follow(an)
+        controller.poll()
+        assertEquals(1, api.views.size)
+        slow.completeExceptionally(IOException("offline"))
+        assertEquals(FamilyLoad.Failed(ApiError.NETWORK), controller.load)
+    }
+
+    @Test
+    fun aListReadBeforeAnActionDoesNotUndoIt() {
+        api.view = { home() }
+        controller.follow(an)
+        val old = CompletableDeferred<ApiEnvelope<FamilyViewDto>>()
+        api.view = { old.await() }
+        controller.poll()
+
+        val pause = CompletableDeferred<Unit>()
+        api.answer = {
+            pause.await()
+            ApiEnvelope(true, JsonObject(), null)
+        }
+        controller.leave()
+        controller.poll()
+        api.view = { ApiEnvelope(true, FamilyViewDto(), null) }
+        pause.complete(Unit)
+        old.complete(home())
+        assertNull(controller.view?.family)
+        assertEquals(3, api.views.size)
+    }
+
+    @Test
     fun openingTheBellMarksAlertsAsSeenAndKeepsNewOnesSeenWhileOpen() {
         api.alerts = { alerts(early) }
         controller.follow(an)

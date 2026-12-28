@@ -74,26 +74,56 @@ class DayStatsTest {
     }
 
     @Test
-    fun percentagesNeverExceedHundredAndZeroCountsStayZero() {
-        val trickyCases = listOf(
-            mapOf(RiskTone.SAFE to 1, RiskTone.CAUTION to 1, RiskTone.CRITICAL to 4),
-            mapOf(RiskTone.SAFE to 1, RiskTone.UNKNOWN to 1, RiskTone.CAUTION to 1, RiskTone.CRITICAL to 3),
-            mapOf(RiskTone.SAFE to 1, RiskTone.CAUTION to 1, RiskTone.CRITICAL to 1),
-            mapOf(RiskTone.SAFE to 1, RiskTone.UNKNOWN to 1, RiskTone.CAUTION to 1, RiskTone.HIGH_RISK to 1, RiskTone.CRITICAL to 3),
-            mapOf(RiskTone.SAFE to 2, RiskTone.UNKNOWN to 2, RiskTone.CAUTION to 2, RiskTone.HIGH_RISK to 2, RiskTone.CRITICAL to 1),
-            mapOf(RiskTone.HIGH_RISK to 1, RiskTone.CRITICAL to 999),
-            mapOf(RiskTone.SAFE to 7, RiskTone.UNKNOWN to 7, RiskTone.CAUTION to 7, RiskTone.HIGH_RISK to 7, RiskTone.CRITICAL to 7)
+    fun percentagesAreRoundedTheSameWayAsOnTheWeb() {
+        fun percents(vararg counts: Pair<RiskTone, Int>) =
+            DayStats("2026-12-26", mapOf(*counts)).rows().filter { it.count > 0 }.map { it.percent }
+
+        assertEquals(listOf(33, 33, 33), percents(RiskTone.SAFE to 1, RiskTone.CAUTION to 1, RiskTone.CRITICAL to 1))
+        assertEquals(listOf(17, 17, 67), percents(RiskTone.SAFE to 1, RiskTone.CAUTION to 1, RiskTone.CRITICAL to 4))
+        assertEquals(listOf(13, 88), percents(RiskTone.SAFE to 1, RiskTone.CRITICAL to 7))
+        assertEquals(listOf(0, 100), percents(RiskTone.HIGH_RISK to 1, RiskTone.CRITICAL to 999))
+        val stats = DayStats("2026-12-26", mapOf(RiskTone.SAFE to 1, RiskTone.CAUTION to 2))
+        assertEquals(stats.safePercent, stats.rows().first().percent)
+    }
+
+    @Test
+    fun countsOnThisPhoneFollowTheWebRuleForUnreportedNumbers() {
+        val stats = DayStats("2026-12-26", mapOf(RiskTone.SAFE to 1, RiskTone.UNKNOWN to 2, RiskTone.CRITICAL to 1)).countedLikeTheWeb()
+        assertEquals(3, stats.safe)
+        assertEquals(0, stats.unknown)
+        assertEquals(4, stats.total)
+        assertEquals(75, stats.safePercent)
+        assertEquals(DayStats.empty("2026-12-26"), DayStats.empty("2026-12-26").countedLikeTheWeb())
+    }
+
+    @Test
+    fun accountHistoryIsCountedTheSameWayAsOnTheWeb() {
+        fun record(at: String?, level: Any?, score: Any? = null) =
+            mapOf<String, Any?>("created_at" to at, "risk_level" to level, "credit_score" to score)
+
+        val records = listOf(
+            record("2026-12-25T17:00:00Z", "SAFE", 100.0),
+            record("2026-12-26 16:59:59.5+00", "CRITICAL", 5.0),
+            record("2026-12-26T03:00:00+00:00", "HIGH_RISK", 60.0),
+            record("2026-12-26T03:00:00Z", "CAUTION", 60.0),
+            record("2026-12-26T03:00:00Z", null, 10.0),
+            record("2026-12-26T03:00:00Z", "LẠ", 90),
+            record("2026-12-26T03:00:00Z", null, null),
+            record("2026-12-26T03:00:00Z", null, Double.NaN),
+            record("2026-12-25T16:59:59Z", "CRITICAL", 5.0),
+            record("2026-12-26T17:00:00Z", "CRITICAL", 5.0),
+            record(null, "CRITICAL", 5.0),
+            record("hôm nay", "CRITICAL", 5.0)
         )
-        for (counts in trickyCases) {
-            val stats = DayStats("2026-12-26", counts)
-            val rows = stats.rows()
-            val percentSum = rows.sumOf { it.percent }
-            assertEquals("counts=$counts", 100, percentSum)
-            for (row in rows) {
-                assertTrue("percent range ${row.percent}", row.percent in 0..100)
-                if (row.count == 0) assertEquals(0, row.percent)
-            }
-        }
+        val stats = DayStats.fromHistory(records, epochAt(2026, 12, 26, 12, 0, 0), hcm)
+        assertEquals("2026-12-26", stats.dayKey)
+        assertEquals(6, stats.total)
+        assertEquals(2, stats.safe)
+        assertEquals(1, stats.caution)
+        assertEquals(1, stats.countOf(RiskTone.HIGH_RISK))
+        assertEquals(2, stats.countOf(RiskTone.CRITICAL))
+        assertEquals(0, stats.unknown)
+        assertEquals(DayStats.empty("2026-12-26"), DayStats.fromHistory(emptyList(), epochAt(2026, 12, 26, 12, 0, 0), hcm))
     }
 
     @Test

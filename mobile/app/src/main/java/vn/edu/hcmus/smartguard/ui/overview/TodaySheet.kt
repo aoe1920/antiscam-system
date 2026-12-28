@@ -32,15 +32,15 @@ import vn.edu.hcmus.smartguard.ui.theme.Water
 import vn.edu.hcmus.smartguard.ui.water.WaterSheet
 
 @Composable
-fun TodaySheet(stats: DayStats, onClose: () -> Unit) {
+fun TodaySheet(stats: DayStats?, dayKey: String, onThisPhone: Boolean, onClose: () -> Unit) {
     WaterSheet(
         title = "Kiểm chứng hôm nay",
-        subtitle = "${DayLabel.of(stats.dayKey)} · trên máy này",
+        subtitle = DayLabel.of(dayKey) + if (onThisPhone) " · trên máy này" else "",
         onClose = onClose
     ) {
-        if (stats.isEmpty) {
+        if (stats == null || stats.isEmpty) {
             Text(
-                "Hôm nay chưa có lượt kiểm chứng nào.",
+                if (stats == null) "Đang tải…" else "Hôm nay chưa có lượt kiểm chứng nào.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = Water.Ink2
             )

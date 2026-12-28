@@ -62,8 +62,8 @@ class LookupService(
         return outcomeFrom(EntityVerifier.TYPE_TEXT, verdict, notice)
     }
 
-    suspend fun lookup(request: LookupRequest.VietQr): LookupOutcome {
-        val answer = runSuspendCatching { api.verifyVietQr(VietQrPayload(qr_payload = request.payload)).data }
+    suspend fun lookup(request: LookupRequest.VietQr, userId: String? = null): LookupOutcome {
+        val answer = runSuspendCatching { api.verifyVietQr(VietQrPayload(qr_payload = request.payload, user_id = userId)).data }
         val data = answer.getOrNull()
         if (data == null) {
             val rejected = (answer.exceptionOrNull() as? HttpException)?.code() in REJECTED_CODES

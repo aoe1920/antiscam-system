@@ -254,7 +254,6 @@ private fun TacticChips(tactics: List<String>) {
 @Composable
 private fun HistoryCard(controller: HomeController, onSignIn: () -> Unit, jump: Int) {
     val place = remember { BringIntoViewRequester() }
-    LaunchedEffect(controller.result) { controller.loadHistory() }
     LaunchedEffect(jump, controller.history) { if (jump > 0) place.bringIntoView() }
     FrostCard("Lịch sử kiểm tra", gap = 10.dp, modifier = Modifier.bringIntoViewRequester(place)) {
         when (val state = controller.history) {
@@ -265,7 +264,7 @@ private fun HistoryCard(controller: HomeController, onSignIn: () -> Unit, jump: 
             HistoryState.Loading -> Note("Đang tải…")
             HistoryState.Failed -> {
                 Note("Chưa tải được lịch sử.")
-                WaterLink("Thử lại", onClick = controller::loadHistory)
+                WaterLink("Thử lại", onClick = controller::retryHistory)
             }
             is HistoryState.Ready -> HistoryList(state.entries)
         }

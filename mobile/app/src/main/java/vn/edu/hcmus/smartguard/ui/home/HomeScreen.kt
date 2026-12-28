@@ -122,7 +122,7 @@ private val Tabs = listOf(
 
 private enum class HomeSheet { NOTIFY, AREA, ACCOUNT, TODAY, DETAIL, SCAN, SETUP }
 
-private const val FAMILY_POLL_MS = 60_000L
+private const val SYNC_MS = 30_000L
 
 private const val PREFS_ONBOARDING = "smartguard_onboarding"
 private const val KEY_SETUP_SEEN = "permissions_setup_seen"
@@ -145,7 +145,8 @@ fun HomeScreen(activity: MainActivity) {
     val familySignal by FamilySignal.count.collectAsState()
     val sos by controller.sos.collectAsState()
     val todayFlow = remember { DayStatsStore.flow(context) }
-    var today by remember { mutableStateOf(DayStatsStore.today(context)) }
+    var onThisPhone by remember { mutableStateOf(DayStatsStore.today(context)) }
+    val today = controller.accountToday?.forDay(onThisPhone.dayKey) ?: onThisPhone.countedLikeTheWeb().takeIf { controller.countOnThisPhone }
     var sheet by remember {
         val prefs = context.getSharedPreferences(PREFS_ONBOARDING, Context.MODE_PRIVATE)
         val initial = PermissionChecker.read(context)
@@ -174,6 +175,7 @@ fun HomeScreen(activity: MainActivity) {
         signingIn = false
         tab = next
         if (next == TAB_FAMILY) family.refresh()
+        if (next == TAB_OVERVIEW || next == TAB_LOOKUP) controller.pollHistory()
     }
 
     fun show(next: HomeSheet) {
@@ -196,19 +198,27 @@ fun HomeScreen(activity: MainActivity) {
 
     LaunchedEffect(accountPhone) {
         controller.followAccount(accountPhone)
+        controller.pollHistory()
         family.follow(accountPhone)
     }
     LaunchedEffect(familySignal) { if (familySignal > 0) family.refreshAlerts() }
-    LaunchedEffect(accountPhone, lifecycleOwner) {
-        if (accountPhone == null) return@LaunchedEffect
+    LaunchedEffect(lifecycleOwner) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             while (true) {
-                delay(FAMILY_POLL_MS)
-                family.refreshAlerts()
+                onThisPhone = DayStatsStore.today(context)
+                controller.pollHistory()
+                family.poll()
+                delay(SYNC_MS)
             }
         }
     }
-    LaunchedEffect(todayFlow) { todayFlow.collect { today = it } }
+    LaunchedEffect(todayFlow) {
+        todayFlow.collect {
+            if (it == onThisPhone) return@collect
+            onThisPhone = it
+            controller.reloadHistory()
+        }
+    }
     LaunchedEffect(reports.section, reports.reportStep, reports.reportReceipt, reports.disputeReceipt) {
         scrollStates[TAB_REPORT].scrollTo(0)
     }
@@ -223,7 +233,6 @@ fun HomeScreen(activity: MainActivity) {
             if (event == Lifecycle.Event.ON_RESUME) {
                 permissions = PermissionChecker.read(context)
                 controller.refreshBanner()
-                today = DayStatsStore.today(context)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -285,6 +294,7 @@ fun HomeScreen(activity: MainActivity) {
                     TAB_OVERVIEW -> OverviewTab(
                         controller = controller,
                         today = today,
+                        dayKey = onThisPhone.dayKey,
                         permissions = permissions,
                         permissionActions = permissionActions,
                         areaOn = areaOn,
@@ -387,7 +397,7 @@ fun HomeScreen(activity: MainActivity) {
             )
             HomeSheet.AREA -> AreaSheet(area, close)
             HomeSheet.ACCOUNT -> AccountPanel(close)
-            HomeSheet.TODAY -> TodaySheet(today, close)
+            HomeSheet.TODAY -> TodaySheet(today, onThisPhone.dayKey, controller.countOnThisPhone, close)
             HomeSheet.SETUP -> PermissionSetupSheet(permissions, permissionActions, close)
             HomeSheet.DETAIL -> controller.result?.let { outcome ->
                 ResultDetailSheet(outcome, close) { outcome.graphKey?.let { EntityGraphView(it) } }

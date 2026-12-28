@@ -11,6 +11,7 @@ import kotlinx.coroutines.launch
 import vn.edu.hcmus.smartguard.alert.RedAlertOverlayManager
 import vn.edu.hcmus.smartguard.data.device.ContactsHelper
 import vn.edu.hcmus.smartguard.data.local.DayStatsStore
+import vn.edu.hcmus.smartguard.data.local.UserPrefs
 import vn.edu.hcmus.smartguard.data.local.LocalOfflineBlacklist
 import vn.edu.hcmus.smartguard.data.remote.EntityVerifier
 import vn.edu.hcmus.smartguard.data.remote.SmartGuardNetwork
@@ -27,7 +28,7 @@ class SmartGuardCallScreeningService : CallScreeningService() {
         IncomingCallGuard(
             sosScope = AutoSos.scope,
             isInContacts = { ContactsHelper.isInContacts(app, it) },
-            lookup = { EntityVerifier.verify(EntityVerifier.TYPE_PHONE, it, api = SmartGuardNetwork.fastApi) },
+            lookup = { EntityVerifier.verify(EntityVerifier.TYPE_PHONE, it, UserPrefs.getUserPhone(app), SmartGuardNetwork.fastApi) },
             offline = LocalOfflineBlacklist::checkOffline,
             showAlert = { number, verdict ->
                 RedAlertOverlayManager.show(app, number, verdict.credit_score, AlertReason.of(verdict))

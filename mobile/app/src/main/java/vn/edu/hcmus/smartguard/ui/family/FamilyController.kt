@@ -100,6 +100,12 @@ class FamilyController(
         refreshAlerts()
     }
 
+    fun poll() {
+        val me = phone ?: return
+        if (!busy && viewJob?.isActive != true) viewJob = scope.launch { fetchView(me, quiet = true) }
+        refreshAlerts()
+    }
+
     fun refreshAlerts() {
         val me = phone ?: return
         if (alertJob?.isActive == true) return
@@ -201,6 +207,7 @@ class FamilyController(
 
     private fun run(me: String, block: suspend () -> Unit) {
         busy = true
+        viewJob?.cancel()
         scope.launch {
             try {
                 block()
@@ -210,9 +217,10 @@ class FamilyController(
         }
     }
 
-    private suspend fun fetchView(me: String) {
+    private suspend fun fetchView(me: String, quiet: Boolean = false) {
         val result = runSuspendCatching { api.view(me).requireSuccess() }
         if (me != phone) return
+        if (quiet && result.isFailure && load is FamilyLoad.Ready) return
         load = result.fold({ FamilyLoad.Ready(FamilyView.from(it.data)) }, { FamilyLoad.Failed(ApiError.message(it, LOAD_FAILED)) })
     }
 

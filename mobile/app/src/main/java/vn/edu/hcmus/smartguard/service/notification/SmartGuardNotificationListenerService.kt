@@ -12,6 +12,7 @@ import kotlinx.coroutines.launch
 import vn.edu.hcmus.smartguard.alert.RedAlertOverlayManager
 import vn.edu.hcmus.smartguard.data.device.ContactsHelper
 import vn.edu.hcmus.smartguard.data.local.DayStatsStore
+import vn.edu.hcmus.smartguard.data.local.UserPrefs
 import vn.edu.hcmus.smartguard.data.remote.EntityVerifier
 import vn.edu.hcmus.smartguard.domain.AlertReason
 import vn.edu.hcmus.smartguard.domain.RiskDisplay
@@ -26,7 +27,7 @@ class SmartGuardNotificationListenerService : NotificationListenerService() {
         MessageGuard(
             sosScope = AutoSos.scope,
             isInContacts = { ContactsHelper.isInContacts(app, it) },
-            lookup = { type, value -> EntityVerifier.verify(type, value) },
+            lookup = { type, value -> EntityVerifier.verify(type, value, UserPrefs.getUserPhone(app)) },
             showAlert = { entity, verdict ->
                 RedAlertOverlayManager.show(app, entity, verdict.credit_score, AlertReason.of(verdict))
             },

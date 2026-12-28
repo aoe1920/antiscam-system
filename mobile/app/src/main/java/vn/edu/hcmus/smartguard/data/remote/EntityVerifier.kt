@@ -29,7 +29,7 @@ object EntityVerifier {
         }
         val remote = runSuspendCatching {
             when (entityType) {
-                TYPE_DOMAIN -> api.verifyUrl(UrlInspectPayload(url = value)).data
+                TYPE_DOMAIN -> api.verifyUrl(UrlInspectPayload(url = value, user_id = userId)).data
                     ?.takeIf { it.is_malicious != null || it.url_penalty != null }
                     ?.let { fromUrlResult(value, it) }
                 TYPE_TEXT -> api.verifyEntity(
