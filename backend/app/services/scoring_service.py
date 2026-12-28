@@ -18,6 +18,7 @@ class ScoringService:
         tactic_count: int = 0,
         graph_depth: int = 0,
         max_hops: Optional[int] = None,
+        url_penalty: float = 0.0,
     ) -> Tuple[float, RiskLevel, PenaltyBreakdown, bool]:
         cfg = ConfigRepository.get_all()
         w_g = float(cfg.get("w_graph", cls.W_GRAPH))
@@ -35,6 +36,7 @@ class ScoringService:
         s_i = max(0.0, min(100.0, float(s_i)))
 
         total_penalty = w_g * s_g + w_p * s_p + w_s * s_s + w_i * s_i
+        total_penalty = max(total_penalty, float(url_penalty))
         score = round(max(0.0, 100.0 - min(100.0, total_penalty)), 1)
 
         if score >= t_safe:

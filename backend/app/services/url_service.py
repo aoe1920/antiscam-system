@@ -443,10 +443,10 @@ class UrlService:
         cleaned = (raw_url or "").strip()
         if not cleaned or len(cleaned) > 2048 or any(ord(ch) < 32 for ch in cleaned):
             raise ValueError("Đường dẫn URL không hợp lệ")
-        scheme_match = re.match(r"^([a-zA-Z][a-zA-Z0-9+.-]*):", cleaned)
+        scheme_match = re.match(r"^([a-zA-Z][a-zA-Z0-9+.-]*):(?!\d)", cleaned)
         if scheme_match and scheme_match.group(1).lower() not in ("http", "https"):
             raise ValueError("Chỉ hỗ trợ giao thức HTTP hoặc HTTPS")
-        if not cleaned.startswith(("http://", "https://")):
+        if not cleaned.lower().startswith(("http://", "https://")):
             cleaned = "https://" + cleaned
         parsed = urllib.parse.urlsplit(cleaned)
         if parsed.username or parsed.password:
