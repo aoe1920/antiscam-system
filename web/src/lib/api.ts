@@ -156,7 +156,7 @@ export const smartGuardApi = {
     return res.data.data as VerificationResponseData;
   },
   verifyVietQR: async (qr_payload: string) => {
-    const res = await apiClient.post("/verify/vietqr", { qr_payload });
+    const res = await apiClient.post("/verify/vietqr", { qr_payload, channel: "WEB", user_id: currentUserKey() });
     return res.data.data as Record<string, unknown>;
   },
   decodeQrImage: async (file: File) => {

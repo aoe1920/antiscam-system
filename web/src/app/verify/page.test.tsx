@@ -412,6 +412,33 @@ describe("Trang Kiểm tra", () => {
     expect(await screen.findByText("Chưa có lượt kiểm tra nào.")).toBeInTheDocument();
   });
 
+  const comeBack = () => act(async () => void window.dispatchEvent(new Event("focus")));
+  const past = (value: string) => ({ ...resp({ entity_value: value }), id: value, created_at: "2026-12-26T01:00:00Z" });
+
+  it("đang mở mà điện thoại vừa kiểm tra thì quay lại là thấy lượt mới", async () => {
+    api.fetchHistory.mockResolvedValue([past("0911222333")]);
+    render(<VerifyPage />);
+    expect(await screen.findByText("0911 222 333")).toBeInTheDocument();
+    api.fetchHistory.mockResolvedValue([past("0922333444"), past("0911222333")]);
+    await comeBack();
+    expect(screen.getByText("0922 333 444")).toBeInTheDocument();
+    api.fetchHistory.mockRejectedValue(new Error("Network Error"));
+    await new Promise((r) => setTimeout(r, 1_050));
+    await comeBack();
+    expect(api.fetchHistory).toHaveBeenCalledTimes(3);
+    expect(screen.getByText("0922 333 444")).toBeInTheDocument();
+  });
+
+  it("lịch sử cũ về muộn không đè lịch sử mới", async () => {
+    const late = deferred<unknown[]>();
+    api.fetchHistory.mockReturnValueOnce(late.promise);
+    render(<VerifyPage />);
+    api.fetchHistory.mockResolvedValue([past("0922333444")]);
+    await comeBack();
+    await act(async () => late.resolve([]));
+    expect(screen.getByText("0922 333 444")).toBeInTheDocument();
+  });
+
   it("đến từ #history thì cuộn tới khung lịch sử sau khi tải", async () => {
     const targets: Element[] = [];
     const spy = vi.fn(function (this: Element) {

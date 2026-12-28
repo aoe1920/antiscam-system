@@ -27,6 +27,22 @@ describe("smartGuardApi.decodeQrImage", () => {
   });
 });
 
+describe("mã QR vào lịch sử tài khoản", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    clearSession();
+  });
+
+  it("gửi kèm tài khoản khi đã đăng nhập, để trống khi chưa", async () => {
+    const post = vi.spyOn(apiClient, "post").mockResolvedValue({ data: { data: {} } });
+    await smartGuardApi.verifyVietQR("000201");
+    expect(post).toHaveBeenLastCalledWith("/verify/vietqr", { qr_payload: "000201", channel: "WEB", user_id: undefined });
+    saveSession({ token: "t", user: { user_id: "u-1", full_name: "A", phone: "0912 345 678", role: "user" }, expiresAt: Date.now() + 60_000 });
+    await smartGuardApi.verifyVietQR("000201");
+    expect(post).toHaveBeenLastCalledWith("/verify/vietqr", { qr_payload: "000201", channel: "WEB", user_id: "0912345678" });
+  });
+});
+
 describe("gắn user_id khi kiểm chứng", () => {
   const login = () =>
     saveSession({ token: "t", user: { user_id: "u-9", full_name: "A", phone: "0912345678", role: "user" }, expiresAt: Date.now() + 60_000 });

@@ -15,6 +15,7 @@ import { HISTORY_MAX, currentUserKey, smartGuardApi } from "@/lib/api";
 import { alertFamily } from "@/lib/familyAlert";
 import { apiErrorMessage } from "@/lib/apiError";
 import { formatPhoneAsTyped } from "@/lib/phone";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import { useSession } from "@/lib/useSession";
 import { MODES, POST_MAX, checkInput, parseMode, type VerifyMode } from "@/lib/verifyInput";
 import { fromVerification, fromVietQR, type ResultView } from "@/lib/verifyResult";
@@ -45,6 +46,7 @@ function VerifyScreen() {
   const [history, setHistory] = useState<HistoryState>({ state: "loading" });
 
   const req = useRef(0);
+  const historyReq = useRef(0);
   const fileRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const checkAfterScan = useRef(false);
@@ -56,20 +58,26 @@ function VerifyScreen() {
   const owner = session ? session.user.user_id : null;
 
   const loadHistory = useCallback(() => {
+    const id = ++historyReq.current;
     if (!owner) {
       setHistory({ state: "ready", items: readLocalHistory(), local: true });
       return;
     }
     smartGuardApi
       .fetchHistory(HISTORY_MAX)
-      .then((items: unknown) => setHistory({ state: "ready", items: Array.isArray(items) ? items : [] }))
-      .catch(() => setHistory({ state: "error" }));
+      .then((items: unknown) => {
+        if (id === historyReq.current) setHistory({ state: "ready", items: Array.isArray(items) ? items : [] });
+      })
+      .catch(() => {
+        if (id === historyReq.current) setHistory((shown) => (shown.state === "ready" ? shown : { state: "error" }));
+      });
   }, [owner]);
 
   useEffect(() => {
     setHistory({ state: "loading" });
     loadHistory();
   }, [loadHistory]);
+  useAutoRefresh(loadHistory);
 
   useEffect(() => {
     if (history.state !== "loading" && window.location.hash === "#history") {
