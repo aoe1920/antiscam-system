@@ -30,11 +30,11 @@ export default function PushToggle({ phone }: { phone: string }) {
       if (state === "on") {
         await disablePush(phone);
         setState("off");
-        setNote({ text: "Đã tắt thông báo trên máy tính này." });
+        setNote({ text: "Đã tắt thông báo trên máy này." });
       } else {
         await enablePush(phone);
         setState("on");
-        setNote({ text: "Đã bật. Máy tính này sẽ hiện cảnh báo khi người thân gặp nguy hiểm." });
+        setNote({ text: "Đã bật. Máy này sẽ hiện cảnh báo khi người thân gặp nguy hiểm." });
       }
     } catch (err) {
       if (err instanceof PushSetupError) {
@@ -62,13 +62,13 @@ export default function PushToggle({ phone }: { phone: string }) {
   };
 
   return (
-    <div className="nt-push" role="group" aria-label="Thông báo trên máy tính">
+    <div className="nt-push" role="group" aria-label="Thông báo trên máy này">
       {state === "unsupported" && <p className="bell-muted">Trình duyệt này chưa hỗ trợ thông báo. Hãy dùng Chrome, Edge, Firefox hoặc Safari bản mới.</p>}
       {state === "denied" && <p className="nt-err">Bạn đã chặn thông báo của SmartGuard. Mở cài đặt trang trong trình duyệt, cho phép thông báo rồi tải lại trang.</p>}
       {(state === "on" || state === "off") && (
         <>
           <button type="button" role="switch" className="nt-switch" aria-checked={state === "on"} aria-describedby={hint} disabled={busy} onClick={toggle}>
-            <span className="nt-label">Nhận cảnh báo trên máy tính này</span>
+            <span className="nt-label">Nhận cảnh báo trên máy này</span>
             <span className="nt-knob" aria-hidden="true" />
           </button>
           <small id={hint} className="nt-hint">

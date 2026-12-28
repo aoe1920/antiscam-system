@@ -13,7 +13,7 @@ const ME = "0912345678";
 const KEY = "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U";
 const httpError = (status: number, detail: unknown) => Object.assign(new Error("x"), { response: { status, data: { detail } } });
 
-describe("Công tắc thông báo trên máy tính", () => {
+describe("Công tắc thông báo đẩy", () => {
   beforeEach(() => {
     h.push.publicKey.mockResolvedValue({ enabled: true, public_key: KEY });
     h.push.subscribe.mockResolvedValue({});
@@ -43,7 +43,7 @@ describe("Công tắc thông báo trên máy tính", () => {
     h.push.test.mockResolvedValue({ sent: 1, total: 1 });
     const user = userEvent.setup();
     render(<PushToggle phone={ME} />);
-    const sw = await screen.findByRole("switch", { name: "Nhận cảnh báo trên máy tính này" });
+    const sw = await screen.findByRole("switch", { name: "Nhận cảnh báo trên máy này" });
     expect(sw).toHaveAttribute("aria-checked", "false");
     expect(screen.queryByRole("button", { name: "Gửi thử" })).toBeNull();
     await user.click(sw);
@@ -77,7 +77,7 @@ describe("Công tắc thông báo trên máy tính", () => {
     await user.click(sw);
     await waitFor(() => expect(sw).toHaveAttribute("aria-checked", "false"));
     expect(sub.unsubscribe).toHaveBeenCalled();
-    expect(screen.getByRole("status")).toHaveTextContent("Đã tắt thông báo trên máy tính này.");
+    expect(screen.getByRole("status")).toHaveTextContent("Đã tắt thông báo trên máy này.");
   });
 
   it("máy chủ chưa bật Web Push thì báo, công tắc vẫn tắt", async () => {
@@ -87,7 +87,7 @@ describe("Công tắc thông báo trên máy tính", () => {
     render(<PushToggle phone={ME} />);
     const sw = await screen.findByRole("switch");
     await user.click(sw);
-    expect(await screen.findByRole("alert")).toHaveTextContent("Máy chủ chưa bật thông báo trên máy tính");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Máy chủ chưa bật thông báo đẩy");
     expect(sw).toHaveAttribute("aria-checked", "false");
   });
 
