@@ -2,8 +2,8 @@
 
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowDown, ArrowRight } from "lucide-react";
-import { bindJourney, duration } from "./journeyMotion";
+import { ArrowDown, ArrowRight, Pause, Play } from "lucide-react";
+import { bindJourney, duration, type FilmState } from "./journeyMotion";
 import "./intro.css";
 
 const viewed = "smartguard.intro.v1";
@@ -24,7 +24,9 @@ function Journey() {
   const dialog = useRef<HTMLDialogElement>(null);
   const scroll = useRef<HTMLDivElement>(null);
   const finished = useRef(false);
+  const controls = useRef({ toggle() {}, grab() {} });
   const [open, setOpen] = useState(false);
+  const [film, setFilm] = useState<FilmState>("waiting");
   useEffect(() => {
     if (path !== "/") return;
     try {
@@ -51,7 +53,9 @@ function Journey() {
     if (!open || !modal || !track) return;
     window.scrollTo({ top: 0, behavior: "instant" });
     modal.showModal();
-    const unbind = bindJourney(modal, track, finish);
+    setFilm("waiting");
+    const { unbind, ...rest } = bindJourney(modal, track, finish, setFilm);
+    controls.current = rest;
     return () => {
       unbind();
       modal.close();
@@ -64,6 +68,7 @@ function Journey() {
   function advance(amount: number) {
     const track = scroll.current;
     if (!track) return;
+    controls.current.grab();
     track.scrollBy({
       top: amount * track.clientHeight,
       behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
@@ -125,7 +130,15 @@ function Journey() {
       </div>
       <div className="journey-head">
         <span className="font-display" aria-hidden="true">SmartGuard</span>
-        <button onClick={finish}>Bỏ qua <ArrowRight size={16} /></button>
+        <div className="journey-tools">
+          {film !== "waiting" && (
+            <button className="journey-play" onClick={() => controls.current.toggle()}
+              aria-label={film === "paused" ? "Chạy tiếp" : "Tạm dừng"}>
+              {film === "paused" ? <Play size={16} /> : <Pause size={16} />}
+            </button>
+          )}
+          <button onClick={finish}>Bỏ qua <ArrowRight size={16} /></button>
+        </div>
       </div>
       <button className="journey-hint" onClick={() => advance(1)}>
         Cuộn để khám phá <ArrowDown size={18} />
