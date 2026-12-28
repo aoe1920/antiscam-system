@@ -11,7 +11,23 @@ from backend.app.services.family_service import family_service
 from backend.app.services.fcm_service import FcmAdapter
 from backend.app.services.web_push_service import WebPushService
 
-client = TestClient(app)
+anonymous = TestClient(app)
+
+
+class SignedInClient:
+    def _headers(self, url, phone, headers):
+        if headers is not None or not phone or not url.startswith(("/api/v1/family", "/api/v1/push/web")):
+            return headers
+        return _bearer(phone)
+
+    def get(self, url, params=None, headers=None):
+        return anonymous.get(url, params=params, headers=self._headers(url, (params or {}).get("phone"), headers))
+
+    def post(self, url, json=None, headers=None):
+        return anonymous.post(url, json=json, headers=self._headers(url, (json or {}).get("phone"), headers))
+
+
+client = SignedInClient()
 
 OWNER, MOM, DAD, KID, OTHER = "0944000001", "0944000002", "0944000003", "0944000004", "0944000005"
 NAMED = "0912345678"
@@ -107,7 +123,7 @@ def test_accepting_joins_family_and_everyone_sees_the_same_members():
 
 
 def test_international_format_is_normalized():
-    res = client.post("/api/v1/family/invite", json={"phone": "+84 944 000 001", "member_phone": "84944000002"})
+    res = client.post("/api/v1/family/invite", json={"phone": "+84 944 000 001", "member_phone": "84944000002"}, headers=_bearer(OWNER))
     assert res.status_code == 200
     assert res.json()["data"]["member_phone"] == MOM
     assert members(OWNER) == [(OWNER, "active", True), (MOM, "pending", False)]
@@ -235,14 +251,67 @@ def test_mute_is_personal_and_is_cleared_when_someone_leaves():
     assert sorted(family_service.recipients(DAD)) == sorted([OWNER, MOM])
 
 
-def test_identity_is_checked_when_a_token_is_sent(monkeypatch):
-    assert client.get("/api/v1/family", params={"phone": OWNER}, headers=_bearer(MOM)).status_code == 403
-    assert client.get("/api/v1/family", params={"phone": OWNER}, headers=_bearer(OWNER)).status_code == 200
-    assert client.get("/api/v1/family", params={"phone": OWNER}, headers=_bearer(MOM, "admin")).status_code == 200
-    stranger = client.post("/api/v1/family/invite", json={"phone": OWNER, "member_phone": MOM}, headers=_bearer(MOM))
-    assert stranger.status_code == 403
-    monkeypatch.setattr(settings, "SOS_REQUIRE_AUTH", True)
-    assert client.get("/api/v1/family", params={"phone": OWNER}).status_code == 401
+PUSH_SUB = {"endpoint": "https://push.example/spy", "keys": {"p256dh": "B" * 87, "auth": "a" * 22}}
+
+
+def _calls_as(phone: str, fid: str) -> list:
+    return [
+        ("GET", "/api/v1/family", {"params": {"phone": phone}}),
+        ("GET", "/api/v1/family/alerts", {"params": {"phone": phone}}),
+        ("POST", "/api/v1/family/invite", {"json": {"phone": phone, "member_phone": OTHER}}),
+        ("POST", "/api/v1/family/respond", {"json": {"phone": phone, "family_id": fid, "accept": True}}),
+        ("POST", "/api/v1/family/remove", {"json": {"phone": phone, "member_phone": MOM}}),
+        ("POST", "/api/v1/family/mute", {"json": {"phone": phone, "member_phone": MOM, "muted": True}}),
+        ("POST", "/api/v1/family/leave", {"json": {"phone": phone}}),
+        ("POST", "/api/v1/push/web/subscribe", {"json": {"phone": phone, "subscription": PUSH_SUB}}),
+        ("POST", "/api/v1/push/web/unsubscribe", {"json": {"phone": phone, "endpoint": "https://push.example/own"}}),
+        ("POST", "/api/v1/push/web/test", {"json": {"phone": phone}}),
+    ]
+
+
+@pytest.mark.parametrize("require_sos_auth", [False, True])
+@pytest.mark.parametrize(
+    "headers, status, error",
+    [
+        ({}, 401, "FAMILY_AUTH_REQUIRED"),
+        ({"Authorization": ""}, 401, "FAMILY_AUTH_REQUIRED"),
+        ({"Authorization": "Basic abc"}, 401, "INVALID_AUTH_HEADER"),
+        ({"Authorization": "Bearer forged.token.value"}, 401, "TOKEN_EXPIRED_OR_INVALID"),
+        (_bearer(OTHER), 403, "SOS_IDENTITY_MISMATCH"),
+    ],
+)
+def test_knowing_a_phone_number_is_not_enough_to_act_as_its_owner(monkeypatch, headers, status, error, require_sos_auth):
+    monkeypatch.setattr(settings, "SOS_REQUIRE_AUTH", require_sos_auth)
+    sent = _enable_push(monkeypatch)
+    fid = join(OWNER, MOM)
+    assert invite(OWNER, KID).status_code == 200
+    assert subscribe(OWNER, "https://push.example/own").status_code == 200
+    before = members(OWNER)
+
+    for victim in (OWNER, KID):
+        for method, url, kwargs in _calls_as(victim, fid):
+            res = anonymous.request(method, url, headers=headers, **kwargs)
+            assert (res.status_code, code(res)) == (status, error), (method, url, res.text)
+
+    assert members(OWNER) == before
+    assert family_service.memory.mutes == set()
+    assert [s["endpoint"] for s in WebPushService.subscriptions(OWNER)] == ["https://push.example/own"]
+    assert WebPushService.subscriptions(KID) == []
+    assert sent == []
+
+
+def test_owner_and_admin_tokens_still_work():
+    join(OWNER, MOM)
+    for headers in (_bearer(OWNER), _bearer(MOM, "admin")):
+        assert anonymous.get("/api/v1/family", params={"phone": OWNER}, headers=headers).status_code == 200
+
+
+def test_sos_from_the_app_still_works_without_a_token_and_reaches_the_family():
+    join(NAMED, MOM)
+    res = anonymous.post("/api/v1/sos/trigger", json={"user_id": NAMED, "suspicious_entity": "0909000111", "credit_score": 10})
+    assert res.status_code == 200
+    alerts = client.get("/api/v1/family/alerts", params={"phone": MOM}).json()["data"]["alerts"]
+    assert [a["suspicious_entity"] for a in alerts] == ["0909000111"]
 
 
 def test_placeholder_names_from_the_app_are_hidden(monkeypatch):
