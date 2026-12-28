@@ -119,7 +119,7 @@ private val Tabs = listOf(
     WaterTab("Gia đình", WaterIcons.Users)
 )
 
-private enum class HomeSheet { NOTIFY, AREA, ACCOUNT, TODAY, DETAIL, SETUP }
+private enum class HomeSheet { NOTIFY, AREA, ACCOUNT, TODAY, DETAIL, SCAN, SETUP }
 
 private const val FAMILY_POLL_MS = 60_000L
 
@@ -157,7 +157,6 @@ fun HomeScreen(activity: MainActivity) {
     var runtimePermanentlyDenied by remember { mutableStateOf(false) }
     var areaOn by rememberSaveable { mutableStateOf(true) }
     var historyJump by remember { mutableIntStateOf(0) }
-    var showQrScanner by remember { mutableStateOf(false) }
     val scrollStates = Tabs.map { rememberScrollState() }
     val signInScroll = rememberScrollState()
 
@@ -255,16 +254,6 @@ fun HomeScreen(activity: MainActivity) {
         runtimeLabel = if (runtimePermanentlyDenied) "Cài đặt" else "Cấp"
     )
 
-    if (showQrScanner) {
-        VietQrScannerDialog(
-            onQrDetected = { rawQr ->
-                showQrScanner = false
-                controller.onQrScanned(rawQr)
-            },
-            onDismiss = { showQrScanner = false }
-        )
-    }
-
     WaterBackground {
         val tabsVisible = !WindowInsets.isImeVisible
         val page = screenRoom()
@@ -310,7 +299,7 @@ fun HomeScreen(activity: MainActivity) {
                             scanQr = {
                                 controller.selectMode(LookupMode.QR)
                                 open(TAB_LOOKUP)
-                                showQrScanner = true
+                                show(HomeSheet.SCAN)
                             },
                             report = { open(TAB_REPORT) },
                             history = {
@@ -324,7 +313,7 @@ fun HomeScreen(activity: MainActivity) {
                         controller = controller,
                         sosEnabled = !sos.sending,
                         onLookup = { act(controller::lookup) },
-                        onScanQr = { act { showQrScanner = true } },
+                        onScanQr = { act { show(HomeSheet.SCAN) } },
                         onSos = sendSos,
                         onDetail = { show(HomeSheet.DETAIL) },
                         onReport = {
@@ -401,6 +390,13 @@ fun HomeScreen(activity: MainActivity) {
             HomeSheet.DETAIL -> controller.result?.let { outcome ->
                 ResultDetailSheet(outcome, close) { outcome.graphKey?.let { EntityGraphView(it) } }
             }
+            HomeSheet.SCAN -> VietQrScannerDialog(
+                onQrDetected = { rawQr ->
+                    close()
+                    controller.onQrScanned(rawQr)
+                },
+                onDismiss = close
+            )
             null -> Unit
         }
     }

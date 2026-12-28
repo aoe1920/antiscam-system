@@ -45,6 +45,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import vn.edu.hcmus.smartguard.domain.Family
 import vn.edu.hcmus.smartguard.domain.FamilyAlert
 import vn.edu.hcmus.smartguard.domain.FamilyInvite
@@ -155,26 +156,24 @@ private fun InvitesCard(family: FamilyController, invites: List<FamilyInvite>, i
         if (inFamily) Note("Bạn đang ở một gia đình khác. Rời gia đình hiện tại trước khi đồng ý lời mời mới.")
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             invites.forEach { invite ->
-                PersonRow(pending = true) {
+                PersonRow(
+                    pending = true,
+                    below = {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            SmallButton(
+                                "Đồng ý",
+                                onClick = { family.respond(invite, true) },
+                                kind = WaterButtonKind.Primary,
+                                enabled = !family.busy && !inFamily
+                            )
+                            SmallButton("Từ chối", onClick = { family.respond(invite, false) }, enabled = !family.busy)
+                        }
+                    }
+                ) {
                     Avatar(invite.mark, modifier = Modifier.clearAndSetSemantics { })
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                         Text("${invite.inviter} mời bạn vào gia đình", style = MaterialTheme.typography.titleMedium, color = Water.Ink)
                         Text(invite.detail, style = MaterialTheme.typography.labelSmall, color = Water.Ink2)
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            WaterButton(
-                                "Đồng ý",
-                                onClick = { family.respond(invite, true) },
-                                enabled = !family.busy && !inFamily,
-                                compact = true
-                            )
-                            WaterButton(
-                                "Từ chối",
-                                onClick = { family.respond(invite, false) },
-                                kind = WaterButtonKind.Soft,
-                                enabled = !family.busy,
-                                compact = true
-                            )
-                        }
                     }
                 }
             }
@@ -209,8 +208,8 @@ private fun SentCard(phone: String, onMore: () -> Unit, onDone: () -> Unit) {
                 textAlign = TextAlign.Center
             )
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                WaterButton("Mời thêm người khác", onClick = onMore, kind = WaterButtonKind.Soft, compact = true)
-                WaterButton("Xong", onClick = onDone, compact = true)
+                SmallButton("Mời thêm người khác", onClick = onMore)
+                SmallButton("Xong", onClick = onDone, kind = WaterButtonKind.Primary)
             }
         }
     }
@@ -240,7 +239,7 @@ private fun InviteForm(family: FamilyController, onCancel: (() -> Unit)?) {
             },
             enabled = !family.busy
         )
-        if (onCancel != null) WaterButton("Thôi", onClick = onCancel, kind = WaterButtonKind.Soft, compact = true)
+        if (onCancel != null) SmallButton("Thôi", onClick = onCancel)
     }
 }
 
@@ -299,21 +298,46 @@ private fun FamilyCard(family: FamilyController, group: Family?) {
     }
 }
 
+@Composable
+private fun SmallButton(
+    text: String,
+    onClick: () -> Unit,
+    kind: WaterButtonKind = WaterButtonKind.Soft,
+    enabled: Boolean = true,
+    tint: Color? = null
+) = WaterButton(
+    text,
+    onClick = onClick,
+    kind = kind,
+    enabled = enabled,
+    compact = true,
+    minHeight = 36.dp,
+    textSize = 13.5.sp,
+    tint = tint
+)
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Confirm(question: String, action: String, enabled: Boolean, onAction: () -> Unit, onCancel: () -> Unit) {
-    Column(modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
+    Column(
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
         Note(question)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            WaterButton(action, onClick = onAction, kind = WaterButtonKind.Soft, tint = Water.Danger, enabled = enabled, compact = true)
-            WaterButton("Thôi", onClick = onCancel, kind = WaterButtonKind.Soft, compact = true)
+            SmallButton(action, onClick = onAction, enabled = enabled, tint = Water.Danger)
+            SmallButton("Thôi", onClick = onCancel)
         }
     }
 }
 
 @Composable
-private fun PersonRow(pending: Boolean, content: @Composable RowScope.() -> Unit) {
-    Row(
+private fun PersonRow(
+    pending: Boolean,
+    below: (@Composable () -> Unit)? = null,
+    content: @Composable RowScope.() -> Unit
+) {
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RowShape)
@@ -323,17 +347,35 @@ private fun PersonRow(pending: Boolean, content: @Composable RowScope.() -> Unit
                 else Modifier.border(1.dp, Water.Now.rowEdge, RowShape)
             )
             .padding(horizontal = 14.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        content = content
-    )
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            content = content
+        )
+        below?.invoke()
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MemberRow(member: FamilyMember, iAmOwner: Boolean, family: FamilyController) {
     val context = LocalContext.current
-    PersonRow(pending = !member.active) {
+    val asking: @Composable () -> Unit = {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            HorizontalDivider(color = Water.Hairline)
+            Confirm(
+                question = member.removeQuestion,
+                action = member.removeLabel,
+                enabled = !family.busy,
+                onAction = { family.remove(member) },
+                onCancel = { family.ask(null) }
+            )
+        }
+    }
+    PersonRow(pending = !member.active, below = asking.takeIf { family.asking == member.phone }) {
         Avatar(member.mark, modifier = Modifier.clearAndSetSemantics { })
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -362,16 +404,6 @@ private fun MemberRow(member: FamilyMember, iAmOwner: Boolean, family: FamilyCon
                     else -> Water.Good
                 }
             )
-            if (family.asking == member.phone) {
-                HorizontalDivider(color = Water.Hairline, modifier = Modifier.padding(vertical = 8.dp))
-                Confirm(
-                    question = member.removeQuestion,
-                    action = member.removeLabel,
-                    enabled = !family.busy,
-                    onAction = { family.remove(member) },
-                    onCancel = { family.ask(null) }
-                )
-            }
         }
         if (!member.isMe) {
             MoreMenu(

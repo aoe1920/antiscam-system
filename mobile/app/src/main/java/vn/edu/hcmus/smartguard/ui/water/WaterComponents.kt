@@ -72,6 +72,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import vn.edu.hcmus.smartguard.ui.theme.CardHeadingStyle
 import vn.edu.hcmus.smartguard.ui.theme.FieldStyle
@@ -143,8 +144,9 @@ fun WaterButton(
     modifier: Modifier = Modifier,
     kind: WaterButtonKind = WaterButtonKind.Primary,
     enabled: Boolean = true,
-    minHeight: Dp = 48.dp,
     compact: Boolean = false,
+    minHeight: Dp = if (compact) 34.dp else 48.dp,
+    textSize: TextUnit = TextUnit.Unspecified,
     tint: Color? = null,
     leading: ImageVector? = null,
     trailing: ImageVector? = null
@@ -184,7 +186,7 @@ fun WaterButton(
                 role = Role.Button,
                 onClick = onClick
             )
-            .heightIn(min = if (compact) 34.dp else minHeight)
+            .heightIn(min = minHeight)
             .padding(
                 start = if (compact) (if (leading == null) 15.dp else 12.dp) else side,
                 end = if (compact) 15.dp else side,
@@ -195,7 +197,7 @@ fun WaterButton(
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (leading != null) Icon(leading, contentDescription = null, tint = ink, modifier = Modifier.size(iconSize))
-        Text(text, style = style, color = ink, textAlign = TextAlign.Center)
+        Text(text, style = style, fontSize = textSize, color = ink, textAlign = TextAlign.Center)
         if (trailing != null) Icon(trailing, contentDescription = null, tint = ink, modifier = Modifier.size(iconSize))
     }
 }
