@@ -3,6 +3,7 @@ package vn.edu.hcmus.smartguard.ui.home
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.SystemClock
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -124,6 +125,8 @@ private val Tabs = listOf(
 
 private enum class HomeSheet { NOTIFY, AREA, ACCOUNT, TODAY, DETAIL, SCAN, SETUP }
 
+private class PermissionAsk(val wanted: List<String>, val couldExplain: Boolean, val settings: Intent, val at: Long = SystemClock.elapsedRealtime())
+
 private const val SYNC_MS = 30_000L
 
 private const val PREFS_ONBOARDING = "smartguard_onboarding"
@@ -158,7 +161,7 @@ fun HomeScreen(activity: MainActivity) {
     var tab by rememberSaveable { mutableIntStateOf(TAB_OVERVIEW) }
     var signingIn by rememberSaveable { mutableStateOf(false) }
     var permissions by remember { mutableStateOf(PermissionChecker.read(context)) }
-    var runtimePermanentlyDenied by remember { mutableStateOf(false) }
+    var asking by remember { mutableStateOf<PermissionAsk?>(null) }
     var areaOn by rememberSaveable { mutableStateOf(true) }
     var historyJump by remember { mutableIntStateOf(0) }
     val scrollStates = Tabs.map { rememberScrollState() }
@@ -240,30 +243,49 @@ fun HomeScreen(activity: MainActivity) {
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    fun canExplain(wanted: List<String>) = wanted.any { ActivityCompat.shouldShowRequestPermissionRationale(activity, it) }
+
     val runtimePermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) {
+    ) { answers ->
         permissions = PermissionChecker.read(context)
+        val ask = asking ?: return@rememberLauncherForActivityResult
+        asking = null
+        val missing = ask.wanted.filter { answers[it] != true }
+        val answeredInMs = SystemClock.elapsedRealtime() - ask.at
+        if (PermissionChecker.androidRefusedToAsk(missing.isNotEmpty(), ask.couldExplain, canExplain(missing), answeredInMs)) {
+            context.startActivity(ask.settings)
+        }
+    }
 
-        val stillMissing = PermissionChecker.missingRuntimePermissions(context)
-        runtimePermanentlyDenied = stillMissing.isNotEmpty() &&
-            stillMissing.none { ActivityCompat.shouldShowRequestPermissionRationale(activity, it) }
+    fun askFor(wanted: List<String>, settings: Intent) {
+        if (wanted.isEmpty()) {
+            context.startActivity(settings)
+        } else {
+            asking = PermissionAsk(wanted, canExplain(wanted), settings)
+            runtimePermissionLauncher.launch(wanted.toTypedArray())
+        }
     }
 
     val packageUri = Uri.parse("package:${context.packageName}")
+    val appSettings = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri)
+    val notificationSettings = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
     val permissionActions = PermissionActions(
-        callScreening = { activity.requestCallScreeningRole() },
-        notificationListener = { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) },
-        overlay = { context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, packageUri)) },
-        runtime = {
-            val missing = PermissionChecker.missingRuntimePermissions(context)
-            if (runtimePermanentlyDenied) {
-                context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri))
-            } else if (missing.isNotEmpty()) {
-                runtimePermissionLauncher.launch(missing)
+        callScreening = {
+            if (permissions.callScreening) {
+                context.startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
+            } else {
+                activity.requestCallScreeningRole()
             }
         },
-        runtimeLabel = if (runtimePermanentlyDenied) "Cài đặt" else "Cấp"
+        notificationListener = { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) },
+        overlay = { context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, packageUri)) },
+        notifications = { askFor(PermissionChecker.missingNotifications(context), notificationSettings) },
+        locationAndContacts = { askFor(PermissionChecker.missingLocationAndContacts(context), appSettings) },
+        allRuntime = {
+            askFor(PermissionChecker.missingNotifications(context) + PermissionChecker.missingLocationAndContacts(context), appSettings)
+        }
     )
 
     WaterBackground {
@@ -382,11 +404,7 @@ fun HomeScreen(activity: MainActivity) {
                 family = family,
                 area = area,
                 alertsOn = permissions.notifications,
-                onAlertSettings = {
-                    context.startActivity(
-                        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-                    )
-                },
+                onTurnOnAlerts = permissionActions.notifications,
                 onSignIn = ::openAccount,
                 onOpenFamily = {
                     close()

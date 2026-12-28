@@ -82,8 +82,8 @@ fun PermissionSetupSheet(
             title = "Thông báo SOS & Vị trí",
             detail = "Nhận báo động từ người thân và gửi GPS khi cần.",
             granted = runtimeGranted,
-            actionLabel = actions.runtimeLabel,
-            onAction = actions.runtime
+            actionLabel = "Bật ngay",
+            onAction = actions.allRuntime
         )
 
         WaterButton(

@@ -1,33 +1,25 @@
 package vn.edu.hcmus.smartguard.ui.notify
 
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -46,20 +38,18 @@ import vn.edu.hcmus.smartguard.ui.home.Note
 import vn.edu.hcmus.smartguard.ui.home.bar
 import vn.edu.hcmus.smartguard.ui.theme.AlertLineStyle
 import vn.edu.hcmus.smartguard.ui.theme.PanelTitleStyle
-import vn.edu.hcmus.smartguard.ui.theme.TinyStyle
 import vn.edu.hcmus.smartguard.ui.theme.Water
 import vn.edu.hcmus.smartguard.ui.water.WaterLink
 import vn.edu.hcmus.smartguard.ui.water.WaterPanel
 
 private const val FAMILY_SHOWN = 5
-private val PushShape = RoundedCornerShape(18.dp)
 
 @Composable
 fun NotifyPanel(
     family: FamilyController,
     area: AreaController,
     alertsOn: Boolean,
-    onAlertSettings: () -> Unit,
+    onTurnOnAlerts: () -> Unit,
     onSignIn: () -> Unit,
     onOpenFamily: () -> Unit,
     onClose: () -> Unit
@@ -77,7 +67,7 @@ fun NotifyPanel(
             color = Water.Ink,
             modifier = Modifier.semantics { heading() }
         )
-        PushRow(alertsOn, onAlertSettings)
+        if (!alertsOn) AlertsOff(onTurnOnAlerts)
         Section("Người thân") {
             if (family.phone == null) {
                 Note("Đăng nhập để nhận cảnh báo khi người thân gặp đối tượng nguy hiểm.")
@@ -92,39 +82,10 @@ fun NotifyPanel(
 }
 
 @Composable
-private fun PushRow(on: Boolean, onChange: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(PushShape)
-            .background(Water.Now.row)
-            .border(1.dp, Water.Now.rowEdge, PushShape)
-            .toggleable(value = on, role = Role.Switch, onValueChange = { onChange() })
-            .padding(horizontal = 15.dp, vertical = 13.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        Row(
-            modifier = Modifier.heightIn(min = 32.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text("Nhận cảnh báo trên máy này", style = MaterialTheme.typography.titleSmall, color = Water.Ink, modifier = Modifier.weight(1f))
-            Knob(on)
-        }
-        Text("Hiện cả khi bạn không mở SmartGuard", style = TinyStyle, color = Water.Ink2)
-    }
-}
-
-@Composable
-private fun Knob(on: Boolean) {
-    val slide by animateDpAsState(if (on) 18.dp else 0.dp, label = "knob")
-    Box(
-        Modifier
-            .size(width = 44.dp, height = 26.dp)
-            .background(if (on) Color(0xFF3FBF86) else Color(0x47FFFFFF), CircleShape)
-            .padding(3.dp)
-    ) {
-        Box(Modifier.offset(x = slide).size(20.dp).background(Color.White, CircleShape))
+private fun AlertsOff(onTurnOn: () -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Note("Thông báo đang tắt.")
+        WaterLink("Bật", onClick = onTurnOn, small = true)
     }
 }
 

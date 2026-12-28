@@ -67,8 +67,9 @@ data class PermissionActions(
     val callScreening: () -> Unit,
     val notificationListener: () -> Unit,
     val overlay: () -> Unit,
-    val runtime: () -> Unit,
-    val runtimeLabel: String
+    val notifications: () -> Unit,
+    val locationAndContacts: () -> Unit,
+    val allRuntime: () -> Unit
 )
 
 @Composable

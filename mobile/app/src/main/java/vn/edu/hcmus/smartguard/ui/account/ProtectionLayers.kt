@@ -29,13 +29,7 @@ import vn.edu.hcmus.smartguard.ui.water.WaterToggle
 
 @Composable
 fun ProtectionLayers(permissions: PermissionState, actions: PermissionActions) {
-    val runtimeOn = permissions.notifications && permissions.location && permissions.contacts
-    val layers = listOfNotNull(
-        permissions.callScreening.takeIf { permissions.callScreeningSupported },
-        permissions.notificationListener,
-        permissions.overlay,
-        runtimeOn
-    )
+    val layers = permissions.layers
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             "Lớp bảo vệ trên máy này",
@@ -51,7 +45,7 @@ fun ProtectionLayers(permissions: PermissionState, actions: PermissionActions) {
                 detail = if (permissions.callScreeningSupported) "Kiểm tra số lạ ngay khi máy đổ chuông." else "Cần Android 10 trở lên.",
                 on = permissions.callScreening,
                 enabled = permissions.callScreeningSupported,
-                onEnable = actions.callScreening
+                onClick = actions.callScreening
             )
             HorizontalDivider(color = Water.Hairline)
             LayerRow(
@@ -59,23 +53,31 @@ fun ProtectionLayers(permissions: PermissionState, actions: PermissionActions) {
                 title = "Đọc tin nhắn",
                 detail = "Tìm số lạ, số tài khoản, đường dẫn trong thông báo SMS, Zalo, Messenger, Telegram, Viber, WhatsApp, Gmail.",
                 on = permissions.notificationListener,
-                onEnable = actions.notificationListener
+                onClick = actions.notificationListener
             )
             HorizontalDivider(color = Water.Hairline)
             LayerRow(
                 icon = WaterIcons.Warning,
                 title = "Cảnh báo nổi",
-                detail = "Hiện thẻ cảnh báo đè lên app đang mở khi có cuộc gọi, tin nhắn lừa đảo.",
+                detail = "Hiện thẻ cảnh báo đè lên app đang mở.",
                 on = permissions.overlay,
-                onEnable = actions.overlay
+                onClick = actions.overlay
             )
             HorizontalDivider(color = Water.Hairline)
             LayerRow(
                 icon = WaterIcons.Bell,
-                title = "Thông báo, vị trí, danh bạ",
-                detail = "Nhận SOS của người thân, gửi vị trí khi cần, bỏ qua số đã lưu.",
-                on = runtimeOn,
-                onEnable = actions.runtime
+                title = "Thông báo",
+                detail = "Báo cả khi bạn không mở SmartGuard.",
+                on = permissions.notifications,
+                onClick = actions.notifications
+            )
+            HorizontalDivider(color = Water.Hairline)
+            LayerRow(
+                icon = WaterIcons.MapPin,
+                title = "Vị trí, danh bạ",
+                detail = "Báo kèm vị trí, bỏ qua số đã lưu.",
+                on = permissions.locationAndContacts,
+                onClick = actions.locationAndContacts
             )
         }
         Text(
@@ -93,12 +95,12 @@ private fun LayerRow(
     detail: String,
     on: Boolean,
     enabled: Boolean = true,
-    onEnable: () -> Unit
+    onClick: () -> Unit
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(enabled = enabled && !on, role = Role.Button, onClickLabel = "Bật", onClick = onEnable)
+            .clickable(enabled = enabled, role = Role.Button, onClickLabel = if (on) "Tắt trong Cài đặt" else "Bật", onClick = onClick)
             .semantics(mergeDescendants = true) { stateDescription = if (on) "Đã bật" else "Chưa bật" }
             .padding(vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
