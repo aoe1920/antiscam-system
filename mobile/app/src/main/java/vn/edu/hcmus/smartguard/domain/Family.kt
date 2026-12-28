@@ -159,7 +159,7 @@ private val PLACEHOLDER_NAME = Regex("^SmartGuard \\d{4}$")
 
 private fun String?.clean(): String? = this?.trim()?.takeIf { it.isNotEmpty() }
 
-private fun personName(raw: String?): String? = raw.clean()?.takeUnless { PLACEHOLDER_NAME.matches(it) }
+internal fun personName(raw: String?): String? = raw.clean()?.takeUnless { PLACEHOLDER_NAME.matches(it) }
 
 private fun FamilyMemberDto.toMember(): FamilyMember? = phone.clean()?.let {
     FamilyMember(
