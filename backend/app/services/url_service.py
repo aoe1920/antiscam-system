@@ -162,7 +162,25 @@ class UrlService:
         "vnexpress.net",
         "tuoitre.vn",
         "thanhnien.vn",
+        "viettel.vn",
+        "viettelpost.vn",
+        "vnpt.vn",
+        "vietnampost.vn",
+        "sacombank.com",
+        "vnpayment.vn",
+        "shopee.com",
+        "shopeefood.vn",
+        "zalo.vn",
+        "telegram.me",
+        "baochinhphu.vn",
+        "dantri.com.vn",
+        "vietnamnet.vn",
+        "laodong.vn",
+        "nld.com.vn",
+        "nhandan.vn",
+        "vtv.vn",
     )
+    GOVERNMENT_ZONE = ".gov.vn"
     PROTECTED_BRANDS: Dict[str, Tuple[str, str]] = {
         "vietcombank": ("FAKE_BANK", "VIETCOMBANK"),
         "vcb": ("FAKE_BANK", "VIETCOMBANK"),
@@ -509,7 +527,7 @@ class UrlService:
             target_brand = recorded["target_brand"]
             penalty = 100.0
             matched_technique = "BLACKLIST_DB"
-        else:
+        elif not domain.endswith(cls.GOVERNMENT_ZONE):
             for brand_token, (b_threat, b_label) in cls.PROTECTED_BRANDS.items():
                 if cls._brand_matches_domain(brand_token, domain):
                     is_malicious = True
