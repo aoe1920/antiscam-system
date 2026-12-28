@@ -61,7 +61,7 @@ class SosSenderTest {
         send()
         assertStatus(true, sending)
         answer.complete(sentTo(2))
-        assertStatus(false, "Đã gửi SOS tới 2 người bảo hộ.")
+        assertStatus(false, "Đã gửi SOS tới 2 người thân.")
     }
 
     @Test
@@ -98,7 +98,7 @@ class SosSenderTest {
         assertEquals(1, requests.size)
         assertStatus(true, sending)
         answer.complete(sentTo(1))
-        assertStatus(false, "Đã gửi SOS tới 1 người bảo hộ.")
+        assertStatus(false, "Đã gửi SOS tới 1 người thân.")
     }
 
     @Test
@@ -149,7 +149,7 @@ class SosSenderTest {
         assertStatus(true, sending)
 
         answer.complete(sentTo(1))
-        assertStatus(false, "Đã gửi SOS tới 1 người bảo hộ.")
+        assertStatus(false, "Đã gửi SOS tới 1 người thân.")
         clock += 60_000
         sender.clearResult()
         assertStatus(false, null)
@@ -161,7 +161,7 @@ class SosSenderTest {
 
     @Test
     fun aResultThatJustArrivedStaysReadableForFiveSeconds() {
-        val sent = "Đã gửi SOS tới 1 người bảo hộ."
+        val sent = "Đã gửi SOS tới 1 người thân."
         for ((elapsed, expected) in listOf(0L to sent, 4_999L to sent, 5_000L to null, 5_001L to null, -1L to null)) {
             clock = 1_000_000L
             answer = CompletableDeferred(sentTo(1))
@@ -182,7 +182,7 @@ class SosSenderTest {
         assertEquals(sending, sender.status.value.text)
         answer.complete(sentTo(1))
         clock += 3_600_000
-        assertEquals("Lúc 09:05 ngày 02/12: Đã gửi SOS tới 1 người bảo hộ.", sender.status.value.text)
+        assertEquals("Lúc 09:05 ngày 02/12: Đã gửi SOS tới 1 người thân.", sender.status.value.text)
     }
 
     @Test
@@ -209,7 +209,7 @@ class SosSenderTest {
         assertEquals(true, queued.status.value.sending)
         while (queue.isNotEmpty()) queue.removeFirst().run()
         assertEquals(1, calls)
-        assertEquals("Đã gửi SOS tới 1 người bảo hộ.", queued.status.value.message)
+        assertEquals("Đã gửi SOS tới 1 người thân.", queued.status.value.message)
     }
 
     @Test

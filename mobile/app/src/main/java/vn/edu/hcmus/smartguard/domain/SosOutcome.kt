@@ -3,9 +3,9 @@ package vn.edu.hcmus.smartguard.domain
 import retrofit2.HttpException
 
 object SosOutcome {
-    const val OFFLINE = "Người bảo hộ đang ngoại tuyến. SOS sẽ tới khi máy họ có mạng lại."
-    const val NOBODY = "Chưa có người bảo hộ nào nhận SOS. Hãy liên kết ở tab Gia đình."
-    const val FAILED = "Không gửi được SOS tới người bảo hộ. Hãy gọi trực tiếp cho người thân."
+    const val OFFLINE = "Người thân đang ngoại tuyến. SOS sẽ tới khi máy họ có mạng lại."
+    const val NOBODY = "Chưa có người thân nào nhận SOS. Hãy mời ở tab Gia đình."
+    const val FAILED = "Không gửi được SOS. Hãy gọi trực tiếp cho người thân."
     const val COOLDOWN = "Yêu cầu SOS vừa được xử lý. Đợi 10 giây rồi thử lại, nếu gấp hãy gọi trực tiếp cho người thân."
     const val NETWORK = "Không gửi được SOS. Kiểm tra mạng rồi thử lại, nếu gấp hãy gọi trực tiếp cho người thân."
 
@@ -17,7 +17,7 @@ object SosOutcome {
             .groupBy({ (it?.get("delivery_status") as? String)?.trim()?.uppercase() }, { (it?.get("guardian_phone") as? String)?.let(PhoneValidator::normalize) })
         val sent = byStatus["SENT"]?.distinct()?.size ?: 0
         return when {
-            sent > 0 -> "Đã gửi SOS tới $sent người bảo hộ."
+            sent > 0 -> "Đã gửi SOS tới $sent người thân."
             "PENDING" in byStatus -> OFFLINE
             else -> FAILED
         }

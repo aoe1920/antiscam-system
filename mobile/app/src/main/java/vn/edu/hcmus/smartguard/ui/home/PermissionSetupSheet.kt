@@ -39,7 +39,8 @@ fun PermissionSetupSheet(
     WaterSheet(
         title = "Bật bảo vệ tự động",
         subtitle = "Chỉ cần làm một lần để máy tự cảnh báo khi có lừa đảo",
-        onClose = onDone
+        onClose = onDone,
+        tall = 0.86f
     ) {
         Text(
             "Nhấn \"Bật ngay\" ở từng mục bên dưới. Bạn vẫn có thể bỏ qua và vào tra cứu bình thường.",
