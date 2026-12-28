@@ -234,6 +234,23 @@ describe("Trang Kiểm tra", () => {
     }
   });
 
+  it("lần kiểm tra sau bị lỗi thì gỡ kết quả của lần trước", async () => {
+    h.search.current = new URLSearchParams("type=phone");
+    api.verifyEntity.mockResolvedValueOnce(resp({ is_whitelisted: true }));
+    const user = userEvent.setup();
+    render(<VerifyPage />);
+    const field = screen.getByLabelText(/Số điện thoại cần kiểm tra/);
+    await user.type(field, "0987654321");
+    await user.click(screen.getByRole("button", { name: "Kiểm tra" }));
+    expect(await screen.findByTestId("result-score")).toBeInTheDocument();
+    api.verifyEntity.mockRejectedValueOnce({ code: "ERR_NETWORK", message: "Network Error" });
+    await user.clear(field);
+    await user.type(field, "0911222333");
+    await user.click(screen.getByRole("button", { name: "Kiểm tra" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Không kết nối được máy chủ");
+    expect(screen.queryByTestId("result-score")).toBeNull();
+  });
+
   it("ảnh không có mã VietQR thì báo lỗi, không gọi kiểm tra", async () => {
     h.search.current = new URLSearchParams("type=qr");
     api.decodeQrImage.mockResolvedValue("https://example.com");
@@ -517,6 +534,7 @@ describe("Trang Kiểm tra", () => {
       api.verifyUrl.mockRejectedValueOnce({ code: "ERR_NETWORK", message: "Network Error" });
       await user.click(screen.getByRole("button", { name: "Kiểm tra" }));
       expect(await screen.findByText(/Không kết nối được/)).toBeInTheDocument();
+      expect(screen.queryByTestId("result-score")).toBeNull();
     });
   });
 });

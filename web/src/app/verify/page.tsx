@@ -110,6 +110,12 @@ function VerifyScreen() {
     }
   };
 
+  const failWith = (message: string) => {
+    setError(message);
+    setResult(null);
+    setGraph({ state: "none" });
+  };
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (busy) return;
@@ -138,7 +144,7 @@ function VerifyScreen() {
         }
         const checked = checkInput("qr", raw);
         if (!checked.ok) {
-          setError(useQrImage ? "Ảnh này không chứa mã VietQR." : checked.error);
+          failWith(useQrImage ? "Ảnh này không chứa mã VietQR." : checked.error);
           return;
         }
         view = fromVietQR(await smartGuardApi.verifyVietQR(checked.value));
@@ -183,7 +189,7 @@ function VerifyScreen() {
       if (view.graphKey) loadGraph(view.graphKey, id);
       else setGraph({ state: "none" });
     } catch (err) {
-      if (id === req.current) setError(apiErrorMessage(err));
+      if (id === req.current) failWith(apiErrorMessage(err));
     } finally {
       if (id === req.current) setBusy(false);
     }
