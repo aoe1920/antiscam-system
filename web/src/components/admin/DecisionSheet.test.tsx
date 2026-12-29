@@ -1,8 +1,12 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import {render, screen, waitFor,} from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import {describe, expect, it, vi,} from "vitest";
 import DecisionSheet from "./DecisionSheet";
 
-function renderSheet() {
+function renderSheet(
+  onDecide = vi.fn(() => Promise.resolve()),
+  onClose = vi.fn(),
+) {
   return render(
     <DecisionSheet
       open
@@ -22,8 +26,8 @@ function renderSheet() {
           tone: "no",
         },
       ]}
-      onDecide={vi.fn()}
-      onClose={vi.fn()}
+      onDecide={onDecide}
+      onClose={onClose}
     >
       <p>Nội dung báo cáo</p>
     </DecisionSheet>,
@@ -68,6 +72,74 @@ describe("DecisionSheet", () => {
           name: "Từ chối",
         }),
       ).toBeInTheDocument();
+    });
+  });
+
+  describe("khi người dùng nhập ghi chú", () => {
+    it("trim ghi chú trước khi gửi", async () => {
+      const user = userEvent.setup();
+      const onDecide = vi.fn(() => Promise.resolve());
+
+      renderSheet(onDecide);
+
+      await user.type(
+        screen.getByLabelText(
+          /Ghi chú cho quyết định/,
+        ),
+        "  cần kiểm tra thêm  ",
+      );
+
+      await user.click(
+        screen.getByRole("button", {
+          name: "Duyệt, gắn nhãn",
+        }),
+      );
+
+      expect(onDecide).toHaveBeenCalledWith(
+        "APPROVED",
+        "cần kiểm tra thêm",
+      );
+    });
+  });
+
+  describe("khi đang lưu quyết định", () => {
+    it("khóa hai nút trong lúc chờ API", async () => {
+      const user = userEvent.setup();
+
+      let finishRequest!: () => void;
+
+      const onDecide = vi.fn(
+        () =>
+          new Promise<void>((resolve) => {
+            finishRequest = resolve;
+          }),
+      );
+
+      renderSheet(onDecide);
+
+      await user.click(
+        screen.getByRole("button", {
+          name: "Duyệt, gắn nhãn",
+        }),
+      );
+
+      expect(
+        screen.getByRole("button", {
+          name: "Đang lưu…",
+        }),
+      ).toBeDisabled();
+
+      expect(
+        screen.getByRole("button", {
+          name: "Từ chối",
+        }),
+      ).toBeDisabled();
+
+      finishRequest();
+
+      await waitFor(() => {
+        expect(onDecide).toHaveBeenCalledTimes(1);
+      });
     });
   });
 });
