@@ -1,0 +1,81 @@
+{
+  "checked_on": "2026-12-29",
+  "scope": "Targeted publisher/document identity and article-level disambiguation; not independent verification of every indicator, live threat status, or publication rights.",
+  "publisher_overrides": [
+    {
+      "case_id": "CASE-REAL-REPLACEMENT-001",
+      "publisher": "Báo Công an nhân dân",
+      "url": "https://cand.vn/tim-bi-hai-trong-vu-an-post773020.html",
+      "confirmed_date": "2025-06-28",
+      "date_basis": "PUBLICATION_DATE",
+      "note": "Police investigation notice, not a final conviction."
+    },
+    {
+      "case_id": "CASE-REAL-REPLACEMENT-002",
+      "publisher": "Thư Viện Pháp Luật — Thư Viện Bản Án",
+      "url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-882021hspt-ngay-20052021-ve-toi-lua-dao-chiem-doat-tai-san-195806",
+      "confirmed_date": "2021-05-20",
+      "date_basis": "JUDGMENT_DATE"
+    },
+    {
+      "case_id": "CASE-REAL-REPLACEMENT-003",
+      "publisher": "Dữ Liệu Pháp Luật",
+      "url": "https://dulieuphapluat.vn/van-ban/van-ban-moi/ban-an-01-ngay-19012022-tand-huyen-nhu-xuan-tinh-thanh-hoa-2530719.html",
+      "confirmed_date": null,
+      "date_basis": "DATE_CONFLICT_REVIEW_REQUIRED",
+      "note": "Header and issuance metadata show 19/01/2022, one body line says 19/01/2021; chronology supports 2022 but retain source date/basis and flag conflict. The unrelated SIM explicitly excluded by the court is absent from the graph."
+    },
+    {
+      "case_id": "CASE-REAL-REPLACEMENT-004",
+      "publisher": "Thư Viện Pháp Luật — Thư Viện Bản Án",
+      "url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-su-dung-mang-may-tinh-mang-vien-thong-phuong-tien-dien-tu-thuc-hien-hanh-vi-chiem-do-230999?tab=6",
+      "confirmed_date": "2021-08-04",
+      "date_basis": "JUDGMENT_DATE"
+    },
+    {
+      "case_id": "CASE-REAL-REPLACEMENT-005",
+      "publisher": "Vanban.org",
+      "url": "https://vanban.org/ban-an/ban-an-69-2021-hs-st-tand-tinh-ha-giang-833979",
+      "confirmed_date": "2021-12-07",
+      "date_basis": "JUDGMENT_DATE",
+      "official_source": "https://congbobanan.toaan.gov.vn/5ta833979t1cvn/BA_ma_hoa.pdf",
+      "note": "The official court PDF confirms three accounts were used in an associated fraud; the conviction itself concerns illegal trading/collection of bank-account information. Retain historical relation only; no inference that all account holders were convicted of fraud."
+    },
+    {
+      "case_id": "CASE-REAL-REPLACEMENT-006",
+      "publisher": "Thư Viện Pháp Luật — Thư Viện Bản Án",
+      "url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-262021hsst-ngay-27052021-ve-toi-su-dung-mang-may-tinh-mang-vien-thong-phuong-tien-dien-190187",
+      "confirmed_date": "2021-05-27",
+      "date_basis": "JUDGMENT_DATE"
+    }
+  ],
+  "shared_source_groups": [
+    {
+      "case_ids": [
+        "CASE-REAL-0024",
+        "CASE-REAL-0025",
+        "CASE-REAL-0026"
+      ],
+      "url": "https://cand.vn/cong-an-thai-nguyen-tim-bi-hai-trong-loat-vu-lua-dao-tien-dien-tu-post812910.html",
+      "finding": "Article explicitly distinguishes three case groups."
+    },
+    {
+      "case_ids": [
+        "CASE-REAL-0088",
+        "CASE-REAL-0089"
+      ],
+      "url": "https://cand.vn/lap-nhieu-website-de-lua-ban-hang-gia-re-post268641.html",
+      "finding": "Article states two separate investigated cases."
+    },
+    {
+      "case_ids": [
+        "CASE-REAL-0178",
+        "CASE-REAL-0212",
+        "CASE-REAL-0213"
+      ],
+      "url": "https://www.sggp.org.vn/nhieu-nan-nhan-tiep-tuc-sap-bay-lua-cong-an-gia-danh-post532584.html",
+      "finding": "Article states three separate case matters."
+    }
+  ],
+  "production_approved": false
+}

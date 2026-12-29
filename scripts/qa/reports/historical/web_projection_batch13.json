@@ -1,0 +1,108 @@
+{
+  "scope": "ORIGINAL_TYPESCRIPT_VIEW_MAPPER_REPLAY_OF_OFFLINE_API_FIELDS_NOT_BROWSER",
+  "node": "v24.24.0",
+  "source_files": [
+    {
+      "name": "verifyResult.ts",
+      "sha256": "269b716114cd5a7eb01e1f4bd445632b9b59112470fe83bad9d136cf1298ecbc"
+    },
+    {
+      "name": "risk.ts",
+      "sha256": "eb84382d869dd4036ff5719528bae7eb86cc9ad11f9bc62f1fd585c796e75e3f"
+    },
+    {
+      "name": "phone.ts",
+      "sha256": "c80800494a0e3a0052a4384c164db45d5aa0b8e282be3194e0f2e517135a90b6"
+    },
+    {
+      "name": "verifyInput.ts",
+      "sha256": "57a783cac4bd7b9c565dafd7054277df7b026df09686138ae250b27f990d1647"
+    }
+  ],
+  "checks": 10,
+  "passed": 10,
+  "rows": [
+    {
+      "id": "UNKNOWN",
+      "score": 100,
+      "risk": "SAFE",
+      "graph_penalty": 0,
+      "sos": false,
+      "pass": true
+    },
+    {
+      "id": "APPROVED_1",
+      "score": 15,
+      "risk": "CRITICAL",
+      "graph_penalty": 100,
+      "sos": true,
+      "pass": true
+    },
+    {
+      "id": "APPROVED_2",
+      "score": 56,
+      "risk": "CAUTION",
+      "graph_penalty": 80,
+      "sos": false,
+      "pass": true
+    },
+    {
+      "id": "APPROVED_3",
+      "score": 68,
+      "risk": "CAUTION",
+      "graph_penalty": 50,
+      "sos": false,
+      "pass": true
+    },
+    {
+      "id": "APPROVED_4",
+      "score": 100,
+      "risk": "SAFE",
+      "graph_penalty": 0,
+      "sos": false,
+      "pass": true
+    },
+    {
+      "id": "PENDING_ONLY",
+      "score": 100,
+      "risk": "SAFE",
+      "graph_penalty": 0,
+      "sos": false,
+      "pass": true
+    },
+    {
+      "id": "PHONE_VS_BANK_COLLISION",
+      "score": 15,
+      "risk": "CRITICAL",
+      "graph_penalty": 100,
+      "sos": true,
+      "pass": true
+    },
+    {
+      "id": "BANK_CODE_COLLISION",
+      "score": 15,
+      "risk": "CRITICAL",
+      "graph_penalty": 100,
+      "sos": true,
+      "pass": true
+    },
+    {
+      "id": "DOMAIN_TYPE_CONTRACT",
+      "score": 100,
+      "risk": "SAFE",
+      "graph_penalty": 0,
+      "sos": false,
+      "pass": true
+    },
+    {
+      "id": "FORMATTED_ACCOUNT",
+      "score": 100,
+      "risk": "SAFE",
+      "graph_penalty": 0,
+      "sos": false,
+      "pass": true
+    }
+  ],
+  "web_browser": "NOT_RUN",
+  "production_writes": 0
+}

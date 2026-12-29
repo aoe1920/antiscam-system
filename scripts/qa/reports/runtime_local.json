@@ -1,0 +1,3322 @@
+{
+  "text_tactics": {
+    "status": "EXPLORATORY_NOT_HUMAN_GOLD",
+    "samples": 1000,
+    "exact": 851,
+    "groups": {
+      "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD": {
+        "samples": 111,
+        "exact": 68,
+        "tp": 21,
+        "fp": 44,
+        "fn": 14
+      },
+      "PUBLIC_VERBATIM_NER_CONTROL": {
+        "samples": 1,
+        "exact": 1,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      },
+      "SYNTHETIC_CLEAN_CONTROL": {
+        "samples": 70,
+        "exact": 63,
+        "tp": 0,
+        "fp": 7,
+        "fn": 0
+      },
+      "SYNTHETIC_SCENARIO_COVERAGE_ONLY": {
+        "samples": 201,
+        "exact": 160,
+        "tp": 0,
+        "fp": 42,
+        "fn": 0
+      },
+      "LICENSED_CLEAN_REAL_WORLD_BANKING_FEEDBACK_PROVISIONAL": {
+        "samples": 30,
+        "exact": 30,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      "SOURCE_LEGITIMATE_PROVISIONAL_NOT_GOLD": {
+        "samples": 90,
+        "exact": 83,
+        "tp": 0,
+        "fp": 7,
+        "fn": 0
+      },
+      "TACTIC_ONLY_PUBLIC_PARAPHRASE_NOT_HUMAN_GOLD": {
+        "samples": 12,
+        "exact": 1,
+        "tp": 8,
+        "fp": 2,
+        "fn": 15
+      },
+      "AI_TRIAGED_NOT_HUMAN_GOLD": {
+        "samples": 475,
+        "exact": 442,
+        "tp": 14,
+        "fp": 11,
+        "fn": 25
+      },
+      "TACTIC_ONLY_PUBLIC_PARAPHRASE_NOT_GOLD": {
+        "samples": 10,
+        "exact": 3,
+        "tp": 5,
+        "fp": 1,
+        "fn": 8
+      }
+    },
+    "mismatches": [
+      {
+        "id": "SCAM-001",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "DEPOSIT",
+          "COMMISSION"
+        ]
+      },
+      {
+        "id": "SCAM-002",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-003",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "DEPOSIT",
+          "COMMISSION"
+        ]
+      },
+      {
+        "id": "SCAM-004",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "DEPOSIT",
+          "COMMISSION"
+        ]
+      },
+      {
+        "id": "SCAM-005",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "DEPOSIT",
+          "COMMISSION"
+        ]
+      },
+      {
+        "id": "SCAM-006",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-007",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-008",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-009",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "DEPOSIT",
+          "AUTHORITY"
+        ]
+      },
+      {
+        "id": "SCAM-010",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-011",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "AUTHORITY"
+        ]
+      },
+      {
+        "id": "SCAM-012",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "AUTHORITY"
+        ]
+      },
+      {
+        "id": "SCAM-013",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "DEPOSIT",
+          "AUTHORITY"
+        ]
+      },
+      {
+        "id": "SCAM-017",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "AUTHORITY"
+        ]
+      },
+      {
+        "id": "SCAM-019",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "URGENCY",
+          "AUTHORITY"
+        ]
+      },
+      {
+        "id": "SCAM-020",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "URGENCY"
+        ]
+      },
+      {
+        "id": "SCAM-026",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-031",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-032",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "URGENCY"
+        ]
+      },
+      {
+        "id": "SCAM-033",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-036",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-047",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "DEPOSIT",
+          "AUTHORITY"
+        ]
+      },
+      {
+        "id": "CLEAN-021",
+        "scope": "SYNTHETIC_CLEAN_CONTROL",
+        "expected": [],
+        "actual": [
+          "COMMISSION"
+        ]
+      },
+      {
+        "id": "CLEAN-022",
+        "scope": "SYNTHETIC_CLEAN_CONTROL",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "CLEAN-023",
+        "scope": "SYNTHETIC_CLEAN_CONTROL",
+        "expected": [],
+        "actual": [
+          "AUTHORITY"
+        ]
+      },
+      {
+        "id": "CLEAN-QA-V3-001",
+        "scope": "SYNTHETIC_CLEAN_CONTROL",
+        "expected": [],
+        "actual": [
+          "AUTHORITY"
+        ]
+      },
+      {
+        "id": "CLEAN-QA-V3-006",
+        "scope": "SYNTHETIC_CLEAN_CONTROL",
+        "expected": [],
+        "actual": [
+          "COMMISSION"
+        ]
+      },
+      {
+        "id": "CLEAN-SMS-REAL-033",
+        "scope": "SOURCE_LEGITIMATE_PROVISIONAL_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "AUTHORITY"
+        ]
+      },
+      {
+        "id": "CLEAN-SMS-REAL-048",
+        "scope": "SOURCE_LEGITIMATE_PROVISIONAL_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "CLEAN-SMS-REAL-052",
+        "scope": "SOURCE_LEGITIMATE_PROVISIONAL_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "CLEAN-SMS-REAL-073",
+        "scope": "SOURCE_LEGITIMATE_PROVISIONAL_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "AUTHORITY"
+        ]
+      },
+      {
+        "id": "CLEAN-SMS-REAL-078",
+        "scope": "SOURCE_LEGITIMATE_PROVISIONAL_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "AUTHORITY"
+        ]
+      },
+      {
+        "id": "CLEAN-SMS-REAL-083",
+        "scope": "SOURCE_LEGITIMATE_PROVISIONAL_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "AUTHORITY"
+        ]
+      },
+      {
+        "id": "CLEAN-QA-V3-015",
+        "scope": "SYNTHETIC_CLEAN_CONTROL",
+        "expected": [],
+        "actual": [
+          "AUTHORITY"
+        ]
+      },
+      {
+        "id": "CLEAN-SMS-REAL-097",
+        "scope": "SOURCE_LEGITIMATE_PROVISIONAL_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-SOURCED-20261227-001",
+        "scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE_NOT_HUMAN_GOLD",
+        "expected": [
+          "TRUST_BUILDING"
+        ],
+        "actual": []
+      },
+      {
+        "id": "SCAM-SOURCED-20261227-002",
+        "scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE_NOT_HUMAN_GOLD",
+        "expected": [
+          "AUTHORITY",
+          "URGENCY"
+        ],
+        "actual": []
+      },
+      {
+        "id": "SCAM-SOURCED-20261227-003",
+        "scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE_NOT_HUMAN_GOLD",
+        "expected": [
+          "AUTHORITY",
+          "URGENCY"
+        ],
+        "actual": [
+          "DEPOSIT",
+          "AUTHORITY"
+        ]
+      },
+      {
+        "id": "SCAM-SOURCED-20261227-005",
+        "scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE_NOT_HUMAN_GOLD",
+        "expected": [
+          "DEPOSIT",
+          "AUTHORITY"
+        ],
+        "actual": []
+      },
+      {
+        "id": "SCAM-SOURCED-20261227-006",
+        "scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE_NOT_HUMAN_GOLD",
+        "expected": [
+          "AUTHORITY",
+          "URGENCY"
+        ],
+        "actual": [
+          "AUTHORITY"
+        ]
+      },
+      {
+        "id": "SCAM-SOURCED-20261227-007",
+        "scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE_NOT_HUMAN_GOLD",
+        "expected": [
+          "AUTHORITY",
+          "DEPOSIT"
+        ],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-SOURCED-20261227-008",
+        "scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE_NOT_HUMAN_GOLD",
+        "expected": [
+          "AUTHORITY",
+          "URGENCY"
+        ],
+        "actual": []
+      },
+      {
+        "id": "SCAM-SOURCED-20261227-009",
+        "scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE_NOT_HUMAN_GOLD",
+        "expected": [
+          "AUTHORITY",
+          "DEPOSIT"
+        ],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-SOURCED-20261227-010",
+        "scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE_NOT_HUMAN_GOLD",
+        "expected": [
+          "DEPOSIT",
+          "TRUST_BUILDING"
+        ],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-SOURCED-20261227-011",
+        "scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE_NOT_HUMAN_GOLD",
+        "expected": [
+          "AUTHORITY",
+          "URGENCY"
+        ],
+        "actual": [
+          "DEPOSIT",
+          "AUTHORITY"
+        ]
+      },
+      {
+        "id": "SCAM-SOURCED-20261227-012",
+        "scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE_NOT_HUMAN_GOLD",
+        "expected": [
+          "DEPOSIT",
+          "AUTHORITY"
+        ],
+        "actual": []
+      },
+      {
+        "id": "SCAM-SMS-SRC-20261227-018",
+        "scope": "AI_TRIAGED_NOT_HUMAN_GOLD",
+        "expected": [],
+        "actual": [
+          "AUTHORITY"
+        ]
+      },
+      {
+        "id": "SCAM-SMS-SRC-20261227-019",
+        "scope": "AI_TRIAGED_NOT_HUMAN_GOLD",
+        "expected": [],
+        "actual": [
+          "AUTHORITY"
+        ]
+      },
+      {
+        "id": "CLEAN-SMS-SRC-20261227-012",
+        "scope": "AI_TRIAGED_NOT_HUMAN_GOLD",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "CLEAN-SMS-SRC-20261227-029",
+        "scope": "AI_TRIAGED_NOT_HUMAN_GOLD",
+        "expected": [],
+        "actual": [
+          "AUTHORITY"
+        ]
+      },
+      {
+        "id": "CLEAN-SMS-SRC-20261227-041",
+        "scope": "AI_TRIAGED_NOT_HUMAN_GOLD",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "CLEAN-SMS-SRC-20261227-043",
+        "scope": "AI_TRIAGED_NOT_HUMAN_GOLD",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-OFFICIAL-20261227-003",
+        "scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE_NOT_GOLD",
+        "expected": [
+          "COMMISSION",
+          "DEPOSIT"
+        ],
+        "actual": [
+          "COMMISSION"
+        ]
+      },
+      {
+        "id": "SCAM-OFFICIAL-20261227-004",
+        "scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE_NOT_GOLD",
+        "expected": [
+          "AUTHORITY",
+          "URGENCY"
+        ],
+        "actual": []
+      },
+      {
+        "id": "SCAM-OFFICIAL-20261227-006",
+        "scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE_NOT_GOLD",
+        "expected": [
+          "AUTHORITY",
+          "URGENCY"
+        ],
+        "actual": []
+      },
+      {
+        "id": "SCAM-OFFICIAL-20261227-007",
+        "scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "COMMISSION"
+        ]
+      },
+      {
+        "id": "SCAM-OFFICIAL-20261227-008",
+        "scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE_NOT_GOLD",
+        "expected": [
+          "COMMISSION"
+        ],
+        "actual": []
+      },
+      {
+        "id": "SCAM-OFFICIAL-20261227-009",
+        "scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE_NOT_GOLD",
+        "expected": [
+          "COMMISSION"
+        ],
+        "actual": []
+      },
+      {
+        "id": "SCAM-OFFICIAL-20261227-010",
+        "scope": "TACTIC_ONLY_PUBLIC_PARAPHRASE_NOT_GOLD",
+        "expected": [
+          "COMMISSION",
+          "DEPOSIT"
+        ],
+        "actual": [
+          "COMMISSION"
+        ]
+      },
+      {
+        "id": "SCAM-SOURCE-20261227-003",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [
+          "DEPOSIT"
+        ],
+        "actual": [
+          "AUTHORITY"
+        ]
+      },
+      {
+        "id": "SCAM-SOURCE-20261227-007",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [
+          "AUTHORITY",
+          "URGENCY"
+        ],
+        "actual": [
+          "URGENCY"
+        ]
+      },
+      {
+        "id": "SG-SMS-20261227-COM_1509",
+        "scope": "AI_TRIAGED_NOT_HUMAN_GOLD",
+        "expected": [
+          "AUTHORITY"
+        ],
+        "actual": []
+      },
+      {
+        "id": "SG-SMS-20261227-COM_1512",
+        "scope": "AI_TRIAGED_NOT_HUMAN_GOLD",
+        "expected": [
+          "URGENCY"
+        ],
+        "actual": []
+      },
+      {
+        "id": "SG-SMS-20261227-COM_1654",
+        "scope": "AI_TRIAGED_NOT_HUMAN_GOLD",
+        "expected": [
+          "URGENCY"
+        ],
+        "actual": []
+      },
+      {
+        "id": "SG-SMS-20261227-COM_1570",
+        "scope": "AI_TRIAGED_NOT_HUMAN_GOLD",
+        "expected": [
+          "URGENCY"
+        ],
+        "actual": [
+          "AUTHORITY"
+        ]
+      },
+      {
+        "id": "SG-SMS-20261227-COM_1717",
+        "scope": "AI_TRIAGED_NOT_HUMAN_GOLD",
+        "expected": [
+          "URGENCY"
+        ],
+        "actual": []
+      },
+      {
+        "id": "SG-SMS-20261227-COM_1992",
+        "scope": "AI_TRIAGED_NOT_HUMAN_GOLD",
+        "expected": [
+          "URGENCY",
+          "DEPOSIT",
+          "COMMISSION"
+        ],
+        "actual": [
+          "COMMISSION"
+        ]
+      },
+      {
+        "id": "SG-SMS-20261227-COM_1607",
+        "scope": "AI_TRIAGED_NOT_HUMAN_GOLD",
+        "expected": [],
+        "actual": [
+          "COMMISSION"
+        ]
+      },
+      {
+        "id": "SG-SMS-20261227-COM_1585",
+        "scope": "AI_TRIAGED_NOT_HUMAN_GOLD",
+        "expected": [
+          "URGENCY"
+        ],
+        "actual": []
+      },
+      {
+        "id": "SG-SMS-20261227-COM_1545",
+        "scope": "AI_TRIAGED_NOT_HUMAN_GOLD",
+        "expected": [
+          "URGENCY"
+        ],
+        "actual": []
+      },
+      {
+        "id": "SG-SMS-20261227-COM_1499",
+        "scope": "AI_TRIAGED_NOT_HUMAN_GOLD",
+        "expected": [
+          "URGENCY"
+        ],
+        "actual": []
+      },
+      {
+        "id": "SG-SMS-20261227-COM_1673",
+        "scope": "AI_TRIAGED_NOT_HUMAN_GOLD",
+        "expected": [
+          "URGENCY"
+        ],
+        "actual": []
+      },
+      {
+        "id": "SG-SMS-20261227-COM_1888",
+        "scope": "AI_TRIAGED_NOT_HUMAN_GOLD",
+        "expected": [
+          "DEPOSIT"
+        ],
+        "actual": []
+      },
+      {
+        "id": "SCAM-QA-V3-009",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SG-SMS-20261227-COM_1648",
+        "scope": "AI_TRIAGED_NOT_HUMAN_GOLD",
+        "expected": [
+          "URGENCY"
+        ],
+        "actual": []
+      },
+      {
+        "id": "SG-SMS-20261227-COM_1538",
+        "scope": "AI_TRIAGED_NOT_HUMAN_GOLD",
+        "expected": [
+          "DEPOSIT"
+        ],
+        "actual": []
+      },
+      {
+        "id": "SG-SMS-20261227-COM_1783",
+        "scope": "AI_TRIAGED_NOT_HUMAN_GOLD",
+        "expected": [
+          "URGENCY",
+          "AUTHORITY"
+        ],
+        "actual": [
+          "AUTHORITY"
+        ]
+      },
+      {
+        "id": "SG-SMS-20261227-COM_1523",
+        "scope": "AI_TRIAGED_NOT_HUMAN_GOLD",
+        "expected": [
+          "COMMISSION"
+        ],
+        "actual": []
+      },
+      {
+        "id": "SG-SMS-20261227-COM_1539",
+        "scope": "AI_TRIAGED_NOT_HUMAN_GOLD",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SG-SMS-20261227-COM_1543",
+        "scope": "AI_TRIAGED_NOT_HUMAN_GOLD",
+        "expected": [
+          "URGENCY",
+          "AUTHORITY"
+        ],
+        "actual": []
+      },
+      {
+        "id": "SG-SMS-20261227-COM_1518",
+        "scope": "AI_TRIAGED_NOT_HUMAN_GOLD",
+        "expected": [
+          "COMMISSION"
+        ],
+        "actual": []
+      },
+      {
+        "id": "SG-SMS-20261227-COM_1571",
+        "scope": "AI_TRIAGED_NOT_HUMAN_GOLD",
+        "expected": [
+          "AUTHORITY"
+        ],
+        "actual": []
+      },
+      {
+        "id": "SG-SMS-20261227-COM_1559",
+        "scope": "AI_TRIAGED_NOT_HUMAN_GOLD",
+        "expected": [
+          "URGENCY"
+        ],
+        "actual": []
+      },
+      {
+        "id": "SG-SMS-20261227-COM_1513",
+        "scope": "AI_TRIAGED_NOT_HUMAN_GOLD",
+        "expected": [
+          "AUTHORITY"
+        ],
+        "actual": []
+      },
+      {
+        "id": "SG-SMS-20261227-COM_1578",
+        "scope": "AI_TRIAGED_NOT_HUMAN_GOLD",
+        "expected": [
+          "DEPOSIT"
+        ],
+        "actual": []
+      },
+      {
+        "id": "SG-SMS-20261227-COM_1572",
+        "scope": "AI_TRIAGED_NOT_HUMAN_GOLD",
+        "expected": [
+          "URGENCY"
+        ],
+        "actual": []
+      },
+      {
+        "id": "SG-SMS-20261227-COM_1511",
+        "scope": "AI_TRIAGED_NOT_HUMAN_GOLD",
+        "expected": [
+          "AUTHORITY"
+        ],
+        "actual": []
+      },
+      {
+        "id": "SG-SMS-20261227-COM_2270",
+        "scope": "AI_TRIAGED_NOT_HUMAN_GOLD",
+        "expected": [],
+        "actual": [
+          "AUTHORITY"
+        ]
+      },
+      {
+        "id": "CLEAN-QA-V3-036",
+        "scope": "SYNTHETIC_CLEAN_CONTROL",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SG-SMS-20261227-COM_2958",
+        "scope": "AI_TRIAGED_NOT_HUMAN_GOLD",
+        "expected": [],
+        "actual": [
+          "AUTHORITY"
+        ]
+      },
+      {
+        "id": "SCAM-OFFICIAL-20261227-NEW-006",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [
+          "AUTHORITY",
+          "URGENCY"
+        ],
+        "actual": [
+          "URGENCY",
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-OFFICIAL-20261227-NEW-008",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [
+          "URGENCY"
+        ],
+        "actual": [
+          "URGENCY",
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-OFFICIAL-20261227-NEW-009",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [
+          "AUTHORITY"
+        ],
+        "actual": []
+      },
+      {
+        "id": "SCAM-OFFICIAL-20261227-NEW-011",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [
+          "DEPOSIT"
+        ],
+        "actual": []
+      },
+      {
+        "id": "SCAM-OFFICIAL-20261227-NEW-013",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [
+          "DEPOSIT"
+        ],
+        "actual": []
+      },
+      {
+        "id": "SCAM-WEB-20261227-002",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [
+          "DEPOSIT"
+        ],
+        "actual": []
+      },
+      {
+        "id": "SCAM-WEB-20261227-003",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [
+          "AUTHORITY"
+        ],
+        "actual": []
+      },
+      {
+        "id": "SCAM-WEB-20261227-004",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [
+          "AUTHORITY"
+        ],
+        "actual": []
+      },
+      {
+        "id": "SCAM-WEB-20261227-005",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [
+          "AUTHORITY",
+          "DEPOSIT",
+          "COMMISSION",
+          "URGENCY"
+        ],
+        "actual": [
+          "URGENCY",
+          "COMMISSION"
+        ]
+      },
+      {
+        "id": "SCAM-WEB-20261227-006",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [
+          "DEPOSIT"
+        ],
+        "actual": [
+          "AUTHORITY"
+        ]
+      },
+      {
+        "id": "SCAM-WEB-20261227-008",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [
+          "DEPOSIT"
+        ],
+        "actual": []
+      },
+      {
+        "id": "SCAM-WEB-20261227-009",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [
+          "DEPOSIT"
+        ],
+        "actual": [
+          "AUTHORITY"
+        ]
+      },
+      {
+        "id": "SCAM-WEB-20261227-010",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "AUTHORITY"
+        ]
+      },
+      {
+        "id": "SCAM-WEB-20261227-016",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "URGENCY",
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-WEB-20261227-018",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "URGENCY",
+          "AUTHORITY"
+        ]
+      },
+      {
+        "id": "SCAM-WEB-20261227-022",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "AUTHORITY"
+        ]
+      },
+      {
+        "id": "SCAM-WEB-20261227-029",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "COMMISSION"
+        ]
+      },
+      {
+        "id": "SCAM-WEB-20261227-039",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "AUTHORITY"
+        ]
+      },
+      {
+        "id": "SCAM-WEB2-20261227-011",
+        "scope": "COVERAGE_ONLY_SOURCE_NARRATIVE_NOT_GOLD",
+        "expected": [],
+        "actual": [
+          "COMMISSION"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-003",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-005",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "AUTHORITY"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-011",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-013",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-016",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-020",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-023",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-026",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-051",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-052",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-057",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-061",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "AUTHORITY"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-067",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-073",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-079",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-083",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-086",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-091",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-095",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-100",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-101",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "URGENCY"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-106",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-108",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "URGENCY"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-111",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-117",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-123",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-124",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-126",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-128",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "URGENCY"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-129",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-137",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "DEPOSIT",
+          "AUTHORITY"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-148",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-153",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-154",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-159",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "AUTHORITY"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-165",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-171",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-176",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "DEPOSIT"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-177",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "AUTHORITY"
+        ]
+      },
+      {
+        "id": "SCAM-QA-SYN-179",
+        "scope": "SYNTHETIC_SCENARIO_COVERAGE_ONLY",
+        "expected": [],
+        "actual": [
+          "AUTHORITY"
+        ]
+      }
+    ]
+  },
+  "image_runtime": {
+    "algorithm": "BACKEND_DHASH_FALLBACK_NOT_PHASH",
+    "computed": 104,
+    "total": 105,
+    "algorithm_status": "BLOCKED_TRUE_PHASH",
+    "expected_size_rejections": 1,
+    "fallback_hash_collision_extras": 0,
+    "boundary_status": "PASS",
+    "hamming_boundary": [
+      {
+        "expected_distance": 0,
+        "actual_distance": 0,
+        "penalty": 100.0,
+        "pass": true
+      },
+      {
+        "expected_distance": 1,
+        "actual_distance": 1,
+        "penalty": 95.0,
+        "pass": true
+      },
+      {
+        "expected_distance": 10,
+        "actual_distance": 10,
+        "penalty": 50.0,
+        "pass": true
+      },
+      {
+        "expected_distance": 11,
+        "actual_distance": 11,
+        "penalty": 0.0,
+        "pass": true
+      },
+      {
+        "expected_distance": 64,
+        "actual_distance": 64,
+        "penalty": 0.0,
+        "pass": true
+      }
+    ],
+    "files": [
+      {
+        "file": "qa_real_001.png",
+        "sha256": "486168a8a9c0bec2f1b114e2442be157b027b3e544717001079b3d9452e3d2dc",
+        "bytes": 2567448,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "e5b15498131f1d19",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_002.png",
+        "sha256": "632a7db1c04fde47148f06fb4d5ee0ddb1a07d31c1ae244198c16ab5ee9d6f95",
+        "bytes": 1341555,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "c99396649c306d32",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_003.png",
+        "sha256": "5efe97cc512ea543ffc32fc700415a76eb98f2a1dd25610c606eeb2905b68124",
+        "bytes": 2158148,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "828284d8d824281d",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_004.png",
+        "sha256": "800e5c528aa92ebd2c38b2ff75b05ade1b986301b77212a68882b9232d0bacd7",
+        "bytes": 9941566,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "status": "EXPECTED_REJECT_SIZE",
+        "error_type": "ValueError"
+      },
+      {
+        "file": "qa_real_005.png",
+        "sha256": "5bf2c71834229315c17e11d565308b4edc9c2bbd4ba1796f4bcc373f376fa4cf",
+        "bytes": 404374,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "830ecec07ef8c876",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_006.png",
+        "sha256": "72ba3051e94889ca7f4c16c32e6427e66d5f3126bbb97a3db834bd42f72d8459",
+        "bytes": 426211,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "b3319191f2330f0f",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_007.png",
+        "sha256": "4ff4d04a79b6f7ec86f89bf228d830e6ee5b54ef5394c88d5c3ba189d689abd0",
+        "bytes": 252614,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "219bc23c3346028a",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_008.png",
+        "sha256": "6d09830e23ac17566cb8ebdde7aa8dc5304017b788e79986da032abb8b261ae2",
+        "bytes": 615417,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "a8d8cecc8c8c9e3e",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_009.png",
+        "sha256": "9c5533b3f18041022e40931efd24044bde267978538a31021f87a1ca3cbaf765",
+        "bytes": 166178,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "cc48d8f6dbceceb8",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_010.png",
+        "sha256": "325ecc8e63bb1412a852fe21b28b0a57f8ee3714fc411c77163cccfd869f7ba6",
+        "bytes": 500420,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "9be0c8daccccd8c4",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_011.png",
+        "sha256": "8b90308823c46ed517ff85dcef887c8b8e16c7bbb059a7cdb6373f1ab7078236",
+        "bytes": 229708,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "45454d4555454545",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_012.png",
+        "sha256": "aa9a10d5d46584108749a62ed2fba7e246d737c3d306380293149266b40963a4",
+        "bytes": 1318797,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "26697d9e9fbfb6b6",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_013.png",
+        "sha256": "1416b74d58120a586d4d97edeee75d3b6cb05e9b6657ea159a5f0ff7caf10dea",
+        "bytes": 553720,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "fa9b0f0f372f9696",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_014.png",
+        "sha256": "1d060b799f2597650917309e0fc010b0f691ccd031e7c4c6aedcf0c00942dee1",
+        "bytes": 567337,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "b0c080b0909080cc",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_015.png",
+        "sha256": "4ef540da67e77747405f8b6e05d8e9909741636ac42fe6d90e50078094761594",
+        "bytes": 497116,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "001480195b532423",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_016.png",
+        "sha256": "f57daa39376266689596dbbb748e2c6e8b3ccc45d10cc7c68b2012d5cb6053da",
+        "bytes": 282775,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "a3184cb2b2cc96b2",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_017.png",
+        "sha256": "8e0fbdb82b67d3e7f4035f91d063b83709693abe3170f57de284e38de5fbaa31",
+        "bytes": 1068341,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "66669bac2c646464",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_018.png",
+        "sha256": "5c5e35fc8032bf45e95be2a6a13e52082f98167d724b3c8289f2f240ddf3d22d",
+        "bytes": 1629099,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "75717677717154da",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_019.png",
+        "sha256": "d828357472fd8c418b04460e5a32dc78966747167ec0e31eb841d5deda9a1a41",
+        "bytes": 970323,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "7776f7ff4f4f4d4d",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_020.png",
+        "sha256": "d17aa0dd06e633769d0494b0829199602418716e3fea049e24575cbff976e13e",
+        "bytes": 304269,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "1250525252525272",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_021.png",
+        "sha256": "78ae5edc9508c3f79e5f0d107869a3bd299a897d8f05576595c98c20b8fcbd91",
+        "bytes": 209429,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "d44523373f3b0151",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_022.png",
+        "sha256": "c8d11430e8bfaedf1e920704cc4238b6a1235e46e5ee78c82e051392f83881a3",
+        "bytes": 390700,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "9c9a78db99fc799b",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_023.png",
+        "sha256": "42bd15a4dea5e01afc4a921ef26639eba7dfc5abce1a4d9f3d6276de284f3b55",
+        "bytes": 991098,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "6b6c7a6e6e776661",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_024.png",
+        "sha256": "c0d5fe3195219d32efbcab065afd64570f58edd52a6e7ff23d19bd27642f9493",
+        "bytes": 4509668,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "24968646325aea32",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_025.png",
+        "sha256": "c2f3188700c128611c69fb08f53abeaa2eb86e7aaee1f89d31baeaa89be203ad",
+        "bytes": 739896,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "cc8ccc88b8cc8c18",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_026.png",
+        "sha256": "e67bfd629f412ee342d1877a1df2e72335405526eb5781ad95c48d2e4d5af9d8",
+        "bytes": 587821,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "278a8cccdadc9ece",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_027.png",
+        "sha256": "b47ad73b42aa1ef17803d8302a17c3872a025b8ed4ae1877f9bd005a6e2aa771",
+        "bytes": 741347,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "5bc34d73b16c8625",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_028.png",
+        "sha256": "4f520269da092b99d6bfc5aa1b62e94f439bd79229bcd2b56a45e8427a8a4e0f",
+        "bytes": 235088,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "cacacacac0caca19",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_029.png",
+        "sha256": "89a1252afd196a880bbb480aad579faf77d95119b4b43cd3cb6b5abc716b1db1",
+        "bytes": 401945,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "1ce8e4c60c7c8c98",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_030.png",
+        "sha256": "88fc20a8059d16205e1e772e148d95207cbb37ee4d319977569009bcaec20dbf",
+        "bytes": 190529,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "3f0b5ab23a1a1b3b",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_031.png",
+        "sha256": "58d670a4ef298819bef4a14b0d913cc6fd3886308c7b815462a0c1201429a324",
+        "bytes": 1101822,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "53535333737373b7",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_032.png",
+        "sha256": "fa2012f261f93ebce3be1355d8b340dae0b5afc7a2aa95d1cc3c1b57c925ec13",
+        "bytes": 1852516,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "5adb8c88c38a1e38",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_033.png",
+        "sha256": "d52003cb231d9a4042ae8f7cc06d9ad65e37cdff7c50947e386c2aca2a92db3b",
+        "bytes": 696266,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "63aad4f48c8026c5",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_034.png",
+        "sha256": "1c9c8e976b46cfd54eb833a36b4de895ee584a1e29988fdff99379437ba843ee",
+        "bytes": 264147,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "cc48066757372757",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_035.png",
+        "sha256": "39ce6e3a48e7132a252b962781aec7a764481a85de2a19419d256d44db78f7b8",
+        "bytes": 366764,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "90219ac2e4b990e8",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_036.png",
+        "sha256": "60e5fde8089662a960c4101260928c6401041de72847029f26489221c3918838",
+        "bytes": 189843,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "d8c1606a7ef0c948",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_037.png",
+        "sha256": "b7a8ce1f5a5872e73863c3a8623a5a44b4db6940bfe258f27a4f63e44096d4a1",
+        "bytes": 74590,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "606e5658d0c4e406",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_038.png",
+        "sha256": "beaea5705e741c7b85bbb262392904a324f5c157daebd33e1f2e793fee76691c",
+        "bytes": 415746,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "65c55d593b6d4dc3",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_039.png",
+        "sha256": "7d39fd7e927acf076dd0b377c9442c0f492a1156593a9daeaddd95383110e785",
+        "bytes": 611726,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "c4629ada6ce06424",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_040.png",
+        "sha256": "8d97d7e23c7d520d21f92f8a42eef3b9ca3eceea6e558d31827543b538555bd0",
+        "bytes": 337564,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "99d4edd33acc960b",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_041.png",
+        "sha256": "0538de63bb4bd97a4708e2571147569201da18e6acb0cc9d4778ea97e578f0fe",
+        "bytes": 407617,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "e6e0e0d8c8d0e266",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_042.png",
+        "sha256": "58d174d9a8d5e975449bb3788f34e6576f967da40f826379aff8b065c6d0fd2e",
+        "bytes": 818455,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "36b56554244e4606",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_043.png",
+        "sha256": "c903f7a298f3226c97b5ba1956839d53547ac55e32d8f23a07adc63cbb3b5c1b",
+        "bytes": 1359885,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "5ce666b1c440e627",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_044.png",
+        "sha256": "010d632fafd100f6023c894f51ead901c3dbe49bff75e217a14e6bf364de7215",
+        "bytes": 332954,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "3b92131313dc2b2b",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_045.png",
+        "sha256": "019adcb52b36750e731e45624d61fba264aff13ad12b15939764485f8669d3c1",
+        "bytes": 350665,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "a464e5a2e66662ae",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_046.png",
+        "sha256": "317b3e6fddfffc17916c6971cf705cdafb0214b989305dc6596eab20f5f469b1",
+        "bytes": 226333,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "a49cb0312460fab4",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_047.png",
+        "sha256": "d2208870681abe228adca5c33b8ccb660238eed4faa7f8fca057d236e408ac65",
+        "bytes": 242022,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "3132727232323232",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_048.png",
+        "sha256": "ee6958b38594c4a14ef945fc408c77a27e2e6ba84ba3e8b29c4c8ab78ff73b18",
+        "bytes": 848147,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "93958ebe9c8cc62e",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_049.png",
+        "sha256": "9c2954e475348d5313b8715af825333fad25d639361af6623135d18435970c66",
+        "bytes": 334765,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "dddb5b995d3b197b",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_050.png",
+        "sha256": "1b864536e4cbd4aece325215281c67534e80b971da81cffaec72f23d41445a99",
+        "bytes": 628895,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "3686283238e0b03b",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_051.png",
+        "sha256": "28123933757e826258e59165142f4a036b4f07bdc0e5f45c9c67aa54a4ad5164",
+        "bytes": 916566,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "ac8e8eeeeeecee8a",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_052.png",
+        "sha256": "64906298a7bba66ffddd4ab079916affcaaaeba776aefb39f99a043e66ff1400",
+        "bytes": 403042,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "84e268ca80909808",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_053.png",
+        "sha256": "150e1879265641e243b02f1471e3610a84d0158223fee92e8459e3de84f31e77",
+        "bytes": 545586,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "8792cce0f0ecce0c",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_054.png",
+        "sha256": "a2c1c2c18c68e57bae88808a28745ed055066cc8a61adde8ddd49103431d5715",
+        "bytes": 747150,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "70d0d8e1e3c4d012",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_055.png",
+        "sha256": "7485a5d2ef8844a61941049acd0a04d6d006dd55d5a28b6370d7d7f5384ce209",
+        "bytes": 2237384,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "a798492a3132ea4d",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_056.png",
+        "sha256": "b38255ef8350af74f9fa043b5e36ea5613bc71cbff045cb5f0bbd8a205ae1187",
+        "bytes": 210342,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "7078f83030313070",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_057.png",
+        "sha256": "1aa37821fa6c8ba73905b0dd9ae3c258d98ebc92d02275d638e69fa4d27db733",
+        "bytes": 442401,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "dbdac8c888983a1a",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_058.png",
+        "sha256": "bc4c336e9b5792e129736cf96f95c73f74e2df0baf40be7484f9cbcb70757003",
+        "bytes": 885288,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "86875c3073c8b766",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_059.png",
+        "sha256": "7cb779e2935578e1a3cb1e5979f990af61e3b93ba99db9b7297678ed34f1b145",
+        "bytes": 453579,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "af2b252511491b3b",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_060.png",
+        "sha256": "fd528b03e22dc71cf0dea110dfffb175c30450b4fab48523c1df9fcb7449ab46",
+        "bytes": 231862,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "0c4bc9c9c9d49445",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_061.png",
+        "sha256": "abb5e7f34f6392440fb04eb5977fd3185dba952219deb501ff6652be99438a2d",
+        "bytes": 1015571,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "c8cc5b7f3df14e46",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_062.png",
+        "sha256": "6c45b19c1a86a768ea77d42a4be6c894a5e790b5147fe562be9ae8f6ebbaa295",
+        "bytes": 785819,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "30238b1682238345",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_063.png",
+        "sha256": "dd96b044cf0e6997bbd03c20772f64fc6c188c4fda23c7b417575b9a28e3d236",
+        "bytes": 497171,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "3b8f093f0b0d3737",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_064.png",
+        "sha256": "5919a77e3e7d27c725d2b016d12e222efdcf4b3f2a6e71599b740eff888dc93b",
+        "bytes": 822819,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "8cc464f8c848999e",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_065.png",
+        "sha256": "d1655722dc422c54ab183b6d01f23ffade6cfbdadc3441e8e12b98c861767528",
+        "bytes": 114076,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "2c0b3010c04050f8",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_066.png",
+        "sha256": "57ce64e9891d9e96dff4c731f77d8f026dcbf50282eba914a20d9c45aef6e470",
+        "bytes": 272430,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "0d9c4c312108a637",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_067.png",
+        "sha256": "5a431db402312618c00ce278076fc033d8ba7b452106a9f1764d28ca68e4f084",
+        "bytes": 684366,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "ab3313933b2b3b3e",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_068.png",
+        "sha256": "489f2602a9c207cb8f8f439b91e2ee93ca646df7e91e2599c63ef385a2aa2074",
+        "bytes": 708874,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "b6b6b6b6b2b632b2",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_069.png",
+        "sha256": "e23e3d428b05cfceaa85473a9a2de12e8ee643b9f5f41c4568f3eb3c6fa594a7",
+        "bytes": 719016,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "77358c4c0c8c4859",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_070.png",
+        "sha256": "68cb3dcb0fe9a60bd49ae209aba421f782c4429f5051f423969781ddbbe6bf35",
+        "bytes": 434311,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "cce4618858d9d852",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_071.png",
+        "sha256": "a477ab9d42eaeb3f0ac0f762cbe651217c0633eafb32c19826ddeb249f814aa7",
+        "bytes": 453749,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "90e872a0abc890a4",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_072.png",
+        "sha256": "5e42495d586e89063a4e54e714bf54832b39fb6a5cfe9ec979298652f72da1fd",
+        "bytes": 963795,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "319d111351511d13",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_073.png",
+        "sha256": "3214a590a69b78c7a7fd2a21011815927d28d22e5471298aed1fb0906deef3dc",
+        "bytes": 233954,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "5c9c081aca891b5b",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_074.png",
+        "sha256": "6c7afbe87af20e084ab38212885a3fde8a539a2d4273a2e5f4233c6fc67c5152",
+        "bytes": 652238,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "61114d21734b4327",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_075.png",
+        "sha256": "d9d404f64535d06820fc5f0fd4c334f694534e2e674e136bb18be080190af292",
+        "bytes": 598859,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "9b9b98199d90b3b2",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_076.png",
+        "sha256": "627c977f5fdc5e6b6b6566d63f1310e3fcf05c64fd7e38a6c7886d2dff3ae93d",
+        "bytes": 586972,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "6dbddb7665e686a2",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_077.png",
+        "sha256": "0158db8a36f35657ca52f548c40addc25a23913f5dce33f808859735c4b2af94",
+        "bytes": 885436,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "9fb24d4d39191919",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_078.png",
+        "sha256": "277fcc63c9deb9962060fcbec9c3644c225294b9355ac6cd93c6d89ecb18a7fe",
+        "bytes": 335765,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "c98581b1b18b8333",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_079.png",
+        "sha256": "6bdd358fa433a7508a0a27d9ee2310479687dd71e1ba2a144154ca0bfcc56a4f",
+        "bytes": 260997,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "2107e7f1e1c9ab12",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_080.png",
+        "sha256": "95291e3f7a23eaf0a6d44a6180d6ac8a07d92cfefa4295983ff071a2cb79fb03",
+        "bytes": 809393,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "494141f4e44c0105",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_081.png",
+        "sha256": "e6ee2c41820477fd8c65452d15ff015ea7a57444249c95b91dd91d1680852f9f",
+        "bytes": 1245547,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "67370f43414c6647",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_082.png",
+        "sha256": "4c3a12de09151666baa874189bca2d9e8271f1198cd8a5a7df81e0fd900f93d4",
+        "bytes": 1435284,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "070f0f6d656d0d8d",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_083.png",
+        "sha256": "8b23f990ab2689f7e92fa6c0c440496efd94eed4679032682f03307ef38e8e19",
+        "bytes": 232596,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "1bf0d4d0d0c4c0d0",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_084.png",
+        "sha256": "80a9d435740eeb14edd9e7237ef6002d58c72361b308885c2756942103f935c9",
+        "bytes": 357429,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "49298ac4ccaa2b51",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_085.png",
+        "sha256": "b2ec8db8910d6edc96ad1fc6de1af31bffd86bf30dd0f179f38a922717de0dd3",
+        "bytes": 1208519,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "76e69c5c5a8c9c9c",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_086.png",
+        "sha256": "2dee50eb5459e84592cddd14f1f63c53e3931f2a23e29d532e5f7d395d513c58",
+        "bytes": 295555,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "6c8d467766006ee4",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_087.png",
+        "sha256": "8ad4c6bb90f4e00db8711f94fede9d4ec84a1a1b9339fe7880130aed444e87dd",
+        "bytes": 295696,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "d6cc8ccc8c8c8c88",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_088.png",
+        "sha256": "06c4daa9a154a10a16dd9fa9ac5594075005c04ea2545b9ac492bb9c010d7127",
+        "bytes": 537543,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "5561410317030303",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_089.png",
+        "sha256": "eb01a090b7c3fb5c6eb0b4fdaff11f7a25ac6b4ea9c289af0ea1ea0858e86766",
+        "bytes": 380714,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "eccb73d0c2c0dc06",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_090.png",
+        "sha256": "98d6a3d986473009a9c794149245150aec6e71ad24f9f53a823aca9a2742c7a9",
+        "bytes": 284280,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "dcdcc8cc8c8cc8c8",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_091.png",
+        "sha256": "60eed4e54d48ca2c2781123c27d7ccf4726d558467f1ccb71eac9ea2746e885d",
+        "bytes": 383231,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "2b2b1b19232b3bb2",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_092.png",
+        "sha256": "7132ea84220738706947a0cb7c32f3d35c781063aed12e5e79a63beeab2ee43b",
+        "bytes": 253360,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "47773b4f4f3b1a64",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_093.png",
+        "sha256": "ebe5ddf5b4ab72dfcb57353c414957a080df9ef53444aa7ded75ea75e15447d9",
+        "bytes": 257133,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "9606020226e2e286",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_094.png",
+        "sha256": "77b524392e56c1bed99768d0db99c7b47615a737b5fabe44743aa01cbfbf099d",
+        "bytes": 239493,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "9894a4a0a888b0d2",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_095.png",
+        "sha256": "c5f2ed50a2b5bce18b5daf25d0c33443d5607758e13a4ca281eaa9f3cc44c5bf",
+        "bytes": 354440,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "d999d5d818cc1134",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_096.png",
+        "sha256": "501d2cb2ebb8c8a7bd29a3daa7692e9ef43e11d6ce17feb5c982aa77a4653b9a",
+        "bytes": 499297,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "c9cdc5c5d595d5e8",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_097.png",
+        "sha256": "39308aca5cc8898ddb0440cdc0e9ca050ec4bf9903f74b88b40663644850036e",
+        "bytes": 506642,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "cc2525a5a5a52123",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_098.png",
+        "sha256": "b0d65d6c1027437391a21b122f3878846ae6bb7e9fda84d700dbb193c00f8379",
+        "bytes": 250507,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "56cecaca888a9858",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_099.png",
+        "sha256": "24133d2670f80a963cc7655cac08b286240f3eba7cc2ca5549b16535ee1ee53f",
+        "bytes": 333513,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "2968e88a9e9c888c",
+        "status": "PASS"
+      },
+      {
+        "file": "qa_real_100.png",
+        "sha256": "74b4970ff6ac652eb2ac5cc7e6b21698f659880a94d7d08585a4fc6e6af62b57",
+        "bytes": 349400,
+        "source_scope": "NO_PER_IMAGE_PROVENANCE_IN_PROJECT_SOURCE",
+        "production_approved": false,
+        "runtime_hash": "e2600e2c2ccc606e",
+        "status": "PASS"
+      },
+      {
+        "file": "receipt_authority_scam.png",
+        "sha256": "b63d4ce49ca034e4b94b294402d1c734403bef509997db3a136377f8abfcbc6e",
+        "bytes": 217818,
+        "source_scope": "BASELINE_CONTROL_DOCUMENTED_BY_QA_README",
+        "production_approved": false,
+        "runtime_hash": "308089a980909898",
+        "status": "PASS"
+      },
+      {
+        "file": "receipt_delivery_scam.png",
+        "sha256": "5d03559e76bdd7b00d4be8cbdf8dd4fb191f2647084bc6d61981d5f2d9fcebd0",
+        "bytes": 174343,
+        "source_scope": "BASELINE_CONTROL_DOCUMENTED_BY_QA_README",
+        "production_approved": false,
+        "runtime_hash": "92b6a42a66363030",
+        "status": "PASS"
+      },
+      {
+        "file": "receipt_rental_scam.png",
+        "sha256": "83ee33a4e04afebc584b2d542996233fdcaa8daf6ac03d787f51497e3da1b3e7",
+        "bytes": 498577,
+        "source_scope": "BASELINE_CONTROL_DOCUMENTED_BY_QA_README",
+        "production_approved": false,
+        "runtime_hash": "39a866da98989919",
+        "status": "PASS"
+      },
+      {
+        "file": "receipt_task_scam.png",
+        "sha256": "3ff6bfac93280a2f116d12ad34b1d633b39bfdd437eae987928f4f476528587e",
+        "bytes": 998445,
+        "source_scope": "BASELINE_CONTROL_DOCUMENTED_BY_QA_README",
+        "production_approved": false,
+        "runtime_hash": "599b9bdbdb9bd89b",
+        "status": "PASS"
+      },
+      {
+        "file": "vietqr_sample_01.png",
+        "sha256": "9cbee01a169030f0da9e0b5f7acb1bba9077ca880dd93ea2531c5a0a7e9a4c93",
+        "bytes": 20894,
+        "source_scope": "BASELINE_CONTROL_DOCUMENTED_BY_QA_README",
+        "production_approved": false,
+        "runtime_hash": "96ccccc8d4d4e832",
+        "status": "PASS"
+      }
+    ]
+  },
+  "vietqr": {
+    "status": "FAIL",
+    "samples": 500,
+    "valid_tp": 250,
+    "invalid_tn": 174,
+    "false_valid": 76,
+    "false_invalid": 0,
+    "exact_validity_accuracy": 0.848,
+    "group_failures": {
+      "URL_COMPAT": 35,
+      "TLV_STRUCTURE": 1,
+      "MERCHANT_REQUIRED": 5,
+      "SEMANTIC": 35,
+      "AMOUNT": 15,
+      "URL_INVALID": 20
+    },
+    "failure_rows": [
+      {
+        "id": "VQR-217",
+        "test_case": "TC-13 | URL_COMPAT | URL tạo ảnh VietQR; compact2; query amount/addInfo",
+        "expected_valid": true,
+        "actual_valid": true,
+        "field_mismatches": [
+          "amount"
+        ],
+        "classification": "API_CONTRACT_EXTENSION_REVIEW"
+      },
+      {
+        "id": "VQR-218",
+        "test_case": "TC-13 | URL_COMPAT | URL tạo ảnh VietQR; qr_only; query amount/addInfo",
+        "expected_valid": true,
+        "actual_valid": true,
+        "field_mismatches": [
+          "purpose"
+        ],
+        "classification": "API_CONTRACT_EXTENSION_REVIEW"
+      },
+      {
+        "id": "VQR-219",
+        "test_case": "TC-13 | URL_COMPAT | URL tạo ảnh VietQR; print; query amount/addInfo",
+        "expected_valid": true,
+        "actual_valid": true,
+        "field_mismatches": [
+          "amount",
+          "purpose"
+        ],
+        "classification": "API_CONTRACT_EXTENSION_REVIEW"
+      },
+      {
+        "id": "VQR-220",
+        "test_case": "TC-13 | URL_COMPAT | URL tạo ảnh VietQR; compact; query amount/addInfo",
+        "expected_valid": true,
+        "actual_valid": true,
+        "field_mismatches": [
+          "amount"
+        ],
+        "classification": "API_CONTRACT_EXTENSION_REVIEW"
+      },
+      {
+        "id": "VQR-221",
+        "test_case": "TC-13 | URL_COMPAT | URL tạo ảnh VietQR; compact2; query amount/addInfo",
+        "expected_valid": true,
+        "actual_valid": true,
+        "field_mismatches": [
+          "purpose"
+        ],
+        "classification": "API_CONTRACT_EXTENSION_REVIEW"
+      },
+      {
+        "id": "VQR-222",
+        "test_case": "TC-13 | URL_COMPAT | URL tạo ảnh VietQR; qr_only; query amount/addInfo",
+        "expected_valid": true,
+        "actual_valid": true,
+        "field_mismatches": [
+          "amount",
+          "purpose"
+        ],
+        "classification": "API_CONTRACT_EXTENSION_REVIEW"
+      },
+      {
+        "id": "VQR-223",
+        "test_case": "TC-13 | URL_COMPAT | URL tạo ảnh VietQR; print; query amount/addInfo",
+        "expected_valid": true,
+        "actual_valid": true,
+        "field_mismatches": [
+          "amount",
+          "purpose"
+        ],
+        "classification": "API_CONTRACT_EXTENSION_REVIEW"
+      },
+      {
+        "id": "VQR-225",
+        "test_case": "TC-13 | URL_COMPAT | URL tạo ảnh VietQR; compact2; query amount/addInfo",
+        "expected_valid": true,
+        "actual_valid": true,
+        "field_mismatches": [
+          "amount"
+        ],
+        "classification": "API_CONTRACT_EXTENSION_REVIEW"
+      },
+      {
+        "id": "VQR-226",
+        "test_case": "TC-13 | URL_COMPAT | URL tạo ảnh VietQR; qr_only; query amount/addInfo",
+        "expected_valid": true,
+        "actual_valid": true,
+        "field_mismatches": [
+          "purpose"
+        ],
+        "classification": "API_CONTRACT_EXTENSION_REVIEW"
+      },
+      {
+        "id": "VQR-227",
+        "test_case": "TC-13 | URL_COMPAT | URL tạo ảnh VietQR; print; query amount/addInfo",
+        "expected_valid": true,
+        "actual_valid": true,
+        "field_mismatches": [
+          "amount",
+          "purpose"
+        ],
+        "classification": "API_CONTRACT_EXTENSION_REVIEW"
+      },
+      {
+        "id": "VQR-228",
+        "test_case": "TC-13 | URL_COMPAT | URL tạo ảnh VietQR; compact; query amount/addInfo",
+        "expected_valid": true,
+        "actual_valid": true,
+        "field_mismatches": [
+          "amount"
+        ],
+        "classification": "API_CONTRACT_EXTENSION_REVIEW"
+      },
+      {
+        "id": "VQR-229",
+        "test_case": "TC-13 | URL_COMPAT | URL tạo ảnh VietQR; compact2; query amount/addInfo",
+        "expected_valid": true,
+        "actual_valid": true,
+        "field_mismatches": [
+          "purpose"
+        ],
+        "classification": "API_CONTRACT_EXTENSION_REVIEW"
+      },
+      {
+        "id": "VQR-230",
+        "test_case": "TC-13 | URL_COMPAT | URL tạo ảnh VietQR; qr_only; query amount/addInfo",
+        "expected_valid": true,
+        "actual_valid": true,
+        "field_mismatches": [
+          "amount",
+          "purpose"
+        ],
+        "classification": "API_CONTRACT_EXTENSION_REVIEW"
+      },
+      {
+        "id": "VQR-231",
+        "test_case": "TC-13 | URL_COMPAT | URL tạo ảnh VietQR; print; query amount/addInfo",
+        "expected_valid": true,
+        "actual_valid": true,
+        "field_mismatches": [
+          "amount",
+          "purpose"
+        ],
+        "classification": "API_CONTRACT_EXTENSION_REVIEW"
+      },
+      {
+        "id": "VQR-233",
+        "test_case": "TC-13 | URL_COMPAT | URL tạo ảnh VietQR; compact2; query amount/addInfo",
+        "expected_valid": true,
+        "actual_valid": true,
+        "field_mismatches": [
+          "amount"
+        ],
+        "classification": "API_CONTRACT_EXTENSION_REVIEW"
+      },
+      {
+        "id": "VQR-234",
+        "test_case": "TC-13 | URL_COMPAT | URL tạo ảnh VietQR; qr_only; query amount/addInfo",
+        "expected_valid": true,
+        "actual_valid": true,
+        "field_mismatches": [
+          "purpose"
+        ],
+        "classification": "API_CONTRACT_EXTENSION_REVIEW"
+      },
+      {
+        "id": "VQR-235",
+        "test_case": "TC-13 | URL_COMPAT | URL tạo ảnh VietQR; print; query amount/addInfo",
+        "expected_valid": true,
+        "actual_valid": true,
+        "field_mismatches": [
+          "amount",
+          "purpose"
+        ],
+        "classification": "API_CONTRACT_EXTENSION_REVIEW"
+      },
+      {
+        "id": "VQR-236",
+        "test_case": "TC-13 | URL_COMPAT | URL tạo ảnh VietQR; compact; query amount/addInfo",
+        "expected_valid": true,
+        "actual_valid": true,
+        "field_mismatches": [
+          "amount"
+        ],
+        "classification": "API_CONTRACT_EXTENSION_REVIEW"
+      },
+      {
+        "id": "VQR-237",
+        "test_case": "TC-13 | URL_COMPAT | URL tạo ảnh VietQR; compact2; query amount/addInfo",
+        "expected_valid": true,
+        "actual_valid": true,
+        "field_mismatches": [
+          "purpose"
+        ],
+        "classification": "API_CONTRACT_EXTENSION_REVIEW"
+      },
+      {
+        "id": "VQR-238",
+        "test_case": "TC-13 | URL_COMPAT | URL tạo ảnh VietQR; qr_only; query amount/addInfo",
+        "expected_valid": true,
+        "actual_valid": true,
+        "field_mismatches": [
+          "amount",
+          "purpose"
+        ],
+        "classification": "API_CONTRACT_EXTENSION_REVIEW"
+      },
+      {
+        "id": "VQR-239",
+        "test_case": "TC-13 | URL_COMPAT | URL tạo ảnh VietQR; print; query amount/addInfo",
+        "expected_valid": true,
+        "actual_valid": true,
+        "field_mismatches": [
+          "amount",
+          "purpose"
+        ],
+        "classification": "API_CONTRACT_EXTENSION_REVIEW"
+      },
+      {
+        "id": "VQR-241",
+        "test_case": "TC-13 | URL_COMPAT | URL tạo ảnh VietQR; compact2; query amount/addInfo",
+        "expected_valid": true,
+        "actual_valid": true,
+        "field_mismatches": [
+          "amount"
+        ],
+        "classification": "API_CONTRACT_EXTENSION_REVIEW"
+      },
+      {
+        "id": "VQR-242",
+        "test_case": "TC-13 | URL_COMPAT | URL tạo ảnh VietQR; qr_only; query amount/addInfo",
+        "expected_valid": true,
+        "actual_valid": true,
+        "field_mismatches": [
+          "purpose"
+        ],
+        "classification": "API_CONTRACT_EXTENSION_REVIEW"
+      },
+      {
+        "id": "VQR-243",
+        "test_case": "TC-13 | URL_COMPAT | URL tạo ảnh VietQR; print; query amount/addInfo",
+        "expected_valid": true,
+        "actual_valid": true,
+        "field_mismatches": [
+          "amount",
+          "purpose"
+        ],
+        "classification": "API_CONTRACT_EXTENSION_REVIEW"
+      },
+      {
+        "id": "VQR-244",
+        "test_case": "TC-13 | URL_COMPAT | URL tạo ảnh VietQR; compact; query amount/addInfo",
+        "expected_valid": true,
+        "actual_valid": true,
+        "field_mismatches": [
+          "amount"
+        ],
+        "classification": "API_CONTRACT_EXTENSION_REVIEW"
+      },
+      {
+        "id": "VQR-245",
+        "test_case": "TC-13 | URL_COMPAT | URL tạo ảnh VietQR; compact2; query amount/addInfo",
+        "expected_valid": true,
+        "actual_valid": true,
+        "field_mismatches": [
+          "purpose"
+        ],
+        "classification": "API_CONTRACT_EXTENSION_REVIEW"
+      },
+      {
+        "id": "VQR-246",
+        "test_case": "TC-13 | URL_COMPAT | URL tạo ảnh VietQR; qr_only; query amount/addInfo",
+        "expected_valid": true,
+        "actual_valid": true,
+        "field_mismatches": [
+          "amount",
+          "purpose"
+        ],
+        "classification": "API_CONTRACT_EXTENSION_REVIEW"
+      },
+      {
+        "id": "VQR-247",
+        "test_case": "TC-13 | URL_COMPAT | URL tạo ảnh VietQR; print; query amount/addInfo",
+        "expected_valid": true,
+        "actual_valid": true,
+        "field_mismatches": [
+          "amount",
+          "purpose"
+        ],
+        "classification": "API_CONTRACT_EXTENSION_REVIEW"
+      },
+      {
+        "id": "VQR-249",
+        "test_case": "TC-13 | URL_COMPAT | URL tạo ảnh VietQR; compact2; query amount/addInfo",
+        "expected_valid": true,
+        "actual_valid": true,
+        "field_mismatches": [
+          "amount"
+        ],
+        "classification": "API_CONTRACT_EXTENSION_REVIEW"
+      },
+      {
+        "id": "VQR-250",
+        "test_case": "TC-13 | URL_COMPAT | URL tạo ảnh VietQR; qr_only; query amount/addInfo",
+        "expected_valid": true,
+        "actual_valid": true,
+        "field_mismatches": [
+          "purpose"
+        ],
+        "classification": "API_CONTRACT_EXTENSION_REVIEW"
+      },
+      {
+        "id": "VQR-251",
+        "test_case": "TC-13 | URL_COMPAT | URL tạo ảnh VietQR; print; query amount/addInfo",
+        "expected_valid": true,
+        "actual_valid": true,
+        "field_mismatches": [
+          "amount",
+          "purpose"
+        ],
+        "classification": "API_CONTRACT_EXTENSION_REVIEW"
+      },
+      {
+        "id": "VQR-252",
+        "test_case": "TC-13 | URL_COMPAT | URL tạo ảnh VietQR; compact; query amount/addInfo",
+        "expected_valid": true,
+        "actual_valid": true,
+        "field_mismatches": [
+          "amount"
+        ],
+        "classification": "API_CONTRACT_EXTENSION_REVIEW"
+      },
+      {
+        "id": "VQR-253",
+        "test_case": "TC-13 | URL_COMPAT | URL tạo ảnh VietQR; compact2; query amount/addInfo",
+        "expected_valid": true,
+        "actual_valid": true,
+        "field_mismatches": [
+          "purpose"
+        ],
+        "classification": "API_CONTRACT_EXTENSION_REVIEW"
+      },
+      {
+        "id": "VQR-254",
+        "test_case": "TC-13 | URL_COMPAT | URL tạo ảnh VietQR; qr_only; query amount/addInfo",
+        "expected_valid": true,
+        "actual_valid": true,
+        "field_mismatches": [
+          "amount",
+          "purpose"
+        ],
+        "classification": "API_CONTRACT_EXTENSION_REVIEW"
+      },
+      {
+        "id": "VQR-255",
+        "test_case": "TC-13 | URL_COMPAT | URL tạo ảnh VietQR; print; query amount/addInfo",
+        "expected_valid": true,
+        "actual_valid": true,
+        "field_mismatches": [
+          "amount",
+          "purpose"
+        ],
+        "classification": "API_CONTRACT_EXTENSION_REVIEW"
+      },
+      {
+        "id": "VQR-313",
+        "test_case": "TC-13 | TLV_STRUCTURE | Độ dài tag 38 vượt payload",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "REVIEW_FIXTURE_TLV_LENGTH_VS_PARSER"
+      },
+      {
+        "id": "VQR-332",
+        "test_case": "TC-13 | MERCHANT_REQUIRED | Thiếu AID",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-339",
+        "test_case": "TC-13 | MERCHANT_REQUIRED | Thiếu AID",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-346",
+        "test_case": "TC-13 | MERCHANT_REQUIRED | Thiếu AID",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-353",
+        "test_case": "TC-13 | MERCHANT_REQUIRED | Thiếu AID",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-360",
+        "test_case": "TC-13 | MERCHANT_REQUIRED | Thiếu AID",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-361",
+        "test_case": "TC-13 | SEMANTIC | Tiền tệ không phải VND (704)",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-362",
+        "test_case": "TC-13 | SEMANTIC | Quốc gia không phải VN",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-363",
+        "test_case": "TC-13 | SEMANTIC | Chế độ khởi tạo không hợp lệ",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-364",
+        "test_case": "TC-13 | SEMANTIC | BIN không đủ 6 chữ số",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-365",
+        "test_case": "TC-13 | SEMANTIC | BIN chứa chữ",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-366",
+        "test_case": "TC-13 | SEMANTIC | Sai mã dịch vụ chuyển khoản VietQR",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-367",
+        "test_case": "TC-13 | SEMANTIC | Tag 38 lặp với tài khoản khác",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-368",
+        "test_case": "TC-13 | SEMANTIC | Tiền tệ không phải VND (704)",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-369",
+        "test_case": "TC-13 | SEMANTIC | Quốc gia không phải VN",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-370",
+        "test_case": "TC-13 | SEMANTIC | Chế độ khởi tạo không hợp lệ",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-371",
+        "test_case": "TC-13 | SEMANTIC | BIN không đủ 6 chữ số",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-372",
+        "test_case": "TC-13 | SEMANTIC | BIN chứa chữ",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-373",
+        "test_case": "TC-13 | SEMANTIC | Sai mã dịch vụ chuyển khoản VietQR",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-374",
+        "test_case": "TC-13 | SEMANTIC | Tag 38 lặp với tài khoản khác",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-375",
+        "test_case": "TC-13 | SEMANTIC | Tiền tệ không phải VND (704)",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-376",
+        "test_case": "TC-13 | SEMANTIC | Quốc gia không phải VN",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-377",
+        "test_case": "TC-13 | SEMANTIC | Chế độ khởi tạo không hợp lệ",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-378",
+        "test_case": "TC-13 | SEMANTIC | BIN không đủ 6 chữ số",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-379",
+        "test_case": "TC-13 | SEMANTIC | BIN chứa chữ",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-380",
+        "test_case": "TC-13 | SEMANTIC | Sai mã dịch vụ chuyển khoản VietQR",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-381",
+        "test_case": "TC-13 | SEMANTIC | Tag 38 lặp với tài khoản khác",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-382",
+        "test_case": "TC-13 | SEMANTIC | Tiền tệ không phải VND (704)",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-383",
+        "test_case": "TC-13 | SEMANTIC | Quốc gia không phải VN",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-384",
+        "test_case": "TC-13 | SEMANTIC | Chế độ khởi tạo không hợp lệ",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-385",
+        "test_case": "TC-13 | SEMANTIC | BIN không đủ 6 chữ số",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-386",
+        "test_case": "TC-13 | SEMANTIC | BIN chứa chữ",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-387",
+        "test_case": "TC-13 | SEMANTIC | Sai mã dịch vụ chuyển khoản VietQR",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-388",
+        "test_case": "TC-13 | SEMANTIC | Tag 38 lặp với tài khoản khác",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-389",
+        "test_case": "TC-13 | SEMANTIC | Tiền tệ không phải VND (704)",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-390",
+        "test_case": "TC-13 | SEMANTIC | Quốc gia không phải VN",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-391",
+        "test_case": "TC-13 | SEMANTIC | Chế độ khởi tạo không hợp lệ",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-392",
+        "test_case": "TC-13 | SEMANTIC | BIN không đủ 6 chữ số",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-393",
+        "test_case": "TC-13 | SEMANTIC | BIN chứa chữ",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-394",
+        "test_case": "TC-13 | SEMANTIC | Sai mã dịch vụ chuyển khoản VietQR",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-395",
+        "test_case": "TC-13 | SEMANTIC | Tag 38 lặp với tài khoản khác",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-400",
+        "test_case": "TC-13 | AMOUNT | Số tiền NaN",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-401",
+        "test_case": "TC-13 | AMOUNT | Số tiền vô hạn",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-402",
+        "test_case": "TC-13 | AMOUNT | Số tiền dạng lũy thừa không đúng định dạng",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-407",
+        "test_case": "TC-13 | AMOUNT | Số tiền NaN",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-408",
+        "test_case": "TC-13 | AMOUNT | Số tiền vô hạn",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-409",
+        "test_case": "TC-13 | AMOUNT | Số tiền dạng lũy thừa không đúng định dạng",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-414",
+        "test_case": "TC-13 | AMOUNT | Số tiền NaN",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-415",
+        "test_case": "TC-13 | AMOUNT | Số tiền vô hạn",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-416",
+        "test_case": "TC-13 | AMOUNT | Số tiền dạng lũy thừa không đúng định dạng",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-421",
+        "test_case": "TC-13 | AMOUNT | Số tiền NaN",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-422",
+        "test_case": "TC-13 | AMOUNT | Số tiền vô hạn",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-423",
+        "test_case": "TC-13 | AMOUNT | Số tiền dạng lũy thừa không đúng định dạng",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-428",
+        "test_case": "TC-13 | AMOUNT | Số tiền NaN",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-429",
+        "test_case": "TC-13 | AMOUNT | Số tiền vô hạn",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-430",
+        "test_case": "TC-13 | AMOUNT | Số tiền dạng lũy thừa không đúng định dạng",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-432",
+        "test_case": "TC-13 | URL_INVALID | URL chèn VietQR ở path",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-433",
+        "test_case": "TC-13 | URL_INVALID | Host thật nhưng BIN thiếu chữ số",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-435",
+        "test_case": "TC-13 | URL_INVALID | Scheme không hỗ trợ",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-437",
+        "test_case": "TC-13 | URL_INVALID | Userinfo đánh lừa regex",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-439",
+        "test_case": "TC-13 | URL_INVALID | URL chèn VietQR ở path",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-440",
+        "test_case": "TC-13 | URL_INVALID | Host thật nhưng BIN thiếu chữ số",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-442",
+        "test_case": "TC-13 | URL_INVALID | Scheme không hỗ trợ",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-444",
+        "test_case": "TC-13 | URL_INVALID | Userinfo đánh lừa regex",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-446",
+        "test_case": "TC-13 | URL_INVALID | URL chèn VietQR ở path",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-447",
+        "test_case": "TC-13 | URL_INVALID | Host thật nhưng BIN thiếu chữ số",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-449",
+        "test_case": "TC-13 | URL_INVALID | Scheme không hỗ trợ",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-451",
+        "test_case": "TC-13 | URL_INVALID | Userinfo đánh lừa regex",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-453",
+        "test_case": "TC-13 | URL_INVALID | URL chèn VietQR ở path",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-454",
+        "test_case": "TC-13 | URL_INVALID | Host thật nhưng BIN thiếu chữ số",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-456",
+        "test_case": "TC-13 | URL_INVALID | Scheme không hỗ trợ",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-458",
+        "test_case": "TC-13 | URL_INVALID | Userinfo đánh lừa regex",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-460",
+        "test_case": "TC-13 | URL_INVALID | URL chèn VietQR ở path",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-461",
+        "test_case": "TC-13 | URL_INVALID | Host thật nhưng BIN thiếu chữ số",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-463",
+        "test_case": "TC-13 | URL_INVALID | Scheme không hỗ trợ",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      },
+      {
+        "id": "VQR-465",
+        "test_case": "TC-13 | URL_INVALID | Userinfo đánh lừa regex",
+        "expected_valid": false,
+        "actual_valid": true,
+        "field_mismatches": [],
+        "classification": "BACKEND_VALIDATION_GAP_CANDIDATE"
+      }
+    ],
+    "bank_name": "NOT_TESTED_REQUIRES_LOCAL_DB"
+  }
+}

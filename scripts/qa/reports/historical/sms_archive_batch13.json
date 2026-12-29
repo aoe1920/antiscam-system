@@ -1,0 +1,39 @@
+{
+  "archive_name": "AI1_TEXT_PACKAGE_REV5_1 (1)(3).zip",
+  "archive_sha256": "591ebc95a8b8a325747a1053fa9a8357643d493b66bd53a3ed8d2ad14a596e40",
+  "revision": "2.5.1",
+  "source_revision": "a90e2bd7e8df2376939658075ba8094dcee488ad",
+  "manifest_entries_verified": 93,
+  "rows": 2991,
+  "matched_fields": {
+    "id": 2991,
+    "text": 2991,
+    "source_label_semantics": 2991,
+    "smartguard_label": 2991,
+    "review_status": 2991,
+    "split": 2991,
+    "license": 2991,
+    "source_url": 2991,
+    "raw_label": 2991,
+    "original_content_sha": 2991,
+    "normalized_content_sha": 2991,
+    "raw_text_identical": 2895,
+    "privacy_flagged_rows": 96
+  },
+  "mismatch_rows": 0,
+  "differences": [],
+  "potential_otp_privacy_review_rows": 181,
+  "source_labels": {
+    "LEGITIMATE": 2193,
+    "SPAM_OR_SCAM": 798
+  },
+  "target_labels": {
+    "CLEAN": 1896,
+    "UNKNOWN": 1095
+  },
+  "human_gold": "NOT_VERIFIED",
+  "training_release": "HOLD_HUMAN_LABEL_PRIVACY_AND_SPLIT_REVIEW",
+  "license_declared": "CC BY 4.0 in archive README_SOURCE.md",
+  "production_approved": false,
+  "status": "PASS_ARCHIVE_PROVENANCE_ONLY"
+}

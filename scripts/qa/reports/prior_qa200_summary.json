@@ -1,0 +1,18 @@
+{
+  "cases": 200,
+  "nodes": 846,
+  "edges": 646,
+  "revalidated": 30,
+  "replacements": 6,
+  "prior_audit": 164,
+  "sqlite_existing_index_rows": 26519,
+  "sqlite_legacy_index_rows": 1456,
+  "dedup_scope": "repo snapshot graph/phone/bank/URL samples + collector existing and legacy fingerprint indexes; not live database",
+  "node_types": {
+    "ScamReport": 200,
+    "PhoneNumber": 203,
+    "BankAccount": 371,
+    "Domain": 69,
+    "URL": 3
+  }
+}

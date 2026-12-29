@@ -1,0 +1,1526 @@
+{
+  "algorithm": "imagehash.phash",
+  "dependency_version": "4.3.2",
+  "pillow_version": "13.0.0",
+  "numpy_version": "2.3.5",
+  "scipy_version": "1.17.0",
+  "raw_images": 105,
+  "computed": 104,
+  "oversize_rejected": 1,
+  "byte_duplicate_extras": 0,
+  "near_pair_count": 0,
+  "identical_phash_pairs": 0,
+  "near_pairs_review_only": [],
+  "hamming_boundary": [
+    {
+      "distance": 0,
+      "actual": 0,
+      "penalty": 100.0,
+      "pass": true
+    },
+    {
+      "distance": 1,
+      "actual": 1,
+      "penalty": 95.0,
+      "pass": true
+    },
+    {
+      "distance": 10,
+      "actual": 10,
+      "penalty": 50.0,
+      "pass": true
+    },
+    {
+      "distance": 11,
+      "actual": 11,
+      "penalty": 0.0,
+      "pass": true
+    },
+    {
+      "distance": 64,
+      "actual": 64,
+      "penalty": 0.0,
+      "pass": true
+    }
+  ],
+  "derivative": {
+    "file": "qa_real_004_upload_test_derived.png",
+    "hash": "cbb465307112de9b",
+    "sha256": "2a58fbbcf8681dd4942c184bb554939009587b1557c6240e84ec5c3be81088a5",
+    "status": "PASS_SIZE_ONLY_NOT_FORENSIC",
+    "previous_dhash_kept_separate": "719f96968696969e"
+  },
+  "source_rights_unverified": 100,
+  "status": "PASS_TRUE_PHASH_RUNTIME",
+  "files": [
+    {
+      "file": "qa_real_001.png",
+      "sha256": "486168a8a9c0bec2f1b114e2442be157b027b3e544717001079b3d9452e3d2dc",
+      "bytes": 2567448,
+      "dimensions": [
+        1568,
+        1382
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "e593b554b20ddaa1",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_002.png",
+      "sha256": "632a7db1c04fde47148f06fb4d5ee0ddb1a07d31c1ae244198c16ab5ee9d6f95",
+      "bytes": 1341555,
+      "dimensions": [
+        2487,
+        2095
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "873e943d08f8c63e",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_003.png",
+      "sha256": "5efe97cc512ea543ffc32fc700415a76eb98f2a1dd25610c606eeb2905b68124",
+      "bytes": 2158148,
+      "dimensions": [
+        2000,
+        2000
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "ad9e01bb4c64db34",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_004.png",
+      "sha256": "800e5c528aa92ebd2c38b2ff75b05ade1b986301b77212a68882b9232d0bacd7",
+      "bytes": 9941566,
+      "dimensions": [
+        4032,
+        2688
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "status": "EXPECTED_REJECT_OVERSIZE"
+    },
+    {
+      "file": "qa_real_005.png",
+      "sha256": "5bf2c71834229315c17e11d565308b4edc9c2bbd4ba1796f4bcc373f376fa4cf",
+      "bytes": 404374,
+      "dimensions": [
+        828,
+        1248
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "ea9b11b432bd7258",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_006.png",
+      "sha256": "72ba3051e94889ca7f4c16c32e6427e66d5f3126bbb97a3db834bd42f72d8459",
+      "bytes": 426211,
+      "dimensions": [
+        946,
+        2048
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "b73740c06a0f3f3a",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_007.png",
+      "sha256": "4ff4d04a79b6f7ec86f89bf228d830e6ee5b54ef5394c88d5c3ba189d689abd0",
+      "bytes": 252614,
+      "dimensions": [
+        865,
+        1170
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "97b78d60e128da36",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_008.png",
+      "sha256": "6d09830e23ac17566cb8ebdde7aa8dc5304017b788e79986da032abb8b261ae2",
+      "bytes": 615417,
+      "dimensions": [
+        1008,
+        1080
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "ce1eb4a5a143535b",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_009.png",
+      "sha256": "9c5533b3f18041022e40931efd24044bde267978538a31021f87a1ca3cbaf765",
+      "bytes": 166178,
+      "dimensions": [
+        750,
+        500
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "fca1895ae55ba324",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_010.png",
+      "sha256": "325ecc8e63bb1412a852fe21b28b0a57f8ee3714fc411c77163cccfd869f7ba6",
+      "bytes": 500420,
+      "dimensions": [
+        451,
+        716
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "fa0707070f4e0f2f",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_011.png",
+      "sha256": "8b90308823c46ed517ff85dcef887c8b8e16c7bbb059a7cdb6373f1ab7078236",
+      "bytes": 229708,
+      "dimensions": [
+        600,
+        337
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "90db59ca73cad942",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_012.png",
+      "sha256": "aa9a10d5d46584108749a62ed2fba7e246d737c3d306380293149266b40963a4",
+      "bytes": 1318797,
+      "dimensions": [
+        1430,
+        1032
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "cb20a18f9ecfc073",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_013.png",
+      "sha256": "1416b74d58120a586d4d97edeee75d3b6cb05e9b6657ea159a5f0ff7caf10dea",
+      "bytes": 553720,
+      "dimensions": [
+        720,
+        960
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "c2fc7d6a63e801a3",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_014.png",
+      "sha256": "1d060b799f2597650917309e0fc010b0f691ccd031e7c4c6aedcf0c00942dee1",
+      "bytes": 567337,
+      "dimensions": [
+        1031,
+        1275
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "bf36c837c137c0c8",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_015.png",
+      "sha256": "4ef540da67e77747405f8b6e05d8e9909741636ac42fe6d90e50078094761594",
+      "bytes": 497116,
+      "dimensions": [
+        740,
+        667
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "c68b9b6446a9b45e",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_016.png",
+      "sha256": "f57daa39376266689596dbbb748e2c6e8b3ccc45d10cc7c68b2012d5cb6053da",
+      "bytes": 282775,
+      "dimensions": [
+        512,
+        640
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "aa84031f57dfdc0a",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_017.png",
+      "sha256": "8e0fbdb82b67d3e7f4035f91d063b83709693abe3170f57de284e38de5fbaa31",
+      "bytes": 1068341,
+      "dimensions": [
+        1200,
+        760
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "e996b0290b56f44f",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_018.png",
+      "sha256": "5c5e35fc8032bf45e95be2a6a13e52082f98167d724b3c8289f2f240ddf3d22d",
+      "bytes": 1629099,
+      "dimensions": [
+        2000,
+        1922
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "e0e02ea59f0e1f8e",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_019.png",
+      "sha256": "d828357472fd8c418b04460e5a32dc78966747167ec0e31eb841d5deda9a1a41",
+      "bytes": 970323,
+      "dimensions": [
+        1200,
+        750
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "cc333ecc2d3621dc",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_020.png",
+      "sha256": "d17aa0dd06e633769d0494b0829199602418716e3fea049e24575cbff976e13e",
+      "bytes": 304269,
+      "dimensions": [
+        880,
+        671
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "a6c53bca3fc2c4c2",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_021.png",
+      "sha256": "78ae5edc9508c3f79e5f0d107869a3bd299a897d8f05576595c98c20b8fcbd91",
+      "bytes": 209429,
+      "dimensions": [
+        881,
+        551
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "d0da3d21c0f6d6d2",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_022.png",
+      "sha256": "c8d11430e8bfaedf1e920704cc4238b6a1235e46e5ee78c82e051392f83881a3",
+      "bytes": 390700,
+      "dimensions": [
+        946,
+        961
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "e68e8b291eb14b87",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_023.png",
+      "sha256": "42bd15a4dea5e01afc4a921ef26639eba7dfc5abce1a4d9f3d6276de284f3b55",
+      "bytes": 991098,
+      "dimensions": [
+        930,
+        884
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "f04c879e9d678698",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_024.png",
+      "sha256": "c0d5fe3195219d32efbcab065afd64570f58edd52a6e7ff23d19bd27642f9493",
+      "bytes": 4509668,
+      "dimensions": [
+        3932,
+        1851
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "825ba7a4f3590c73",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_025.png",
+      "sha256": "c2f3188700c128611c69fb08f53abeaa2eb86e7aaee1f89d31baeaa89be203ad",
+      "bytes": 739896,
+      "dimensions": [
+        1080,
+        1080
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "ad3bc23d633c18e2",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_026.png",
+      "sha256": "e67bfd629f412ee342d1877a1df2e72335405526eb5781ad95c48d2e4d5af9d8",
+      "bytes": 587821,
+      "dimensions": [
+        800,
+        848
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "ceb115b539ca29c6",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_027.png",
+      "sha256": "b47ad73b42aa1ef17803d8302a17c3872a025b8ed4ae1877f9bd005a6e2aa771",
+      "bytes": 741347,
+      "dimensions": [
+        1000,
+        600
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "91fc578c27ce21cc",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_028.png",
+      "sha256": "4f520269da092b99d6bfc5aa1b62e94f439bd79229bcd2b56a45e8427a8a4e0f",
+      "bytes": 235088,
+      "dimensions": [
+        876,
+        626
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "bc39c439e38c7163",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_029.png",
+      "sha256": "89a1252afd196a880bbb480aad579faf77d95119b4b43cd3cb6b5abc716b1db1",
+      "bytes": 401945,
+      "dimensions": [
+        768,
+        768
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "bd39c6c4c63f3128",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_030.png",
+      "sha256": "88fc20a8059d16205e1e772e148d95207cbb37ee4d319977569009bcaec20dbf",
+      "bytes": 190529,
+      "dimensions": [
+        799,
+        449
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "c49799c03b6a3a6e",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_031.png",
+      "sha256": "58d670a4ef298819bef4a14b0d913cc6fd3886308c7b815462a0c1201429a324",
+      "bytes": 1101822,
+      "dimensions": [
+        1137,
+        800
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "c4c4ce177b31f1e0",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_032.png",
+      "sha256": "fa2012f261f93ebce3be1355d8b340dae0b5afc7a2aa95d1cc3c1b57c925ec13",
+      "bytes": 1852516,
+      "dimensions": [
+        2000,
+        1966
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "ce6ce211376e6e30",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_033.png",
+      "sha256": "d52003cb231d9a4042ae8f7cc06d9ad65e37cdff7c50947e386c2aca2a92db3b",
+      "bytes": 696266,
+      "dimensions": [
+        1088,
+        822
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "ba70703478727adc",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_034.png",
+      "sha256": "1c9c8e976b46cfd54eb833a36b4de895ee584a1e29988fdff99379437ba843ee",
+      "bytes": 264147,
+      "dimensions": [
+        828,
+        698
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "d83d2cc09cd13fd2",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_035.png",
+      "sha256": "39ce6e3a48e7132a252b962781aec7a764481a85de2a19419d256d44db78f7b8",
+      "bytes": 366764,
+      "dimensions": [
+        870,
+        489
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "bf92a5a439364d83",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_036.png",
+      "sha256": "60e5fde8089662a960c4101260928c6401041de72847029f26489221c3918838",
+      "bytes": 189843,
+      "dimensions": [
+        860,
+        573
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "e83a95fe62dc8581",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_037.png",
+      "sha256": "b7a8ce1f5a5872e73863c3a8623a5a44b4db6940bfe258f27a4f63e44096d4a1",
+      "bytes": 74590,
+      "dimensions": [
+        345,
+        499
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "fa6892b586859793",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_038.png",
+      "sha256": "beaea5705e741c7b85bbb262392904a324f5c157daebd33e1f2e793fee76691c",
+      "bytes": 415746,
+      "dimensions": [
+        770,
+        600
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "95e791726298e49d",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_039.png",
+      "sha256": "7d39fd7e927acf076dd0b377c9442c0f492a1156593a9daeaddd95383110e785",
+      "bytes": 611726,
+      "dimensions": [
+        800,
+        717
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "b84611b1e7e4e6c3",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_040.png",
+      "sha256": "8d97d7e23c7d520d21f92f8a42eef3b9ca3eceea6e558d31827543b538555bd0",
+      "bytes": 337564,
+      "dimensions": [
+        690,
+        577
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "ec3d9dc6c6939141",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_041.png",
+      "sha256": "0538de63bb4bd97a4708e2571147569201da18e6acb0cc9d4778ea97e578f0fe",
+      "bytes": 407617,
+      "dimensions": [
+        500,
+        1111
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "fc8f42ad0e688f70",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_042.png",
+      "sha256": "58d174d9a8d5e975449bb3788f34e6576f967da40f826379aff8b065c6d0fd2e",
+      "bytes": 818455,
+      "dimensions": [
+        900,
+        636
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "cbb65a4ab65a944a",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_043.png",
+      "sha256": "c903f7a298f3226c97b5ba1956839d53547ac55e32d8f23a07adc63cbb3b5c1b",
+      "bytes": 1359885,
+      "dimensions": [
+        2000,
+        2000
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "b96e722c4f0f445a",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_044.png",
+      "sha256": "010d632fafd100f6023c894f51ead901c3dbe49bff75e217a14e6bf364de7215",
+      "bytes": 332954,
+      "dimensions": [
+        800,
+        498
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "933e6d6892876dc1",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_045.png",
+      "sha256": "019adcb52b36750e731e45624d61fba264aff13ad12b15939764485f8669d3c1",
+      "bytes": 350665,
+      "dimensions": [
+        640,
+        640
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "b9919bb18f918d49",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_046.png",
+      "sha256": "317b3e6fddfffc17916c6971cf705cdafb0214b989305dc6596eab20f5f469b1",
+      "bytes": 226333,
+      "dimensions": [
+        800,
+        472
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "e3074ed8f334252b",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_047.png",
+      "sha256": "d2208870681abe228adca5c33b8ccb660238eed4faa7f8fca057d236e408ac65",
+      "bytes": 242022,
+      "dimensions": [
+        871,
+        515
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "b2e01f6de11ee00f",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_048.png",
+      "sha256": "ee6958b38594c4a14ef945fc408c77a27e2e6ba84ba3e8b29c4c8ab78ff73b18",
+      "bytes": 848147,
+      "dimensions": [
+        1182,
+        762
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "cb26d0b54bb2c83d",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_049.png",
+      "sha256": "9c2954e475348d5313b8715af825333fad25d639361af6623135d18435970c66",
+      "bytes": 334765,
+      "dimensions": [
+        1000,
+        694
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "c4ba51ee51ad40bd",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_050.png",
+      "sha256": "1b864536e4cbd4aece325215281c67534e80b971da81cffaec72f23d41445a99",
+      "bytes": 628895,
+      "dimensions": [
+        900,
+        506
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "a68bdb0bc473254d",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_051.png",
+      "sha256": "28123933757e826258e59165142f4a036b4f07bdc0e5f45c9c67aa54a4ad5164",
+      "bytes": 916566,
+      "dimensions": [
+        1431,
+        1074
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "facec6398692b186",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_052.png",
+      "sha256": "64906298a7bba66ffddd4ab079916affcaaaeba776aefb39f99a043e66ff1400",
+      "bytes": 403042,
+      "dimensions": [
+        700,
+        438
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "9e39130f1f4f3807",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_053.png",
+      "sha256": "150e1879265641e243b02f1471e3610a84d0158223fee92e8459e3de84f31e77",
+      "bytes": 545586,
+      "dimensions": [
+        621,
+        803
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "ff12c536c19869ca",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_054.png",
+      "sha256": "a2c1c2c18c68e57bae88808a28745ed055066cc8a61adde8ddd49103431d5715",
+      "bytes": 747150,
+      "dimensions": [
+        1125,
+        1679
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "be6902d9d2aa2877",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_055.png",
+      "sha256": "7485a5d2ef8844a61941049acd0a04d6d006dd55d5a28b6370d7d7f5384ce209",
+      "bytes": 2237384,
+      "dimensions": [
+        1920,
+        1200
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "a10d5df7d318919c",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_056.png",
+      "sha256": "b38255ef8350af74f9fa043b5e36ea5613bc71cbff045cb5f0bbd8a205ae1187",
+      "bytes": 210342,
+      "dimensions": [
+        680,
+        453
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "a2c8dc35dbb1cca4",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_057.png",
+      "sha256": "1aa37821fa6c8ba73905b0dd9ae3c258d98ebc92d02275d638e69fa4d27db733",
+      "bytes": 442401,
+      "dimensions": [
+        1020,
+        681
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "cc4c624e1c6ea7ba",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_058.png",
+      "sha256": "bc4c336e9b5792e129736cf96f95c73f74e2df0baf40be7484f9cbcb70757003",
+      "bytes": 885288,
+      "dimensions": [
+        982,
+        1060
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "b30e1b4e33666cc6",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_059.png",
+      "sha256": "7cb779e2935578e1a3cb1e5979f990af61e3b93ba99db9b7297678ed34f1b145",
+      "bytes": 453579,
+      "dimensions": [
+        1024,
+        576
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "d53b6ac46b912ac6",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_060.png",
+      "sha256": "fd528b03e22dc71cf0dea110dfffb175c30450b4fab48523c1df9fcb7449ab46",
+      "bytes": 231862,
+      "dimensions": [
+        480,
+        960
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "bc04422b156f7f35",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_061.png",
+      "sha256": "abb5e7f34f6392440fb04eb5977fd3185dba952219deb501ff6652be99438a2d",
+      "bytes": 1015571,
+      "dimensions": [
+        1080,
+        1827
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "c82dc82fc0bfb6c1",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_062.png",
+      "sha256": "6c45b19c1a86a768ea77d42a4be6c894a5e790b5147fe562be9ae8f6ebbaa295",
+      "bytes": 785819,
+      "dimensions": [
+        768,
+        1707
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "964561636b53453f",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_063.png",
+      "sha256": "dd96b044cf0e6997bbd03c20772f64fc6c188c4fda23c7b417575b9a28e3d236",
+      "bytes": 497171,
+      "dimensions": [
+        1242,
+        1301
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "943d73ce62429e9c",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_064.png",
+      "sha256": "5919a77e3e7d27c725d2b016d12e222efdcf4b3f2a6e71599b740eff888dc93b",
+      "bytes": 822819,
+      "dimensions": [
+        900,
+        900
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "b839c686cee4f071",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_065.png",
+      "sha256": "d1655722dc422c54ab183b6d01f23ffade6cfbdadc3441e8e12b98c861767528",
+      "bytes": 114076,
+      "dimensions": [
+        700,
+        385
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "b007477cef23f062",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_066.png",
+      "sha256": "57ce64e9891d9e96dff4c731f77d8f026dcbf50282eba914a20d9c45aef6e470",
+      "bytes": 272430,
+      "dimensions": [
+        795,
+        399
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "8d6d4d0df01b50f9",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_067.png",
+      "sha256": "5a431db402312618c00ce278076fc033d8ba7b452106a9f1764d28ca68e4f084",
+      "bytes": 684366,
+      "dimensions": [
+        1118,
+        745
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "d6d4a805af1e3f44",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_068.png",
+      "sha256": "489f2602a9c207cb8f8f439b91e2ee93ca646df7e91e2599c63ef385a2aa2074",
+      "bytes": 708874,
+      "dimensions": [
+        960,
+        595
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "ab51c338acd21f72",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_069.png",
+      "sha256": "e23e3d428b05cfceaa85473a9a2de12e8ee643b9f5f41c4568f3eb3c6fa594a7",
+      "bytes": 719016,
+      "dimensions": [
+        1080,
+        607
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "8913e633fa283d3c",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_070.png",
+      "sha256": "68cb3dcb0fe9a60bd49ae209aba421f782c4429f5051f423969781ddbbe6bf35",
+      "bytes": 434311,
+      "dimensions": [
+        1200,
+        1200
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "bc395a4f4b0f4662",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_071.png",
+      "sha256": "a477ab9d42eaeb3f0ac0f762cbe651217c0633eafb32c19826ddeb249f814aa7",
+      "bytes": 453749,
+      "dimensions": [
+        587,
+        962
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "bf782b8687a66870",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_072.png",
+      "sha256": "5e42495d586e89063a4e54e714bf54832b39fb6a5cfe9ec979298652f72da1fd",
+      "bytes": 963795,
+      "dimensions": [
+        800,
+        812
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "c43f6a7ca2c2b5b0",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_073.png",
+      "sha256": "3214a590a69b78c7a7fd2a21011815927d28d22e5471298aed1fb0906deef3dc",
+      "bytes": 233954,
+      "dimensions": [
+        680,
+        388
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "8c28e71974f1b3b1",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_074.png",
+      "sha256": "6c7afbe87af20e084ab38212885a3fde8a539a2d4273a2e5f4233c6fc67c5152",
+      "bytes": 652238,
+      "dimensions": [
+        552,
+        1127
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "80057b7e2b7e682b",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_075.png",
+      "sha256": "d9d404f64535d06820fc5f0fd4c334f694534e2e674e136bb18be080190af292",
+      "bytes": 598859,
+      "dimensions": [
+        1200,
+        628
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "9fdc565e51608de0",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_076.png",
+      "sha256": "627c977f5fdc5e6b6b6566d63f1310e3fcf05c64fd7e38a6c7886d2dff3ae93d",
+      "bytes": 586972,
+      "dimensions": [
+        943,
+        500
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "cd4487b9213bf80f",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_077.png",
+      "sha256": "0158db8a36f35657ca52f548c40addc25a23913f5dce33f808859735c4b2af94",
+      "bytes": 885436,
+      "dimensions": [
+        1080,
+        1080
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "c5fb12871b8d3dc0",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_078.png",
+      "sha256": "277fcc63c9deb9962060fcbec9c3644c225294b9355ac6cd93c6d89ecb18a7fe",
+      "bytes": 335765,
+      "dimensions": [
+        640,
+        588
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "b56dc8296b34943b",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_079.png",
+      "sha256": "6bdd358fa433a7508a0a27d9ee2310479687dd71e1ba2a144154ca0bfcc56a4f",
+      "bytes": 260997,
+      "dimensions": [
+        443,
+        786
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "bd90c26d24e738b9",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_080.png",
+      "sha256": "95291e3f7a23eaf0a6d44a6180d6ac8a07d92cfefa4295983ff071a2cb79fb03",
+      "bytes": 809393,
+      "dimensions": [
+        739,
+        1233
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "a1d594786bc67c91",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_081.png",
+      "sha256": "e6ee2c41820477fd8c65452d15ff015ea7a57444249c95b91dd91d1680852f9f",
+      "bytes": 1245547,
+      "dimensions": [
+        1024,
+        2219
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "984663b8b4799d66",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_082.png",
+      "sha256": "4c3a12de09151666baa874189bca2d9e8271f1198cd8a5a7df81e0fd900f93d4",
+      "bytes": 1435284,
+      "dimensions": [
+        711,
+        1067
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "91d20eb1711fad2d",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_083.png",
+      "sha256": "8b23f990ab2689f7e92fa6c0c440496efd94eed4679032682f03307ef38e8e19",
+      "bytes": 232596,
+      "dimensions": [
+        540,
+        624
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "fa45451746396c6e",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_084.png",
+      "sha256": "80a9d435740eeb14edd9e7237ef6002d58c72361b308885c2756942103f935c9",
+      "bytes": 357429,
+      "dimensions": [
+        670,
+        478
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "9d6b646d0f1e4a2c",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_085.png",
+      "sha256": "b2ec8db8910d6edc96ad1fc6de1af31bffd86bf30dd0f179f38a922717de0dd3",
+      "bytes": 1208519,
+      "dimensions": [
+        1152,
+        2048
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "ae2af3d3926c0d0d",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_086.png",
+      "sha256": "2dee50eb5459e84592cddd14f1f63c53e3931f2a23e29d532e5f7d395d513c58",
+      "bytes": 295555,
+      "dimensions": [
+        800,
+        1017
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "d898ad2dc9d0eb26",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_087.png",
+      "sha256": "8ad4c6bb90f4e00db8711f94fede9d4ec84a1a1b9339fe7880130aed444e87dd",
+      "bytes": 295696,
+      "dimensions": [
+        536,
+        478
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "af521643711a473f",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_088.png",
+      "sha256": "06c4daa9a154a10a16dd9fa9ac5594075005c04ea2545b9ac492bb9c010d7127",
+      "bytes": 537543,
+      "dimensions": [
+        660,
+        908
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "957d2867c2de8463",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_089.png",
+      "sha256": "eb01a090b7c3fb5c6eb0b4fdaff11f7a25ac6b4ea9c289af0ea1ea0858e86766",
+      "bytes": 380714,
+      "dimensions": [
+        750,
+        1334
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "be544b2d0b695b52",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_090.png",
+      "sha256": "98d6a3d986473009a9c794149245150aec6e71ad24f9f53a823aca9a2742c7a9",
+      "bytes": 284280,
+      "dimensions": [
+        640,
+        640
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "acebf14b1b190b68",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_091.png",
+      "sha256": "60eed4e54d48ca2c2781123c27d7ccf4726d558467f1ccb71eac9ea2746e885d",
+      "bytes": 383231,
+      "dimensions": [
+        801,
+        1024
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "84877bd0862f3fd0",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_092.png",
+      "sha256": "7132ea84220738706947a0cb7c32f3d35c781063aed12e5e79a63beeab2ee43b",
+      "bytes": 253360,
+      "dimensions": [
+        680,
+        578
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "d0d22b1f392e632d",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_093.png",
+      "sha256": "ebe5ddf5b4ab72dfcb57353c414957a080df9ef53444aa7ded75ea75e15447d9",
+      "bytes": 257133,
+      "dimensions": [
+        982,
+        554
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "9a8d4a70c9a6e6b3",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_094.png",
+      "sha256": "77b524392e56c1bed99768d0db99c7b47615a737b5fabe44743aa01cbfbf099d",
+      "bytes": 239493,
+      "dimensions": [
+        660,
+        664
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "af3fc06cc4d296c2",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_095.png",
+      "sha256": "c5f2ed50a2b5bce18b5daf25d0c33443d5607758e13a4ca281eaa9f3cc44c5bf",
+      "bytes": 354440,
+      "dimensions": [
+        660,
+        550
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "8d34d28c6af51cd5",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_096.png",
+      "sha256": "501d2cb2ebb8c8a7bd29a3daa7692e9ef43e11d6ce17feb5c982aa77a4653b9a",
+      "bytes": 499297,
+      "dimensions": [
+        800,
+        450
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "99dc46a725733352",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_097.png",
+      "sha256": "39308aca5cc8898ddb0440cdc0e9ca050ec4bf9903f74b88b40663644850036e",
+      "bytes": 506642,
+      "dimensions": [
+        576,
+        564
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "d52cc22f9ae01b6d",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_098.png",
+      "sha256": "b0d65d6c1027437391a21b122f3878846ae6bb7e9fda84d700dbb193c00f8379",
+      "bytes": 250507,
+      "dimensions": [
+        480,
+        453
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "8e9bf3e264e21ce0",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_099.png",
+      "sha256": "24133d2670f80a963cc7655cac08b286240f3eba7cc2ca5549b16535ee1ee53f",
+      "bytes": 333513,
+      "dimensions": [
+        640,
+        697
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "edf0a5cf52172161",
+      "status": "PASS"
+    },
+    {
+      "file": "qa_real_100.png",
+      "sha256": "74b4970ff6ac652eb2ac5cc7e6b21698f659880a94d7d08585a4fc6e6af62b57",
+      "bytes": 349400,
+      "dimensions": [
+        480,
+        884
+      ],
+      "format": "PNG",
+      "source_rights": "NOT_VERIFIED_MISSING_PER_IMAGE_SOURCE_AND_LICENSE",
+      "production_approved": false,
+      "hash": "c986b2af69964c87",
+      "status": "PASS"
+    },
+    {
+      "file": "receipt_authority_scam.png",
+      "sha256": "b63d4ce49ca034e4b94b294402d1c734403bef509997db3a136377f8abfcbc6e",
+      "bytes": 217818,
+      "dimensions": [
+        600,
+        542
+      ],
+      "format": "PNG",
+      "source_rights": "QA_CONTROL_REVIEW_ONLY",
+      "production_approved": false,
+      "hash": "bf9acae0c1e0c13e",
+      "status": "PASS"
+    },
+    {
+      "file": "receipt_delivery_scam.png",
+      "sha256": "5d03559e76bdd7b00d4be8cbdf8dd4fb191f2647084bc6d61981d5f2d9fcebd0",
+      "bytes": 174343,
+      "dimensions": [
+        640,
+        420
+      ],
+      "format": "PNG",
+      "source_rights": "QA_CONTROL_REVIEW_ONLY",
+      "production_approved": false,
+      "hash": "a31ba6f6dca50929",
+      "status": "PASS"
+    },
+    {
+      "file": "receipt_rental_scam.png",
+      "sha256": "83ee33a4e04afebc584b2d542996233fdcaa8daf6ac03d787f51497e3da1b3e7",
+      "bytes": 498577,
+      "dimensions": [
+        945,
+        762
+      ],
+      "format": "PNG",
+      "source_rights": "QA_CONTROL_REVIEW_ONLY",
+      "production_approved": false,
+      "hash": "8fb1b1c7f0d03386",
+      "status": "PASS"
+    },
+    {
+      "file": "receipt_task_scam.png",
+      "sha256": "3ff6bfac93280a2f116d12ad34b1d633b39bfdd437eae987928f4f476528587e",
+      "bytes": 998445,
+      "dimensions": [
+        1208,
+        1056
+      ],
+      "format": "PNG",
+      "source_rights": "QA_CONTROL_REVIEW_ONLY",
+      "production_approved": false,
+      "hash": "c6b469a1b42ad56e",
+      "status": "PASS"
+    },
+    {
+      "file": "vietqr_sample_01.png",
+      "sha256": "9cbee01a169030f0da9e0b5f7acb1bba9077ca880dd93ea2531c5a0a7e9a4c93",
+      "bytes": 20894,
+      "dimensions": [
+        720,
+        824
+      ],
+      "format": "PNG",
+      "source_rights": "QA_CONTROL_REVIEW_ONLY",
+      "production_approved": false,
+      "hash": "ac4ed33750056f5a",
+      "status": "PASS"
+    }
+  ]
+}

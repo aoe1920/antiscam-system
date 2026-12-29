@@ -1,0 +1,104 @@
+{
+  "batch": "HIST-20261229-10",
+  "graph_original_recovery": [
+    {
+      "case_id": "CASE-REAL-0030",
+      "original_source_url": "https://luukiem.haiphong.gov.vn/trang-chu-66859/thong-bao-tim-bi-hai-lien-quan-den-vu-an-lua-dao-chiem-doat-tai-san-qua-khong-gian-mang-852579",
+      "source_access_basis": "ORIGINAL_INDEXED_ARTICLE_BODY",
+      "outcome": "EDGE_ROLE_REVIEWED",
+      "edge_count": 2,
+      "note": "Batch10 original source recovered via search index; exact original URL or same PDF document (page fragment may differ). No approval."
+    },
+    {
+      "case_id": "CASE-REAL-0162",
+      "original_source_url": "https://static3.luatvietnam.vn/uploaded/LawJudgs/2020/06/11/ban-an-27-2020-hsst-211301.pdf#page=6",
+      "source_access_basis": "ORIGINAL_PDF_INDEXED_TEXT_LINES",
+      "outcome": "EDGE_ROLE_REVIEWED",
+      "edge_count": 3,
+      "note": "Batch10 original source recovered via search index; exact original URL or same PDF document (page fragment may differ). No approval."
+    },
+    {
+      "case_id": "CASE-REAL-0210",
+      "original_source_url": "https://static3.luatvietnam.vn/uploaded/LawJudgs/2018/06/21/ban-an-11-2018-hs-st-144411.pdf#page=3",
+      "source_access_basis": "ORIGINAL_PDF_INDEXED_TEXT_LINES",
+      "outcome": "EDGE_ROLE_REVIEWED",
+      "edge_count": 3,
+      "note": "Batch10 original source recovered via search index; exact original URL or same PDF document (page fragment may differ). No approval."
+    },
+    {
+      "case_id": "CASE-REAL-0222",
+      "original_source_url": "https://static3.luatvietnam.vn/uploaded/LawJudgs/docs/2020/08/27/ban-an-12-2020-hs-st-053313.pdf#page=2",
+      "source_access_basis": "ORIGINAL_PDF_INDEXED_TEXT_LINES",
+      "outcome": "EDGE_ROLE_REVIEWED",
+      "edge_count": 3,
+      "note": "Batch10 original source recovered via search index; exact original URL or same PDF document (page fragment may differ). No approval."
+    },
+    {
+      "case_id": "CASE-REAL-0234",
+      "original_source_url": "https://congbobanan.toaan.gov.vn/5ta808884t1cvn/Ban_an_hinh_su_so_tham_Pham_Xuan_H_va_dong_pham__Lua_dao_chiem_doat_ta.pdf#page=4",
+      "source_access_basis": "ORIGINAL_PDF_INDEXED_TEXT_LINES",
+      "outcome": "EDGE_ROLE_REVIEWED",
+      "edge_count": 5,
+      "note": "Batch10 original source recovered via search index; exact original URL or same PDF document (page fragment may differ). No approval."
+    }
+  ],
+  "direct_alternate_provenance_pending": [
+    {
+      "dataset": "phone",
+      "id": "PHONE-0116",
+      "source_url": "https://dms.gov.vn/vi/tin-chi-tiet/-/chi-tiet/bac-ninh-canh-bao-%C4%91oi-tuong-mao-danh-cong-chuc-quan-ly-thi-truong--63495-5.html",
+      "evidence_url": "https://hatinh.dms.gov.vn/vi/web/guest/tin-chi-tiet/-/chi-tiet/bac-ninh-canh-bao-%C4%91oi-tuong-mao-danh-cong-chuc-quan-ly-thi-truong--63495-5.html",
+      "locator": "Official agency mirror, same article ID 63495-5; indexed body, report paragraph",
+      "review_status": "HOLD_ALTERNATE_SOURCE_REVIEW"
+    },
+    {
+      "dataset": "phone",
+      "id": "PHONE-0117",
+      "source_url": "https://dms.gov.vn/vi/tin-chi-tiet/-/chi-tiet/bac-ninh-canh-bao-%C4%91oi-tuong-mao-danh-cong-chuc-quan-ly-thi-truong--63495-5.html",
+      "evidence_url": "https://hatinh.dms.gov.vn/vi/web/guest/tin-chi-tiet/-/chi-tiet/bac-ninh-canh-bao-%C4%91oi-tuong-mao-danh-cong-chuc-quan-ly-thi-truong--63495-5.html",
+      "locator": "Official agency mirror, same article ID 63495-5; indexed body, report paragraph",
+      "review_status": "HOLD_ALTERNATE_SOURCE_REVIEW"
+    },
+    {
+      "dataset": "phone",
+      "id": "PHONE-0118",
+      "source_url": "https://quangngai.dms.gov.vn/tin-chi-tiet/-/chi-tiet/canh-bao-hien-tuong-gia-danh-cong-chuc-quan-ly-thi-truong-87892-1353.html",
+      "evidence_url": "https://quangngai.dms.gov.vn/en/tin-chi-tiet/-/chi-tiet/canh-bao-hien-tuong-gia-danh-cong-chuc-quan-ly-thi-truong-87892-1353.html",
+      "locator": "Official locale mirror, same article ID 87892-1353; indexed warning paragraph",
+      "review_status": "HOLD_ALTERNATE_SOURCE_REVIEW"
+    },
+    {
+      "dataset": "phone",
+      "id": "PHONE-0119",
+      "source_url": "https://quangngai.dms.gov.vn/tin-chi-tiet/-/chi-tiet/canh-bao-hien-tuong-gia-danh-cong-chuc-quan-ly-thi-truong-87892-1353.html",
+      "evidence_url": "https://quangngai.dms.gov.vn/en/tin-chi-tiet/-/chi-tiet/canh-bao-hien-tuong-gia-danh-cong-chuc-quan-ly-thi-truong-87892-1353.html",
+      "locator": "Official locale mirror, same article ID 87892-1353; indexed warning paragraph",
+      "review_status": "HOLD_ALTERNATE_SOURCE_REVIEW"
+    },
+    {
+      "dataset": "phone",
+      "id": "PHONE-0123",
+      "source_url": "https://langson.dms.gov.vn/tin-chi-tiet/-/chi-tiet/doi-qltt-so-1-trong-cong-tac-dam-bao-quyen-loi-ich-hop-phap-cua-to-chuc-ca-nhan-kinh-doanh-2119-507.html",
+      "evidence_url": "https://langson.dms.gov.vn/en/tin-chi-tiet/-/chi-tiet/doi-qltt-so-1-trong-cong-tac-dam-bao-quyen-loi-ich-hop-phap-cua-to-chuc-ca-nhan-kinh-doanh-2119-507.html",
+      "locator": "Official locale mirror, same article ID 2119-507; indexed warning paragraph",
+      "review_status": "HOLD_ALTERNATE_SOURCE_REVIEW"
+    },
+    {
+      "dataset": "phone",
+      "id": "PHONE-0124",
+      "source_url": "https://langson.dms.gov.vn/tin-chi-tiet/-/chi-tiet/doi-qltt-so-1-trong-cong-tac-dam-bao-quyen-loi-ich-hop-phap-cua-to-chuc-ca-nhan-kinh-doanh-2119-507.html",
+      "evidence_url": "https://langson.dms.gov.vn/en/tin-chi-tiet/-/chi-tiet/doi-qltt-so-1-trong-cong-tac-dam-bao-quyen-loi-ich-hop-phap-cua-to-chuc-ca-nhan-kinh-doanh-2119-507.html",
+      "locator": "Official locale mirror, same article ID 2119-507; indexed warning paragraph",
+      "review_status": "HOLD_ALTERNATE_SOURCE_REVIEW"
+    },
+    {
+      "dataset": "phone",
+      "id": "PHONE-0094",
+      "source_url": "https://congan.hatinh.gov.vn/bai-viet/kip-thoi-ngan-chan-vu-chiem-doat-400-trieu-dong-9878",
+      "evidence_url": "https://congan.hatinh.gov.vn/tin-tuc-su-kien/an-ninh-trat-tu/kip-thoi-ngan-chan-vu-chiem-doat-400-trieu-dong-1760933567.caht",
+      "locator": "Official alternate article path, line 143; exact caller and incident title",
+      "review_status": "HOLD_ALTERNATE_SOURCE_REVIEW"
+    }
+  ],
+  "note": "Supersedes the pending counts in blocked_sources_batch09.json; Batch09 snapshot is retained unchanged. Original retrieval via search-index text, not byte-level independent PDF download. Alternate official source roles are reviewed, but original URL/provenance migration remains unapproved."
+}

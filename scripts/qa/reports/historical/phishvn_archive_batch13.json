@@ -1,0 +1,42 @@
+{
+  "archive_name": "PhishVN_v3.1.1_open.zip",
+  "archive_sha256": "4c610431fd275d8348695653eeacdece861dc7dc65ab09a2068d519247988968",
+  "archive_manifest_verified": 14,
+  "archive_crc": "PASS",
+  "archive_rows": 53116,
+  "source_unique_ids": 53116,
+  "addon_rows": 19627,
+  "matched_fields": {
+    "id": 19627,
+    "indicator_value": 19627,
+    "normalized": 19627,
+    "hostname": 19627,
+    "label_phishing": 19627,
+    "source": 19627,
+    "label_source": 19627,
+    "status": 19627,
+    "tier": 19627,
+    "split": 19627,
+    "collected_at_source": 19627,
+    "scraped_at_source": 19627,
+    "scenario": 19627,
+    "impersonated_org": 19627,
+    "channel": 19627,
+    "lang": 19627
+  },
+  "source_feeds": {
+    "tinnhiemmang": 2559,
+    "chongluadao": 17068
+  },
+  "exact_relevant_fields_count": 19627,
+  "mismatch_rows": 0,
+  "mismatch_fields": {},
+  "differences": [],
+  "license_declared_by_archive": "CC BY 4.0",
+  "license_sha256": "5f0f46d6011b0d85a2e609a2a0cc08997ab761c5332a3c865c3abb702cc7b5ff",
+  "citation_sha256": "91452c588d8bdcc1d1f51f3525c7e0186e6c1b276024f4a04889aaa1275c9151",
+  "license_scope": "Original archive license; attribution and upstream constraints still apply, no verification of live websites or current threat; no public release approval.",
+  "status": "PASS_ARCHIVE_ROW_PROVENANCE",
+  "production_approved": false,
+  "source_url_visited": false
+}

@@ -1,0 +1,67 @@
+{
+  "batch": "HIST-20261229-09",
+  "status": "BLOCKED_ORIGINAL_SOURCE",
+  "attempts": "Original URL open retry performed for all five; no original document body available through web retrieval. Alternate references do not replace original URL without authorized provenance migration.",
+  "cases": [
+    {
+      "case_id": "CASE-REAL-0030",
+      "source_url": "https://luukiem.haiphong.gov.vn/trang-chu-66859/thong-bao-tim-bi-hai-lien-quan-den-vu-an-lua-dao-chiem-doat-tai-san-qua-khong-gian-mang-852579",
+      "source_check_prior": "FULL_TEXT_OBSERVED",
+      "edge_count": 2,
+      "reviewed_edges": 0,
+      "review_status": "PENDING_EDGE_ROLE_REVIEW",
+      "production_approved": false,
+      "reason": "Original source inaccessible in current retrieval; historical role remains pending.",
+      "alternate_source": {
+        "url": "https://vtcnews.vn/chiem-doat-tai-san-bang-chieu-tro-ho-tro-lay-lai-tien-cho-nan-nhan-chuyen-nham-ar999335.html",
+        "lines": "73–75 (Batch05)",
+        "finding": "Both bank pairs matched in Batch05; original portal still inaccessible."
+      }
+    },
+    {
+      "case_id": "CASE-REAL-0162",
+      "source_url": "https://static3.luatvietnam.vn/uploaded/LawJudgs/2020/06/11/ban-an-27-2020-hsst-211301.pdf#page=6",
+      "source_check_prior": "REOPENED_SOURCE_BODY_REVIEWED",
+      "edge_count": 3,
+      "reviewed_edges": 0,
+      "review_status": "PENDING_EDGE_ROLE_REVIEW",
+      "production_approved": false,
+      "reason": "Original source inaccessible in current retrieval; historical role remains pending."
+    },
+    {
+      "case_id": "CASE-REAL-0210",
+      "source_url": "https://static3.luatvietnam.vn/uploaded/LawJudgs/2018/06/21/ban-an-11-2018-hs-st-144411.pdf#page=3",
+      "source_check_prior": "REOPENED_SOURCE_BODY_REVIEWED",
+      "edge_count": 3,
+      "reviewed_edges": 0,
+      "review_status": "PENDING_EDGE_ROLE_REVIEW",
+      "production_approved": false,
+      "reason": "Original source inaccessible in current retrieval; historical role remains pending.",
+      "alternate_source": {
+        "url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-112018hsst-ngay-21062018-ve-toi-su-dung-mang-may-tinh-mang-vien-thong-phuong-tien-dien-73401?tab=0",
+        "lines": "59–64,70–71,79",
+        "finding": "Matching judgment number, date, court; both bank pairs appear, but only one explicitly received victim funds in located passage. Legacy SIM used for game intermediary, ordered destroyed. Original PDF not accessible; no migration or approval."
+      }
+    },
+    {
+      "case_id": "CASE-REAL-0222",
+      "source_url": "https://static3.luatvietnam.vn/uploaded/LawJudgs/docs/2020/08/27/ban-an-12-2020-hs-st-053313.pdf#page=2",
+      "source_check_prior": "REOPENED_SOURCE_BODY_REVIEWED",
+      "edge_count": 3,
+      "reviewed_edges": 0,
+      "review_status": "PENDING_EDGE_ROLE_REVIEW",
+      "production_approved": false,
+      "reason": "Original source inaccessible in current retrieval; historical role remains pending."
+    },
+    {
+      "case_id": "CASE-REAL-0234",
+      "source_url": "https://congbobanan.toaan.gov.vn/5ta808884t1cvn/Ban_an_hinh_su_so_tham_Pham_Xuan_H_va_dong_pham__Lua_dao_chiem_doat_ta.pdf#page=4",
+      "source_check_prior": "REOPENED_SOURCE_BODY_REVIEWED",
+      "edge_count": 5,
+      "reviewed_edges": 0,
+      "review_status": "PENDING_EDGE_ROLE_REVIEW",
+      "production_approved": false,
+      "reason": "Original source inaccessible in current retrieval; historical role remains pending."
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "review_date": "2026-12-29",
+  "rows": [
+    {
+      "id": "PHONE-0116",
+      "original_url": "https://dms.gov.vn/vi/tin-chi-tiet/-/chi-tiet/bac-ninh-canh-bao-%C4%91oi-tuong-mao-danh-cong-chuc-quan-ly-thi-truong--63495-5.html",
+      "previous_alternate_url": "https://hatinh.dms.gov.vn/vi/web/guest/tin-chi-tiet/-/chi-tiet/bac-ninh-canh-bao-%C4%91oi-tuong-mao-danh-cong-chuc-quan-ly-thi-truong--63495-5.html",
+      "original_open_result": "BLOCKED_NOT_ACCESSIBLE",
+      "decision": "HOLD_ALTERNATE_SOURCE_REVIEW",
+      "current_threat": "UNKNOWN",
+      "score_eligible": false,
+      "note": "Additional original URL open and index query did not recover the original URL; same official publisher alternate remains evidence, not a verified source migration."
+    },
+    {
+      "id": "PHONE-0117",
+      "original_url": "https://dms.gov.vn/vi/tin-chi-tiet/-/chi-tiet/bac-ninh-canh-bao-%C4%91oi-tuong-mao-danh-cong-chuc-quan-ly-thi-truong--63495-5.html",
+      "previous_alternate_url": "https://hatinh.dms.gov.vn/vi/web/guest/tin-chi-tiet/-/chi-tiet/bac-ninh-canh-bao-%C4%91oi-tuong-mao-danh-cong-chuc-quan-ly-thi-truong--63495-5.html",
+      "original_open_result": "BLOCKED_NOT_ACCESSIBLE",
+      "decision": "HOLD_ALTERNATE_SOURCE_REVIEW",
+      "current_threat": "UNKNOWN",
+      "score_eligible": false,
+      "note": "Additional original URL open and index query did not recover the original URL; same official publisher alternate remains evidence, not a verified source migration."
+    },
+    {
+      "id": "PHONE-0118",
+      "original_url": "https://quangngai.dms.gov.vn/tin-chi-tiet/-/chi-tiet/canh-bao-hien-tuong-gia-danh-cong-chuc-quan-ly-thi-truong-87892-1353.html",
+      "previous_alternate_url": "https://quangngai.dms.gov.vn/en/tin-chi-tiet/-/chi-tiet/canh-bao-hien-tuong-gia-danh-cong-chuc-quan-ly-thi-truong-87892-1353.html",
+      "original_open_result": "BLOCKED_NOT_ACCESSIBLE",
+      "decision": "HOLD_ALTERNATE_SOURCE_REVIEW",
+      "current_threat": "UNKNOWN",
+      "score_eligible": false,
+      "note": "Additional original URL open and index query did not recover the original URL; same official publisher alternate remains evidence, not a verified source migration."
+    },
+    {
+      "id": "PHONE-0119",
+      "original_url": "https://quangngai.dms.gov.vn/tin-chi-tiet/-/chi-tiet/canh-bao-hien-tuong-gia-danh-cong-chuc-quan-ly-thi-truong-87892-1353.html",
+      "previous_alternate_url": "https://quangngai.dms.gov.vn/en/tin-chi-tiet/-/chi-tiet/canh-bao-hien-tuong-gia-danh-cong-chuc-quan-ly-thi-truong-87892-1353.html",
+      "original_open_result": "BLOCKED_NOT_ACCESSIBLE",
+      "decision": "HOLD_ALTERNATE_SOURCE_REVIEW",
+      "current_threat": "UNKNOWN",
+      "score_eligible": false,
+      "note": "Additional original URL open and index query did not recover the original URL; same official publisher alternate remains evidence, not a verified source migration."
+    },
+    {
+      "id": "PHONE-0123",
+      "original_url": "https://langson.dms.gov.vn/tin-chi-tiet/-/chi-tiet/doi-qltt-so-1-trong-cong-tac-dam-bao-quyen-loi-ich-hop-phap-cua-to-chuc-ca-nhan-kinh-doanh-2119-507.html",
+      "previous_alternate_url": "https://langson.dms.gov.vn/en/tin-chi-tiet/-/chi-tiet/doi-qltt-so-1-trong-cong-tac-dam-bao-quyen-loi-ich-hop-phap-cua-to-chuc-ca-nhan-kinh-doanh-2119-507.html",
+      "original_open_result": "BLOCKED_NOT_ACCESSIBLE",
+      "decision": "HOLD_ALTERNATE_SOURCE_REVIEW",
+      "current_threat": "UNKNOWN",
+      "score_eligible": false,
+      "note": "Additional original URL open and index query did not recover the original URL; same official publisher alternate remains evidence, not a verified source migration."
+    },
+    {
+      "id": "PHONE-0124",
+      "original_url": "https://langson.dms.gov.vn/tin-chi-tiet/-/chi-tiet/doi-qltt-so-1-trong-cong-tac-dam-bao-quyen-loi-ich-hop-phap-cua-to-chuc-ca-nhan-kinh-doanh-2119-507.html",
+      "previous_alternate_url": "https://langson.dms.gov.vn/en/tin-chi-tiet/-/chi-tiet/doi-qltt-so-1-trong-cong-tac-dam-bao-quyen-loi-ich-hop-phap-cua-to-chuc-ca-nhan-kinh-doanh-2119-507.html",
+      "original_open_result": "BLOCKED_NOT_ACCESSIBLE",
+      "decision": "HOLD_ALTERNATE_SOURCE_REVIEW",
+      "current_threat": "UNKNOWN",
+      "score_eligible": false,
+      "note": "Additional original URL open and index query did not recover the original URL; same official publisher alternate remains evidence, not a verified source migration."
+    },
+    {
+      "id": "PHONE-0094",
+      "original_url": "https://congan.hatinh.gov.vn/bai-viet/kip-thoi-ngan-chan-vu-chiem-doat-400-trieu-dong-9878",
+      "previous_alternate_url": "https://congan.hatinh.gov.vn/tin-tuc-su-kien/an-ninh-trat-tu/kip-thoi-ngan-chan-vu-chiem-doat-400-trieu-dong-1760933567.caht",
+      "original_open_result": "BLOCKED_NOT_ACCESSIBLE",
+      "decision": "HOLD_ALTERNATE_SOURCE_REVIEW",
+      "current_threat": "UNKNOWN",
+      "score_eligible": false,
+      "note": "Additional original URL open and index query did not recover the original URL; same official publisher alternate remains evidence, not a verified source migration."
+    }
+  ],
+  "original_url_groups": 4,
+  "resolved_original_url_groups": 0,
+  "note": "Hà Tĩnh alternate also returned via same official domain with index.php path; other original URL paths not recovered. No raw source replacement."
+}

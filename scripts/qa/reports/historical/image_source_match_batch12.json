@@ -1,0 +1,33 @@
+{
+  "source_archive_sha256": "a87b586070a60a026e9ff492f7ceb6585366503ff29d382ac15f953403df8e3d",
+  "legacy_image_byte_matches": [
+    {
+      "main_filename": "receipt_authority_scam.png",
+      "source_archive_member": "AI3_QR_GRAPH_PACKAGE/legacy_images/receipt_authority_scam.png",
+      "sha256": "b63d4ce49ca034e4b94b294402d1c734403bef509997db3a136377f8abfcbc6e"
+    },
+    {
+      "main_filename": "receipt_delivery_scam.png",
+      "source_archive_member": "AI3_QR_GRAPH_PACKAGE/legacy_images/receipt_delivery_scam.png",
+      "sha256": "5d03559e76bdd7b00d4be8cbdf8dd4fb191f2647084bc6d61981d5f2d9fcebd0"
+    },
+    {
+      "main_filename": "receipt_rental_scam.png",
+      "source_archive_member": "AI3_QR_GRAPH_PACKAGE/legacy_images/receipt_rental_scam.png",
+      "sha256": "83ee33a4e04afebc584b2d542996233fdcaa8daf6ac03d787f51497e3da1b3e7"
+    },
+    {
+      "main_filename": "receipt_task_scam.png",
+      "source_archive_member": "AI3_QR_GRAPH_PACKAGE/legacy_images/receipt_task_scam.png",
+      "sha256": "3ff6bfac93280a2f116d12ad34b1d633b39bfdd437eae987928f4f476528587e"
+    },
+    {
+      "main_filename": "vietqr_sample_01.png",
+      "source_archive_member": "AI3_QR_GRAPH_PACKAGE/legacy_images/vietqr_sample_01.png",
+      "sha256": "9cbee01a169030f0da9e0b5f7acb1bba9077ca880dd93ea2531c5a0a7e9a4c93"
+    }
+  ],
+  "main_qa_real_byte_matches": 0,
+  "main_qa_real_rows_requiring_provenance": 100,
+  "rights_note": "Archive byte matches do not prove underlying usage rights; no source URL/license for 100 qa_real files. No release."
+}

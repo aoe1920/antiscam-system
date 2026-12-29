@@ -1,0 +1,247 @@
+{
+  "review_date": "2026-12-29",
+  "purpose": "Documented institution/BIN candidates only; no account existence or active DB confirmation.",
+  "directory": {
+    "url": "https://www.vietqr.io/api-bank/demo",
+    "publisher": "Casso VietQR Kit, third-party directory; not the project DB or a regulatory approval",
+    "codes": {
+      "970403": "STB",
+      "970405": "VBA",
+      "970406": "Vikki",
+      "970407": "TCB",
+      "970409": "BAB",
+      "970412": "PVCB",
+      "970415": "ICB",
+      "970416": "ACB",
+      "970418": "BIDV",
+      "970419": "NCB",
+      "970422": "MB",
+      "970423": "TPB",
+      "970424": "SHBVN",
+      "970425": "ABB",
+      "970426": "MSB",
+      "970428": "NAB",
+      "970429": "SCB",
+      "970430": "PGB",
+      "970431": "EIB",
+      "970432": "VPB",
+      "970433": "VIETBANK",
+      "970436": "VCB",
+      "970437": "HDB",
+      "970441": "VIB",
+      "970443": "SHB",
+      "970448": "OCB",
+      "970449": "LPB",
+      "970452": "KLB",
+      "970454": "VCCB"
+    },
+    "ai3_revision_snapshot": {
+      "source_url": "https://api.vietqr.io/v3/banks",
+      "retrieved_at_utc": "2026-12-26T10:17:06Z",
+      "sha256": "8f18d191e24459d4e395767855781788f8fb7b87df7f02b6371c1a45bbdce1d8",
+      "archive_sha256": "a87b586070a60a026e9ff492f7ceb6585366503ff29d382ac15f953403df8e3d",
+      "source_rows": 78,
+      "matched_distinct_bins": 29,
+      "license_scope": "INTERNAL_REFERENCE_ONLY_NOT_OPEN_DATA_LICENSE",
+      "matched": {
+        "970403": {
+          "code": "STB",
+          "short_name": "Sacombank",
+          "transfer_supported_at_snapshot": true
+        },
+        "970405": {
+          "code": "VBA",
+          "short_name": "Agribank",
+          "transfer_supported_at_snapshot": true
+        },
+        "970406": {
+          "code": "Vikki",
+          "short_name": "Vikki",
+          "transfer_supported_at_snapshot": false
+        },
+        "970407": {
+          "code": "TCB",
+          "short_name": "Techcombank",
+          "transfer_supported_at_snapshot": true
+        },
+        "970409": {
+          "code": "BAB",
+          "short_name": "BacABank",
+          "transfer_supported_at_snapshot": true
+        },
+        "970412": {
+          "code": "PVCB",
+          "short_name": "PVcomBank",
+          "transfer_supported_at_snapshot": true
+        },
+        "970415": {
+          "code": "ICB",
+          "short_name": "VietinBank",
+          "transfer_supported_at_snapshot": true
+        },
+        "970416": {
+          "code": "ACB",
+          "short_name": "ACB",
+          "transfer_supported_at_snapshot": true
+        },
+        "970418": {
+          "code": "BIDV",
+          "short_name": "BIDV",
+          "transfer_supported_at_snapshot": true
+        },
+        "970419": {
+          "code": "NCB",
+          "short_name": "NCB",
+          "transfer_supported_at_snapshot": true
+        },
+        "970422": {
+          "code": "MB",
+          "short_name": "MBBank",
+          "transfer_supported_at_snapshot": true
+        },
+        "970423": {
+          "code": "TPB",
+          "short_name": "TPBank",
+          "transfer_supported_at_snapshot": true
+        },
+        "970424": {
+          "code": "SHBVN",
+          "short_name": "ShinhanBank",
+          "transfer_supported_at_snapshot": true
+        },
+        "970425": {
+          "code": "ABB",
+          "short_name": "ABBANK",
+          "transfer_supported_at_snapshot": true
+        },
+        "970426": {
+          "code": "MSB",
+          "short_name": "MSB",
+          "transfer_supported_at_snapshot": true
+        },
+        "970428": {
+          "code": "NAB",
+          "short_name": "NamABank",
+          "transfer_supported_at_snapshot": true
+        },
+        "970429": {
+          "code": "SCB",
+          "short_name": "SCB",
+          "transfer_supported_at_snapshot": true
+        },
+        "970430": {
+          "code": "PGB",
+          "short_name": "PGBank",
+          "transfer_supported_at_snapshot": true
+        },
+        "970431": {
+          "code": "EIB",
+          "short_name": "Eximbank",
+          "transfer_supported_at_snapshot": true
+        },
+        "970432": {
+          "code": "VPB",
+          "short_name": "VPBank",
+          "transfer_supported_at_snapshot": true
+        },
+        "970433": {
+          "code": "VIETBANK",
+          "short_name": "VietBank",
+          "transfer_supported_at_snapshot": true
+        },
+        "970436": {
+          "code": "VCB",
+          "short_name": "Vietcombank",
+          "transfer_supported_at_snapshot": true
+        },
+        "970437": {
+          "code": "HDB",
+          "short_name": "HDBank",
+          "transfer_supported_at_snapshot": true
+        },
+        "970441": {
+          "code": "VIB",
+          "short_name": "VIB",
+          "transfer_supported_at_snapshot": true
+        },
+        "970443": {
+          "code": "SHB",
+          "short_name": "SHB",
+          "transfer_supported_at_snapshot": true
+        },
+        "970448": {
+          "code": "OCB",
+          "short_name": "OCB",
+          "transfer_supported_at_snapshot": true
+        },
+        "970449": {
+          "code": "LPB",
+          "short_name": "LPBank",
+          "transfer_supported_at_snapshot": true
+        },
+        "970452": {
+          "code": "KLB",
+          "short_name": "KienLongBank",
+          "transfer_supported_at_snapshot": true
+        },
+        "970454": {
+          "code": "VCCB",
+          "short_name": "VietCapitalBank",
+          "transfer_supported_at_snapshot": true
+        }
+      }
+    }
+  },
+  "alias_evidence": {
+    "BVBank": {
+      "bin": "970454",
+      "backend_name": "VietCapitalBank",
+      "source": "https://bvbank.net.vn/tin-tuc/ngan-hang-ban-viet-cong-bo-ten-viet-tat-tieng-anh-moi-bvbank/",
+      "effective_basis": "Official bank announcement 30/05/2023; NHNN decision 1001/QĐ-NHNN 26/05/2023. Retain source name and date."
+    },
+    "DongA Bank": {
+      "bin": "970406",
+      "backend_name": "Vikki",
+      "source": "https://vikkibank.vn/thong-bao-thay-doi-ten-mien-website-va-ung-dung-cua-donga-bank-sang-vikki-digital-bank",
+      "corroboration": "https://baochinhphu.vn/donga-bank-doi-ten-thanh-ngan-hang-so-vikki-102250215084530147.htm",
+      "effective_basis": "Decision 42/QĐ-TTGSNH2 on 14/02/2025; brand from 15/02/2025. Historical source labels retained, not a current account identity merge."
+    }
+  },
+  "format_evidence": {
+    "BIDV": {
+      "sources": [
+        "https://bidv.com.vn/bidv/tin-tuc/tin-ve-bidv/thong-bao-ve-viec-chuyen-doi-so-tai-khoan-theo-he-thong-core-banking-moi",
+        "https://bidv.com.vn/bidv/ca-nhan/thong-bao/tien-gui/thong-bao-dung-su-dung-tai-khoan-14-so"
+      ],
+      "supported_conflict_lengths": [
+        10
+      ],
+      "note": "2023 Core Banking change: payment account shortened to 10 digits; 2025 announcement lists 3–8 and 10 digits for shortened accounts. No claim all 10-digit sequences or actual account valid; old 14-digit data historical."
+    },
+    "Techcombank": {
+      "sources": [
+        "https://techcombank.com/khach-hang-ca-nhan/chi-tieu/tai-khoan/tai-khoan-thanh-toan/tai-khoan-so-dep",
+        "https://techcombank.com/content/dam/techcombank/public-site/en/images/personal-banking/huong-dan-dang-ky-mo-tai-khoan-truc-tuyen-71d1257aee.pdf#page=11"
+      ],
+      "supported_conflict_lengths": [
+        8,
+        9
+      ],
+      "note": "Official product documents support short custom accounts; no blanket regex or proof of particular account."
+    },
+    "MB": {
+      "sources": [
+        "https://www.mbbank.com.vn/tin-tuc/tin-san-pham-dich-vu/so-tai-khoan-ngan-hang-la-gi"
+      ],
+      "supported_conflict_lengths": [],
+      "note": "Bank-specific description 9–13 digits; general 8–15 text not an MB-specific range. 8 and 16 remain hold."
+    },
+    "Vietcombank": {
+      "sources": [
+        "https://www.vietcombank.com.vn/vi-VN/Trang-thong-tin-dien-tu/Tin-tuc-va-su-kien/vietcombank-tang-mien-phi-so-tai-khoan-theo-so-dien-thoai"
+      ],
+      "supported_conflict_lengths": [],
+      "note": "Nine final digits match phone, not total length. Does not settle 9 or 14 total digits."
+    }
+  }
+}

@@ -1,0 +1,8 @@
+# HIST-20261229-13-CLOSEOUT
+Data QA full private local candidate assembled after Batch13, not production or final UAT acceptance. Previous checkpoint HIST-20261229-13 contains measured audit results and remains authoritative for historical evidence. Current LOCAL_RUN_GUIDE.md supersedes older overlay and runtime steps.
+- No raw samples or addon changes. No Backend/Web/Android or Git modifications. Original project source SHA 0f0f5319a614352238218e04986553deae0df04a96f318198cdf3bb5b8cd596d.
+- New guide, release status/attribution, fresh named QA volumes override, smoke script reports all three synthetic depths instead of stopping at first mismatch, synthetic-only display, launcher thread limits forced to 1. 3 new offline mock tests. No additional real input promotion or synthetic DB writes in this executor.
+- Ready for local candidate replace; scope private. Check README / LOCAL_RUN_GUIDE.md / QA_RELEASE_STATUS.md. Final release and Git data commit remain blocked pending team fixes, rights/privacy/approval and real local acceptance.
+- Remaining: 308 runtime bank holds, NER and VietQR regressions, typed identity and graph depth override, 194 unsigned candidates, 7 IOC holds, 100 image rights, 1095 SMS UNKNOWN, 181 potential OTP cases. Do not redo solved reviews without new source evidence. 
+## Verified at closeout
+51/51 offline regression tests PASS (16 historical +8 pipeline +7 upstream +9 B12 +8 B13 +3 packaging), dataset and addon validators PASS; full dry-run 36,611 and actual isolated SQLite staging 36,611. Raw frozen 122/122 byte matches; present Backend/init source 52/52 byte matches. See closeout_*.log/json. This does not certify actual server or rights.

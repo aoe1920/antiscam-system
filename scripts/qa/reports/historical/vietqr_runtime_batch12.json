@@ -1,0 +1,1231 @@
+{
+  "main_rows": 500,
+  "validity": {
+    "tp": 250,
+    "tn": 174,
+    "fp": 76
+  },
+  "accuracy_pct": 84.8,
+  "reference_status": {
+    "match": 500
+  },
+  "reference_label_disagreements": [],
+  "field_mismatch_count": 50,
+  "field_mismatch_rows": 35,
+  "issue_groups": {
+    "URL_QUERY_CONTRACT_EXTENSION_REQUIRED": 35,
+    "BACKEND_VALIDATION_GAP_AND_FIXTURE_DESCRIPTION_CLARIFICATION": 1,
+    "BACKEND_VALIDATION_GAP_CANDIDATE": 75
+  },
+  "failures": [
+    {
+      "id": "VQR-217",
+      "group": "URL_COMPAT",
+      "expected_valid": true,
+      "actual_valid": true,
+      "reference_valid": true,
+      "reference_reason": "URL_QA_PROFILE",
+      "field_mismatches": [
+        "amount"
+      ],
+      "disposition": "URL_QUERY_CONTRACT_EXTENSION_REQUIRED"
+    },
+    {
+      "id": "VQR-218",
+      "group": "URL_COMPAT",
+      "expected_valid": true,
+      "actual_valid": true,
+      "reference_valid": true,
+      "reference_reason": "URL_QA_PROFILE",
+      "field_mismatches": [
+        "purpose"
+      ],
+      "disposition": "URL_QUERY_CONTRACT_EXTENSION_REQUIRED"
+    },
+    {
+      "id": "VQR-219",
+      "group": "URL_COMPAT",
+      "expected_valid": true,
+      "actual_valid": true,
+      "reference_valid": true,
+      "reference_reason": "URL_QA_PROFILE",
+      "field_mismatches": [
+        "amount",
+        "purpose"
+      ],
+      "disposition": "URL_QUERY_CONTRACT_EXTENSION_REQUIRED"
+    },
+    {
+      "id": "VQR-220",
+      "group": "URL_COMPAT",
+      "expected_valid": true,
+      "actual_valid": true,
+      "reference_valid": true,
+      "reference_reason": "URL_QA_PROFILE",
+      "field_mismatches": [
+        "amount"
+      ],
+      "disposition": "URL_QUERY_CONTRACT_EXTENSION_REQUIRED"
+    },
+    {
+      "id": "VQR-221",
+      "group": "URL_COMPAT",
+      "expected_valid": true,
+      "actual_valid": true,
+      "reference_valid": true,
+      "reference_reason": "URL_QA_PROFILE",
+      "field_mismatches": [
+        "purpose"
+      ],
+      "disposition": "URL_QUERY_CONTRACT_EXTENSION_REQUIRED"
+    },
+    {
+      "id": "VQR-222",
+      "group": "URL_COMPAT",
+      "expected_valid": true,
+      "actual_valid": true,
+      "reference_valid": true,
+      "reference_reason": "URL_QA_PROFILE",
+      "field_mismatches": [
+        "amount",
+        "purpose"
+      ],
+      "disposition": "URL_QUERY_CONTRACT_EXTENSION_REQUIRED"
+    },
+    {
+      "id": "VQR-223",
+      "group": "URL_COMPAT",
+      "expected_valid": true,
+      "actual_valid": true,
+      "reference_valid": true,
+      "reference_reason": "URL_QA_PROFILE",
+      "field_mismatches": [
+        "amount",
+        "purpose"
+      ],
+      "disposition": "URL_QUERY_CONTRACT_EXTENSION_REQUIRED"
+    },
+    {
+      "id": "VQR-225",
+      "group": "URL_COMPAT",
+      "expected_valid": true,
+      "actual_valid": true,
+      "reference_valid": true,
+      "reference_reason": "URL_QA_PROFILE",
+      "field_mismatches": [
+        "amount"
+      ],
+      "disposition": "URL_QUERY_CONTRACT_EXTENSION_REQUIRED"
+    },
+    {
+      "id": "VQR-226",
+      "group": "URL_COMPAT",
+      "expected_valid": true,
+      "actual_valid": true,
+      "reference_valid": true,
+      "reference_reason": "URL_QA_PROFILE",
+      "field_mismatches": [
+        "purpose"
+      ],
+      "disposition": "URL_QUERY_CONTRACT_EXTENSION_REQUIRED"
+    },
+    {
+      "id": "VQR-227",
+      "group": "URL_COMPAT",
+      "expected_valid": true,
+      "actual_valid": true,
+      "reference_valid": true,
+      "reference_reason": "URL_QA_PROFILE",
+      "field_mismatches": [
+        "amount",
+        "purpose"
+      ],
+      "disposition": "URL_QUERY_CONTRACT_EXTENSION_REQUIRED"
+    },
+    {
+      "id": "VQR-228",
+      "group": "URL_COMPAT",
+      "expected_valid": true,
+      "actual_valid": true,
+      "reference_valid": true,
+      "reference_reason": "URL_QA_PROFILE",
+      "field_mismatches": [
+        "amount"
+      ],
+      "disposition": "URL_QUERY_CONTRACT_EXTENSION_REQUIRED"
+    },
+    {
+      "id": "VQR-229",
+      "group": "URL_COMPAT",
+      "expected_valid": true,
+      "actual_valid": true,
+      "reference_valid": true,
+      "reference_reason": "URL_QA_PROFILE",
+      "field_mismatches": [
+        "purpose"
+      ],
+      "disposition": "URL_QUERY_CONTRACT_EXTENSION_REQUIRED"
+    },
+    {
+      "id": "VQR-230",
+      "group": "URL_COMPAT",
+      "expected_valid": true,
+      "actual_valid": true,
+      "reference_valid": true,
+      "reference_reason": "URL_QA_PROFILE",
+      "field_mismatches": [
+        "amount",
+        "purpose"
+      ],
+      "disposition": "URL_QUERY_CONTRACT_EXTENSION_REQUIRED"
+    },
+    {
+      "id": "VQR-231",
+      "group": "URL_COMPAT",
+      "expected_valid": true,
+      "actual_valid": true,
+      "reference_valid": true,
+      "reference_reason": "URL_QA_PROFILE",
+      "field_mismatches": [
+        "amount",
+        "purpose"
+      ],
+      "disposition": "URL_QUERY_CONTRACT_EXTENSION_REQUIRED"
+    },
+    {
+      "id": "VQR-233",
+      "group": "URL_COMPAT",
+      "expected_valid": true,
+      "actual_valid": true,
+      "reference_valid": true,
+      "reference_reason": "URL_QA_PROFILE",
+      "field_mismatches": [
+        "amount"
+      ],
+      "disposition": "URL_QUERY_CONTRACT_EXTENSION_REQUIRED"
+    },
+    {
+      "id": "VQR-234",
+      "group": "URL_COMPAT",
+      "expected_valid": true,
+      "actual_valid": true,
+      "reference_valid": true,
+      "reference_reason": "URL_QA_PROFILE",
+      "field_mismatches": [
+        "purpose"
+      ],
+      "disposition": "URL_QUERY_CONTRACT_EXTENSION_REQUIRED"
+    },
+    {
+      "id": "VQR-235",
+      "group": "URL_COMPAT",
+      "expected_valid": true,
+      "actual_valid": true,
+      "reference_valid": true,
+      "reference_reason": "URL_QA_PROFILE",
+      "field_mismatches": [
+        "amount",
+        "purpose"
+      ],
+      "disposition": "URL_QUERY_CONTRACT_EXTENSION_REQUIRED"
+    },
+    {
+      "id": "VQR-236",
+      "group": "URL_COMPAT",
+      "expected_valid": true,
+      "actual_valid": true,
+      "reference_valid": true,
+      "reference_reason": "URL_QA_PROFILE",
+      "field_mismatches": [
+        "amount"
+      ],
+      "disposition": "URL_QUERY_CONTRACT_EXTENSION_REQUIRED"
+    },
+    {
+      "id": "VQR-237",
+      "group": "URL_COMPAT",
+      "expected_valid": true,
+      "actual_valid": true,
+      "reference_valid": true,
+      "reference_reason": "URL_QA_PROFILE",
+      "field_mismatches": [
+        "purpose"
+      ],
+      "disposition": "URL_QUERY_CONTRACT_EXTENSION_REQUIRED"
+    },
+    {
+      "id": "VQR-238",
+      "group": "URL_COMPAT",
+      "expected_valid": true,
+      "actual_valid": true,
+      "reference_valid": true,
+      "reference_reason": "URL_QA_PROFILE",
+      "field_mismatches": [
+        "amount",
+        "purpose"
+      ],
+      "disposition": "URL_QUERY_CONTRACT_EXTENSION_REQUIRED"
+    },
+    {
+      "id": "VQR-239",
+      "group": "URL_COMPAT",
+      "expected_valid": true,
+      "actual_valid": true,
+      "reference_valid": true,
+      "reference_reason": "URL_QA_PROFILE",
+      "field_mismatches": [
+        "amount",
+        "purpose"
+      ],
+      "disposition": "URL_QUERY_CONTRACT_EXTENSION_REQUIRED"
+    },
+    {
+      "id": "VQR-241",
+      "group": "URL_COMPAT",
+      "expected_valid": true,
+      "actual_valid": true,
+      "reference_valid": true,
+      "reference_reason": "URL_QA_PROFILE",
+      "field_mismatches": [
+        "amount"
+      ],
+      "disposition": "URL_QUERY_CONTRACT_EXTENSION_REQUIRED"
+    },
+    {
+      "id": "VQR-242",
+      "group": "URL_COMPAT",
+      "expected_valid": true,
+      "actual_valid": true,
+      "reference_valid": true,
+      "reference_reason": "URL_QA_PROFILE",
+      "field_mismatches": [
+        "purpose"
+      ],
+      "disposition": "URL_QUERY_CONTRACT_EXTENSION_REQUIRED"
+    },
+    {
+      "id": "VQR-243",
+      "group": "URL_COMPAT",
+      "expected_valid": true,
+      "actual_valid": true,
+      "reference_valid": true,
+      "reference_reason": "URL_QA_PROFILE",
+      "field_mismatches": [
+        "amount",
+        "purpose"
+      ],
+      "disposition": "URL_QUERY_CONTRACT_EXTENSION_REQUIRED"
+    },
+    {
+      "id": "VQR-244",
+      "group": "URL_COMPAT",
+      "expected_valid": true,
+      "actual_valid": true,
+      "reference_valid": true,
+      "reference_reason": "URL_QA_PROFILE",
+      "field_mismatches": [
+        "amount"
+      ],
+      "disposition": "URL_QUERY_CONTRACT_EXTENSION_REQUIRED"
+    },
+    {
+      "id": "VQR-245",
+      "group": "URL_COMPAT",
+      "expected_valid": true,
+      "actual_valid": true,
+      "reference_valid": true,
+      "reference_reason": "URL_QA_PROFILE",
+      "field_mismatches": [
+        "purpose"
+      ],
+      "disposition": "URL_QUERY_CONTRACT_EXTENSION_REQUIRED"
+    },
+    {
+      "id": "VQR-246",
+      "group": "URL_COMPAT",
+      "expected_valid": true,
+      "actual_valid": true,
+      "reference_valid": true,
+      "reference_reason": "URL_QA_PROFILE",
+      "field_mismatches": [
+        "amount",
+        "purpose"
+      ],
+      "disposition": "URL_QUERY_CONTRACT_EXTENSION_REQUIRED"
+    },
+    {
+      "id": "VQR-247",
+      "group": "URL_COMPAT",
+      "expected_valid": true,
+      "actual_valid": true,
+      "reference_valid": true,
+      "reference_reason": "URL_QA_PROFILE",
+      "field_mismatches": [
+        "amount",
+        "purpose"
+      ],
+      "disposition": "URL_QUERY_CONTRACT_EXTENSION_REQUIRED"
+    },
+    {
+      "id": "VQR-249",
+      "group": "URL_COMPAT",
+      "expected_valid": true,
+      "actual_valid": true,
+      "reference_valid": true,
+      "reference_reason": "URL_QA_PROFILE",
+      "field_mismatches": [
+        "amount"
+      ],
+      "disposition": "URL_QUERY_CONTRACT_EXTENSION_REQUIRED"
+    },
+    {
+      "id": "VQR-250",
+      "group": "URL_COMPAT",
+      "expected_valid": true,
+      "actual_valid": true,
+      "reference_valid": true,
+      "reference_reason": "URL_QA_PROFILE",
+      "field_mismatches": [
+        "purpose"
+      ],
+      "disposition": "URL_QUERY_CONTRACT_EXTENSION_REQUIRED"
+    },
+    {
+      "id": "VQR-251",
+      "group": "URL_COMPAT",
+      "expected_valid": true,
+      "actual_valid": true,
+      "reference_valid": true,
+      "reference_reason": "URL_QA_PROFILE",
+      "field_mismatches": [
+        "amount",
+        "purpose"
+      ],
+      "disposition": "URL_QUERY_CONTRACT_EXTENSION_REQUIRED"
+    },
+    {
+      "id": "VQR-252",
+      "group": "URL_COMPAT",
+      "expected_valid": true,
+      "actual_valid": true,
+      "reference_valid": true,
+      "reference_reason": "URL_QA_PROFILE",
+      "field_mismatches": [
+        "amount"
+      ],
+      "disposition": "URL_QUERY_CONTRACT_EXTENSION_REQUIRED"
+    },
+    {
+      "id": "VQR-253",
+      "group": "URL_COMPAT",
+      "expected_valid": true,
+      "actual_valid": true,
+      "reference_valid": true,
+      "reference_reason": "URL_QA_PROFILE",
+      "field_mismatches": [
+        "purpose"
+      ],
+      "disposition": "URL_QUERY_CONTRACT_EXTENSION_REQUIRED"
+    },
+    {
+      "id": "VQR-254",
+      "group": "URL_COMPAT",
+      "expected_valid": true,
+      "actual_valid": true,
+      "reference_valid": true,
+      "reference_reason": "URL_QA_PROFILE",
+      "field_mismatches": [
+        "amount",
+        "purpose"
+      ],
+      "disposition": "URL_QUERY_CONTRACT_EXTENSION_REQUIRED"
+    },
+    {
+      "id": "VQR-255",
+      "group": "URL_COMPAT",
+      "expected_valid": true,
+      "actual_valid": true,
+      "reference_valid": true,
+      "reference_reason": "URL_QA_PROFILE",
+      "field_mismatches": [
+        "amount",
+        "purpose"
+      ],
+      "disposition": "URL_QUERY_CONTRACT_EXTENSION_REQUIRED"
+    },
+    {
+      "id": "VQR-313",
+      "group": "TLV_STRUCTURE",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "MISSING_OR_EMPTY_53",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_AND_FIXTURE_DESCRIPTION_CLARIFICATION"
+    },
+    {
+      "id": "VQR-332",
+      "group": "MERCHANT_REQUIRED",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "MISSING_OR_EMPTY_00",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-339",
+      "group": "MERCHANT_REQUIRED",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "MISSING_OR_EMPTY_00",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-346",
+      "group": "MERCHANT_REQUIRED",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "MISSING_OR_EMPTY_00",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-353",
+      "group": "MERCHANT_REQUIRED",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "MISSING_OR_EMPTY_00",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-360",
+      "group": "MERCHANT_REQUIRED",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "MISSING_OR_EMPTY_00",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-361",
+      "group": "SEMANTIC",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "CURRENCY_COUNTRY",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-362",
+      "group": "SEMANTIC",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "CURRENCY_COUNTRY",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-363",
+      "group": "SEMANTIC",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "PAYLOAD_INITIATION",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-364",
+      "group": "SEMANTIC",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "BIN_ACCOUNT_FORMAT",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-365",
+      "group": "SEMANTIC",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "BIN_ACCOUNT_FORMAT",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-366",
+      "group": "SEMANTIC",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "AID_SERVICE",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-367",
+      "group": "SEMANTIC",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "DUPLICATE_TAG_38",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-368",
+      "group": "SEMANTIC",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "CURRENCY_COUNTRY",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-369",
+      "group": "SEMANTIC",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "CURRENCY_COUNTRY",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-370",
+      "group": "SEMANTIC",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "PAYLOAD_INITIATION",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-371",
+      "group": "SEMANTIC",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "BIN_ACCOUNT_FORMAT",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-372",
+      "group": "SEMANTIC",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "BIN_ACCOUNT_FORMAT",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-373",
+      "group": "SEMANTIC",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "AID_SERVICE",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-374",
+      "group": "SEMANTIC",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "DUPLICATE_TAG_38",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-375",
+      "group": "SEMANTIC",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "CURRENCY_COUNTRY",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-376",
+      "group": "SEMANTIC",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "CURRENCY_COUNTRY",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-377",
+      "group": "SEMANTIC",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "PAYLOAD_INITIATION",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-378",
+      "group": "SEMANTIC",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "BIN_ACCOUNT_FORMAT",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-379",
+      "group": "SEMANTIC",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "BIN_ACCOUNT_FORMAT",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-380",
+      "group": "SEMANTIC",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "AID_SERVICE",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-381",
+      "group": "SEMANTIC",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "DUPLICATE_TAG_38",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-382",
+      "group": "SEMANTIC",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "CURRENCY_COUNTRY",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-383",
+      "group": "SEMANTIC",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "CURRENCY_COUNTRY",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-384",
+      "group": "SEMANTIC",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "PAYLOAD_INITIATION",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-385",
+      "group": "SEMANTIC",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "BIN_ACCOUNT_FORMAT",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-386",
+      "group": "SEMANTIC",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "BIN_ACCOUNT_FORMAT",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-387",
+      "group": "SEMANTIC",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "AID_SERVICE",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-388",
+      "group": "SEMANTIC",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "DUPLICATE_TAG_38",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-389",
+      "group": "SEMANTIC",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "CURRENCY_COUNTRY",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-390",
+      "group": "SEMANTIC",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "CURRENCY_COUNTRY",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-391",
+      "group": "SEMANTIC",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "PAYLOAD_INITIATION",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-392",
+      "group": "SEMANTIC",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "BIN_ACCOUNT_FORMAT",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-393",
+      "group": "SEMANTIC",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "BIN_ACCOUNT_FORMAT",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-394",
+      "group": "SEMANTIC",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "AID_SERVICE",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-395",
+      "group": "SEMANTIC",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "DUPLICATE_TAG_38",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-400",
+      "group": "AMOUNT",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "AMOUNT_FORMAT",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-401",
+      "group": "AMOUNT",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "AMOUNT_FORMAT",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-402",
+      "group": "AMOUNT",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "AMOUNT_FORMAT",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-407",
+      "group": "AMOUNT",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "AMOUNT_FORMAT",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-408",
+      "group": "AMOUNT",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "AMOUNT_FORMAT",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-409",
+      "group": "AMOUNT",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "AMOUNT_FORMAT",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-414",
+      "group": "AMOUNT",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "AMOUNT_FORMAT",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-415",
+      "group": "AMOUNT",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "AMOUNT_FORMAT",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-416",
+      "group": "AMOUNT",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "AMOUNT_FORMAT",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-421",
+      "group": "AMOUNT",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "AMOUNT_FORMAT",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-422",
+      "group": "AMOUNT",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "AMOUNT_FORMAT",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-423",
+      "group": "AMOUNT",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "AMOUNT_FORMAT",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-428",
+      "group": "AMOUNT",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "AMOUNT_FORMAT",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-429",
+      "group": "AMOUNT",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "AMOUNT_FORMAT",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-430",
+      "group": "AMOUNT",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "AMOUNT_FORMAT",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-432",
+      "group": "URL_INVALID",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "URL_HOST_OR_SCHEME",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-433",
+      "group": "URL_INVALID",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "URL_PATH_OR_BIN",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-435",
+      "group": "URL_INVALID",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "URL_HOST_OR_SCHEME",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-437",
+      "group": "URL_INVALID",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "URL_HOST_OR_SCHEME",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-439",
+      "group": "URL_INVALID",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "URL_HOST_OR_SCHEME",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-440",
+      "group": "URL_INVALID",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "URL_PATH_OR_BIN",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-442",
+      "group": "URL_INVALID",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "URL_HOST_OR_SCHEME",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-444",
+      "group": "URL_INVALID",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "URL_HOST_OR_SCHEME",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-446",
+      "group": "URL_INVALID",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "URL_HOST_OR_SCHEME",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-447",
+      "group": "URL_INVALID",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "URL_PATH_OR_BIN",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-449",
+      "group": "URL_INVALID",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "URL_HOST_OR_SCHEME",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-451",
+      "group": "URL_INVALID",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "URL_HOST_OR_SCHEME",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-453",
+      "group": "URL_INVALID",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "URL_HOST_OR_SCHEME",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-454",
+      "group": "URL_INVALID",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "URL_PATH_OR_BIN",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-456",
+      "group": "URL_INVALID",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "URL_HOST_OR_SCHEME",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-458",
+      "group": "URL_INVALID",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "URL_HOST_OR_SCHEME",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-460",
+      "group": "URL_INVALID",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "URL_HOST_OR_SCHEME",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-461",
+      "group": "URL_INVALID",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "URL_PATH_OR_BIN",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-463",
+      "group": "URL_INVALID",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "URL_HOST_OR_SCHEME",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    },
+    {
+      "id": "VQR-465",
+      "group": "URL_INVALID",
+      "expected_valid": false,
+      "actual_valid": true,
+      "reference_valid": false,
+      "reference_reason": "URL_HOST_OR_SCHEME",
+      "field_mismatches": [],
+      "disposition": "BACKEND_VALIDATION_GAP_CANDIDATE"
+    }
+  ],
+  "legacy_contract_note": "VQR-02 intentionally expected parser ignores query but spec_query fields retained. Do not pool legacy/extension field metrics.",
+  "fixture_note_VQR_313": "Incorrect tag 38 length absorbs required top-level fields; expected invalid remains correct. Original wording length exceeds payload is not the actual failure mechanism.",
+  "addon": {
+    "rows": 120,
+    "parser_only": {
+      "match": 100,
+      "undecodable_not_applicable_to_payload_parser": 20
+    },
+    "mismatch_ids": [],
+    "image_decoder": "SEPARATE_BATCH12_RECOVERED_AI3_DECODER_REPORT"
+  },
+  "status": "FAIL",
+  "labels_changed": 0,
+  "bank_name_check": "NOT_RUN_REQUIRES_DB"
+}

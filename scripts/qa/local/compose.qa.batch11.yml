@@ -1,0 +1,7 @@
+# Use ONLY with local/compose.qa.yml and the fixed isolated QA project.
+# Explicit new volume names preserve the earlier QA data. No external DB service.
+volumes:
+  pg_qa:
+    name: smartguard_qa_local_batch11_pg
+  neo_qa:
+    name: smartguard_qa_local_batch11_neo

@@ -1,0 +1,15 @@
+{
+  "phone": 414,
+  "bank_mapping": {
+    "BACKEND_FALLBACK_BIN_CANDIDATE_NOT_DB": 273,
+    "SEED_REGEX_MATCH": 341,
+    "SEED_REGEX_CONFLICT": 26,
+    "BANK_NAME_REVIEW_REQUIRED": 9
+  },
+  "url": 1743,
+  "graph_nodes": 1237,
+  "graph_edges": 991,
+  "held_nodes": 26,
+  "held_edges": 22,
+  "status": "LOCAL_QA_PROJECTION_NOT_APPROVED_BLACKLIST"
+}

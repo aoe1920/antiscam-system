@@ -1,0 +1,46 @@
+{
+  "phone": {
+    "old": 211,
+    "new": 414,
+    "unchanged_prefix": true
+  },
+  "bank": {
+    "old": 278,
+    "new": 649,
+    "unchanged_prefix": true
+  },
+  "url": {
+    "old": 1671,
+    "new": 1743,
+    "unchanged_prefix": true
+  },
+  "graph": {
+    "cases": {
+      "old": 50,
+      "new": 250,
+      "unchanged_prefix": true
+    },
+    "nodes": {
+      "old": 417,
+      "new": 1263,
+      "unchanged_prefix": true
+    },
+    "edges": {
+      "old": 367,
+      "new": 1013,
+      "unchanged_prefix": true
+    }
+  },
+  "text": {
+    "identical": true
+  },
+  "ner_eval": {
+    "identical": true
+  },
+  "vietqr": {
+    "identical": true
+  },
+  "baseline_graph_canonical_sha256": "62be4a6fe353050262ba93deee6eac34d8d17014bce25f509ee576bc7998c00f",
+  "matching_backend_files": 45,
+  "total_backend_files": 47
+}

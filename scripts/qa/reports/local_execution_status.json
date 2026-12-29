@@ -1,0 +1,10 @@
+{
+  "sqlite_staging": "PASS_ACTUAL_36611_ROWS",
+  "postgres_neo4j_import": "BLOCKED_NO_DOCKER_CLIENT_OR_DRIVERS",
+  "docker_apply_without_confirmation": "REFUSED_BEFORE_CONNECTION",
+  "docker_apply_with_confirmation": "REFUSED_NO_DOCKER_BINARY",
+  "docker_compose_yaml_syntax": "PASS",
+  "local_api_smoke": "NOT_RUN",
+  "web_browser": "NOT_RUN",
+  "production_writes": 0
+}

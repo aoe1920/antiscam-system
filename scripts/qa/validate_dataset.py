@@ -75,8 +75,14 @@ def main() -> int:
             raise ValueError(f"Text sample count/labels invalid: {len(text_samples)}, {labels}")
         if len(qr_samples) != 500 or valid_qr != 250 or invalid_qr != 250:
             raise ValueError(f"VietQR dataset expected 500 samples (250 valid/250 invalid): got {len(qr_samples)} ({valid_qr}/{invalid_qr})")
-        if len(images) != 5 or bad:
-            raise ValueError(f"Expected 5 valid PNG images; got {len(images)}, invalid={bad}")
+        required_images = {
+            "receipt_authority_scam.png", "receipt_delivery_scam.png",
+            "receipt_rental_scam.png", "receipt_task_scam.png",
+            "vietqr_sample_01.png",
+        }
+        missing = required_images - {p.name for p in images}
+        if missing or bad:
+            raise ValueError(f"Missing core PNG fixtures={sorted(missing)}, invalid={bad}")
         print("QA-1 DATASET VALIDATION: PASS")
         print(f"Text: {len(text_samples)} samples ({labels['SCAM']} SCAM, {labels['CLEAN']} CLEAN)")
         print(f"VietQR: {len(qr_samples)} samples ({valid_qr} valid, {invalid_qr} invalid)")

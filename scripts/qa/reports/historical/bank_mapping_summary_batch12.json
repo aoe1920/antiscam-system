@@ -1,0 +1,29 @@
+{
+  "rows": 649,
+  "previous_mapping": {
+    "BACKEND_FALLBACK_BIN_CANDIDATE_NOT_DB": 273,
+    "SEED_REGEX_MATCH": 341,
+    "SEED_REGEX_CONFLICT": 26,
+    "BANK_NAME_REVIEW_REQUIRED": 9
+  },
+  "new_mapping": {
+    "BACKEND_FALLBACK_BIN_CANDIDATE_NOT_DB": 282,
+    "SEED_REGEX_MATCH": 341,
+    "SEED_REGEX_CONFLICT": 26
+  },
+  "disposition": {
+    "HOLD_DB_CATALOG_MISSING": 282,
+    "SEED_PATTERN_MATCH_NOT_ACCOUNT_VERIFICATION": 341,
+    "HOLD_ACCOUNT_FORMAT_SOURCE_REVIEW": 7,
+    "HOLD_SEED_REGEX_REVISION_BANK_FORMAT_SUPPORTED": 19
+  },
+  "alias_rows_resolved": 9,
+  "missing_catalog_bins": 24,
+  "directory_bin_exact_match": 29,
+  "snapshot_transfer_unsupported_rows": 4,
+  "runtime_holds": 308,
+  "db_actual": "NOT_RUN",
+  "production_approved": 0,
+  "source_catalog_sha256": "164c5c86c4e45d4fa854b599b04ddb895f80d67771c744f5dc0bf136ebc128e3",
+  "backend_seed_sha256": "6e63fea1496b3b319984da455240a75f8700ffcf0a65b0f1b2dae825a2810a77"
+}

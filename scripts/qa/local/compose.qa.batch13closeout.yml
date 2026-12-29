@@ -1,0 +1,6 @@
+# Fresh isolated QA volumes; existing QA volumes kept. Use only with compose.qa.yml.
+volumes:
+  pg_qa:
+    name: smartguard_qa_local_batch13closeout_pg
+  neo_qa:
+    name: smartguard_qa_local_batch13closeout_neo

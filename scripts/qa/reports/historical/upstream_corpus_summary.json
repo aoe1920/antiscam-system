@@ -1,0 +1,105 @@
+{
+  "purpose": "QA_ONLY_NOT_RELEASE",
+  "manifest_sha256": "078da648e3304925a74d6eef6288f2686948c7535c534c51be99d82d71ddb4f3",
+  "addon_hash_and_count_status": "PASS",
+  "url": {
+    "rows": 19627,
+    "main_rows": 1671,
+    "main_exact_crossmatch": 1671,
+    "duplicated_across_corpora": 1671,
+    "source_id_duplicates": 0,
+    "backend_key_duplicates": {
+      "groups": 0,
+      "extra_rows": 0
+    },
+    "backend_host_across_splits": 0,
+    "tier": {
+      "SILVER": 888,
+      "GOLD": 1671,
+      "BRONZE": 17068
+    },
+    "source_feed": {
+      "tinnhiemmang": 2559,
+      "chongluadao": 17068
+    },
+    "main_scope": {
+      "HOST_LISTED": 1665,
+      "EXACT_URL": 6
+    },
+    "flags": {
+      "HOST_NORMALIZATION_DIFF": 165,
+      "UPSTREAM_NON_URL_CHANNEL_REVIEW": 4,
+      "SOURCE_OBSERVATION_DATE_MISSING": 20
+    },
+    "original_csv_independent_row_matches": 0,
+    "original_csv_check": "BLOCKED_NO_ORIGINAL_ARCHIVE",
+    "current_threat_verified": 0,
+    "score_eligible": 0
+  },
+  "sms": {
+    "count": 2991,
+    "review_status": {
+      "SOURCE_LEGITIMATE_LABEL_PRESERVED": 1896,
+      "PENDING_SOURCE_VS_CONTENT_REVIEW": 297,
+      "PENDING_HUMAN_REVIEW": 798
+    },
+    "split": {
+      "train": 2342,
+      "None": 100,
+      "test": 549
+    },
+    "main_overlap": 448,
+    "known_label_conflicts_main_overlap": 0,
+    "duplicate_exact_normalized_groups": 181,
+    "cross_train_test_exact_groups": 0,
+    "source_label_conflict_groups": 1,
+    "potential_otp_privacy_review_count": 181,
+    "human_gold": "NOT_VERIFIED"
+  },
+  "synthetic_graph": {
+    "nodes": 2000,
+    "edges": 1356,
+    "types": {
+      "PhoneNumber": 500,
+      "BankAccount": 500,
+      "SocialProfile": 250,
+      "Domain": 100,
+      "ImageHash": 200,
+      "ScamReport": 350,
+      "User": 100
+    },
+    "relations": {
+      "USED_TO_RECEIVE": 153,
+      "MONEY_FLOW": 122,
+      "USES_ACCOUNT": 151,
+      "TARGETS_PHONE": 89,
+      "TARGETS_ACCOUNT": 89,
+      "TARGETS_PROFILE": 86,
+      "TARGETS_DOMAIN": 86,
+      "CONTAINS_IMAGE": 200,
+      "SHARED_CONTACT": 230,
+      "USES_PHONE": 150
+    },
+    "edge_endpoint_check": "PASS",
+    "duplicate_edge_triples": {
+      "groups": 0,
+      "extra_rows": 0
+    },
+    "operational_import": "PROHIBITED_TEST_FIXTURES_ONLY"
+  },
+  "synthetic_qr": {
+    "count": 120,
+    "fixture_status": {
+      "VALID": 60,
+      "INVALID": 40,
+      "UNDECODABLE": 20
+    },
+    "runtime": "NOT_RUN"
+  },
+  "case_metadata": {
+    "rows": 11,
+    "distinct_urls": 10,
+    "reuse_rights": "NOT_GRANTED"
+  },
+  "approved_count": 0
+}

@@ -1,0 +1,49 @@
+{
+  "description": "QA-only data addon; no production import permission",
+  "source_revisions": {
+    "AI1": "2.5.1",
+    "AI2": "0.4.1",
+    "AI3": "2.1.1"
+  },
+  "counts": {
+    "url_vn_source_listed_NOT_APPROVED.jsonl": 19627,
+    "text_sms_source_labels_not_gold.jsonl": 2991,
+    "qr_synthetic_test_only.jsonl": 120,
+    "graph_nodes_synthetic_test_only.jsonl": 2000,
+    "graph_edges_synthetic_test_only.jsonl": 1356,
+    "case_evidence_metadata_review_only.jsonl": 11,
+    "A_approved_web_iocs.jsonl": 0
+  },
+  "release_approved_count": 0,
+  "private_phone_data_excluded": true,
+  "files": {
+    "url_vn_source_listed_NOT_APPROVED.jsonl": {
+      "sha256": "53418c41400e80dcdd74ce5adba3c79fa19201f1271046c8ce31cca5c95b2662",
+      "bytes": 16100107
+    },
+    "text_sms_source_labels_not_gold.jsonl": {
+      "sha256": "3988c36d1739d606fb6aff5f8d6db67bdcd5d346438f9da9fb5bea5c54cd8d2f",
+      "bytes": 1710244
+    },
+    "qr_synthetic_test_only.jsonl": {
+      "sha256": "7cc5b6ce70a46bf270ec39dfaaa358460b34f88074f93a2255d5a4a6444c3ecb",
+      "bytes": 187401
+    },
+    "graph_nodes_synthetic_test_only.jsonl": {
+      "sha256": "faed74b46a27bbc07dfb32e542a95a724c3c191b0a0ff704b7e627e026c80f24",
+      "bytes": 1608018
+    },
+    "graph_edges_synthetic_test_only.jsonl": {
+      "sha256": "102d1d81cb14b23d4315989af21b285b30ba8dd1691ed4e7a15a1920f92f7222",
+      "bytes": 918633
+    },
+    "case_evidence_metadata_review_only.jsonl": {
+      "sha256": "9274c3cb914007e2076486a839d34104e8c6ad7009557cd40892547fb1763f4a",
+      "bytes": 25615
+    },
+    "A_approved_web_iocs.jsonl": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  }
+}

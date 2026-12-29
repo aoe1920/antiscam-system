@@ -1,0 +1,116 @@
+{
+  "review_date": "2026-12-29",
+  "rows": [
+    {
+      "sample_id": "RPT-REAL-000001",
+      "raw_sha256": "d47b660c2883d6cf39eca7039a277791309c6f41908cb553bda7d05f53a66a09",
+      "source_url": "https://cand.com.vn/Ho-so-Interpol/can-trong-qr-code-doc-i705952/",
+      "source_access": "ARTICLE_BODY",
+      "locator_summary": "Phần 1: cửa hàng, khách chuyển nhầm sau QR bị dán đè; lời kể.",
+      "source_metadata_match": "SUPPORTS_CORE_DESCRIPTION",
+      "disposition": "METADATA_REFERENCE_ONLY_RIGHTS_NOT_GRANTED",
+      "production_approved": false
+    },
+    {
+      "sample_id": "RPT-REAL-000002",
+      "raw_sha256": "195c795f3b619b25c58c97f2d6b9c799165495357fb56ffb6d1ef90c2c934488",
+      "source_url": "https://cand.com.vn/Ho-so-Interpol/can-trong-qr-code-doc-i705952/",
+      "source_access": "ARTICLE_BODY",
+      "locator_summary": "Phần 2: công an Lâm Đồng/Đà Lạt bắt quả tang phát card, kiểm tra mã độc, đang điều tra.",
+      "source_metadata_match": "SUPPORTS_CORE_DESCRIPTION",
+      "disposition": "METADATA_REFERENCE_ONLY_RIGHTS_NOT_GRANTED",
+      "production_approved": false
+    },
+    {
+      "sample_id": "RPT-REAL-000003",
+      "raw_sha256": "1c1b3e6ea250f35a6c6b3ff810be698d8cd73577fe6da9b40c12bdcbc70a9b35",
+      "source_url": "https://cand.vn/ban-tin-113/bat-doi-tuong-lua-dan-de-qr-code-tai-cac-cua-hang-de-chiem-doat-tien-i731629/",
+      "source_access": "ARTICLE_BODY",
+      "locator_summary": "Vụ Việt Yên, giữ khẩn cấp và lời khai dán đè QR.",
+      "source_metadata_match": "SUPPORTS_CORE_DESCRIPTION",
+      "disposition": "METADATA_REFERENCE_ONLY_RIGHTS_NOT_GRANTED",
+      "production_approved": false
+    },
+    {
+      "sample_id": "RPT-REAL-000004",
+      "raw_sha256": "926288caba250a4936fd9f4282fb250e8f18fb634555298ed9209fba86cf8015",
+      "source_url": "https://hcmcpv.org.vn/tin-tuc/treo-the-la-ma-qr-tren-xe-cua-nha-dan-de-lua-dao-chiem-doat-tai-san-1491924637",
+      "source_access": "ARTICLE_BODY",
+      "locator_summary": "Thông báo Công an TP.HCM, thẻ QR và yêu cầu nạp tiền; không có ngày đăng đầy đủ trong bản xem.",
+      "source_metadata_match": "SUPPORTS_CORE_DESCRIPTION",
+      "disposition": "METADATA_REFERENCE_ONLY_RIGHTS_NOT_GRANTED",
+      "production_approved": false
+    },
+    {
+      "sample_id": "RPT-REAL-000005",
+      "raw_sha256": "2e545b0a3fef7af9c47a9297a51c87578bab2f643512bdb5af19ee9c23d3dd68",
+      "source_url": "https://www.bocongan.gov.vn/bai-viet/bat-giu-doi-tuong-dung-ung-dung-tao-thong-bao-chuyen-tien-gia-de-lua-dao-1782557538",
+      "source_access": "ARTICLE_BODY",
+      "locator_summary": "Công an Đồng Tháp tạm giữ, người mua dùng thông báo chuyển tiền giả sau quét QR.",
+      "source_metadata_match": "SUPPORTS_CORE_DESCRIPTION",
+      "disposition": "METADATA_REFERENCE_ONLY_RIGHTS_NOT_GRANTED",
+      "production_approved": false
+    },
+    {
+      "sample_id": "RPT-REAL-000006",
+      "raw_sha256": "515132b03aa30fdc3546d82b21ca9353db9837d2dff04ee99e381149242a9cc5",
+      "source_url": "https://www.bocongan.gov.vn/bai-viet/hai-phong-canh-giac-voi-trang-web-gia-mao-cong-dich-vu-cong-quoc-gia-nguoi-dan-can-tranh-de-thong-tin-ca-nhan-khong-bi-lo-mat-1797843586",
+      "source_access": "ARTICLE_BODY",
+      "locator_summary": "Công an Hải Phòng phát hiện website giả, đoạn xác thực camera và QR.",
+      "source_metadata_match": "SUPPORTS_CORE_DESCRIPTION",
+      "disposition": "METADATA_REFERENCE_ONLY_RIGHTS_NOT_GRANTED",
+      "production_approved": false
+    },
+    {
+      "sample_id": "RPT-REAL-000007",
+      "raw_sha256": "b84c0713ab8b97d74934927e8c0909bea1f048e1f7acda3f4ead7a10abc15e4e",
+      "source_url": "https://www.bocongan.gov.vn/bai-viet/canh-bao-thu-doan-tang-qua-trung-thu-du-quet-ma-qr-de-chiem-doat-tai-san-1789980256",
+      "source_access": "ARTICLE_BODY",
+      "locator_summary": "Cảnh báo quà Trung thu kèm QR dẫn website giả hoặc ứng dụng độc, không phải vụ độc lập.",
+      "source_metadata_match": "SUPPORTS_CORE_DESCRIPTION",
+      "disposition": "METADATA_REFERENCE_ONLY_RIGHTS_NOT_GRANTED",
+      "production_approved": false
+    },
+    {
+      "sample_id": "RPT-REAL-000008",
+      "raw_sha256": "7f94ae97784c309ccb4715e2983cf848bdf7e4b41aa617cbf0078315670ed0aa",
+      "source_url": "https://conganthanhhoa.gov.vn/phong-chong-toi-pham/thong-bao-tim-chu-so-huu-phuong-tien/goc-canh-giac-thu-doan-dung-app-ngan-hang-gia-tao-hoa-don-chuyen-tien-gia-de-chiem-doat-tai-san.2.html",
+      "source_access": "ORIGINAL_INDEXED_EXCERPT",
+      "locator_summary": "Bài đúng URL và ngày 28/11/2024; đoạn giả nhân viên ngân hàng, gửi ảnh giao dịch, người dân không thiệt hại; URL open không truy cập được.",
+      "source_metadata_match": "SUPPORTS_CORE_DESCRIPTION",
+      "disposition": "METADATA_REFERENCE_ONLY_RIGHTS_NOT_GRANTED",
+      "production_approved": false
+    },
+    {
+      "sample_id": "RPT-REAL-000009",
+      "raw_sha256": "99e9639917eb4bbdd847e965252774cc8da56fea7b39f83a759eea774ee8b72d",
+      "source_url": "https://www.bocongan.gov.vn/bai-viet/cong-an-tinh-nghe-an-bat-doi-tuong-lua-dao-tren-50-ty-dong-tu-thu-doan-gop-von-dau-tu-buon-ban-hai-san-1786346359",
+      "source_access": "ARTICLE_BODY",
+      "locator_summary": "Công an Nghệ An khởi tố về góp vốn kinh doanh hải sản, lợi nhuận cao.",
+      "source_metadata_match": "SUPPORTS_CORE_DESCRIPTION",
+      "disposition": "METADATA_REFERENCE_ONLY_RIGHTS_NOT_GRANTED",
+      "production_approved": false
+    },
+    {
+      "sample_id": "RPT-REAL-000010",
+      "raw_sha256": "03de94d0ebd13480fdb09c4476cf6a11a0fbfae480cd1c072e8b74234cddb2d8",
+      "source_url": "https://bocongan.gov.vn/bai-viet/bat-doi-tuong-lua-dao-chiem-doat-hon-19-ty-dong-bang-thu-doan-huy-dong-von-dau-tu-bat-dong-san-1789544329",
+      "source_access": "ARTICLE_BODY",
+      "locator_summary": "Công an Nghệ An khởi tố về huy động vốn BĐS; hứa hoàn vốn, tin nhắn/giao dịch giả.",
+      "source_metadata_match": "SUPPORTS_CORE_DESCRIPTION",
+      "disposition": "METADATA_REFERENCE_ONLY_RIGHTS_NOT_GRANTED",
+      "production_approved": false
+    },
+    {
+      "sample_id": "RPT-REAL-000011",
+      "raw_sha256": "fc8b612df193f8d0cef348b58eb691c89d34e93e42d96c481750f34e39eb931c",
+      "source_url": "https://bocongan.gov.vn/bai-viet/canh-giac-voi-chieu-tro-tuyen-dung-viec-nhe-luong-cao-de-thue-muon-tai-khoan-ngan-hang-1792292719",
+      "source_access": "ARTICLE_BODY",
+      "locator_summary": "Vụ Hưng Yên về rửa tiền/đánh bạc; cảnh báo cho thuê/mượn tài khoản ngân hàng, không đồng nhất với mọi tuyển dụng.",
+      "source_metadata_match": "SUPPORTS_CORE_DESCRIPTION",
+      "disposition": "METADATA_REFERENCE_ONLY_RIGHTS_NOT_GRANTED",
+      "production_approved": false
+    }
+  ],
+  "note": "10 distinct source pages; 9 read via original article body (one redirected), 1 original indexed excerpt. 11 rows, no claim of final court judgment, current IOC or underlying image rights."
+}

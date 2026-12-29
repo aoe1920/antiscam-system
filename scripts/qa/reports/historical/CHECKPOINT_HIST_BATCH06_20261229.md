@@ -1,0 +1,9 @@
+# Historical Evidence Audit — Batch 06 (29/12/2026)
+Cumulative QA-only patch, IN_PROGRESS. Use full candidate ZIP as base; this is not a replacement folder or release.
+- 14 additional cases (0070–0081, 0083–0084), 35 edges. Cumulative 88/250 cases, 493/1013 edges; 162 cases/520 edges pending.
+- 71 REVIEW_CANDIDATE (42 phone,26 bank,3 domain edges), 336 HOLD_INVESTIGATION_ONLY,25 HOLD_COLLATERAL_RISK,48 HOLD_COLLECTIVE_EVIDENCE,3 HOLD_SOURCE_AMBIGUITY,10 HOLD_CHANGED_CONTROL. Reviewed edges 374 accounts,108 phones,10 domains,1 URL.
+- 424/2806 IOC rows via reviewed graph roles (323 bank,98 phone,3 URL),711 pending,1671 upstream-only. Counts overlap. All current threat UNKNOWN. Zero score-enabled, zero production-approved. All 71 candidates need approval, rights and current control review; 7 need bank mapping review.
+- Source notes: loaned accounts/phone with unaware owners, seized/destroyed SIM, discarded handset, changed numbers, falsified account identity, collective advertised contacts and conflicted holder name handled as holds. Source period unknown left null. Investigation-stage reports 0081/0083/0084 held. Distinct typed same-digit phone/account in 0083. No 0082 in frozen input.
+- 0030 remains pending original source; supplemental VTC corroboration retained from Batch05.
+- 11 historical tests PASS incl original scoring AST and historical-role regressions,7 local pipeline tests PASS. 74 prior source groups unchanged; all 122 frozen raw files SHA match. Original source ZIP SHA verified against prior checkpoint and PA01–04 reread targeted lines. No DB writes, no post-patch runtime UI test, no commit/push, no changes outside Data QA. Working copy is extracted archive without .git.
+- Next: read SMARTGUARD_HANDOFF_20261229.md for full restore/resume tasks. Begin 0085 onward and other pending cases, then IOC/addon, safe approval-only import and score tests. Not ready for operational use.

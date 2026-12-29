@@ -1,0 +1,15 @@
+{
+  "data_type": "DERIVED",
+  "purpose": "LOCAL_UPLOAD_SIZE_FIXTURE_ONLY_NOT_FORENSIC_EVIDENCE",
+  "production_approved": false,
+  "source_filename": "samples/images/qa_real_004.png",
+  "source_sha256": "800e5c528aa92ebd2c38b2ff75b05ade1b986301b77212a68882b9232d0bacd7",
+  "source_bytes": 9941566,
+  "derivative_filename": "normalized/images/qa_real_004_upload_test_derived.png",
+  "derivative_sha256": "2a58fbbcf8681dd4942c184bb554939009587b1557c6240e84ec5c3be81088a5",
+  "derivative_bytes": 2371813,
+  "transform": "ImageMagick resize fit 1600x1600, PNG compression level 9, original unchanged",
+  "backend_hash": "719f96968696969e",
+  "algorithm": "DHASH_FALLBACK",
+  "source_rights": "NOT_VERIFIED"
+}

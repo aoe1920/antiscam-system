@@ -1,0 +1,1091 @@
+{
+  "archive_sha256": "a87b586070a60a026e9ff492f7ceb6585366503ff29d382ac15f953403df8e3d",
+  "archive_name": "AI3_QR_GRAPH_PACKAGE_REVISION2_1_1.zip",
+  "source_revision": "2.1.1",
+  "count": 120,
+  "source_record_exact_match": 120,
+  "image_hash_match": 120,
+  "purpose": "EXACT_ARCHIVE_COPY_QA_SYNTHETIC_FIXTURES_ONLY",
+  "files": [
+    {
+      "id": "QR-SYN-000001",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000001.png",
+      "sha256": "9a7a311044c7fc221f9515afe2a50e569893b29043b0445f2ff96a7fc79e6fe7",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000002",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000002.png",
+      "sha256": "903115967cc3048bb23372e892674233cb8e78fc295e622ae99e374713d33f70",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000003",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000003.png",
+      "sha256": "d1309815ae373e0a9cb6f323200e46ac438e0ae56e45ab19e840fe8d443201b8",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000004",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000004.png",
+      "sha256": "1921ee3a0f8fea838a5daa75f972ace7993fe01facdb4c05ec014a70bd3ff353",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000005",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000005.png",
+      "sha256": "f9e7bfdbc3ef0b1cfdeec2590f86afb7ead213688a9217d7207a57b9055fef5f",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000006",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000006.png",
+      "sha256": "d35b3abf6e779e6d14111c694bee7f6c8bfcb773efd1c85aa56a43b1aa081039",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000007",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000007.png",
+      "sha256": "699c8ac5d05b613d3c5bfaf21d7314f747b3c91162ee3f3db3019080fec55824",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000008",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000008.png",
+      "sha256": "fe8562fa991ac0df7f7d3dd22782f4d6a2ffad35173ed7244d444eec70493760",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000009",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000009.png",
+      "sha256": "c5d0266e7d04200704824b15851308ef66f03d7100a0e84312bce3eba6119e32",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000010",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000010.png",
+      "sha256": "c3282874f4e4300851231b375cf2d66708a08405525f08c96b3c674f8ca91926",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000011",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000011.png",
+      "sha256": "c00a62419b77d01d8c3d9c5e7d8a51510b885dd8cf99d0cba548e7f8d724692b",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000012",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000012.png",
+      "sha256": "19d20a1b0352425389cd257030011c111ea84536f418b7f95925f9658bf84af1",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000013",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000013.png",
+      "sha256": "fe0d3352f82109466371cf8da086cdb3d4fcf75676633520cb526d72250378b8",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000014",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000014.png",
+      "sha256": "b6788e75a4ac3a13a8140c3d8409739d7ccd6d223179dd7ed49f2c0750493b92",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000015",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000015.png",
+      "sha256": "b8bbd025025b28170d541272ca4c82135053cd269305e856effa6f4d22faaea8",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000016",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000016.png",
+      "sha256": "ed04c968310f64e074d89f691ca47a55013a89fd6d860d3e8aadbaba389fed5e",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000017",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000017.png",
+      "sha256": "8289b04c87c41fd61cbd5f4f1778ddb53ed1fa29d6a411d74b01a0e09ffa5793",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000018",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000018.png",
+      "sha256": "11b2469166185e1818a66fe0f761fe2688763a7cae2f46c75d7f2d8a71566c7c",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000019",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000019.png",
+      "sha256": "757f4d7ee63925cf534c497aef2f326c0c746e36c115acd60e091a2c6a2665a6",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000020",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000020.png",
+      "sha256": "ab6358c53fedb3d694b2b507edec3023609c9e45eaee0ab796603bb095c0a8c2",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000021",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000021.png",
+      "sha256": "fc9b3c7c6929b695d472f74308a635441ef769cc5fb38902aa4bc64b6f1490e3",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000022",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000022.png",
+      "sha256": "3689e0111e11df5ab768ddba435cb70ea24abbe085f5da1076fec2e0dc8e174c",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000023",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000023.png",
+      "sha256": "b295811aeb14dcba4a649b652827db54b04a4e4c15738787f912a83dbd55919e",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000024",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000024.png",
+      "sha256": "d1e4229329c577e98ac44badf9c636e4d08c80129bb0f63a9ee28921d17a8282",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000025",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000025.png",
+      "sha256": "6be5aefafa55675a9ddb86d323e291963fd044a88e90fbb7dff1337a9a804af8",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000026",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000026.png",
+      "sha256": "ba5e0221e181116137f3d39e2dc377fe49012d504c09c10a747d3a7f1ac8b41e",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000027",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000027.png",
+      "sha256": "fe32f837a3390dddb7a77d47820ad83c7037fefb6e848fa2da5f9b3ab8d9be2a",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000028",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000028.png",
+      "sha256": "37a45cc5cd5b8702e42f05da7be7455ad79b6abdf8aec24beaba75c5c6d66a34",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000029",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000029.png",
+      "sha256": "27d32c288af99123969b9a18e002b6379a8ac1d03956a076e3d1c8d8d30db3ed",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000030",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000030.png",
+      "sha256": "89d4b007f1ffe8efbf9a0b6122b3dd8cdf482b6e722340b3dce1535f79cbb1f0",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000031",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000031.png",
+      "sha256": "b5c52a1cd95458423c1cfdc63a3fcc98e850b544c497d58fbc61b2c41f0502d8",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000032",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000032.png",
+      "sha256": "1b930c2d1850508466b4a03cd934b593160ea5fe8037838f1f74f54e0c7519de",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000033",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000033.png",
+      "sha256": "605d988d1889c115a9c7f6a6d604f3a0a7225bb19808f5d8e2066b923b940783",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000034",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000034.png",
+      "sha256": "de879deb5c413626f42712376d61b1b7311456d40ec758fd271ba51dbf83fc97",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000035",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000035.png",
+      "sha256": "2779d0d5c5c471c5b0dff86e5377fa94b14885f6f22881c7914a9d76ceb80178",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000036",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000036.png",
+      "sha256": "9b3117db3f585c9d057b09232ed2c6b09968dcaf4c3027e40a6ce72bb5917e6e",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000037",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000037.png",
+      "sha256": "1e9fae4ce4f3abf9ee345c9680da1dea907c5c997684a401397a951f95dc65b0",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000038",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000038.png",
+      "sha256": "38f2127f2f43077bedf558ef0add8b8e99c9081690f20d9190ce74677c46805a",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000039",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000039.png",
+      "sha256": "3ddb895a8065673a22f9bdf51dcc8d35701bc44aca6d271c65f52ddd3d262bc6",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000040",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000040.png",
+      "sha256": "b05802861a1b0e881b662022a57554a615f0f5e54c20b4bd4ce3489815b91961",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000041",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000041.png",
+      "sha256": "082c175eaf7275a97acb18a568d397e4723dede4cc6a0c91ed9a0df23b197aec",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000042",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000042.png",
+      "sha256": "bb5930b34c2b1cb025c9757059df61f0c34ec42c78e51993fbb1a7cb9d0551f5",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000043",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000043.png",
+      "sha256": "2ffec27681d4dd7fe7a22009d3ca129918940d741dea9ae115cb470f2e722847",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000044",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000044.png",
+      "sha256": "1a2db522c3f5af31dd2f33d0a1835700823d48931d8cd54571453b9b14557981",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000045",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000045.png",
+      "sha256": "4569b2a555b2bde5422b14e250189e2d29d85f7bc67eb275b7a20e30b06a71dc",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000046",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000046.png",
+      "sha256": "57b8feaeafb04e3625d589ca8931fdf4adcc5b0caa614c6327755533b90a4986",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000047",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000047.png",
+      "sha256": "f33f04495bd5c077de97daa8a7eac122a73839cd348ba777355d3780e58b7d1e",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000048",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000048.png",
+      "sha256": "c5dbb3356ef57e5cb7281b911484c561ff7751749dcb4a6c1dc2370832244b39",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000049",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000049.png",
+      "sha256": "ca48408be87c6a37f91e2b4db162421c5c62a83a25ba0ac372507b7d3bdc61e7",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000050",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000050.png",
+      "sha256": "77717842d851e5d1d260522b8837e1b066ac5c211a7b340c1bcbdd55759fedcb",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000051",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000051.png",
+      "sha256": "9f62f791a79258bc558163dd8e4c73d8a9119f217fe67236b48e30e5bfe2a7a2",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000052",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000052.png",
+      "sha256": "e70f08198b8f4368846d633e20906e7a50ab252fd1bd0600e643e7cc53bf11b9",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000053",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000053.png",
+      "sha256": "6c3d1a3b3df8b51bdd2ed11bcd84a86a6f5d463a28302a216835019b97e3001f",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000054",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000054.png",
+      "sha256": "40a87180b9b36f1c4c2e478e25996759a65e080581c96914f3665e60be27a967",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000055",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000055.png",
+      "sha256": "d01db96640e8cd056bb783b04fc827e6571a976eb86a4b1bacf91797fb2ed16f",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000056",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000056.png",
+      "sha256": "7921b33f422ba97231c74f811683e1ba6ae354c88246976b5833663ecc67f6fe",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000057",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000057.png",
+      "sha256": "00b2c0f4701f1d25bb823fa344b82924cfbb04855763c14e14f67535381c1276",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000058",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000058.png",
+      "sha256": "604d359673b0b27b67b31186ebae424ecdd7f1247113959f309e60c49cd9aa0f",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000059",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000059.png",
+      "sha256": "51eca240c1f27e940f97652946743adfcd1f83c6f7cd54c001fb0de93b6108a9",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000060",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000060.png",
+      "sha256": "ef95fe14dbf9160ded09e8b7f63032d20ec5a22d80217a53fdde8669cf5c9aad",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "VALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000061",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000061.png",
+      "sha256": "8d1f584a4283094b76629156982aefb67ed397cd075ef08b9dcc9a57240fc901",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000062",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000062.png",
+      "sha256": "3aca07498a8e75c17579330be5780ea45ee59555de88cf6f98e812569e7bb0c2",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000063",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000063.png",
+      "sha256": "d2c380a189bad320fcb521907116e8910d1fea8cabcba84e82312462bb84306c",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000064",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000064.png",
+      "sha256": "1ae07f31da03ed8dfbf850c9d115a3861fee34959e60b63996994ef4f477b8b3",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000065",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000065.png",
+      "sha256": "49b3756163001831f2bc13355cfaea00aad2a471984ccd96805ccc532b548119",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000066",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000066.png",
+      "sha256": "df907043101b7ad969ce6fb70e5765957cf84ee59588610924faca232b780f7c",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000067",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000067.png",
+      "sha256": "d707cf7d6f39980cfadc09396a48341c0d457ec36f50a2d1f9e2678633ff944a",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000068",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000068.png",
+      "sha256": "e15d5b2667a5daa3fa522c0b88c7402a621c9f0e68dece705250520001d5a283",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000069",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000069.png",
+      "sha256": "f143c08c562c23c04f1879730df57bc8d5ba7790bbab8ed74715739ab625c640",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000070",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000070.png",
+      "sha256": "a8e918e2226fd6b4661841d46ca02e02c27e11fc224f11c8e1499a03ad55332f",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000071",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000071.png",
+      "sha256": "3ca0ecd185e930c4aba5e1df1cb4bae35bcf9db0fd65e5b31857ec22ec8fdd8f",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000072",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000072.png",
+      "sha256": "556642f4bd320dbeaa7908ee4a8376e7858bde4c125fbecc3cc949529aaccc32",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000073",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000073.png",
+      "sha256": "78639e96d3d363aa71fd4189330ed70dd89f4ec84d3976742cd7b398fb210c52",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000074",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000074.png",
+      "sha256": "16110d7d953d40524c6f1ee37678d9e58c49c24268d138943a26e88af6068747",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000075",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000075.png",
+      "sha256": "03b9a4ef514428e5b19733f72a6f32bc06248a1d29e0f6ea83f513bdb2591a9f",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000076",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000076.png",
+      "sha256": "fed73507370e94eced08e40aedc3909c76a82c25f3917d2a6ca5f632c1022830",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000077",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000077.png",
+      "sha256": "2378fbe180268383292bd2e964a3d2fe3f2c5db118943e287f0ce26c6c457f5f",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000078",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000078.png",
+      "sha256": "293d8204057b557237e78b03b4b0d4527001b19dbd7a982f23347fc68c67a822",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000079",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000079.png",
+      "sha256": "fe4a836446548e8998f48bc9a37e2a8aa4688d3d645786ae7914c775d4432fc1",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000080",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000080.png",
+      "sha256": "c175af4ebc98d084b25e830803e2b5ce1dcef1e397e4614986f2bf12b0c5f702",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000081",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000081.png",
+      "sha256": "5c01914229b0dbd17a2915a22f354684dfc987b2f09831121fbdc90dd8369374",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000082",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000082.png",
+      "sha256": "5f01c7d065641ca3fb447571784f76e6d35a76894692928fee13c4e8df14281b",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000083",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000083.png",
+      "sha256": "b65947937d1af1f846cf75fbd7d0439a303d5b6bc6dc9b088f48c090a284e983",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000084",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000084.png",
+      "sha256": "aa84a64da2870c14489da9aaeb1223ce569fa78de8fb19d00022055e8b3836fd",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000085",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000085.png",
+      "sha256": "4f0bf88a7210ca73e16846e15951b9f4b73a71cd3e2061450f79e04e7604c31e",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000086",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000086.png",
+      "sha256": "56e4c6e4f487fd4bd16f58a17f6ebc790f367007378886fc54c73045aaf29026",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000087",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000087.png",
+      "sha256": "1dc4bd6e1901a4925501acd89bfb40a70f629314f206fb88bd03e3e17c890afb",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000088",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000088.png",
+      "sha256": "acadf4954006c96d08c746cb490f0fbd1ed2a5c0b38e92e5d4e10a7b1d8c6835",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000089",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000089.png",
+      "sha256": "11d5c837c8f3438f480cb15beb66ddb597e4d10561fbe8743d142f1027202a45",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000090",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000090.png",
+      "sha256": "9885ff45e34f4ae8f844917fc9c496434d34ba997f138fb8585b7212e52a7148",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000091",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000091.png",
+      "sha256": "6db5bf03b696ec90000e893ac14659dcca11235cd7a0588d619b055bc041f251",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000092",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000092.png",
+      "sha256": "7592c10ac79e3555dc2d75d524ba964bfbd6e41a04967c780809ef5bd0ff447c",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000093",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000093.png",
+      "sha256": "9cf9cef5824336c17b273e3cf864e86c439d0d68632ea9bfef0cba4143f6c1c5",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000094",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000094.png",
+      "sha256": "bddd53084de24295f223778fc00c881bd84d5d2535724e203ce79c6fe5cc80df",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000095",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000095.png",
+      "sha256": "c89cacb685d5c1322d030a8fa50267abc1c9ad6d71051bbfe2655d88b43de5c4",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000096",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000096.png",
+      "sha256": "0b36bebfc387c10d5ed4acdc5b1891f0ae885fd82de3e5935d63f072975d8eb3",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000097",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000097.png",
+      "sha256": "840a5a4a9cc5a05ebbf80a9b937b69dbda8031bfebb87bc2819c63483de5c717",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000098",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000098.png",
+      "sha256": "2f53a93f412f792654305e05be361ade01b969d15b7b0a6913e67df501034f96",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000099",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000099.png",
+      "sha256": "e68ee18a5a39a52e0b425b444660c1e3c10eefce495dcdb95a8735f5ea8df382",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000100",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000100.png",
+      "sha256": "4dc8eb5a2f948312f50a1e9c6b20143d9eb343ac195af8b6025ca38d9b99d206",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "INVALID",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000101",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000101.png",
+      "sha256": "5d3a91bd285e422dc346ecb3e700a282bd0f8dfacd23e7e461867d6738c75715",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "UNDECODABLE",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000102",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000102.png",
+      "sha256": "a0dc1d8b4a2050866aed428475390a842502221edb1ddc65fbf105a4e1ae9085",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "UNDECODABLE",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000103",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000103.png",
+      "sha256": "6b2e108f1c8d890fe5a949f9c8ff528f02c850e76e4b723d1498454a7fd293ee",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "UNDECODABLE",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000104",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000104.png",
+      "sha256": "4e6d80e11be7e71c55d5a6dc5a7f14953a104594c3909ae9de6ba81036e62e40",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "UNDECODABLE",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000105",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000105.png",
+      "sha256": "6b7778dd9ae0c040a54047f9566f6daabd62aac38b85d8a2af956efb19a9af31",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "UNDECODABLE",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000106",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000106.png",
+      "sha256": "9d1bebde2f27a898f7c56cafc66f81177e2d04fe1bb67259d65223529f82864f",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "UNDECODABLE",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000107",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000107.png",
+      "sha256": "838557c7ca5f22adc836b459de37d4f8fb2f3ef1c6a5e11aba2cde7c7eda3b70",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "UNDECODABLE",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000108",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000108.png",
+      "sha256": "415c198a4a4354fd0c52ccf3df2cdeac8292ceb6a9e5bcd08784bad6ac4e94f9",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "UNDECODABLE",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000109",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000109.png",
+      "sha256": "b231274926007abcf8e38d30709c72a8d299bdb2ce98f282959d82d72c042090",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "UNDECODABLE",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000110",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000110.png",
+      "sha256": "55dab530dac7b26e3a7ed4cefa897f97403a21203b97bff15dbadb45b4643ebe",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "UNDECODABLE",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000111",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000111.png",
+      "sha256": "40e46a81f434911adde41825e9d527a46bae7b415a559ed567643ab1447e71ba",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "UNDECODABLE",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000112",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000112.png",
+      "sha256": "53b7aa7439c9defbc9c1f0c7b4c1a8056c788ea55a1f61d05d0a7bbee7c1e1ab",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "UNDECODABLE",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000113",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000113.png",
+      "sha256": "a1ac64f6d70a1c63d659a2fa55aac48664ce97702af84154a478b330645e9dd6",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "UNDECODABLE",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000114",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000114.png",
+      "sha256": "2b7e503661156f9f7b0c7f50f5f2ff64fc5f4acff3bdbfe5b46c9d02f123c953",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "UNDECODABLE",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000115",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000115.png",
+      "sha256": "3c10cf72669395930964b35616caf4d3584e79230b129a5815a4c50af18726d1",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "UNDECODABLE",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000116",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000116.png",
+      "sha256": "b28e1095eb5f986f289e2302a65b563f58d63f7c1356c2612bd44832dd41197a",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "UNDECODABLE",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000117",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000117.png",
+      "sha256": "4a3d38929357671c6180c3a2892c5d1821dd77199c09a7841b1dd93f4b1991ff",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "UNDECODABLE",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000118",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000118.png",
+      "sha256": "86270efd4374a85a772296f400278f0a1f7cbba8aa38b84c5b5631acf5d6a085",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "UNDECODABLE",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000119",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000119.png",
+      "sha256": "889d5b338ce52c66303129a7df0a53360b2b700e3cc09e03498e111af4415eec",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "UNDECODABLE",
+      "production_approved": false
+    },
+    {
+      "id": "QR-SYN-000120",
+      "relative_path": "normalized/ai3_batch12/images/qr/QR-SYN-000120.png",
+      "sha256": "94af55a927a55c0b3789c3bed72d519501b4f61f33a2afa670854dd73623f010",
+      "data_origin": "SYNTHETIC",
+      "license": "INTERNAL_SYNTHETIC_FIXTURE",
+      "valid_status": "UNDECODABLE",
+      "production_approved": false
+    }
+  ]
+}

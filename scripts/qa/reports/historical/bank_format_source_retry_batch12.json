@@ -1,0 +1,77 @@
+{
+  "rows": [
+    {
+      "id": "BANK-0041",
+      "bank": "MB",
+      "digits": 8,
+      "source_url": "https://baotintuc.vn/cuc-canh-sat-hinh-su-tim-bi-hai-trong-vu-lua-dao-gia-mao-vinfast-post1407072.html",
+      "locator": "L204",
+      "batch12_source_check": "ORIGINAL_ARTICLE_EXACT_DIGIT_MATCH",
+      "decision": "KEEP_ORIGINAL_DIGITS_HOLD_FORMAT_AND_RUNTIME_MAPPING",
+      "production_approved": false
+    },
+    {
+      "id": "BANK-0044",
+      "bank": "MB",
+      "digits": 8,
+      "source_url": "https://baotintuc.vn/cuc-canh-sat-hinh-su-tim-bi-hai-trong-vu-lua-dao-gia-mao-vinfast-post1407072.html",
+      "locator": "L204",
+      "batch12_source_check": "ORIGINAL_ARTICLE_EXACT_DIGIT_MATCH",
+      "decision": "KEEP_ORIGINAL_DIGITS_HOLD_FORMAT_AND_RUNTIME_MAPPING",
+      "production_approved": false
+    },
+    {
+      "id": "BANK-0189",
+      "bank": "BIDV",
+      "digits": 11,
+      "source_url": "https://congan.hungyen.gov.vn/thong-bao-truy-tim-bi-hai-c229752.html",
+      "locator": "L122",
+      "batch12_source_check": "ORIGINAL_ARTICLE_EXACT_DIGIT_MATCH",
+      "decision": "KEEP_ORIGINAL_DIGITS_HOLD_FORMAT_AND_RUNTIME_MAPPING",
+      "production_approved": false
+    },
+    {
+      "id": "BANK-0270",
+      "bank": "Vietcombank",
+      "digits": 9,
+      "source_url": "https://vov.vn/phap-luat/cong-an-da-nang-tim-bi-hai-vu-dung-ai-tao-ve-xem-le-hoi-phao-hoa-de-lua-dao-post1318099.vov",
+      "locator": "L489",
+      "batch12_source_check": "ORIGINAL_ARTICLE_EXACT_DIGIT_MATCH",
+      "decision": "KEEP_ORIGINAL_DIGITS_HOLD_FORMAT_AND_RUNTIME_MAPPING",
+      "production_approved": false
+    },
+    {
+      "id": "BANK-QA200-0234",
+      "bank": "Vietcombank",
+      "digits": 14,
+      "source_url": "https://congan.com.vn/vu-an/hang-chuc-tai-khoan-ngan-hang-duoc-mo-de-nhan-tien-lua-dao_38431.html",
+      "locator": "L16",
+      "batch12_source_check": "ORIGINAL_ARTICLE_EXACT_DIGIT_MATCH",
+      "decision": "KEEP_ORIGINAL_DIGITS_HOLD_FORMAT_AND_RUNTIME_MAPPING",
+      "production_approved": false
+    },
+    {
+      "id": "BANK-QA200-0299",
+      "bank": "MB",
+      "digits": 16,
+      "source_url": "https://www.sggp.org.vn/nhieu-nan-nhan-tiep-tuc-sap-bay-lua-cong-an-gia-danh-post532584.html",
+      "locator": "L19",
+      "batch12_source_check": "ORIGINAL_ARTICLE_EXACT_DIGIT_MATCH",
+      "decision": "KEEP_ORIGINAL_DIGITS_HOLD_FORMAT_AND_RUNTIME_MAPPING",
+      "production_approved": false
+    },
+    {
+      "id": "BANK-QA200-0292",
+      "bank": "Vietcombank",
+      "digits": 14,
+      "source_url": "https://static3.luatvietnam.vn/uploaded/LawJudgs/2018/06/21/ban-an-11-2018-hs-st-144411.pdf#page=3",
+      "locator": "Batch10 original PDF index lines 85–89,110,115,153–156; Batch12 direct open unavailable",
+      "batch12_source_check": "BLOCKED_ORIGINAL_PDF_OPEN_PREVIOUS_INDEXED_EVIDENCE_RETAINED",
+      "decision": "KEEP_ORIGINAL_DIGITS_HOLD_FORMAT_AND_RUNTIME_MAPPING",
+      "production_approved": false
+    }
+  ],
+  "original_article_exact_digit_matches": 6,
+  "blocked_original_pdf_open": 1,
+  "note": "Source reporting an account does not prove active account or bank format. No data correction, no padding/truncation, no blacklist. PDF row remains collateral hold."
+}

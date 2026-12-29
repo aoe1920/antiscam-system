@@ -1,0 +1,36 @@
+# Local-only isolated QA stores. No original .env, no Production service.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: sg_qa_local
+      POSTGRES_PASSWORD: sg_qa_local_only_2026
+      POSTGRES_DB: smartguard_qa_local
+    ports:
+      - "127.0.0.1:15432:5432"
+    volumes:
+      - pg_qa:/var/lib/postgresql/data
+      - ../../../backend/init-db:/docker-entrypoint-initdb.d:ro
+    labels:
+      smartguard.qa.isolated: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sg_qa_local -d smartguard_qa_local"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  neo4j:
+    image: neo4j:5.18.0-community
+    environment:
+      NEO4J_AUTH: neo4j/sg_qa_local_only_2026
+      NEO4J_server_memory_heap_initial__size: 256m
+      NEO4J_server_memory_heap_max__size: 512m
+    ports:
+      - "127.0.0.1:17687:7687"
+      - "127.0.0.1:17474:7474"
+    volumes:
+      - neo_qa:/data
+    labels:
+      smartguard.qa.isolated: "true"
+volumes:
+  pg_qa:
+  neo_qa:

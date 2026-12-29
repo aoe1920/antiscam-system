@@ -1,0 +1,56 @@
+{
+  "raw_counts": {
+    "phone": 414,
+    "bank": 649,
+    "url": 1743,
+    "cases": 250,
+    "nodes": 1263,
+    "edges": 1013
+  },
+  "graph_web_projection": {
+    "nodes": 1237,
+    "edges": 991
+  },
+  "graph_held": {
+    "nodes": 26,
+    "edges": 22
+  },
+  "bank_mapping": {
+    "BACKEND_FALLBACK_BIN_CANDIDATE_NOT_DB": 282,
+    "SEED_REGEX_MATCH": 341,
+    "SEED_REGEX_CONFLICT": 26
+  },
+  "staging_counts": {
+    "phone": 414,
+    "bank": 649,
+    "url": 1743,
+    "cases": 250,
+    "nodes": 1263,
+    "edges": 1013,
+    "normalized_phone": 414,
+    "normalized_bank": 649,
+    "normalized_url": 1743,
+    "normalized_case": 250,
+    "text:samples": 1000,
+    "text:coverage_only_samples": 13,
+    "ner_eval:samples": 500,
+    "vietqr:samples": 500,
+    "image_file": 105,
+    "addon:case_evidence_metadata_review_only": 11,
+    "addon:graph_edges_synthetic_test_only": 1356,
+    "addon:graph_nodes_synthetic_test_only": 2000,
+    "addon:qr_synthetic_test_only": 120,
+    "addon:text_sms_source_labels_not_gold": 2991,
+    "addon:url_vn_source_listed_NOT_APPROVED": 19627
+  },
+  "staging_total": 36611,
+  "production_approved": false,
+  "public_malicious_domains_inserted": 0,
+  "operational_real_graph": {
+    "nodes": 0,
+    "edges": 0
+  },
+  "real_data_route": "STAGING_ONLY",
+  "dataset": "full",
+  "status": "DRY_RUN_ONLY"
+}

@@ -1,0 +1,4235 @@
+{
+  "schema": "qa-review-candidate-manifest/1",
+  "purpose": "Review queue only. Not importable approvals, not a blacklist.",
+  "candidate_count": 194,
+  "approval_count": 0,
+  "candidates": [
+    {
+      "edge_id": "REAL-E-3d7d4eb337755693a907",
+      "case_id": "CASE-REAL-0051",
+      "node_id": "REAL-PHONE-3bd4b2fd4a24fe0b55a4",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-472021hspt-ngay-21102021-ve-toi-lua-dao-chiem-doat-tai-san-214634",
+      "source_lines_reviewed": "50,55-56",
+      "incident_period": "2020-08",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-ba1302b35f09ce841ce5",
+      "case_id": "CASE-REAL-0051",
+      "node_id": "REAL-BANK_ACCOUNT-c73bf4b1ec74cde88f82",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-472021hspt-ngay-21102021-ve-toi-lua-dao-chiem-doat-tai-san-214634",
+      "source_lines_reviewed": "57",
+      "incident_period": "2020-08",
+      "entity_role": "FRAUD_PROCEEDS_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "BACKEND_FALLBACK_BIN_CANDIDATE_NOT_DB"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN",
+        "BANK_RUNTIME_MAPPING_REVIEW_REQUIRED"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-d8e11321322ebab540b0",
+      "case_id": "CASE-REAL-0052",
+      "node_id": "REAL-PHONE-f6f0f562e6d00b37e45a",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-042021hsst-ngay-26012021-ve-toi-lua-dao-chiem-doat-tai-san-202352",
+      "source_lines_reviewed": "30-36",
+      "incident_period": "2020-08/2020-09",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-4085ea465e73a191f63d",
+      "case_id": "CASE-REAL-0052",
+      "node_id": "REAL-PHONE-35c0c70d72a63219c55c",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-042021hsst-ngay-26012021-ve-toi-lua-dao-chiem-doat-tai-san-202352",
+      "source_lines_reviewed": "30-36",
+      "incident_period": "2020-08/2020-09",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-89e74193f6bf4d5bdfaf",
+      "case_id": "CASE-REAL-0052",
+      "node_id": "REAL-BANK_ACCOUNT-804cb9134c8493e9bf4a",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-042021hsst-ngay-26012021-ve-toi-lua-dao-chiem-doat-tai-san-202352",
+      "source_lines_reviewed": "32,37-39",
+      "incident_period": "2020-08/2020-09",
+      "entity_role": "SCAM_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "BACKEND_FALLBACK_BIN_CANDIDATE_NOT_DB"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN",
+        "BANK_RUNTIME_MAPPING_REVIEW_REQUIRED"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-3a319b3f31f3b30f8e63",
+      "case_id": "CASE-REAL-0053",
+      "node_id": "REAL-BANK_ACCOUNT-88e4ccddeabea5835146",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-472021hsst-224371",
+      "source_lines_reviewed": "34,38-39",
+      "incident_period": "2020-11/2021-01",
+      "entity_role": "SCAM_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "BACKEND_FALLBACK_BIN_CANDIDATE_NOT_DB"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN",
+        "BANK_RUNTIME_MAPPING_REVIEW_REQUIRED"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-a253575883740480ba76",
+      "case_id": "CASE-REAL-0054",
+      "node_id": "REAL-PHONE-e67e5a79c204cdcfa4bb",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-va-trom-cap-tai-san-so-632022hspt-255495",
+      "source_lines_reviewed": "30-32",
+      "incident_period": "2021-05/2021-08",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-c11dc2c886e22e175c3d",
+      "case_id": "CASE-REAL-0054",
+      "node_id": "REAL-PHONE-dbd2b7d1dd93ec70242a",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-va-trom-cap-tai-san-so-632022hspt-255495",
+      "source_lines_reviewed": "30-32",
+      "incident_period": "2021-05/2021-08",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-fb6cb119eb909cc2f31f",
+      "case_id": "CASE-REAL-0055",
+      "node_id": "REAL-PHONE-d00b7fdacbeb8b3a27e7",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-172021hsst-ngay-25052021-ve-toi-lua-dao-chiem-doat-tai-san-192845?tab=6",
+      "source_lines_reviewed": "33,35-39",
+      "incident_period": "2020-08/2020-12",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-7cd6183dda0be1f353e2",
+      "case_id": "CASE-REAL-0055",
+      "node_id": "REAL-BANK_ACCOUNT-3832dfc57e6707a9c54b",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-172021hsst-ngay-25052021-ve-toi-lua-dao-chiem-doat-tai-san-192845?tab=6",
+      "source_lines_reviewed": "36-39",
+      "incident_period": "2020-08/2020-12",
+      "entity_role": "SCAM_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-16633c844f42cf190666",
+      "case_id": "CASE-REAL-0056",
+      "node_id": "REAL-PHONE-d1f900f2f60941e863ba",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-032021hsst-ngay-15012021-ve-toi-lua-dao-chiem-doat-tai-san-180791",
+      "source_lines_reviewed": "31,38-39",
+      "incident_period": "2019-07/2019-08",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-32aae1e6d9fd9fa12992",
+      "case_id": "CASE-REAL-0056",
+      "node_id": "REAL-BANK_ACCOUNT-25178054283eb47ecfbb",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-032021hsst-ngay-15012021-ve-toi-lua-dao-chiem-doat-tai-san-180791",
+      "source_lines_reviewed": "35,60-61",
+      "incident_period": "2019-07/2019-08",
+      "entity_role": "SCAM_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-c0ece6f840bf44c19d3d",
+      "case_id": "CASE-REAL-0057",
+      "node_id": "REAL-PHONE-ce5bb09a0eebb10590d3",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-422021hsst-ngay-23092021-ve-toi-lua-dao-chiem-doat-tai-san-213190",
+      "source_lines_reviewed": "57",
+      "incident_period": "2020-12/2021-01",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-d598f8cc5f27f1a0a392",
+      "case_id": "CASE-REAL-0057",
+      "node_id": "REAL-PHONE-5efe07b03f06b431199b",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-422021hsst-ngay-23092021-ve-toi-lua-dao-chiem-doat-tai-san-213190",
+      "source_lines_reviewed": "44",
+      "incident_period": "2020-12/2021-01",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-b870f3921003f8b60993",
+      "case_id": "CASE-REAL-0057",
+      "node_id": "REAL-PHONE-837ab222baf330e5b75f",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-422021hsst-ngay-23092021-ve-toi-lua-dao-chiem-doat-tai-san-213190",
+      "source_lines_reviewed": "57",
+      "incident_period": "2020-12/2021-01",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-6411c1a9a60094d5c9fd",
+      "case_id": "CASE-REAL-0057",
+      "node_id": "REAL-BANK_ACCOUNT-b3c34206088cfb4391ba",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-422021hsst-ngay-23092021-ve-toi-lua-dao-chiem-doat-tai-san-213190",
+      "source_lines_reviewed": "32,58-60",
+      "incident_period": "2020-12/2021-01",
+      "entity_role": "SCAM_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-7e8649ed3a6ac4caded0",
+      "case_id": "CASE-REAL-0058",
+      "node_id": "REAL-PHONE-d78d6f9ac6726d92f9cb",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-722020hsst-ngay-12082020-ve-toi-lua-dao-chiem-doat-tai-san-va-toi-su-dung-con-dau-hoac-ta-155854",
+      "source_lines_reviewed": "132-135",
+      "incident_period": "2019-03/2019-05",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-a842a7b8d8835d4ffbb3",
+      "case_id": "CASE-REAL-0058",
+      "node_id": "REAL-PHONE-d0e5e793aa524eddade4",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-722020hsst-ngay-12082020-ve-toi-lua-dao-chiem-doat-tai-san-va-toi-su-dung-con-dau-hoac-ta-155854",
+      "source_lines_reviewed": "149-152",
+      "incident_period": "2019-03/2019-05",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-13f4c95871db6975ce66",
+      "case_id": "CASE-REAL-0058",
+      "node_id": "REAL-PHONE-39016e1f1db788f37069",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-722020hsst-ngay-12082020-ve-toi-lua-dao-chiem-doat-tai-san-va-toi-su-dung-con-dau-hoac-ta-155854",
+      "source_lines_reviewed": "144-146",
+      "incident_period": "2019-03/2019-05",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-1155d4da0b91134bed1b",
+      "case_id": "CASE-REAL-0058",
+      "node_id": "REAL-PHONE-ba0c90291c8cb633bdff",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-722020hsst-ngay-12082020-ve-toi-lua-dao-chiem-doat-tai-san-va-toi-su-dung-con-dau-hoac-ta-155854",
+      "source_lines_reviewed": "149-152",
+      "incident_period": "2019-03/2019-05",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-533c84c05418917fa80f",
+      "case_id": "CASE-REAL-0058",
+      "node_id": "REAL-PHONE-addf5c7fdf4e8197f8e1",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-722020hsst-ngay-12082020-ve-toi-lua-dao-chiem-doat-tai-san-va-toi-su-dung-con-dau-hoac-ta-155854",
+      "source_lines_reviewed": "156-157",
+      "incident_period": "2019-03/2019-05",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-4a62d292fff74e21330b",
+      "case_id": "CASE-REAL-0058",
+      "node_id": "REAL-PHONE-9fed3816e7bb2ccb916f",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-722020hsst-ngay-12082020-ve-toi-lua-dao-chiem-doat-tai-san-va-toi-su-dung-con-dau-hoac-ta-155854",
+      "source_lines_reviewed": "156-157",
+      "incident_period": "2019-03/2019-05",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-568a8c088fbd65c9fcd0",
+      "case_id": "CASE-REAL-0058",
+      "node_id": "REAL-PHONE-7593228f1ca05b221446",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-722020hsst-ngay-12082020-ve-toi-lua-dao-chiem-doat-tai-san-va-toi-su-dung-con-dau-hoac-ta-155854",
+      "source_lines_reviewed": "157",
+      "incident_period": "2019-03/2019-05",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-806bdeff66ff939b3562",
+      "case_id": "CASE-REAL-0058",
+      "node_id": "REAL-PHONE-eb7f7e0f57a23db8f49b",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-722020hsst-ngay-12082020-ve-toi-lua-dao-chiem-doat-tai-san-va-toi-su-dung-con-dau-hoac-ta-155854",
+      "source_lines_reviewed": "167-169",
+      "incident_period": "2019-03/2019-05",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-c56261838e96953fd1b5",
+      "case_id": "CASE-REAL-0058",
+      "node_id": "REAL-BANK_ACCOUNT-e614eb81518ec9c5c73c",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-722020hsst-ngay-12082020-ve-toi-lua-dao-chiem-doat-tai-san-va-toi-su-dung-con-dau-hoac-ta-155854",
+      "source_lines_reviewed": "135,146",
+      "incident_period": "2019-03/2019-05",
+      "entity_role": "FRAUD_PROCEEDS_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-0b60020527062847749a",
+      "case_id": "CASE-REAL-0058",
+      "node_id": "REAL-BANK_ACCOUNT-0649df8373c3204a25c2",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-722020hsst-ngay-12082020-ve-toi-lua-dao-chiem-doat-tai-san-va-toi-su-dung-con-dau-hoac-ta-155854",
+      "source_lines_reviewed": "121,125,153",
+      "incident_period": "2019-03/2019-05",
+      "entity_role": "FRAUD_PROCEEDS_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "BACKEND_FALLBACK_BIN_CANDIDATE_NOT_DB"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN",
+        "BANK_RUNTIME_MAPPING_REVIEW_REQUIRED"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-388254a3df31b7837959",
+      "case_id": "CASE-REAL-0059",
+      "node_id": "REAL-PHONE-1b717c90f97b55e674c2",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-1402019hspt-ngay-13112019-ve-toi-lua-dao-chiem-doat-tai-san-121887?tab=4",
+      "source_lines_reviewed": "74,124-125",
+      "incident_period": "2018-12-10/2018-12-14",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-f47c1359b325d3bcba89",
+      "case_id": "CASE-REAL-0059",
+      "node_id": "REAL-PHONE-10dfc0caac728276a2eb",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-1402019hspt-ngay-13112019-ve-toi-lua-dao-chiem-doat-tai-san-121887?tab=4",
+      "source_lines_reviewed": "78-87",
+      "incident_period": "2018-12-10/2018-12-14",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-b3300b86614fe6303962",
+      "case_id": "CASE-REAL-0059",
+      "node_id": "REAL-BANK_ACCOUNT-5eb9dd01c3a11ceeb7d1",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-1402019hspt-ngay-13112019-ve-toi-lua-dao-chiem-doat-tai-san-121887?tab=4",
+      "source_lines_reviewed": "74-77,126",
+      "incident_period": "2018-12-10/2018-12-14",
+      "entity_role": "SCAM_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "BACKEND_FALLBACK_BIN_CANDIDATE_NOT_DB"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN",
+        "BANK_RUNTIME_MAPPING_REVIEW_REQUIRED"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-06ab4b3af7901f3838e9",
+      "case_id": "CASE-REAL-0059",
+      "node_id": "REAL-BANK_ACCOUNT-4ef3f96871e742adc151",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-1402019hspt-ngay-13112019-ve-toi-lua-dao-chiem-doat-tai-san-121887?tab=4",
+      "source_lines_reviewed": "74-77,126",
+      "incident_period": "2018-12-10/2018-12-14",
+      "entity_role": "SCAM_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-6405b8e25e198c2ddc81",
+      "case_id": "CASE-REAL-0060",
+      "node_id": "REAL-PHONE-c4310d9fa8f171677425",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-3052019hspt-ngay-19042019-ve-toi-lua-dao-chiem-doat-tai-san-94768",
+      "source_lines_reviewed": "34-35",
+      "incident_period": "2016-10/2017-08",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-b5203ff75395519580af",
+      "case_id": "CASE-REAL-0061",
+      "node_id": "REAL-PHONE-7c66cd3111cb626048e5",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-1912020hsst-ngay-10112020-ve-toi-lua-dao-chiem-doat-tai-san-168957",
+      "source_lines_reviewed": "43-45",
+      "incident_period": "2020-02",
+      "entity_role": "SCAM_MESSAGING_IDENTIFIER",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-5ec64145147d68366aa1",
+      "case_id": "CASE-REAL-0061",
+      "node_id": "REAL-PHONE-ccfb9ac26b4e44f491c8",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-1912020hsst-ngay-10112020-ve-toi-lua-dao-chiem-doat-tai-san-168957",
+      "source_lines_reviewed": "47-48",
+      "incident_period": "2020-02",
+      "entity_role": "SCAM_DELIVERY_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-b9a1c7955d8287445ebb",
+      "case_id": "CASE-REAL-0062",
+      "node_id": "REAL-BANK_ACCOUNT-db5ced07d4b0eb4d98f1",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-382024hsst-326712",
+      "source_lines_reviewed": "28-29",
+      "incident_period": "2018-09",
+      "entity_role": "SCAM_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "BACKEND_FALLBACK_BIN_CANDIDATE_NOT_DB"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN",
+        "BANK_RUNTIME_MAPPING_REVIEW_REQUIRED"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-c9f33a2f08b6ed18f9df",
+      "case_id": "CASE-REAL-0063",
+      "node_id": "REAL-PHONE-767772e31810cb0a16fb",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-062021hsst-ngay-18032021-ve-toi-lua-dao-chiem-doat-tai-san-205274",
+      "source_lines_reviewed": "62",
+      "incident_period": "2020-05",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-8bb8f305908ed86ae31e",
+      "case_id": "CASE-REAL-0063",
+      "node_id": "REAL-PHONE-7a3fbde98c422ceac5d2",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-062021hsst-ngay-18032021-ve-toi-lua-dao-chiem-doat-tai-san-205274",
+      "source_lines_reviewed": "62",
+      "incident_period": "2020-05",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-cd69c60c1ce836fa8091",
+      "case_id": "CASE-REAL-0065",
+      "node_id": "REAL-BANK_ACCOUNT-4ee925544bc78ed2a7fa",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-092022hsst-233771",
+      "source_lines_reviewed": "23,27-29,35",
+      "incident_period": "2021-03/2021-12",
+      "entity_role": "SCAM_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-c1af03390da2785d94ce",
+      "case_id": "CASE-REAL-0065",
+      "node_id": "REAL-BANK_ACCOUNT-f25ade983be598875c55",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-092022hsst-233771",
+      "source_lines_reviewed": "23,29,35",
+      "incident_period": "2021-03/2021-12",
+      "entity_role": "FRAUD_PROCEEDS_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-9bdf7ac8cdb7b33f14fd",
+      "case_id": "CASE-REAL-0066",
+      "node_id": "REAL-PHONE-b426737e81a2db23503d",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-552020hsst-ngay-27072020-ve-toi-lua-dao-chiem-doat-tai-san-187485",
+      "source_lines_reviewed": "31-33",
+      "incident_period": "2019-11/2019-12",
+      "entity_role": "SCAM_ACCOUNT_TAKEOVER_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-653a3c01fabc92c1c7ed",
+      "case_id": "CASE-REAL-0066",
+      "node_id": "REAL-PHONE-02710b917d80fd399dcb",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-552020hsst-ngay-27072020-ve-toi-lua-dao-chiem-doat-tai-san-187485",
+      "source_lines_reviewed": "33-36",
+      "incident_period": "2019-11/2019-12",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-e003676119445ea568d0",
+      "case_id": "CASE-REAL-0066",
+      "node_id": "REAL-BANK_ACCOUNT-2d1557caa90463a49fbb",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-552020hsst-ngay-27072020-ve-toi-lua-dao-chiem-doat-tai-san-187485",
+      "source_lines_reviewed": "36",
+      "incident_period": "2019-11/2019-12",
+      "entity_role": "SCAM_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-9bfa6c8066dd59ab533a",
+      "case_id": "CASE-REAL-0066",
+      "node_id": "REAL-BANK_ACCOUNT-b48959845b77e9978186",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-552020hsst-ngay-27072020-ve-toi-lua-dao-chiem-doat-tai-san-187485",
+      "source_lines_reviewed": "37",
+      "incident_period": "2019-11/2019-12",
+      "entity_role": "SCAM_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-29c0b83ba5a9977360d6",
+      "case_id": "CASE-REAL-0067",
+      "node_id": "REAL-BANK_ACCOUNT-16cfafe90e79dd98a5ff",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-152021hsst-ngay-19052021-ve-toi-lua-dao-chiem-doat-tai-san-195223",
+      "source_lines_reviewed": "60-63",
+      "incident_period": "2020-12",
+      "entity_role": "FRAUD_PROCEEDS_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-cbd51b0e573aaff4506f",
+      "case_id": "CASE-REAL-0068",
+      "node_id": "REAL-BANK_ACCOUNT-fd289de2178fc65312bd",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-692023hspt-306164",
+      "source_lines_reviewed": "36,38,56-58",
+      "incident_period": "2022-02-16",
+      "entity_role": "SCAM_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-d4f4bc06c45b5bac313e",
+      "case_id": "CASE-REAL-0068",
+      "node_id": "REAL-BANK_ACCOUNT-d9dd29df6f585d8fe821",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-692023hspt-306164",
+      "source_lines_reviewed": "36-37,56",
+      "incident_period": "2022-02-16",
+      "entity_role": "SCAM_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-0b84471c6a231c4d44f7",
+      "case_id": "CASE-REAL-0069",
+      "node_id": "REAL-PHONE-e7bcea5b4e7a0b9a3a3c",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-492017hsst-ngay-02112017-ve-toi-su-dung-mang-internet-thuc-hien-hanh-vi-chiem-doat-tai-s-40897",
+      "source_lines_reviewed": "264,267-269",
+      "incident_period": "2015-05 onward",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-49c52babb72b5378369a",
+      "case_id": "CASE-REAL-0069",
+      "node_id": "REAL-PHONE-1a8d5a0d533e744ce2c0",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-492017hsst-ngay-02112017-ve-toi-su-dung-mang-internet-thuc-hien-hanh-vi-chiem-doat-tai-s-40897",
+      "source_lines_reviewed": "264,267-269",
+      "incident_period": "2015-05 onward",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-5db7ac5742c3b0e46395",
+      "case_id": "CASE-REAL-0069",
+      "node_id": "REAL-PHONE-d9b8e08640ce3ee91c2b",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-492017hsst-ngay-02112017-ve-toi-su-dung-mang-internet-thuc-hien-hanh-vi-chiem-doat-tai-s-40897",
+      "source_lines_reviewed": "264,267-269",
+      "incident_period": "2015-05 onward",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-4e78f6f4ff8815bf62b2",
+      "case_id": "CASE-REAL-0069",
+      "node_id": "REAL-PHONE-16f936b1798ea226043a",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-492017hsst-ngay-02112017-ve-toi-su-dung-mang-internet-thuc-hien-hanh-vi-chiem-doat-tai-s-40897",
+      "source_lines_reviewed": "264,267-269",
+      "incident_period": "2015-05 onward",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-5921510ac0c68c3d7f91",
+      "case_id": "CASE-REAL-0069",
+      "node_id": "REAL-DOMAIN-1e1dd413acb988b3e7db",
+      "node_type": "Domain",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-492017hsst-ngay-02112017-ve-toi-su-dung-mang-internet-thuc-hien-hanh-vi-chiem-doat-tai-s-40897",
+      "source_lines_reviewed": "264,267-269",
+      "incident_period": "2015-05 onward",
+      "entity_role": "SCAM_HOST",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-3c513eb64de78179fbf9",
+      "case_id": "CASE-REAL-0069",
+      "node_id": "REAL-DOMAIN-25c603f4545abc023592",
+      "node_type": "Domain",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-492017hsst-ngay-02112017-ve-toi-su-dung-mang-internet-thuc-hien-hanh-vi-chiem-doat-tai-s-40897",
+      "source_lines_reviewed": "264,267-269",
+      "incident_period": "2015-05 onward",
+      "entity_role": "SCAM_HOST",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-27ce225da68f12e15d86",
+      "case_id": "CASE-REAL-0070",
+      "node_id": "REAL-BANK_ACCOUNT-2471401f5ee3fb50b656",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-222021hsst-ngay-31052021-ve-toi-lua-dao-chiem-doat-tai-san-203026",
+      "source_lines_reviewed": "37–42,91–92",
+      "incident_period": "2019-12 to 2020-10",
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-57ce70f3019d8550ce9a",
+      "case_id": "CASE-REAL-0072",
+      "node_id": "REAL-PHONE-62231e87fd8c7e5f12e6",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-1322022hsst-287314",
+      "source_lines_reviewed": "21–26",
+      "incident_period": "2022-06",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-34596ffbfbe41ce41cb9",
+      "case_id": "CASE-REAL-0072",
+      "node_id": "REAL-BANK_ACCOUNT-156b0ea88e3245625846",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-1322022hsst-287314",
+      "source_lines_reviewed": "21–26",
+      "incident_period": "2022-06",
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-16b5aee1ad0d28b33aa7",
+      "case_id": "CASE-REAL-0074",
+      "node_id": "REAL-BANK_ACCOUNT-7b8507103abbd42f2d66",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-052020hsst-ngay-20012020-ve-toi-su-dung-mang-may-tinh-mang-vien-thong-phuong-tien-dien-143752",
+      "source_lines_reviewed": "30–35,43",
+      "incident_period": null,
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-64eb45666f79bdee46fd",
+      "case_id": "CASE-REAL-0076",
+      "node_id": "REAL-PHONE-d206c6983443ac431195",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-02a2021hsst-ngay-14012021-ve-toi-su-dung-mang-may-tinh-mang-vien-thong-phuong-tien-die-170325",
+      "source_lines_reviewed": "55,59–63,67",
+      "incident_period": "2020-04-26",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-75fcde29b96d3b618488",
+      "case_id": "CASE-REAL-0076",
+      "node_id": "REAL-BANK_ACCOUNT-4cd6ee9d867222fbcfe6",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-02a2021hsst-ngay-14012021-ve-toi-su-dung-mang-may-tinh-mang-vien-thong-phuong-tien-die-170325",
+      "source_lines_reviewed": "55,59–63,67",
+      "incident_period": "2020-04-26",
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-56b8fc0031b811c1067c",
+      "case_id": "CASE-REAL-0076",
+      "node_id": "REAL-BANK_ACCOUNT-c954b93920801f86fa48",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-02a2021hsst-ngay-14012021-ve-toi-su-dung-mang-may-tinh-mang-vien-thong-phuong-tien-die-170325",
+      "source_lines_reviewed": "55,59–63,67",
+      "incident_period": "2020-04-26",
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-d9cd4a57e1cf7fc7ef78",
+      "case_id": "CASE-REAL-0077",
+      "node_id": "REAL-BANK_ACCOUNT-80f704244a266c333e27",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-822022hsst-276386",
+      "source_lines_reviewed": "45,49–52",
+      "incident_period": "2021-08",
+      "entity_role": "PURCHASED_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "BACKEND_FALLBACK_BIN_CANDIDATE_NOT_DB"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN",
+        "BANK_RUNTIME_MAPPING_REVIEW_REQUIRED"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-03079a9432b48a26d792",
+      "case_id": "CASE-REAL-0079",
+      "node_id": "REAL-PHONE-0651f1aef5277769bba3",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-1332018hspt-ngay-25072018-ve-toi-lua-dao-chiem-doat-tai-san-73310",
+      "source_lines_reviewed": "22,32",
+      "incident_period": "2017-06",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-64f27ef73f73adde9de7",
+      "case_id": "CASE-REAL-0079",
+      "node_id": "REAL-PHONE-dca4694df1301090a480",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-1332018hspt-ngay-25072018-ve-toi-lua-dao-chiem-doat-tai-san-73310",
+      "source_lines_reviewed": "33–34",
+      "incident_period": "2017-06",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-ca1f5d5bb2e4df947934",
+      "case_id": "CASE-REAL-0090",
+      "node_id": "REAL-PHONE-f60ea9da2fa342d62be0",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-742019hsst-ngay-27062019-ve-toi-lua-dao-chiem-doat-tai-san-97718",
+      "source_lines_reviewed": "43",
+      "incident_period": "2018-07 to 2019-01",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-f75aa888d90811d45818",
+      "case_id": "CASE-REAL-0090",
+      "node_id": "REAL-PHONE-1290d92a0542988be241",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-742019hsst-ngay-27062019-ve-toi-lua-dao-chiem-doat-tai-san-97718",
+      "source_lines_reviewed": "45–46",
+      "incident_period": "2018-07 to 2019-01",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-ecab2e7683d7a3a2cafa",
+      "case_id": "CASE-REAL-0090",
+      "node_id": "REAL-BANK_ACCOUNT-52b9c6515d70e0db9ce2",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-742019hsst-ngay-27062019-ve-toi-lua-dao-chiem-doat-tai-san-97718",
+      "source_lines_reviewed": "41,43,46",
+      "incident_period": "2018-07 to 2019-01",
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-838b09e374ddd186e6e9",
+      "case_id": "CASE-REAL-0090",
+      "node_id": "REAL-DOMAIN-3fb65b9829b665dd8dd6",
+      "node_type": "Domain",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-742019hsst-ngay-27062019-ve-toi-lua-dao-chiem-doat-tai-san-97718",
+      "source_lines_reviewed": "39,43,62",
+      "incident_period": "2018-07 to 2019-01",
+      "entity_role": "SCAM_HOST",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-63abbfe0c2b6118a6584",
+      "case_id": "CASE-REAL-0090",
+      "node_id": "REAL-DOMAIN-fe5bebf1a3c409a7e363",
+      "node_type": "Domain",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-742019hsst-ngay-27062019-ve-toi-lua-dao-chiem-doat-tai-san-97718",
+      "source_lines_reviewed": "39–40,45–46,62",
+      "incident_period": "2018-07 to 2019-01",
+      "entity_role": "SCAM_HOST",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-2137ea24c8d9c0907991",
+      "case_id": "CASE-REAL-0091",
+      "node_id": "REAL-BANK_ACCOUNT-4785bf9ffd2d023c78fc",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-712019hsst-ngay-27062019-ve-toi-lua-dao-chiem-doat-tai-san-99037",
+      "source_lines_reviewed": "40,46",
+      "incident_period": "2017-05 to 2019-01",
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-87dee33a800a1bbe00bc",
+      "case_id": "CASE-REAL-0091",
+      "node_id": "REAL-BANK_ACCOUNT-1b5a0ee7f93cf7f25320",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-712019hsst-ngay-27062019-ve-toi-lua-dao-chiem-doat-tai-san-99037",
+      "source_lines_reviewed": "48",
+      "incident_period": "2017-05 to 2019-01",
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-e31235330c6adaf83844",
+      "case_id": "CASE-REAL-0091",
+      "node_id": "REAL-DOMAIN-d6e6e699c2e730db88a3",
+      "node_type": "Domain",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-712019hsst-ngay-27062019-ve-toi-lua-dao-chiem-doat-tai-san-99037",
+      "source_lines_reviewed": "36,38–39,63",
+      "incident_period": "2017-05 to 2019-01",
+      "entity_role": "SCAM_HOST",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-dc461bcc3aa7ce61a329",
+      "case_id": "CASE-REAL-0092",
+      "node_id": "REAL-PHONE-277f5f20c3c5eb01c9e4",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-342021hsst-ngay-13052021-ve-toi-su-dung-mang-may-tinh-mang-vien-thong-phuong-tien-dien-198502",
+      "source_lines_reviewed": "35,86",
+      "incident_period": "2021-01-11",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-387c354f4c0a9c0d05d2",
+      "case_id": "CASE-REAL-0094",
+      "node_id": "REAL-BANK_ACCOUNT-4c07d353c42caf60fdf4",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-632019hsst-ngay-24062019-ve-toi-lua-dao-chiem-doat-tai-san-118516",
+      "source_lines_reviewed": "55,62",
+      "incident_period": "2018-07 to 2019-01",
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-f5e817d75ecae3b4c391",
+      "case_id": "CASE-REAL-0094",
+      "node_id": "REAL-DOMAIN-c6aa9dd655b08c65c2b8",
+      "node_type": "Domain",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-632019hsst-ngay-24062019-ve-toi-lua-dao-chiem-doat-tai-san-118516",
+      "source_lines_reviewed": "48–53",
+      "incident_period": "2018-07 to 2019-01",
+      "entity_role": "SCAM_HOST",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-f87380bbc8ac25879ade",
+      "case_id": "CASE-REAL-0095",
+      "node_id": "REAL-PHONE-45c3098c5ee3c078175b",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-192020hsst-ngay-16092020-ve-toi-lua-dao-chiem-doat-tai-san-164789",
+      "source_lines_reviewed": "40",
+      "incident_period": "2020-02 to 2020-03",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-0ad11929fba9ada0663d",
+      "case_id": "CASE-REAL-0095",
+      "node_id": "REAL-PHONE-20d77b8300136d9c4f7a",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-192020hsst-ngay-16092020-ve-toi-lua-dao-chiem-doat-tai-san-164789",
+      "source_lines_reviewed": "40",
+      "incident_period": "2020-02 to 2020-03",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-6e0d18706d40b82364a1",
+      "case_id": "CASE-REAL-0095",
+      "node_id": "REAL-PHONE-b640536062b1c4e6d45f",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-192020hsst-ngay-16092020-ve-toi-lua-dao-chiem-doat-tai-san-164789",
+      "source_lines_reviewed": "44",
+      "incident_period": "2020-02 to 2020-03",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-c95697042feefe3faa3b",
+      "case_id": "CASE-REAL-0096",
+      "node_id": "REAL-PHONE-082c4c6abfb721a36b80",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-222021hsst-ngay-25012021-ve-toi-lua-dao-chiem-doat-tai-san-212105",
+      "source_lines_reviewed": "70,82–83,100–107",
+      "incident_period": "2020-05 to 2020-06",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-9c2a9d7e3f0745134107",
+      "case_id": "CASE-REAL-0097",
+      "node_id": "REAL-PHONE-142854471ad169579d9a",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-482017hsst-ngay-28092017-ve-toi-lua-dao-chiem-doat-tai-san-49169",
+      "source_lines_reviewed": "35,40",
+      "incident_period": null,
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-baf433423bca9914c3b9",
+      "case_id": "CASE-REAL-0102",
+      "node_id": "REAL-BANK_ACCOUNT-fa526f8771a1a6b470db",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-742021hsst-230486",
+      "source_lines_reviewed": "28",
+      "incident_period": "2021-01",
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-d710eb24a1bf0b5060fc",
+      "case_id": "CASE-REAL-0103",
+      "node_id": "REAL-PHONE-3bed17ff17ae97cf55ef",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-1372020hsst-ngay-10092020-ve-toi-lua-dao-chiem-doat-tai-san-206863",
+      "source_lines_reviewed": "80",
+      "incident_period": "2018-07 to 2019-06",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-8658bee5b06b1e5d41d3",
+      "case_id": "CASE-REAL-0103",
+      "node_id": "REAL-BANK_ACCOUNT-bfa9f075147abdb64868",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-1372020hsst-ngay-10092020-ve-toi-lua-dao-chiem-doat-tai-san-206863",
+      "source_lines_reviewed": "83",
+      "incident_period": "2018-07 to 2019-06",
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "BACKEND_FALLBACK_BIN_CANDIDATE_NOT_DB"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN",
+        "BANK_RUNTIME_MAPPING_REVIEW_REQUIRED"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-7bff6307e8ba570461e4",
+      "case_id": "CASE-REAL-0104",
+      "node_id": "REAL-PHONE-1690f2da8144c3460a7a",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-052019hsst-ngay-18042019-ve-toi-lua-dao-chiem-doat-tai-san-87374",
+      "source_lines_reviewed": "43,78",
+      "incident_period": "2018-05 to 2018-06",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-514a4c71ec363a320317",
+      "case_id": "CASE-REAL-0104",
+      "node_id": "REAL-BANK_ACCOUNT-c588b0f51298a7cd4410",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-052019hsst-ngay-18042019-ve-toi-lua-dao-chiem-doat-tai-san-87374",
+      "source_lines_reviewed": "50,81",
+      "incident_period": "2018-05 to 2018-06",
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "BACKEND_FALLBACK_BIN_CANDIDATE_NOT_DB"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN",
+        "BANK_RUNTIME_MAPPING_REVIEW_REQUIRED"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-5322cfa454c5bc757064",
+      "case_id": "CASE-REAL-0110",
+      "node_id": "REAL-PHONE-474a8dfce4ad65cd6cf6",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-622020hsst-ngay-24122020-ve-toi-lua-dao-chiem-doat-tai-san-179982",
+      "source_lines_reviewed": "44–45",
+      "incident_period": "2020-02 to 2020-03",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-ee0421a7d65f934c8ccd",
+      "case_id": "CASE-REAL-0110",
+      "node_id": "REAL-BANK_ACCOUNT-71407e67c3b4212e53fe",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-622020hsst-ngay-24122020-ve-toi-lua-dao-chiem-doat-tai-san-179982",
+      "source_lines_reviewed": "48,65",
+      "incident_period": "2020-02 to 2020-03",
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-fbbf3d4b6737a8d16289",
+      "case_id": "CASE-REAL-0113",
+      "node_id": "REAL-PHONE-9e58ae8bf76558957835",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-642021hsst-216342",
+      "source_lines_reviewed": "32",
+      "incident_period": null,
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-205134ab2178912558ad",
+      "case_id": "CASE-REAL-0114",
+      "node_id": "REAL-BANK_ACCOUNT-ce34f3ad9e5522176c8a",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-41a2021hsst-ngay-13072021-ve-toi-lua-dao-chiem-doat-tai-san-210778",
+      "source_lines_reviewed": "28–30",
+      "incident_period": "2021-04",
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "BACKEND_FALLBACK_BIN_CANDIDATE_NOT_DB"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN",
+        "BANK_RUNTIME_MAPPING_REVIEW_REQUIRED"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-a0fcc7f03c46e46afa2d",
+      "case_id": "CASE-REAL-0116",
+      "node_id": "REAL-PHONE-025ebbfb1cfbaefb7595",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-652022hsst-259503",
+      "source_lines_reviewed": "27–41",
+      "incident_period": "2022-01 to 2022-02",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-741d0b6c28c2b24b4da4",
+      "case_id": "CASE-REAL-0116",
+      "node_id": "REAL-BANK_ACCOUNT-b31a21ba5b71e552bd16",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-652022hsst-259503",
+      "source_lines_reviewed": "36–37",
+      "incident_period": "2022-01 to 2022-02",
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "BACKEND_FALLBACK_BIN_CANDIDATE_NOT_DB"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN",
+        "BANK_RUNTIME_MAPPING_REVIEW_REQUIRED"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-d6565a2c7a89d745221f",
+      "case_id": "CASE-REAL-0117",
+      "node_id": "REAL-PHONE-3462f5b796cb3c995968",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-062020hspt-ngay-08012020-ve-toi-su-dung-mang-may-tinh-mang-vien-thong-phuong-tien-thong-131219",
+      "source_lines_reviewed": "100",
+      "incident_period": null,
+      "entity_role": "WALLET_REGISTRATION_FOR_PROCEEDS",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-22cbb09c41e4eb7eaea8",
+      "case_id": "CASE-REAL-0117",
+      "node_id": "REAL-PHONE-ce0286ffcfe4f9ec20a2",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-062020hspt-ngay-08012020-ve-toi-su-dung-mang-may-tinh-mang-vien-thong-phuong-tien-thong-131219",
+      "source_lines_reviewed": "100",
+      "incident_period": null,
+      "entity_role": "WALLET_REGISTRATION_FOR_PROCEEDS",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-8ef4945e9d227e4ec799",
+      "case_id": "CASE-REAL-0117",
+      "node_id": "REAL-PHONE-1dcd87dd595d5117547d",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-062020hspt-ngay-08012020-ve-toi-su-dung-mang-may-tinh-mang-vien-thong-phuong-tien-thong-131219",
+      "source_lines_reviewed": "100",
+      "incident_period": null,
+      "entity_role": "WALLET_REGISTRATION_FOR_PROCEEDS",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-595baf62a254a262ba44",
+      "case_id": "CASE-REAL-0117",
+      "node_id": "REAL-BANK_ACCOUNT-d0f740a6b60cd6341bda",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-062020hspt-ngay-08012020-ve-toi-su-dung-mang-may-tinh-mang-vien-thong-phuong-tien-thong-131219",
+      "source_lines_reviewed": "103",
+      "incident_period": null,
+      "entity_role": "ONWARD_PROCEEDS_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "BACKEND_FALLBACK_BIN_CANDIDATE_NOT_DB"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN",
+        "BANK_RUNTIME_MAPPING_REVIEW_REQUIRED"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-575f20370f53110a4ee8",
+      "case_id": "CASE-REAL-0117",
+      "node_id": "REAL-DOMAIN-57a982808f50bd874d81",
+      "node_type": "Domain",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-062020hspt-ngay-08012020-ve-toi-su-dung-mang-may-tinh-mang-vien-thong-phuong-tien-thong-131219",
+      "source_lines_reviewed": "28,106–107,146",
+      "incident_period": null,
+      "entity_role": "SCAM_HOST",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-55242c48ca4c65fb97e3",
+      "case_id": "CASE-REAL-0117",
+      "node_id": "REAL-DOMAIN-92aa4fd6ca2e1f435167",
+      "node_type": "Domain",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-062020hspt-ngay-08012020-ve-toi-su-dung-mang-may-tinh-mang-vien-thong-phuong-tien-thong-131219",
+      "source_lines_reviewed": "106",
+      "incident_period": null,
+      "entity_role": "SCAM_HOST",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-5a8cf0bc8188aea0994f",
+      "case_id": "CASE-REAL-0120",
+      "node_id": "REAL-BANK_ACCOUNT-9b0eb9059d095a29fb07",
+      "node_type": "BankAccount",
+      "source_url": "https://dulieuphapluat.vn/van-ban/hinh-su-van-ban/ban-an-022018hsst-ngay-23012018-ve-toi-lua-dao-chiem-doat-tai-san-toa-an-nhan-dan-vinh-long-1029592.html",
+      "source_lines_reviewed": "226,235",
+      "incident_period": "2014-07 to 2014-10",
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-abfcfbf9c9081431cf15",
+      "case_id": "CASE-REAL-0121",
+      "node_id": "REAL-PHONE-5e62cb584b411006d61f",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-582019hsst-ngay-19092019-ve-toi-lua-dao-chiem-doat-tai-san-116167",
+      "source_lines_reviewed": "24–27",
+      "incident_period": "2019-06",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-8330fba299337434dcc9",
+      "case_id": "CASE-REAL-0122",
+      "node_id": "REAL-DOMAIN-84bcfa650ef2bc35d82f",
+      "node_type": "Domain",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-472021hsst-ngay-11052021-ve-toi-su-dung-mang-may-tinh-mang-vien-thong-phuong-tien-dien-198447",
+      "source_lines_reviewed": "31–32",
+      "incident_period": "2020-12 onward",
+      "entity_role": "SCAM_HOST",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-f147da82df5250519c9c",
+      "case_id": "CASE-REAL-0125",
+      "node_id": "REAL-DOMAIN-1d11b8108bdd2cb0ec19",
+      "node_type": "Domain",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-242020hspt-ngay-20022020-ve-toi-su-dung-mang-may-tinh-mang-vien-thong-phuong-tien-dien-154641",
+      "source_lines_reviewed": "46,56,60",
+      "incident_period": "2019-03 to 2019-04",
+      "entity_role": "SCAM_HOST",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-de0f435b2a9e7dc5a42c",
+      "case_id": "CASE-REAL-0126",
+      "node_id": "REAL-DOMAIN-39cdb3ae3f4dd2f85cf4",
+      "node_type": "Domain",
+      "source_url": "https://dulieuphapluat.vn/van-ban/van-ban-moi/ban-an-412021hsst-ngay-21092021-tand-huyen-thanh-thuy-tinh-phu-tho-1905894.html",
+      "source_lines_reviewed": "172,194–195,201–202",
+      "incident_period": null,
+      "entity_role": "SCAM_HOST",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-7e1d8953df2c52f79637",
+      "case_id": "CASE-REAL-0127",
+      "node_id": "REAL-PHONE-90860dd0d4479093f00f",
+      "node_type": "PhoneNumber",
+      "source_url": "https://dulieuphapluat.vn/van-ban/van-ban-moi/ban-an-69-ngay-29062021-tand-q-thanh-khe-tp-da-nang-1989667.html",
+      "source_lines_reviewed": "158",
+      "incident_period": "2020-08 onward",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-c393f1c1024bd4e84d60",
+      "case_id": "CASE-REAL-0128",
+      "node_id": "REAL-DOMAIN-3dbbcd522e1a205b2c08",
+      "node_type": "Domain",
+      "source_url": "https://dulieuphapluat.vn/van-ban/van-ban-moi/ban-an-092023hsst-ngay-09022023-tand-huyen-loc-ha-tinh-ha-tinh-1982559.html",
+      "source_lines_reviewed": "177–180",
+      "incident_period": "2022-07 to 2022-08",
+      "entity_role": "SCAM_HOST",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-e996292d1bf909db4504",
+      "case_id": "CASE-REAL-0128",
+      "node_id": "REAL-DOMAIN-8a7815f6fb1af736e2c6",
+      "node_type": "Domain",
+      "source_url": "https://dulieuphapluat.vn/van-ban/van-ban-moi/ban-an-092023hsst-ngay-09022023-tand-huyen-loc-ha-tinh-ha-tinh-1982559.html",
+      "source_lines_reviewed": "177–180",
+      "incident_period": "2022-07 to 2022-08",
+      "entity_role": "SCAM_HOST",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-dc1694f903efb0d498f9",
+      "case_id": "CASE-REAL-0129",
+      "node_id": "REAL-BANK_ACCOUNT-1d912e9d2dd2cc972bee",
+      "node_type": "BankAccount",
+      "source_url": "https://dulieuphapluat.vn/van-ban/van-ban-moi/ban-an-102025hspt-ngay-04042025-tand-tinh-ninh-binh-1834829.html",
+      "source_lines_reviewed": "126",
+      "incident_period": "2022-12 to 2023-01",
+      "entity_role": "ONWARD_PROCEEDS_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-c51da61d6138aff27372",
+      "case_id": "CASE-REAL-0130",
+      "node_id": "REAL-DOMAIN-faedb027b2f5e7509b8e",
+      "node_type": "Domain",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-032024hsst-311299",
+      "source_lines_reviewed": "31,51",
+      "incident_period": "2023-03",
+      "entity_role": "SCAM_HOST",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-1915f04ad91dc905b33b",
+      "case_id": "CASE-REAL-0130",
+      "node_id": "REAL-DOMAIN-f9a83c1bda095c23cc2d",
+      "node_type": "Domain",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-032024hsst-311299",
+      "source_lines_reviewed": "31,51",
+      "incident_period": "2023-03",
+      "entity_role": "SCAM_HOST",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-e0fda8c8c18cff27452a",
+      "case_id": "CASE-REAL-0131",
+      "node_id": "REAL-DOMAIN-2accce22e0cd9b1efbd7",
+      "node_type": "Domain",
+      "source_url": "https://luatvietnam.vn/ban-an/ban-an-201-2023-hs-pt-1-6430-d11.html",
+      "source_lines_reviewed": "2136–2140,2215–2221",
+      "incident_period": null,
+      "entity_role": "SCAM_HOST",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-c0ec600b2262e91e613f",
+      "case_id": "CASE-REAL-0131",
+      "node_id": "REAL-DOMAIN-c28ad756726b0becc81f",
+      "node_type": "Domain",
+      "source_url": "https://luatvietnam.vn/ban-an/ban-an-201-2023-hs-pt-1-6430-d11.html",
+      "source_lines_reviewed": "2136–2140,2221",
+      "incident_period": null,
+      "entity_role": "SCAM_HOST",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-6480207b2431b83b8073",
+      "case_id": "CASE-REAL-0137",
+      "node_id": "REAL-BANK_ACCOUNT-2c30fb310c2083753423",
+      "node_type": "BankAccount",
+      "source_url": "https://luathungbach.vn/ban-an-hinh-su-toi-su-dung-mang-may-tinh-vien-thong-hoac-dien-tu-de-chiem-doat-tai-san.html",
+      "source_lines_reviewed": "107,109–110,141,146–147",
+      "incident_period": "2022-08 to 2022-12",
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "BACKEND_FALLBACK_BIN_CANDIDATE_NOT_DB"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN",
+        "BANK_RUNTIME_MAPPING_REVIEW_REQUIRED"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-18524262494296149a6c",
+      "case_id": "CASE-REAL-0137",
+      "node_id": "REAL-BANK_ACCOUNT-a772bb98d903d5844386",
+      "node_type": "BankAccount",
+      "source_url": "https://luathungbach.vn/ban-an-hinh-su-toi-su-dung-mang-may-tinh-vien-thong-hoac-dien-tu-de-chiem-doat-tai-san.html",
+      "source_lines_reviewed": "107,141,146",
+      "incident_period": "2022-08 to 2022-12",
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-8601d09443e7e7643509",
+      "case_id": "CASE-REAL-0140",
+      "node_id": "REAL-BANK_ACCOUNT-5d08755f74da4b4edac9",
+      "node_type": "BankAccount",
+      "source_url": "https://dulieuphapluat.vn/van-ban/van-ban-moi/ban-an-912020hs-st-ngay-19112020-tand-tp-ha-tinh-tinh-ha-tinh-2374382.html",
+      "source_lines_reviewed": "137",
+      "incident_period": "2020-07",
+      "entity_role": "ONWARD_PROCEEDS_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "BACKEND_FALLBACK_BIN_CANDIDATE_NOT_DB"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN",
+        "BANK_RUNTIME_MAPPING_REVIEW_REQUIRED"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-ce14b09e2e963672c782",
+      "case_id": "CASE-REAL-0143",
+      "node_id": "REAL-BANK_ACCOUNT-448d7920d9f0b448be70",
+      "node_type": "BankAccount",
+      "source_url": "https://dulieuphapluat.vn/van-ban/van-ban-moi/ban-an-212024hs-pt-ngay-23022024-tand-tp-da-nang-2447765.html",
+      "source_lines_reviewed": "124",
+      "incident_period": "2021-10",
+      "entity_role": "ONWARD_PROCEEDS_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-57392509b2bd5bba82d9",
+      "case_id": "CASE-REAL-0143",
+      "node_id": "REAL-DOMAIN-a19fd5a84575354036b6",
+      "node_type": "Domain",
+      "source_url": "https://dulieuphapluat.vn/van-ban/van-ban-moi/ban-an-212024hs-pt-ngay-23022024-tand-tp-da-nang-2447765.html",
+      "source_lines_reviewed": "121,164",
+      "incident_period": "2021-10",
+      "entity_role": "SCAM_HOST",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-9cb8c52e7fc20d840b8a",
+      "case_id": "CASE-REAL-0147",
+      "node_id": "REAL-DOMAIN-74f2b9de3f69613d938f",
+      "node_type": "Domain",
+      "source_url": "https://dulieuphapluat.vn/van-ban/van-ban-moi/ban-an-21-ngay-31052023-tand-tinh-binh-phuoc-2004473.html",
+      "source_lines_reviewed": "267–269",
+      "incident_period": "2022-01 onward",
+      "entity_role": "SCAM_HOST",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-3d8e05b2fd0ce2070cc1",
+      "case_id": "CASE-REAL-0149",
+      "node_id": "REAL-PHONE-ba81d5b14328d1286865",
+      "node_type": "PhoneNumber",
+      "source_url": "https://dulieuphapluat.vn/van-ban/van-ban-moi/ban-an-950-ngay-03112022-tand-tp-ha-noi-2224874.html",
+      "source_lines_reviewed": "123,131,135",
+      "incident_period": "2021-04 to 2021-10",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-8b3b9ff307dc6dba4b74",
+      "case_id": "CASE-REAL-0149",
+      "node_id": "REAL-PHONE-db516d92a29c5f2f5b61",
+      "node_type": "PhoneNumber",
+      "source_url": "https://dulieuphapluat.vn/van-ban/van-ban-moi/ban-an-950-ngay-03112022-tand-tp-ha-noi-2224874.html",
+      "source_lines_reviewed": "142–148",
+      "incident_period": "2021-04 to 2021-10",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-5fee98928159ce84535e",
+      "case_id": "CASE-REAL-0149",
+      "node_id": "REAL-BANK_ACCOUNT-09512c5f4bf1cd197af5",
+      "node_type": "BankAccount",
+      "source_url": "https://dulieuphapluat.vn/van-ban/van-ban-moi/ban-an-950-ngay-03112022-tand-tp-ha-noi-2224874.html",
+      "source_lines_reviewed": "146",
+      "incident_period": "2021-04 to 2021-10",
+      "entity_role": "ONWARD_PROCEEDS_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "BACKEND_FALLBACK_BIN_CANDIDATE_NOT_DB"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN",
+        "BANK_RUNTIME_MAPPING_REVIEW_REQUIRED"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-40ee717d91c4a16e4b13",
+      "case_id": "CASE-REAL-0151",
+      "node_id": "REAL-PHONE-527cfda701b8b936c559",
+      "node_type": "PhoneNumber",
+      "source_url": "https://hethongphapluat.com/ban-an-so-55-ngay-27-11-2024-cua-tand-huyen-vu-ban-tinh-nam-dinh-ve-hinh-su.html",
+      "source_lines_reviewed": "100",
+      "incident_period": "2023-09",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-9ac5dc8c5cf0cf47331a",
+      "case_id": "CASE-REAL-0151",
+      "node_id": "REAL-BANK_ACCOUNT-1865e2ee835c257fc4c6",
+      "node_type": "BankAccount",
+      "source_url": "https://hethongphapluat.com/ban-an-so-55-ngay-27-11-2024-cua-tand-huyen-vu-ban-tinh-nam-dinh-ve-hinh-su.html",
+      "source_lines_reviewed": "101,103",
+      "incident_period": "2023-09",
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-db1a36479746d8d88fa9",
+      "case_id": "CASE-REAL-0153",
+      "node_id": "REAL-PHONE-8af97c7c4710580bebff",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-su-dung-mang-may-tinh-mang-vien-thong-phuong-tien-dien-tu-thuc-hien-hanh-vi-chiem-do-105618",
+      "source_lines_reviewed": "36",
+      "incident_period": "2018-11",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-d7b39c1b55332af4fe3a",
+      "case_id": "CASE-REAL-0154",
+      "node_id": "REAL-BANK_ACCOUNT-edcbf992efe3b417c001",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-042021hsst-ngay-13012021-ve-toi-lua-dao-chiem-doat-tai-san-180834",
+      "source_lines_reviewed": "68",
+      "incident_period": null,
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-9066b84b29f4cd9cc9ff",
+      "case_id": "CASE-REAL-0155",
+      "node_id": "REAL-DOMAIN-7c12ab057de3a18872e2",
+      "node_type": "Domain",
+      "source_url": "https://dulieuphapluat.vn/van-ban/van-ban-moi/ban-an-682020hspt-ngay-24022020-tand-tinh-thanh-hoa-1741410.html",
+      "source_lines_reviewed": "125",
+      "incident_period": "2019-02",
+      "entity_role": "SCAM_HOST",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-3a763db549611c570dbb",
+      "case_id": "CASE-REAL-0156",
+      "node_id": "REAL-PHONE-bb6f6f097ec4e8f0126e",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-1522019hsst-ngay-18102019-ve-toi-lua-dao-chiem-doat-tai-san-121268",
+      "source_lines_reviewed": "24,26",
+      "incident_period": "2019-05",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-5058b1f6fcb072cd0247",
+      "case_id": "CASE-REAL-0157",
+      "node_id": "REAL-PHONE-35faefe3a1dbc3964ec7",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-362022hsst-252828",
+      "source_lines_reviewed": "54–55",
+      "incident_period": "2019-12",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-8ae9e0f3b8e65944d15a",
+      "case_id": "CASE-REAL-0158",
+      "node_id": "REAL-PHONE-de71e4a3d492d409056c",
+      "node_type": "PhoneNumber",
+      "source_url": "https://dulieuphapluat.vn/van-ban/van-ban-moi/ban-an-50-ngay-05072019-tand-huyen-viet-yen-tinh-bac-giang-1577340.html",
+      "source_lines_reviewed": "155",
+      "incident_period": "2018-11",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-daa6f406f61328dbccb2",
+      "case_id": "CASE-REAL-0158",
+      "node_id": "REAL-BANK_ACCOUNT-66d75f53bc8ce9230f2b",
+      "node_type": "BankAccount",
+      "source_url": "https://dulieuphapluat.vn/van-ban/van-ban-moi/ban-an-50-ngay-05072019-tand-huyen-viet-yen-tinh-bac-giang-1577340.html",
+      "source_lines_reviewed": "148,154–155",
+      "incident_period": "2018-11",
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "BACKEND_FALLBACK_BIN_CANDIDATE_NOT_DB"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN",
+        "BANK_RUNTIME_MAPPING_REVIEW_REQUIRED"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-69007ffc73069263d7e2",
+      "case_id": "CASE-REAL-0161",
+      "node_id": "REAL-PHONE-673223b65f5f1c11e29b",
+      "node_type": "PhoneNumber",
+      "source_url": "https://dulieuphapluat.vn/van-ban/hinh-su-van-ban/ban-an-332021hs-pt-ngay-14012021-ve-toi-lua-dao-chiem-doat-tai-san-toa-an-nhan-dan-ha-noi-1047297.html",
+      "source_lines_reviewed": "97",
+      "incident_period": "2018",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-efd04a67241d2cc201c8",
+      "case_id": "CASE-REAL-0161",
+      "node_id": "REAL-BANK_ACCOUNT-1a239c1239d51d908d66",
+      "node_type": "BankAccount",
+      "source_url": "https://dulieuphapluat.vn/van-ban/hinh-su-van-ban/ban-an-332021hs-pt-ngay-14012021-ve-toi-lua-dao-chiem-doat-tai-san-toa-an-nhan-dan-ha-noi-1047297.html",
+      "source_lines_reviewed": "97,99,120",
+      "incident_period": "2018",
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "BACKEND_FALLBACK_BIN_CANDIDATE_NOT_DB"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN",
+        "BANK_RUNTIME_MAPPING_REVIEW_REQUIRED"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-7986ac3d170a7ba28687",
+      "case_id": "CASE-REAL-0164",
+      "node_id": "REAL-PHONE-c83378ef5e22dd6bffef",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-162020hsst-ngay-23042020-ve-toi-lua-dao-chiem-doat-tai-san-129911",
+      "source_lines_reviewed": "60,95",
+      "incident_period": "2016-08 to 2016-09",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-6a7b498e84d415d138c5",
+      "case_id": "CASE-REAL-0164",
+      "node_id": "REAL-BANK_ACCOUNT-4f629b46911c7dacb071",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-162020hsst-ngay-23042020-ve-toi-lua-dao-chiem-doat-tai-san-129911",
+      "source_lines_reviewed": "49,51,58,95",
+      "incident_period": "2016-08 to 2016-09",
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "BACKEND_FALLBACK_BIN_CANDIDATE_NOT_DB"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN",
+        "BANK_RUNTIME_MAPPING_REVIEW_REQUIRED"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-cc038b4ed5c7e4bbf321",
+      "case_id": "CASE-REAL-0165",
+      "node_id": "REAL-PHONE-7a5f9c6cc5ee99e07f16",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-1212020hspt-ngay-29042020-ve-toi-lua-dao-chiem-doat-tai-san-132638",
+      "source_lines_reviewed": "47,59,117,128",
+      "incident_period": "2017-06 to 2017-12",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-3467b9c929a316bf48a3",
+      "case_id": "CASE-REAL-0165",
+      "node_id": "REAL-PHONE-cb6bf20e25652f7cf69b",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-1212020hspt-ngay-29042020-ve-toi-lua-dao-chiem-doat-tai-san-132638",
+      "source_lines_reviewed": "47,59,117,128",
+      "incident_period": "2017-06 to 2017-12",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-67ee201b9867a34cede1",
+      "case_id": "CASE-REAL-0165",
+      "node_id": "REAL-BANK_ACCOUNT-343900d2c4e9bda004e6",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-1212020hspt-ngay-29042020-ve-toi-lua-dao-chiem-doat-tai-san-132638",
+      "source_lines_reviewed": "45,59,115,128",
+      "incident_period": "2017-06 to 2017-12",
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-2c62137a2b116dbd521c",
+      "case_id": "CASE-REAL-0168",
+      "node_id": "REAL-PHONE-ec32fb5f0d9e19f7c485",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-1012017hsst-ngay-17082017-ve-toi-lua-dao-chiem-doat-tai-san-5190",
+      "source_lines_reviewed": "26–28",
+      "incident_period": "2016-12 to 2017-02",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-3fb80092363d585eaa7f",
+      "case_id": "CASE-REAL-0168",
+      "node_id": "REAL-BANK_ACCOUNT-b49e85705e744fb899c7",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-1012017hsst-ngay-17082017-ve-toi-lua-dao-chiem-doat-tai-san-5190",
+      "source_lines_reviewed": "28,38",
+      "incident_period": "2016-12 to 2017-02",
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-24574a9b31a29f1b866c",
+      "case_id": "CASE-REAL-0169",
+      "node_id": "REAL-PHONE-e7eafaca0d95a901b7e1",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-202022hspt-247401",
+      "source_lines_reviewed": "31",
+      "incident_period": "2020-07 to 2020-10",
+      "entity_role": "PHONE_REMITTANCE_RECIPIENT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-e93360d054441559ed20",
+      "case_id": "CASE-REAL-0169",
+      "node_id": "REAL-PHONE-c10104b6d35cc23e7440",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-202022hspt-247401",
+      "source_lines_reviewed": "35",
+      "incident_period": "2020-07 to 2020-10",
+      "entity_role": "PHONE_REMITTANCE_RECIPIENT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-9bf4dbe39c63039cccf4",
+      "case_id": "CASE-REAL-0169",
+      "node_id": "REAL-BANK_ACCOUNT-fee5d30031bf40bb935d",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-202022hspt-247401",
+      "source_lines_reviewed": "28,30–33",
+      "incident_period": "2020-07 to 2020-10",
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "BACKEND_FALLBACK_BIN_CANDIDATE_NOT_DB"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN",
+        "BANK_RUNTIME_MAPPING_REVIEW_REQUIRED"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-3ff792ae62742fcb32e9",
+      "case_id": "CASE-REAL-0170",
+      "node_id": "REAL-BANK_ACCOUNT-a65fd94caa744f50a774",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-342022hspt-233328",
+      "source_lines_reviewed": "27–28",
+      "incident_period": "2021-10",
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-004930fd363193bff561",
+      "case_id": "CASE-REAL-0171",
+      "node_id": "REAL-PHONE-697649b0ee9dd17bf8fe",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-292021hsst-239612",
+      "source_lines_reviewed": "42",
+      "incident_period": "2021-02",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-0f56f29acbbbf0beb3bc",
+      "case_id": "CASE-REAL-0173",
+      "node_id": "REAL-PHONE-1d0f1e4f1c7ddd3e57ca",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-452021hspt-ngay-19032021-ve-toi-lua-dao-chiem-doat-tai-san-174400",
+      "source_lines_reviewed": "46",
+      "incident_period": "2020-05 to 2020-07",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-021be66fc993d0c32f7b",
+      "case_id": "CASE-REAL-0173",
+      "node_id": "REAL-PHONE-18224bd6960add94b653",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-452021hspt-ngay-19032021-ve-toi-lua-dao-chiem-doat-tai-san-174400",
+      "source_lines_reviewed": "50",
+      "incident_period": "2020-05 to 2020-07",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-c1c93615448ccc452b42",
+      "case_id": "CASE-REAL-0173",
+      "node_id": "REAL-PHONE-1a0ae1192dac40f6c872",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-452021hspt-ngay-19032021-ve-toi-lua-dao-chiem-doat-tai-san-174400",
+      "source_lines_reviewed": "59",
+      "incident_period": "2020-05 to 2020-07",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-6d36c08eea088fe7a9ce",
+      "case_id": "CASE-REAL-0184",
+      "node_id": "REAL-BANK_ACCOUNT-03488d9139b59bb9ac19",
+      "node_type": "BankAccount",
+      "source_url": "https://dulieuphapluat.vn/van-ban/van-ban-moi/ban-an-206-ngay-14082019-tand-q-dong-da-tp-ha-noi-1604016.html",
+      "source_lines_reviewed": "154–161",
+      "incident_period": "2018",
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-777bf9ff247f7a8287c6",
+      "case_id": "CASE-REAL-0185",
+      "node_id": "REAL-BANK_ACCOUNT-23e8e92d594a6c27b010",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-162022hsst-248323",
+      "source_lines_reviewed": "44;47–49",
+      "incident_period": "2021-05 to 2021-06",
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-581607e00e6ddd6452eb",
+      "case_id": "CASE-REAL-0188",
+      "node_id": "REAL-PHONE-ced4dfb23c2beec9f889",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-812022hsst-258603",
+      "source_lines_reviewed": "30;35",
+      "incident_period": "2021-08",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-0e4a3b9ace3b9a390a40",
+      "case_id": "CASE-REAL-0188",
+      "node_id": "REAL-BANK_ACCOUNT-08c9f4e0acde14775444",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-812022hsst-258603",
+      "source_lines_reviewed": "28;34",
+      "incident_period": "2021-08",
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-96a6cb565da401771c5d",
+      "case_id": "CASE-REAL-0196",
+      "node_id": "REAL-PHONE-ce537fdb1df383b29958",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-2002019hsst-ngay-26112019-ve-toi-lua-dao-chiem-doat-tai-san-131565?tab=0",
+      "source_lines_reviewed": "49;52",
+      "incident_period": "2019-04 to 2019-05",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-a52756dbae4423306d75",
+      "case_id": "CASE-REAL-0196",
+      "node_id": "REAL-BANK_ACCOUNT-c989462437747c60bf61",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-2002019hsst-ngay-26112019-ve-toi-lua-dao-chiem-doat-tai-san-131565?tab=0",
+      "source_lines_reviewed": "48;52;73",
+      "incident_period": "2019-04 to 2019-05",
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-eb90cbec78ce0e6ce312",
+      "case_id": "CASE-REAL-0197",
+      "node_id": "REAL-PHONE-c9dd1479e280d52a99ea",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-122021hsst-ngay-15042021-ve-toi-lua-dao-chiem-doat-tai-san-204490",
+      "source_lines_reviewed": "25",
+      "incident_period": null,
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-31b677b46a8b458e8a5f",
+      "case_id": "CASE-REAL-0197",
+      "node_id": "REAL-BANK_ACCOUNT-40ee5b7923d237c9bc2a",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-122021hsst-ngay-15042021-ve-toi-lua-dao-chiem-doat-tai-san-204490",
+      "source_lines_reviewed": "29",
+      "incident_period": null,
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-7bf8c712be55da3fddbf",
+      "case_id": "CASE-REAL-0206",
+      "node_id": "REAL-PHONE-a8ff9e9afc747cea7f98",
+      "node_type": "PhoneNumber",
+      "source_url": "https://dulieuphapluat.vn/van-ban/van-ban-moi/ban-an-502023hs-st-ngay-28032023-tand-huyen-quynh-luu-tinh-nghe-an-2217259.html",
+      "source_lines_reviewed": "123–125;128",
+      "incident_period": "2023-01",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-8ed04ceea06143666437",
+      "case_id": "CASE-REAL-0207",
+      "node_id": "REAL-PHONE-645afe9ef7c6579151cd",
+      "node_type": "PhoneNumber",
+      "source_url": "https://dulieuphapluat.vn/van-ban/van-ban-moi/ban-an-162-ngay-22112022-tand-huyen-quynh-luu-tinh-nghe-an-2304579.html",
+      "source_lines_reviewed": "123–128",
+      "incident_period": "2022-09",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-46646d2eaf2df1d65114",
+      "case_id": "CASE-REAL-0207",
+      "node_id": "REAL-PHONE-ed4d0eab05b0251b36ab",
+      "node_type": "PhoneNumber",
+      "source_url": "https://dulieuphapluat.vn/van-ban/van-ban-moi/ban-an-162-ngay-22112022-tand-huyen-quynh-luu-tinh-nghe-an-2304579.html",
+      "source_lines_reviewed": "123–125;130",
+      "incident_period": "2022-09",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-e519fdd232bad7fad33f",
+      "case_id": "CASE-REAL-0209",
+      "node_id": "REAL-PHONE-b2c20add46f61cd21414",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-172021hsst-248332",
+      "source_lines_reviewed": "33",
+      "incident_period": "2021-01",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-fcba301a2c8d44697b9e",
+      "case_id": "CASE-REAL-0215",
+      "node_id": "REAL-PHONE-f43dfe1d6e6e5d5b10cc",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-to-chuc-su-dung-trai-phep-chat-ma-tuy-so-232022hsst-269061",
+      "source_lines_reviewed": "51–55",
+      "incident_period": "2022-02",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-0f81b0376edfdb661faf",
+      "case_id": "CASE-REAL-0215",
+      "node_id": "REAL-DOMAIN-a605f0bfd77b645fd345",
+      "node_type": "Domain",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-to-chuc-su-dung-trai-phep-chat-ma-tuy-so-232022hsst-269061",
+      "source_lines_reviewed": "52–55",
+      "incident_period": "2022-02",
+      "entity_role": "DIRECT_SCAM_DOMAIN",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-77a9e0d6ae3e06aa7c70",
+      "case_id": "CASE-REAL-0216",
+      "node_id": "REAL-DOMAIN-cd9d1cebc9eebdd35013",
+      "node_type": "Domain",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-lam-viec-tai-khu-tam-thai-tu-campuchia-so-382025hsst-370294",
+      "source_lines_reviewed": "37;49",
+      "incident_period": "2023-10",
+      "entity_role": "DIRECT_SCAM_DOMAIN",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-d6c831f4b8bc941d2ec4",
+      "case_id": "CASE-REAL-0217",
+      "node_id": "REAL-PHONE-3e54e1ae52a2e4cdec6f",
+      "node_type": "PhoneNumber",
+      "source_url": "https://dulieuphapluat.vn/van-ban/van-ban-moi/ban-an-282023hs-st-ngay-24052023-tand-huyen-don-duong-tinh-lam-dong-2006436.html",
+      "source_lines_reviewed": "150",
+      "incident_period": "2022-09 to 2022-10",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-b2bd6cb8634c5fc18192",
+      "case_id": "CASE-REAL-0217",
+      "node_id": "REAL-PHONE-523e3c24a0284d2c70dd",
+      "node_type": "PhoneNumber",
+      "source_url": "https://dulieuphapluat.vn/van-ban/van-ban-moi/ban-an-282023hs-st-ngay-24052023-tand-huyen-don-duong-tinh-lam-dong-2006436.html",
+      "source_lines_reviewed": "153;156",
+      "incident_period": "2022-09 to 2022-10",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-4c8d6a85195ab62a2278",
+      "case_id": "CASE-REAL-0218",
+      "node_id": "REAL-PHONE-67b9c455e854c558dd70",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-372018hsst-57120?tab=4",
+      "source_lines_reviewed": "71;83;86",
+      "incident_period": "2018-01",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-dcd08f454e32578b8998",
+      "case_id": "CASE-REAL-0218",
+      "node_id": "REAL-PHONE-510226fd13141205e3c0",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-372018hsst-57120?tab=4",
+      "source_lines_reviewed": "86",
+      "incident_period": "2018-01",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-61e280041f8840fe659a",
+      "case_id": "CASE-REAL-0218",
+      "node_id": "REAL-DOMAIN-ff5e1272f47db3f5886a",
+      "node_type": "Domain",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-372018hsst-57120?tab=4",
+      "source_lines_reviewed": "70;79;86",
+      "incident_period": "2018-01",
+      "entity_role": "DIRECT_SCAM_DOMAIN",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-2b95c627925fe2a064cd",
+      "case_id": "CASE-REAL-0221",
+      "node_id": "REAL-PHONE-7cf99c84ca08aa5e7651",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-1012021hsst-225482",
+      "source_lines_reviewed": "36;73",
+      "incident_period": "2021-01",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-070dc5b88e0016123b6e",
+      "case_id": "CASE-REAL-0222",
+      "node_id": "REAL-BANK_ACCOUNT-d35076ad1f28d477a586",
+      "node_type": "BankAccount",
+      "source_url": "https://static3.luatvietnam.vn/uploaded/LawJudgs/docs/2020/08/27/ban-an-12-2020-hs-st-053313.pdf#page=2",
+      "source_lines_reviewed": "49–51",
+      "incident_period": "2020",
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "BACKEND_FALLBACK_BIN_CANDIDATE_NOT_DB"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN",
+        "BANK_RUNTIME_MAPPING_REVIEW_REQUIRED"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-fd0ddf3b09f904c7e395",
+      "case_id": "CASE-REAL-0226",
+      "node_id": "REAL-PHONE-1b5d3daca9b0424ab365",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-1792024hspt-372293",
+      "source_lines_reviewed": "61;86;92",
+      "incident_period": "2021-06 to 2021-11",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-463524170ce2089f15e9",
+      "case_id": "CASE-REAL-0226",
+      "node_id": "REAL-PHONE-648ee863f6c98dae4906",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-1792024hspt-372293",
+      "source_lines_reviewed": "61",
+      "incident_period": "2021-06 to 2021-11",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-c5373a033e60887531af",
+      "case_id": "CASE-REAL-0227",
+      "node_id": "REAL-DOMAIN-be596ded88d58976e182",
+      "node_type": "Domain",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-rua-tien-va-su-dung-mang-may-tinh-mang-vien-thong-phuong-tien-dien-tu-thuc-hien-han-377079?tab=5",
+      "source_lines_reviewed": "127;129;132",
+      "incident_period": "2021-10",
+      "entity_role": "DIRECT_SCAM_DOMAIN",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-90c68fa73018d0aff8c1",
+      "case_id": "CASE-REAL-0227",
+      "node_id": "REAL-DOMAIN-57e0c6854afaedb0cb82",
+      "node_type": "Domain",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-rua-tien-va-su-dung-mang-may-tinh-mang-vien-thong-phuong-tien-dien-tu-thuc-hien-han-377079?tab=5",
+      "source_lines_reviewed": "129",
+      "incident_period": "2021-10",
+      "entity_role": "DIRECT_SCAM_DOMAIN",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-4c0a478a650a5d1d747d",
+      "case_id": "CASE-REAL-0228",
+      "node_id": "REAL-PHONE-93439ad10e6a5d66378f",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-502022hspt-240966",
+      "source_lines_reviewed": "28",
+      "incident_period": null,
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-b027d38649d9d79693b9",
+      "case_id": "CASE-REAL-0228",
+      "node_id": "REAL-PHONE-f23bc7198974ac17c5c3",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-502022hspt-240966",
+      "source_lines_reviewed": "28",
+      "incident_period": null,
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-f92e7bd52166f3773717",
+      "case_id": "CASE-REAL-0229",
+      "node_id": "REAL-PHONE-7bb1e976610472b087cb",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-362021hsst-232354",
+      "source_lines_reviewed": "28–29",
+      "incident_period": "2020-10 to 2020-12",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-6891f7946c164c337baa",
+      "case_id": "CASE-REAL-0229",
+      "node_id": "REAL-PHONE-22669b865e2aed73c96d",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-362021hsst-232354",
+      "source_lines_reviewed": "33;35",
+      "incident_period": "2020-10 to 2020-12",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-324baee36ad283e4063a",
+      "case_id": "CASE-REAL-0230",
+      "node_id": "REAL-PHONE-3e55739f80747ff244f0",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-142022hsst-238141",
+      "source_lines_reviewed": "41",
+      "incident_period": "2021-10",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-f6c68454d67802ac574c",
+      "case_id": "CASE-REAL-0230",
+      "node_id": "REAL-BANK_ACCOUNT-4927aa4b29d1265330f6",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-142022hsst-238141",
+      "source_lines_reviewed": "43;60",
+      "incident_period": "2021-10",
+      "entity_role": "DOWNSTREAM_PROCEEDS_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "BACKEND_FALLBACK_BIN_CANDIDATE_NOT_DB"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN",
+        "BANK_RUNTIME_MAPPING_REVIEW_REQUIRED"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-6bbc2fcc26459f5a3770",
+      "case_id": "CASE-REAL-0231",
+      "node_id": "REAL-BANK_ACCOUNT-79df5872b5834fdc5e38",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-4582022hspt-294085",
+      "source_lines_reviewed": "22–23",
+      "incident_period": "2020-09 to 2020-10",
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-f8919e67f3193f3ece46",
+      "case_id": "CASE-REAL-0231",
+      "node_id": "REAL-BANK_ACCOUNT-f8e64d15948c3763f127",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-4582022hspt-294085",
+      "source_lines_reviewed": "25–26",
+      "incident_period": "2020-09 to 2020-10",
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-fd926096ad35f7e7bdc4",
+      "case_id": "CASE-REAL-0233",
+      "node_id": "REAL-PHONE-80d332c09ac2650ddc8a",
+      "node_type": "PhoneNumber",
+      "source_url": "https://dulieuphapluat.vn/van-ban/linh-vuc-khac-van-ban/ban-an-272021hsst-ngay-06052021-ve-toi-lua-dao-chiem-doat-tai-san-toa-an-nhan-dan-huyen-cam-xuyen-ha-tinh-746905.html",
+      "source_lines_reviewed": "133;137;143",
+      "incident_period": "2020-12",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-6957048345d2fc6e569a",
+      "case_id": "CASE-REAL-0238",
+      "node_id": "REAL-PHONE-21e62677db8b1dd500f5",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-372021hsst-ngay-12032021-ve-toi-lua-dao-chiem-doat-tai-san-200452",
+      "source_lines_reviewed": "29",
+      "incident_period": "2020-10",
+      "entity_role": "WALLET_REGISTRATION_FOR_PROCEEDS",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-cde248f754d48f1a2c9c",
+      "case_id": "CASE-REAL-0240",
+      "node_id": "REAL-PHONE-0459f057c2284e485d42",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-8732020hspt-ngay-20112020-ve-toi-lua-dao-chiem-doat-tai-san-181480",
+      "source_lines_reviewed": "22–23",
+      "incident_period": "2020-04",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-ec872cedd3aeb6589bb0",
+      "case_id": "CASE-REAL-0245",
+      "node_id": "REAL-BANK_ACCOUNT-916e3b827db97624f02b",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-rua-tien-so-092022hspt-248021",
+      "source_lines_reviewed": "35;37",
+      "incident_period": "2019-06 to 2019-07",
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-a76de9b6980f11fa8a45",
+      "case_id": "CASE-REAL-0245",
+      "node_id": "REAL-BANK_ACCOUNT-19322cb949eb162e54b1",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-rua-tien-so-092022hspt-248021",
+      "source_lines_reviewed": "37;46",
+      "incident_period": "2019-06 to 2019-07",
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-d6a38b5c704206f4a421",
+      "case_id": "CASE-REAL-0246",
+      "node_id": "REAL-PHONE-dd05861e7d7b731833f7",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-3332023hspt-298971",
+      "source_lines_reviewed": "28",
+      "incident_period": "2022-02",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-8f8f3cfa55d57c7a417f",
+      "case_id": "CASE-REAL-0246",
+      "node_id": "REAL-BANK_ACCOUNT-6bd632a227c2c9ddd384",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-3332023hspt-298971",
+      "source_lines_reviewed": "31;33",
+      "incident_period": "2022-02",
+      "entity_role": "DIRECT_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-a5a689baca000678195d",
+      "case_id": "CASE-REAL-0250",
+      "node_id": "REAL-BANK_ACCOUNT-d7a20b1930356442d75a",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-lua-dao-chiem-doat-tai-san-so-572020hsst-343229",
+      "source_lines_reviewed": "32",
+      "incident_period": null,
+      "entity_role": "DOWNSTREAM_PROCEEDS_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-7c93063a9a86af4c9bee",
+      "case_id": "CASE-REAL-REPLACEMENT-002",
+      "node_id": "REAL-PHONE-e1f1675ac5b286f1f3ae",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-882021hspt-ngay-20052021-ve-toi-lua-dao-chiem-doat-tai-san-195806",
+      "source_lines_reviewed": "25-27,64",
+      "incident_period": "2020-03/2020-09",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-a198e362f0fc45602228",
+      "case_id": "CASE-REAL-REPLACEMENT-002",
+      "node_id": "REAL-BANK_ACCOUNT-803d6ba010f5f326971c",
+      "node_type": "BankAccount",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-882021hspt-ngay-20052021-ve-toi-lua-dao-chiem-doat-tai-san-195806",
+      "source_lines_reviewed": "23,27-29",
+      "incident_period": "2020-03/2020-09",
+      "entity_role": "SCAM_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-31dac428f84ca59bacca",
+      "case_id": "CASE-REAL-REPLACEMENT-003",
+      "node_id": "REAL-PHONE-af3c76206d8ba3c9c588",
+      "node_type": "PhoneNumber",
+      "source_url": "https://dulieuphapluat.vn/van-ban/van-ban-moi/ban-an-01-ngay-19012022-tand-huyen-nhu-xuan-tinh-thanh-hoa-2530719.html",
+      "source_lines_reviewed": "124-129",
+      "incident_period": "2021-05",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-bb4974ab008a66dcec8e",
+      "case_id": "CASE-REAL-REPLACEMENT-003",
+      "node_id": "REAL-PHONE-e1a5372598c4de0907b1",
+      "node_type": "PhoneNumber",
+      "source_url": "https://dulieuphapluat.vn/van-ban/van-ban-moi/ban-an-01-ngay-19012022-tand-huyen-nhu-xuan-tinh-thanh-hoa-2530719.html",
+      "source_lines_reviewed": "124-128",
+      "incident_period": "2021-05",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-8bd6a34c96d786cdaa29",
+      "case_id": "CASE-REAL-REPLACEMENT-003",
+      "node_id": "REAL-PHONE-c6a22d6d44a5a46790e1",
+      "node_type": "PhoneNumber",
+      "source_url": "https://dulieuphapluat.vn/van-ban/van-ban-moi/ban-an-01-ngay-19012022-tand-huyen-nhu-xuan-tinh-thanh-hoa-2530719.html",
+      "source_lines_reviewed": "124-128",
+      "incident_period": "2021-05",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-7725c07522ae1b571ba1",
+      "case_id": "CASE-REAL-REPLACEMENT-003",
+      "node_id": "REAL-PHONE-61e13a5f96e44ad3188f",
+      "node_type": "PhoneNumber",
+      "source_url": "https://dulieuphapluat.vn/van-ban/van-ban-moi/ban-an-01-ngay-19012022-tand-huyen-nhu-xuan-tinh-thanh-hoa-2530719.html",
+      "source_lines_reviewed": "124,130",
+      "incident_period": "2021-05",
+      "entity_role": "DIRECT_SCAM_CONTACT",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-deb60f6e739174ae67f4",
+      "case_id": "CASE-REAL-REPLACEMENT-003",
+      "node_id": "REAL-BANK_ACCOUNT-cb7da4a07d73a5b0e7a5",
+      "node_type": "BankAccount",
+      "source_url": "https://dulieuphapluat.vn/van-ban/van-ban-moi/ban-an-01-ngay-19012022-tand-huyen-nhu-xuan-tinh-thanh-hoa-2530719.html",
+      "source_lines_reviewed": "124,129-130",
+      "incident_period": "2021-05",
+      "entity_role": "SCAM_RECEIVING_ACCOUNT",
+      "graph_compatible": true,
+      "bank_mapping_status": [
+        "SEED_REGEX_MATCH"
+      ],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-ee699cd3d8afed42d8e0",
+      "case_id": "CASE-REAL-REPLACEMENT-003",
+      "node_id": "REAL-DOMAIN-abf8fb806c70dcadbb9c",
+      "node_type": "Domain",
+      "source_url": "https://dulieuphapluat.vn/van-ban/van-ban-moi/ban-an-01-ngay-19012022-tand-huyen-nhu-xuan-tinh-thanh-hoa-2530719.html",
+      "source_lines_reviewed": "123,126-128",
+      "incident_period": "2021-05",
+      "entity_role": "SCAM_HOST",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-d0b09bca3d7d4c35b69d",
+      "case_id": "CASE-REAL-REPLACEMENT-004",
+      "node_id": "REAL-PHONE-88795160a5d5c844ed77",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-su-dung-mang-may-tinh-mang-vien-thong-phuong-tien-dien-tu-thuc-hien-hanh-vi-chiem-do-230999?tab=6",
+      "source_lines_reviewed": "54,67,95",
+      "incident_period": "2020-03/2020-06",
+      "entity_role": "SCAM_PAYMENT_WALLET_IDENTIFIER",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    },
+    {
+      "edge_id": "REAL-E-2b32aa2524aa527f87b6",
+      "case_id": "CASE-REAL-REPLACEMENT-004",
+      "node_id": "REAL-PHONE-092f581758c3bc14e0f6",
+      "node_type": "PhoneNumber",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-su-dung-mang-may-tinh-mang-vien-thong-phuong-tien-dien-tu-thuc-hien-hanh-vi-chiem-do-230999?tab=6",
+      "source_lines_reviewed": "54,66-67,94-95",
+      "incident_period": "2020-03/2020-06",
+      "entity_role": "SCAM_PAYMENT_WALLET_IDENTIFIER",
+      "graph_compatible": true,
+      "bank_mapping_status": [],
+      "blockers": [
+        "AUTHORIZED_REVIEW_NOT_SIGNED",
+        "PUBLICATION_RIGHTS_NOT_REVIEWED",
+        "CURRENT_CONTROL_UNKNOWN"
+      ],
+      "historical_evidence_reviewed": true,
+      "approval_state": "PENDING_AUTHORIZED_REVIEW",
+      "production_approved": false,
+      "eligible_for_scoring": false
+    }
+  ]
+}

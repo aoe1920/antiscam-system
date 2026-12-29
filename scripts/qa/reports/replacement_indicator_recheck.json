@@ -1,0 +1,171 @@
+{
+  "scope": "23 replacement-case indicators only; lexical presence in source excerpts, not independent role adjudication or current threat verification",
+  "checked_on": "2026-12-29",
+  "rows": [
+    {
+      "case_id": "CASE-REAL-REPLACEMENT-001",
+      "node_id": "REAL-BANK_ACCOUNT-f86341b53d6d91f95e2e",
+      "source_url": "https://cand.vn/tim-bi-hai-trong-vu-an-post773020.html",
+      "match_status": "EXACT_LITERAL_IN_EXCERPT",
+      "reference": "turn203316377view0"
+    },
+    {
+      "case_id": "CASE-REAL-REPLACEMENT-001",
+      "node_id": "REAL-BANK_ACCOUNT-18ecaee4bcb7c94a0f31",
+      "source_url": "https://cand.vn/tim-bi-hai-trong-vu-an-post773020.html",
+      "match_status": "EXACT_LITERAL_IN_EXCERPT",
+      "reference": "turn203316377view1"
+    },
+    {
+      "case_id": "CASE-REAL-REPLACEMENT-001",
+      "node_id": "REAL-BANK_ACCOUNT-eb54faf71f9d718a19d0",
+      "source_url": "https://cand.vn/tim-bi-hai-trong-vu-an-post773020.html",
+      "match_status": "EXACT_LITERAL_IN_EXCERPT",
+      "reference": "turn203316377view2"
+    },
+    {
+      "case_id": "CASE-REAL-REPLACEMENT-001",
+      "node_id": "REAL-BANK_ACCOUNT-0b2b957ab415124e2e94",
+      "source_url": "https://cand.vn/tim-bi-hai-trong-vu-an-post773020.html",
+      "match_status": "EXACT_LITERAL_IN_EXCERPT",
+      "reference": "turn203316377view3"
+    },
+    {
+      "case_id": "CASE-REAL-REPLACEMENT-001",
+      "node_id": "REAL-BANK_ACCOUNT-4f89a9bfb10a7c021de9",
+      "source_url": "https://cand.vn/tim-bi-hai-trong-vu-an-post773020.html",
+      "match_status": "EXACT_LITERAL_IN_EXCERPT",
+      "reference": "turn203316377view4"
+    },
+    {
+      "case_id": "CASE-REAL-REPLACEMENT-001",
+      "node_id": "REAL-BANK_ACCOUNT-402ec80a4d6f3ae11b3c",
+      "source_url": "https://cand.vn/tim-bi-hai-trong-vu-an-post773020.html",
+      "match_status": "EXACT_LITERAL_IN_EXCERPT",
+      "reference": "turn403275699view0"
+    },
+    {
+      "case_id": "CASE-REAL-REPLACEMENT-001",
+      "node_id": "REAL-BANK_ACCOUNT-96f922e6b9c10d7ee887",
+      "source_url": "https://cand.vn/tim-bi-hai-trong-vu-an-post773020.html",
+      "match_status": "EXACT_LITERAL_IN_EXCERPT",
+      "reference": "turn403275699view1"
+    },
+    {
+      "case_id": "CASE-REAL-REPLACEMENT-002",
+      "node_id": "REAL-PHONE-e1f1675ac5b286f1f3ae",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-882021hspt-ngay-20052021-ve-toi-lua-dao-chiem-doat-tai-san-195806",
+      "match_status": "EXACT_LITERAL_IN_EXCERPT",
+      "reference": "turn403275699view2"
+    },
+    {
+      "case_id": "CASE-REAL-REPLACEMENT-002",
+      "node_id": "REAL-BANK_ACCOUNT-803d6ba010f5f326971c",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-882021hspt-ngay-20052021-ve-toi-lua-dao-chiem-doat-tai-san-195806",
+      "match_status": "EXACT_LITERAL_IN_EXCERPT",
+      "reference": "turn403275699view3"
+    },
+    {
+      "case_id": "CASE-REAL-REPLACEMENT-003",
+      "node_id": "REAL-PHONE-af3c76206d8ba3c9c588",
+      "source_url": "https://dulieuphapluat.vn/van-ban/van-ban-moi/ban-an-01-ngay-19012022-tand-huyen-nhu-xuan-tinh-thanh-hoa-2530719.html",
+      "match_status": "FORMATTED_DIGITS_IN_EXCERPT",
+      "reference": null,
+      "match_method": "Formatted-digit comparison in source excerpt for telephone context"
+    },
+    {
+      "case_id": "CASE-REAL-REPLACEMENT-003",
+      "node_id": "REAL-PHONE-e1a5372598c4de0907b1",
+      "source_url": "https://dulieuphapluat.vn/van-ban/van-ban-moi/ban-an-01-ngay-19012022-tand-huyen-nhu-xuan-tinh-thanh-hoa-2530719.html",
+      "match_status": "FORMATTED_DIGITS_IN_EXCERPT",
+      "reference": null,
+      "match_method": "Formatted-digit comparison in source excerpt for telephone context"
+    },
+    {
+      "case_id": "CASE-REAL-REPLACEMENT-003",
+      "node_id": "REAL-PHONE-c6a22d6d44a5a46790e1",
+      "source_url": "https://dulieuphapluat.vn/van-ban/van-ban-moi/ban-an-01-ngay-19012022-tand-huyen-nhu-xuan-tinh-thanh-hoa-2530719.html",
+      "match_status": "FORMATTED_DIGITS_IN_EXCERPT",
+      "reference": null,
+      "match_method": "Formatted-digit comparison in source excerpt for telephone context"
+    },
+    {
+      "case_id": "CASE-REAL-REPLACEMENT-003",
+      "node_id": "REAL-PHONE-61e13a5f96e44ad3188f",
+      "source_url": "https://dulieuphapluat.vn/van-ban/van-ban-moi/ban-an-01-ngay-19012022-tand-huyen-nhu-xuan-tinh-thanh-hoa-2530719.html",
+      "match_status": "FORMATTED_DIGITS_IN_EXCERPT",
+      "reference": null,
+      "match_method": "Formatted-digit comparison in source excerpt for telephone context"
+    },
+    {
+      "case_id": "CASE-REAL-REPLACEMENT-003",
+      "node_id": "REAL-BANK_ACCOUNT-cb7da4a07d73a5b0e7a5",
+      "source_url": "https://dulieuphapluat.vn/van-ban/van-ban-moi/ban-an-01-ngay-19012022-tand-huyen-nhu-xuan-tinh-thanh-hoa-2530719.html",
+      "match_status": "EXACT_LITERAL_IN_EXCERPT",
+      "reference": "turn541477855view3"
+    },
+    {
+      "case_id": "CASE-REAL-REPLACEMENT-003",
+      "node_id": "REAL-DOMAIN-abf8fb806c70dcadbb9c",
+      "source_url": "https://dulieuphapluat.vn/van-ban/van-ban-moi/ban-an-01-ngay-19012022-tand-huyen-nhu-xuan-tinh-thanh-hoa-2530719.html",
+      "match_status": "EXACT_LITERAL_IN_EXCERPT",
+      "reference": "turn541477855view4"
+    },
+    {
+      "case_id": "CASE-REAL-REPLACEMENT-004",
+      "node_id": "REAL-PHONE-88795160a5d5c844ed77",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-su-dung-mang-may-tinh-mang-vien-thong-phuong-tien-dien-tu-thuc-hien-hanh-vi-chiem-do-230999?tab=6",
+      "match_status": "EXACT_LITERAL_IN_EXCERPT",
+      "reference": "turn770696047view0"
+    },
+    {
+      "case_id": "CASE-REAL-REPLACEMENT-004",
+      "node_id": "REAL-PHONE-092f581758c3bc14e0f6",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-su-dung-mang-may-tinh-mang-vien-thong-phuong-tien-dien-tu-thuc-hien-hanh-vi-chiem-do-230999?tab=6",
+      "match_status": "EXACT_LITERAL_IN_EXCERPT",
+      "reference": "turn770696047view1"
+    },
+    {
+      "case_id": "CASE-REAL-REPLACEMENT-004",
+      "node_id": "REAL-BANK_ACCOUNT-d29ad9a92f78bdfc37a1",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-ve-toi-su-dung-mang-may-tinh-mang-vien-thong-phuong-tien-dien-tu-thuc-hien-hanh-vi-chiem-do-230999?tab=6",
+      "match_status": "EXACT_LITERAL_IN_EXCERPT",
+      "reference": "turn770696047view2"
+    },
+    {
+      "case_id": "CASE-REAL-REPLACEMENT-005",
+      "node_id": "REAL-BANK_ACCOUNT-3b7831dacac8606c4240",
+      "source_url": "https://vanban.org/ban-an/ban-an-69-2021-hs-st-tand-tinh-ha-giang-833979",
+      "match_status": "EXACT_LITERAL_IN_EXCERPT",
+      "reference": "turn770696047view3"
+    },
+    {
+      "case_id": "CASE-REAL-REPLACEMENT-005",
+      "node_id": "REAL-BANK_ACCOUNT-106741c21b1d18df8d46",
+      "source_url": "https://vanban.org/ban-an/ban-an-69-2021-hs-st-tand-tinh-ha-giang-833979",
+      "match_status": "EXACT_LITERAL_IN_EXCERPT",
+      "reference": "turn770696047view4"
+    },
+    {
+      "case_id": "CASE-REAL-REPLACEMENT-005",
+      "node_id": "REAL-BANK_ACCOUNT-42f5c095ce9ea7bbcd74",
+      "source_url": "https://vanban.org/ban-an/ban-an-69-2021-hs-st-tand-tinh-ha-giang-833979",
+      "match_status": "EXACT_LITERAL_IN_EXCERPT",
+      "reference": "turn458416922view0"
+    },
+    {
+      "case_id": "CASE-REAL-REPLACEMENT-006",
+      "node_id": "REAL-BANK_ACCOUNT-3d4752a263dfad190e26",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-262021hsst-ngay-27052021-ve-toi-su-dung-mang-may-tinh-mang-vien-thong-phuong-tien-dien-190187",
+      "match_status": "EXACT_LITERAL_IN_EXCERPT",
+      "reference": "turn458416922view1"
+    },
+    {
+      "case_id": "CASE-REAL-REPLACEMENT-006",
+      "node_id": "REAL-BANK_ACCOUNT-df0a711331dab4058b7a",
+      "source_url": "https://thuvienphapluat.vn/banan/ban-an/ban-an-262021hsst-ngay-27052021-ve-toi-su-dung-mang-may-tinh-mang-vien-thong-phuong-tien-dien-190187",
+      "match_status": "EXACT_LITERAL_IN_EXCERPT",
+      "reference": "turn458416922view2"
+    }
+  ]
+}

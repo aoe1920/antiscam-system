@@ -1,0 +1,7051 @@
+{
+  "main_overlap": [
+    {
+      "addon_id": "TXT-REAL-SMS-COM_007",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-001"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-TE_027",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-002"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-TE_030",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-003"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-TE_036",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-004"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-TE_045",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-005"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_085",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-006"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_086",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-007"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_087",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-008"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_088",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-009"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_089",
+      "main_ids": [
+        "CLEAN-SMS-REAL-001"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_090",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-010"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_091",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-011"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_092",
+      "main_ids": [
+        "CLEAN-SMS-REAL-002"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_093",
+      "main_ids": [
+        "CLEAN-SMS-REAL-003"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_094",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-012"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_095",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-013"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_096",
+      "main_ids": [
+        "CLEAN-SMS-REAL-004"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_097",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-014"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_100",
+      "main_ids": [
+        "CLEAN-SMS-REAL-005"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_101",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-015"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_103",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-016"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_105",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-017"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_106",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-018"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_107",
+      "main_ids": [
+        "CLEAN-SMS-REAL-030"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_108",
+      "main_ids": [
+        "CLEAN-SMS-REAL-036"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_111",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-019"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_113",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-020"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_117",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-021"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_118",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-022"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_120",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-023"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_122",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-024"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_123",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-025"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_124",
+      "main_ids": [
+        "CLEAN-SMS-REAL-068"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_125",
+      "main_ids": [
+        "CLEAN-SMS-REAL-073"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_128",
+      "main_ids": [
+        "CLEAN-SMS-REAL-083"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_131",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-026"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_135",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-027"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_136",
+      "main_ids": [
+        "CLEAN-SMS-REAL-105"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_140",
+      "main_ids": [
+        "CLEAN-SMS-REAL-116"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_142",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-028"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_143",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-029"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_146",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-030"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_149",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-031"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_150",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-032"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_153",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-034"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_155",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-035"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_157",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-028"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_160",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-037"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_163",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-038"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_165",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-040"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_167",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-041"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_168",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-042"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_169",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-043"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_171",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-044"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_172",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-006"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_173",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-045"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_174",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-046"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_176",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-047"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_178",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-048"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_180",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-049"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_189",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-050"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_191",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-051"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_202",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-052"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_208",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-053"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_211",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-054"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_214",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-055"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_217",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-056"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_223",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-057"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_225",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-024"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_226",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-058"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_228",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-059"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_229",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-060"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_231",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-058"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_233",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-061"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_234",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-062"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_238",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-058"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_248",
+      "main_ids": [
+        "SG-SMS-20261227-COM_250"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_250",
+      "main_ids": [
+        "SG-SMS-20261227-COM_250"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_251",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-006"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_268",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-060"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_277",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-024"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_286",
+      "main_ids": [
+        "SG-SMS-20261227-COM_286"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_291",
+      "main_ids": [
+        "SG-SMS-20261227-COM_291"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_299",
+      "main_ids": [
+        "SG-SMS-20261227-COM_299"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_310",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2421"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_323",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-024"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_324",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-058"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_327",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-058"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_342",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-058"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_357",
+      "main_ids": [
+        "SG-SMS-20261227-COM_357"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_363",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-006"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_365",
+      "main_ids": [
+        "SG-SMS-20261227-COM_250"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_368",
+      "main_ids": [
+        "SG-SMS-20261227-COM_368"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_379",
+      "main_ids": [
+        "SG-SMS-20261227-COM_379"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_390",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-024"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_392",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-028"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_394",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-006"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_397",
+      "main_ids": [
+        "SG-SMS-20261227-COM_397"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_400",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-028"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_403",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-028"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_412",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-006"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_427",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-006"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_433",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-006"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_451",
+      "main_ids": [
+        "SG-SMS-20261227-COM_451"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_485",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-024"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_497",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-028"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_498",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2421"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_500",
+      "main_ids": [
+        "SG-SMS-20261227-COM_500"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_532",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-006"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_553",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-024"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_573",
+      "main_ids": [
+        "SG-SMS-20261227-COM_573"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_574",
+      "main_ids": [
+        "SG-SMS-20261227-COM_574"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_611",
+      "main_ids": [
+        "SG-SMS-20261227-COM_611"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_614",
+      "main_ids": [
+        "SG-SMS-20261227-COM_614"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_618",
+      "main_ids": [
+        "SG-SMS-20261227-COM_618"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_619",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-028"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_627",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-028"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_634",
+      "main_ids": [
+        "SG-SMS-20261227-COM_634"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_637",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-006"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_662",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-028"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_677",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-028"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_703",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-006"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_719",
+      "main_ids": [
+        "CLEAN-SMS-REAL-008"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_764",
+      "main_ids": [
+        "SG-SMS-20261227-COM_764"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_766",
+      "main_ids": [
+        "SG-SMS-20261227-COM_939"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_785",
+      "main_ids": [
+        "SG-SMS-20261227-COM_785"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_787",
+      "main_ids": [
+        "SG-SMS-20261227-COM_787"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_795",
+      "main_ids": [
+        "CLEAN-SMS-SRC-20261227-006"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_798",
+      "main_ids": [
+        "SG-SMS-20261227-COM_798"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_802",
+      "main_ids": [
+        "CLEAN-SMS-REAL-008"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_830",
+      "main_ids": [
+        "SG-SMS-20261227-COM_830"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_831",
+      "main_ids": [
+        "SG-SMS-20261227-COM_831"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_834",
+      "main_ids": [
+        "SG-SMS-20261227-COM_834"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_847",
+      "main_ids": [
+        "CLEAN-SMS-REAL-008"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_851",
+      "main_ids": [
+        "SG-SMS-20261227-COM_851"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_852",
+      "main_ids": [
+        "CLEAN-SMS-REAL-008"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_853",
+      "main_ids": [
+        "SG-SMS-20261227-COM_853"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_864",
+      "main_ids": [
+        "SG-SMS-20261227-COM_864"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_866",
+      "main_ids": [
+        "SG-SMS-20261227-COM_866"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_885",
+      "main_ids": [
+        "SG-SMS-20261227-COM_885"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_909",
+      "main_ids": [
+        "CLEAN-SMS-REAL-096"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_926",
+      "main_ids": [
+        "SG-SMS-20261227-COM_926"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_929",
+      "main_ids": [
+        "SG-SMS-20261227-COM_929"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_939",
+      "main_ids": [
+        "SG-SMS-20261227-COM_939"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_958",
+      "main_ids": [
+        "SG-SMS-20261227-COM_958"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_974",
+      "main_ids": [
+        "SG-SMS-20261227-COM_974"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1011",
+      "main_ids": [
+        "CLEAN-SMS-REAL-006"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1014",
+      "main_ids": [
+        "CLEAN-SMS-REAL-007"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1018",
+      "main_ids": [
+        "CLEAN-SMS-REAL-008"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1020",
+      "main_ids": [
+        "CLEAN-SMS-REAL-010"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1023",
+      "main_ids": [
+        "CLEAN-SMS-REAL-011"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1028",
+      "main_ids": [
+        "CLEAN-SMS-REAL-013"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1029",
+      "main_ids": [
+        "CLEAN-SMS-REAL-014"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1031",
+      "main_ids": [
+        "CLEAN-SMS-REAL-015"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1038",
+      "main_ids": [
+        "CLEAN-SMS-REAL-017"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1045",
+      "main_ids": [
+        "CLEAN-SMS-REAL-006"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1046",
+      "main_ids": [
+        "CLEAN-SMS-REAL-019"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1047",
+      "main_ids": [
+        "CLEAN-SMS-REAL-020"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1052",
+      "main_ids": [
+        "CLEAN-SMS-REAL-022"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1054",
+      "main_ids": [
+        "CLEAN-SMS-REAL-023"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1055",
+      "main_ids": [
+        "CLEAN-SMS-REAL-024"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1060",
+      "main_ids": [
+        "CLEAN-SMS-REAL-026"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1061",
+      "main_ids": [
+        "CLEAN-SMS-REAL-027"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1065",
+      "main_ids": [
+        "CLEAN-SMS-REAL-028"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1066",
+      "main_ids": [
+        "CLEAN-SMS-REAL-029"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1068",
+      "main_ids": [
+        "CLEAN-SMS-REAL-011"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1071",
+      "main_ids": [
+        "CLEAN-SMS-REAL-031"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1073",
+      "main_ids": [
+        "CLEAN-SMS-REAL-033"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1074",
+      "main_ids": [
+        "CLEAN-SMS-REAL-034"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1076",
+      "main_ids": [
+        "CLEAN-SMS-REAL-035"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1095",
+      "main_ids": [
+        "CLEAN-SMS-REAL-011"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1101",
+      "main_ids": [
+        "CLEAN-SMS-REAL-039"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1103",
+      "main_ids": [
+        "CLEAN-SMS-REAL-040"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1105",
+      "main_ids": [
+        "CLEAN-SMS-REAL-041"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1116",
+      "main_ids": [
+        "CLEAN-SMS-REAL-042"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1122",
+      "main_ids": [
+        "CLEAN-SMS-REAL-043"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1126",
+      "main_ids": [
+        "CLEAN-SMS-REAL-008"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1129",
+      "main_ids": [
+        "CLEAN-SMS-REAL-044"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1137",
+      "main_ids": [
+        "CLEAN-SMS-REAL-045"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1138",
+      "main_ids": [
+        "CLEAN-SMS-REAL-046"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1150",
+      "main_ids": [
+        "CLEAN-SMS-REAL-047"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1155",
+      "main_ids": [
+        "CLEAN-SMS-REAL-048"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1162",
+      "main_ids": [
+        "CLEAN-SMS-REAL-049"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1163",
+      "main_ids": [
+        "CLEAN-SMS-REAL-050"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1165",
+      "main_ids": [
+        "CLEAN-SMS-REAL-051"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1166",
+      "main_ids": [
+        "CLEAN-SMS-REAL-052"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1167",
+      "main_ids": [
+        "CLEAN-SMS-REAL-053"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1168",
+      "main_ids": [
+        "CLEAN-SMS-REAL-054"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1171",
+      "main_ids": [
+        "CLEAN-SMS-REAL-055"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1172",
+      "main_ids": [
+        "CLEAN-SMS-REAL-017"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1186",
+      "main_ids": [
+        "CLEAN-SMS-REAL-056"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1190",
+      "main_ids": [
+        "CLEAN-SMS-REAL-057"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1196",
+      "main_ids": [
+        "CLEAN-SMS-REAL-017"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1203",
+      "main_ids": [
+        "CLEAN-SMS-REAL-059"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1204",
+      "main_ids": [
+        "SG-SMS-20261227-COM_573"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1206",
+      "main_ids": [
+        "CLEAN-SMS-REAL-060"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1207",
+      "main_ids": [
+        "CLEAN-SMS-REAL-061"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1208",
+      "main_ids": [
+        "CLEAN-SMS-REAL-062"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1213",
+      "main_ids": [
+        "CLEAN-SMS-REAL-063"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1214",
+      "main_ids": [
+        "CLEAN-SMS-REAL-064"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1219",
+      "main_ids": [
+        "CLEAN-SMS-REAL-017"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1231",
+      "main_ids": [
+        "CLEAN-SMS-REAL-065"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1236",
+      "main_ids": [
+        "CLEAN-SMS-REAL-066"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1237",
+      "main_ids": [
+        "SG-SMS-20261227-COM_1369"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1239",
+      "main_ids": [
+        "CLEAN-SMS-REAL-067"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1244",
+      "main_ids": [
+        "CLEAN-SMS-REAL-020"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1246",
+      "main_ids": [
+        "CLEAN-SMS-REAL-070"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1249",
+      "main_ids": [
+        "CLEAN-SMS-REAL-072"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1251",
+      "main_ids": [
+        "CLEAN-SMS-REAL-075"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1253",
+      "main_ids": [
+        "CLEAN-SMS-REAL-076"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1258",
+      "main_ids": [
+        "CLEAN-SMS-REAL-077"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1265",
+      "main_ids": [
+        "CLEAN-SMS-REAL-078"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1266",
+      "main_ids": [
+        "CLEAN-SMS-REAL-079"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1267",
+      "main_ids": [
+        "CLEAN-SMS-REAL-017"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1271",
+      "main_ids": [
+        "SG-SMS-20261227-COM_1369"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1275",
+      "main_ids": [
+        "CLEAN-SMS-REAL-080"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1279",
+      "main_ids": [
+        "CLEAN-SMS-REAL-082"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1287",
+      "main_ids": [
+        "CLEAN-SMS-REAL-084"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1302",
+      "main_ids": [
+        "CLEAN-SMS-REAL-087"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1316",
+      "main_ids": [
+        "CLEAN-SMS-REAL-092"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1327",
+      "main_ids": [
+        "CLEAN-SMS-REAL-095"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1328",
+      "main_ids": [
+        "SG-SMS-20261227-COM_1369"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1332",
+      "main_ids": [
+        "CLEAN-SMS-REAL-096"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1333",
+      "main_ids": [
+        "CLEAN-SMS-REAL-011"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1339",
+      "main_ids": [
+        "CLEAN-SMS-REAL-097"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1343",
+      "main_ids": [
+        "CLEAN-SMS-REAL-099"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1345",
+      "main_ids": [
+        "CLEAN-SMS-REAL-100"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1352",
+      "main_ids": [
+        "CLEAN-SMS-REAL-096"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1365",
+      "main_ids": [
+        "CLEAN-SMS-REAL-106"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1367",
+      "main_ids": [
+        "CLEAN-SMS-REAL-107"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1368",
+      "main_ids": [
+        "CLEAN-SMS-REAL-108"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1369",
+      "main_ids": [
+        "SG-SMS-20261227-COM_1369"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1372",
+      "main_ids": [
+        "CLEAN-SMS-REAL-109"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1374",
+      "main_ids": [
+        "CLEAN-SMS-REAL-096"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1376",
+      "main_ids": [
+        "CLEAN-SMS-REAL-110"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1379",
+      "main_ids": [
+        "CLEAN-SMS-REAL-111"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1382",
+      "main_ids": [
+        "CLEAN-SMS-REAL-113"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1385",
+      "main_ids": [
+        "CLEAN-SMS-REAL-114"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1396",
+      "main_ids": [
+        "CLEAN-SMS-REAL-011"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1400",
+      "main_ids": [
+        "CLEAN-SMS-REAL-117"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1404",
+      "main_ids": [
+        "SG-SMS-20261227-COM_1369"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1410",
+      "main_ids": [
+        "CLEAN-SMS-REAL-118"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1420",
+      "main_ids": [
+        "CLEAN-SMS-REAL-119"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1422",
+      "main_ids": [
+        "CLEAN-SMS-REAL-119"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1425",
+      "main_ids": [
+        "CLEAN-SMS-REAL-087"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1437",
+      "main_ids": [
+        "SG-SMS-20261227-COM_1437"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2043",
+      "main_ids": [
+        "CLEAN-SMS-REAL-029"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2082",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2082"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2168",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2375"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2169",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2374"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2178",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2178"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2182",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2182"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2200",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2200"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2203",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2203"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2213",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2213"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2218",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2218"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2225",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2225"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2226",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2226"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2250",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2391"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2253",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2376"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2270",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2270"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2279",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2388"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2286",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2286"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2319",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2319"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2321",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2286"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2327",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2327"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2330",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2330"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2372",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2376"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2374",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2374"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2375",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2375"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2376",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2376"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2388",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2388"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2390",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2391"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2391",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2391"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2395",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2423"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2397",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2397"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2402",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2226"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2407",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2407"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2408",
+      "main_ids": [
+        "SG-SMS-20261227-COM_634"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2409",
+      "main_ids": [
+        "CLEAN-SMS-REAL-096"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2411",
+      "main_ids": [
+        "SG-SMS-20261227-COM_634"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2416",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2416"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2418",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2418"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2421",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2421"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2422",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2421"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2423",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2423"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2424",
+      "main_ids": [
+        "CLEAN-SMS-REAL-070"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2432",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2434"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2433",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2434"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2434",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2434"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2446",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2446"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2459",
+      "main_ids": [
+        "CLEAN-SMS-REAL-026"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2466",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2467"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2467",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2467"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2469",
+      "main_ids": [
+        "SG-SMS-20261227-COM_958"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2471",
+      "main_ids": [
+        "SG-SMS-20261227-COM_958"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2482",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2482"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2484",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2484"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2485",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2485"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2490",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2490"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2503",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2503"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2512",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2512"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2528",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2528"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2529",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2529"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2536",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2536"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2538",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2538"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2539",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2539"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2540",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2540"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2541",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2541"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2542",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2542"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2543",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2543"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2549",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2549"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2554",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2554"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2557",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2557"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2558",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2558"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2564",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2564"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2569",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2569"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2570",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2570"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2571",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2571"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2576",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2576"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2577",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2577"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2579",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2579"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2582",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2582"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2584",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2584"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2593",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2593"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2596",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2596"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2605",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2605"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2607",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2607"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2623",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2623"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2626",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2626"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2630",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2630"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2632",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2632"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2654",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2654"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2655",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2655"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2656",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2656"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2657",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2657"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2658",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2658"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2665",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2665"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2671",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2671"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2673",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2673"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2675",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2675"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2676",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2676"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2679",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2679"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2683",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2683"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2684",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2684"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2686",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2686"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2687",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2687"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2696",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2696"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2701",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2701"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2702",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2702"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2719",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2719"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2738",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2738"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2745",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2745"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2757",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2757"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2759",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2759"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2764",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2764"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2769",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2769"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2778",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2757"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2792",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2792"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2799",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2799"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2802",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2802"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2803",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2803"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2816",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2816"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2829",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2829"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2830",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2830"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2836",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2836"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2843",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2843"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2844",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2844"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2845",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2845"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2861",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2861"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2863",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2863"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2867",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2867"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2883",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2883"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2885",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2885"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2888",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2888"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2892",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2892"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2895",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2895"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2896",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2896"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2897",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2897"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2905",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2905"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2915",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2915"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2917",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2917"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2918",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2918"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2926",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2926"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2937",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2937"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2940",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2940"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2941",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2941"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2950",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2950"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2957",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2957"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2958",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2958"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2960",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2960"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2964",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2964"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2992",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2992"
+      ],
+      "main_labels": [
+        "CLEAN"
+      ],
+      "addon_label": "CLEAN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_001",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-001"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_003",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-002"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_004",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-003"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_006",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-004"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_011",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-005"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_012",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-006"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_016",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-007"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_018",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-008"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_020",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-009"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-TE_023",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-010"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-TE_024",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-011"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-TE_025",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-012"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-TE_037",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-013"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-TE_046",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-014"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-NEW_051",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-015"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-NEW_052",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-016"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-NEW_053",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-017"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-NEW_055",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-018"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-NEW_061",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-019"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1496",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-020"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1497",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-021"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1498",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-022"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1500",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-023"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1501",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-024"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1502",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-025"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1503",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-026"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1506",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-027"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1507",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-028"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1517",
+      "main_ids": [
+        "SG-SMS-20261227-COM_1517"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1549",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-029"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1550",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-030"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1551",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-031"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1567",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-032"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1575",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-033"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1665",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-034"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1737",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-035"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1740",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-036"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1780",
+      "main_ids": [
+        "SG-SMS-20261227-COM_1780"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1783",
+      "main_ids": [
+        "SG-SMS-20261227-COM_1783"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1784",
+      "main_ids": [
+        "SG-SMS-20261227-COM_1783"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1792",
+      "main_ids": [
+        "SG-SMS-20261227-COM_1792"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1810",
+      "main_ids": [
+        "SG-SMS-20261227-COM_1810"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1826",
+      "main_ids": [
+        "SG-SMS-20261227-COM_1826"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1827",
+      "main_ids": [
+        "SG-SMS-20261227-COM_1888"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1828",
+      "main_ids": [
+        "SG-SMS-20261227-COM_1780"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1839",
+      "main_ids": [
+        "SG-SMS-20261227-COM_1839"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1862",
+      "main_ids": [
+        "SG-SMS-20261227-COM_1783"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1888",
+      "main_ids": [
+        "SG-SMS-20261227-COM_1888"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1892",
+      "main_ids": [
+        "SG-SMS-20261227-COM_1892"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1905",
+      "main_ids": [
+        "SG-SMS-20261227-COM_1905"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_1992",
+      "main_ids": [
+        "SG-SMS-20261227-COM_1992"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2020",
+      "main_ids": [
+        "SG-SMS-20261227-COM_2020"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2031",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-001"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2066",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-037"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    },
+    {
+      "addon_id": "TXT-REAL-SMS-COM_2068",
+      "main_ids": [
+        "SCAM-SMS-SRC-20261227-038"
+      ],
+      "main_labels": [
+        "SCAM"
+      ],
+      "addon_label": "UNKNOWN"
+    }
+  ],
+  "exact_duplicate_groups": [
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_085",
+        "TXT-REAL-SMS-COM_172",
+        "TXT-REAL-SMS-COM_251",
+        "TXT-REAL-SMS-COM_363",
+        "TXT-REAL-SMS-COM_394",
+        "TXT-REAL-SMS-COM_412",
+        "TXT-REAL-SMS-COM_427",
+        "TXT-REAL-SMS-COM_433",
+        "TXT-REAL-SMS-COM_532",
+        "TXT-REAL-SMS-COM_637",
+        "TXT-REAL-SMS-COM_703",
+        "TXT-REAL-SMS-COM_795"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_122",
+        "TXT-REAL-SMS-COM_225",
+        "TXT-REAL-SMS-COM_277",
+        "TXT-REAL-SMS-COM_323",
+        "TXT-REAL-SMS-COM_390",
+        "TXT-REAL-SMS-COM_485",
+        "TXT-REAL-SMS-COM_553"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_142",
+        "TXT-REAL-SMS-COM_157",
+        "TXT-REAL-SMS-COM_392",
+        "TXT-REAL-SMS-COM_400",
+        "TXT-REAL-SMS-COM_403",
+        "TXT-REAL-SMS-COM_497",
+        "TXT-REAL-SMS-COM_619",
+        "TXT-REAL-SMS-COM_627",
+        "TXT-REAL-SMS-COM_662",
+        "TXT-REAL-SMS-COM_677"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_179",
+        "TXT-REAL-SMS-COM_183",
+        "TXT-REAL-SMS-COM_185"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_187",
+        "TXT-REAL-SMS-COM_199",
+        "TXT-REAL-SMS-COM_201",
+        "TXT-REAL-SMS-COM_212",
+        "TXT-REAL-SMS-COM_216",
+        "TXT-REAL-SMS-COM_236"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_226",
+        "TXT-REAL-SMS-COM_231",
+        "TXT-REAL-SMS-COM_238",
+        "TXT-REAL-SMS-COM_324",
+        "TXT-REAL-SMS-COM_327",
+        "TXT-REAL-SMS-COM_342"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_229",
+        "TXT-REAL-SMS-COM_268"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_240",
+        "TXT-REAL-SMS-COM_252",
+        "TXT-REAL-SMS-COM_256",
+        "TXT-REAL-SMS-COM_260",
+        "TXT-REAL-SMS-COM_276",
+        "TXT-REAL-SMS-COM_278",
+        "TXT-REAL-SMS-COM_287",
+        "TXT-REAL-SMS-COM_295"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_246",
+        "TXT-REAL-SMS-COM_340",
+        "TXT-REAL-SMS-COM_364"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_248",
+        "TXT-REAL-SMS-COM_250",
+        "TXT-REAL-SMS-COM_365"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_272",
+        "TXT-REAL-SMS-COM_274",
+        "TXT-REAL-SMS-COM_2500",
+        "TXT-REAL-SMS-COM_2610",
+        "TXT-REAL-SMS-COM_2612"
+      ],
+      "splits": [
+        "None"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_297",
+        "TXT-REAL-SMS-COM_304",
+        "TXT-REAL-SMS-COM_332"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_310",
+        "TXT-REAL-SMS-COM_498",
+        "TXT-REAL-SMS-COM_2421",
+        "TXT-REAL-SMS-COM_2422"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_313",
+        "TXT-REAL-SMS-COM_822"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_334",
+        "TXT-REAL-SMS-COM_335"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_339",
+        "TXT-REAL-SMS-COM_371",
+        "TXT-REAL-SMS-COM_375",
+        "TXT-REAL-SMS-COM_383",
+        "TXT-REAL-SMS-COM_490",
+        "TXT-REAL-SMS-COM_495"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_346",
+        "TXT-REAL-SMS-COM_359",
+        "TXT-REAL-SMS-COM_395",
+        "TXT-REAL-SMS-COM_471",
+        "TXT-REAL-SMS-COM_533",
+        "TXT-REAL-SMS-COM_612",
+        "TXT-REAL-SMS-COM_704",
+        "TXT-REAL-SMS-COM_751"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_351",
+        "TXT-REAL-SMS-COM_399"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_402",
+        "TXT-REAL-SMS-COM_891"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_405",
+        "TXT-REAL-SMS-COM_439"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_407",
+        "TXT-REAL-SMS-COM_1292"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_429",
+        "TXT-REAL-SMS-COM_434"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_440",
+        "TXT-REAL-SMS-COM_444",
+        "TXT-REAL-SMS-COM_449"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_445",
+        "TXT-REAL-SMS-COM_517"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_446",
+        "TXT-REAL-SMS-COM_513"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_458",
+        "TXT-REAL-SMS-COM_838"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_459",
+        "TXT-REAL-SMS-COM_475",
+        "TXT-REAL-SMS-COM_509",
+        "TXT-REAL-SMS-COM_525",
+        "TXT-REAL-SMS-COM_594",
+        "TXT-REAL-SMS-COM_661",
+        "TXT-REAL-SMS-COM_676",
+        "TXT-REAL-SMS-COM_734",
+        "TXT-REAL-SMS-COM_771",
+        "TXT-REAL-SMS-COM_832"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_477",
+        "TXT-REAL-SMS-COM_515",
+        "TXT-REAL-SMS-COM_552",
+        "TXT-REAL-SMS-COM_607",
+        "TXT-REAL-SMS-COM_635"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_478",
+        "TXT-REAL-SMS-COM_484"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_486",
+        "TXT-REAL-SMS-COM_528"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_488",
+        "TXT-REAL-SMS-COM_560"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_494",
+        "TXT-REAL-SMS-COM_566",
+        "TXT-REAL-SMS-COM_610",
+        "TXT-REAL-SMS-COM_631",
+        "TXT-REAL-SMS-COM_647",
+        "TXT-REAL-SMS-COM_711",
+        "TXT-REAL-SMS-COM_752"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_522",
+        "TXT-REAL-SMS-COM_529"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_524",
+        "TXT-REAL-SMS-COM_709"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_527",
+        "TXT-REAL-SMS-COM_645"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_567",
+        "TXT-REAL-SMS-COM_579",
+        "TXT-REAL-SMS-COM_599",
+        "TXT-REAL-SMS-COM_638",
+        "TXT-REAL-SMS-COM_756"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_573",
+        "TXT-REAL-SMS-COM_1204"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_576",
+        "TXT-REAL-SMS-COM_585",
+        "TXT-REAL-SMS-COM_587",
+        "TXT-REAL-SMS-COM_595"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_605",
+        "TXT-REAL-SMS-COM_700",
+        "TXT-REAL-SMS-COM_781"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_634",
+        "TXT-REAL-SMS-COM_2408",
+        "TXT-REAL-SMS-COM_2411"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_640",
+        "TXT-REAL-SMS-COM_666",
+        "TXT-REAL-SMS-COM_741",
+        "TXT-REAL-SMS-COM_843"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_719",
+        "TXT-REAL-SMS-COM_802",
+        "TXT-REAL-SMS-COM_847",
+        "TXT-REAL-SMS-COM_852",
+        "TXT-REAL-SMS-COM_1018",
+        "TXT-REAL-SMS-COM_1126"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_745",
+        "TXT-REAL-SMS-COM_810"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_766",
+        "TXT-REAL-SMS-COM_939"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_768",
+        "TXT-REAL-SMS-COM_797"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_873",
+        "TXT-REAL-SMS-COM_1064"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_882",
+        "TXT-REAL-SMS-COM_896",
+        "TXT-REAL-SMS-COM_902",
+        "TXT-REAL-SMS-COM_920",
+        "TXT-REAL-SMS-COM_972",
+        "TXT-REAL-SMS-COM_994",
+        "TXT-REAL-SMS-COM_1017",
+        "TXT-REAL-SMS-COM_1030",
+        "TXT-REAL-SMS-COM_1051",
+        "TXT-REAL-SMS-COM_1147",
+        "TXT-REAL-SMS-COM_1157",
+        "TXT-REAL-SMS-COM_1179",
+        "TXT-REAL-SMS-COM_1187",
+        "TXT-REAL-SMS-COM_1199",
+        "TXT-REAL-SMS-COM_1210",
+        "TXT-REAL-SMS-COM_1248",
+        "TXT-REAL-SMS-COM_2032"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_898",
+        "TXT-REAL-SMS-COM_923",
+        "TXT-REAL-SMS-COM_984",
+        "TXT-REAL-SMS-COM_1062"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_909",
+        "TXT-REAL-SMS-COM_1332",
+        "TXT-REAL-SMS-COM_1352",
+        "TXT-REAL-SMS-COM_1374",
+        "TXT-REAL-SMS-COM_2409"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_930",
+        "TXT-REAL-SMS-COM_945",
+        "TXT-REAL-SMS-COM_964",
+        "TXT-REAL-SMS-COM_978",
+        "TXT-REAL-SMS-COM_988",
+        "TXT-REAL-SMS-COM_993",
+        "TXT-REAL-SMS-COM_995",
+        "TXT-REAL-SMS-COM_1009",
+        "TXT-REAL-SMS-COM_1042",
+        "TXT-REAL-SMS-COM_1044",
+        "TXT-REAL-SMS-COM_1113",
+        "TXT-REAL-SMS-COM_1142",
+        "TXT-REAL-SMS-COM_1282",
+        "TXT-REAL-SMS-COM_1294",
+        "TXT-REAL-SMS-COM_1318",
+        "TXT-REAL-SMS-COM_1358",
+        "TXT-REAL-SMS-COM_1431"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_947",
+        "TXT-REAL-SMS-COM_1072"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_948",
+        "TXT-REAL-SMS-COM_997",
+        "TXT-REAL-SMS-COM_1289"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_953",
+        "TXT-REAL-SMS-COM_1298"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_958",
+        "TXT-REAL-SMS-COM_2469",
+        "TXT-REAL-SMS-COM_2471"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_968",
+        "TXT-REAL-SMS-COM_970",
+        "TXT-REAL-SMS-COM_1429"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_979",
+        "TXT-REAL-SMS-COM_1086"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_998",
+        "TXT-REAL-SMS-COM_1002",
+        "TXT-REAL-SMS-COM_1091",
+        "TXT-REAL-SMS-COM_1269",
+        "TXT-REAL-SMS-COM_1274",
+        "TXT-REAL-SMS-COM_1280"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1000",
+        "TXT-REAL-SMS-COM_1058"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1003",
+        "TXT-REAL-SMS-COM_1297",
+        "TXT-REAL-SMS-COM_2697"
+      ],
+      "splits": [
+        "None"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1011",
+        "TXT-REAL-SMS-COM_1045"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1023",
+        "TXT-REAL-SMS-COM_1068",
+        "TXT-REAL-SMS-COM_1095",
+        "TXT-REAL-SMS-COM_1333",
+        "TXT-REAL-SMS-COM_1396"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1025",
+        "TXT-REAL-SMS-COM_1098",
+        "TXT-REAL-SMS-COM_1311",
+        "TXT-REAL-SMS-COM_1335",
+        "TXT-REAL-SMS-COM_1375",
+        "TXT-REAL-SMS-COM_1399",
+        "TXT-REAL-SMS-COM_2040"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1036",
+        "TXT-REAL-SMS-COM_1078",
+        "TXT-REAL-SMS-COM_1109",
+        "TXT-REAL-SMS-COM_1136",
+        "TXT-REAL-SMS-COM_1170",
+        "TXT-REAL-SMS-COM_1194",
+        "TXT-REAL-SMS-COM_1216",
+        "TXT-REAL-SMS-COM_1263"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1038",
+        "TXT-REAL-SMS-COM_1172",
+        "TXT-REAL-SMS-COM_1196",
+        "TXT-REAL-SMS-COM_1219",
+        "TXT-REAL-SMS-COM_1267"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1039",
+        "TXT-REAL-SMS-COM_1360"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1047",
+        "TXT-REAL-SMS-COM_1244"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1060",
+        "TXT-REAL-SMS-COM_2459"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1066",
+        "TXT-REAL-SMS-COM_2043"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1069",
+        "TXT-REAL-SMS-COM_1102"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1080",
+        "TXT-REAL-SMS-COM_1141",
+        "TXT-REAL-SMS-COM_1175",
+        "TXT-REAL-SMS-COM_1233",
+        "TXT-REAL-SMS-COM_1284"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1082",
+        "TXT-REAL-SMS-COM_1144",
+        "TXT-REAL-SMS-COM_1235"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1093",
+        "TXT-REAL-SMS-COM_2035"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1096",
+        "TXT-REAL-SMS-COM_2038"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1097",
+        "TXT-REAL-SMS-COM_2039"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1118",
+        "TXT-REAL-SMS-COM_1120",
+        "TXT-REAL-SMS-COM_1174",
+        "TXT-REAL-SMS-COM_1225",
+        "TXT-REAL-SMS-COM_1317"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1146",
+        "TXT-REAL-SMS-COM_2033"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1152",
+        "TXT-REAL-SMS-COM_1413"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1158",
+        "TXT-REAL-SMS-COM_1423"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1183",
+        "TXT-REAL-SMS-COM_1202"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1191",
+        "TXT-REAL-SMS-COM_1193"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1215",
+        "TXT-REAL-SMS-COM_1218"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1221",
+        "TXT-REAL-SMS-COM_1223"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1237",
+        "TXT-REAL-SMS-COM_1271",
+        "TXT-REAL-SMS-COM_1328",
+        "TXT-REAL-SMS-COM_1369",
+        "TXT-REAL-SMS-COM_1404"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1238",
+        "TXT-REAL-SMS-COM_1351"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1246",
+        "TXT-REAL-SMS-COM_2424"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1247",
+        "TXT-REAL-SMS-COM_2087"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1256",
+        "TXT-REAL-SMS-COM_1259"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1302",
+        "TXT-REAL-SMS-COM_1425"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1310",
+        "TXT-REAL-SMS-COM_1312"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1323",
+        "TXT-REAL-SMS-COM_1337",
+        "TXT-REAL-SMS-COM_1354"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1338",
+        "TXT-REAL-SMS-COM_1342"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1384",
+        "TXT-REAL-SMS-COM_1386"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1394",
+        "TXT-REAL-SMS-COM_1416",
+        "TXT-REAL-SMS-COM_1455",
+        "TXT-REAL-SMS-COM_2042"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1417",
+        "TXT-REAL-SMS-COM_2041"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1420",
+        "TXT-REAL-SMS-COM_1422"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1434",
+        "TXT-REAL-SMS-COM_2089"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1442",
+        "TXT-REAL-SMS-COM_1443"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2149",
+        "TXT-REAL-SMS-COM_2379",
+        "TXT-REAL-SMS-COM_2381"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2150",
+        "TXT-REAL-SMS-COM_2371"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2168",
+        "TXT-REAL-SMS-COM_2375"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2169",
+        "TXT-REAL-SMS-COM_2374"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2173",
+        "TXT-REAL-SMS-COM_2378"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2180",
+        "TXT-REAL-SMS-COM_2340"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2195",
+        "TXT-REAL-SMS-COM_2363"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2215",
+        "TXT-REAL-SMS-COM_2403"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2226",
+        "TXT-REAL-SMS-COM_2402"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2232",
+        "TXT-REAL-SMS-COM_2365"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2250",
+        "TXT-REAL-SMS-COM_2390",
+        "TXT-REAL-SMS-COM_2391"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2251",
+        "TXT-REAL-SMS-COM_2373"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2253",
+        "TXT-REAL-SMS-COM_2372",
+        "TXT-REAL-SMS-COM_2376"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2254",
+        "TXT-REAL-SMS-COM_2380"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2258",
+        "TXT-REAL-SMS-COM_2364"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2273",
+        "TXT-REAL-SMS-COM_2326",
+        "TXT-REAL-SMS-COM_2969"
+      ],
+      "splits": [
+        "None"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2279",
+        "TXT-REAL-SMS-COM_2388"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2286",
+        "TXT-REAL-SMS-COM_2321"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2288",
+        "TXT-REAL-SMS-COM_2353"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2292",
+        "TXT-REAL-SMS-COM_2333"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2293",
+        "TXT-REAL-SMS-COM_2377"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2295",
+        "TXT-REAL-SMS-COM_2389"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2299",
+        "TXT-REAL-SMS-COM_2334"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2310",
+        "TXT-REAL-SMS-COM_2349"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2312",
+        "TXT-REAL-SMS-COM_2962"
+      ],
+      "splits": [
+        "None"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2317",
+        "TXT-REAL-SMS-COM_2355"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2359",
+        "TXT-REAL-SMS-COM_2366"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2395",
+        "TXT-REAL-SMS-COM_2423"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2426",
+        "TXT-REAL-SMS-COM_2978"
+      ],
+      "splits": [
+        "None"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2432",
+        "TXT-REAL-SMS-COM_2433",
+        "TXT-REAL-SMS-COM_2434"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2438",
+        "TXT-REAL-SMS-COM_2976"
+      ],
+      "splits": [
+        "None"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2466",
+        "TXT-REAL-SMS-COM_2467"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2502",
+        "TXT-REAL-SMS-COM_2504",
+        "TXT-REAL-SMS-COM_2980"
+      ],
+      "splits": [
+        "None"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2535",
+        "TXT-REAL-SMS-COM_2537"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2617",
+        "TXT-REAL-SMS-COM_2619"
+      ],
+      "splits": [
+        "test"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2642",
+        "TXT-REAL-SMS-COM_2660"
+      ],
+      "splits": [
+        "test"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2714",
+        "TXT-REAL-SMS-COM_2716"
+      ],
+      "splits": [
+        "test"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2757",
+        "TXT-REAL-SMS-COM_2778"
+      ],
+      "splits": [
+        "test"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2828",
+        "TXT-REAL-SMS-COM_2869"
+      ],
+      "splits": [
+        "test"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2902",
+        "TXT-REAL-SMS-COM_2903"
+      ],
+      "splits": [
+        "test"
+      ],
+      "labels": [
+        "LEGITIMATE"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_2990",
+        "TXT-REAL-SMS-COM_2055"
+      ],
+      "splits": [
+        "test"
+      ],
+      "labels": [
+        "LEGITIMATE",
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_001",
+        "TXT-REAL-SMS-COM_2031"
+      ],
+      "splits": [
+        "None"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1485",
+        "TXT-REAL-SMS-COM_1487"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1486",
+        "TXT-REAL-SMS-COM_1789",
+        "TXT-REAL-SMS-COM_1847"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1490",
+        "TXT-REAL-SMS-COM_1878",
+        "TXT-REAL-SMS-COM_1997"
+      ],
+      "splits": [
+        "None"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1494",
+        "TXT-REAL-SMS-COM_1542"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1597",
+        "TXT-REAL-SMS-COM_1697"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1598",
+        "TXT-REAL-SMS-COM_1698"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1599",
+        "TXT-REAL-SMS-COM_1699"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1601",
+        "TXT-REAL-SMS-COM_1701"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1602",
+        "TXT-REAL-SMS-COM_1702"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1603",
+        "TXT-REAL-SMS-COM_1703"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1604",
+        "TXT-REAL-SMS-COM_1704"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1607",
+        "TXT-REAL-SMS-COM_1712"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1612",
+        "TXT-REAL-SMS-COM_1717"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1614",
+        "TXT-REAL-SMS-COM_1719"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1616",
+        "TXT-REAL-SMS-COM_1721"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1767",
+        "TXT-REAL-SMS-COM_1771",
+        "TXT-REAL-SMS-COM_1825",
+        "TXT-REAL-SMS-COM_1975",
+        "TXT-REAL-SMS-COM_1991",
+        "TXT-REAL-SMS-COM_1999"
+      ],
+      "splits": [
+        "None"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1769",
+        "TXT-REAL-SMS-COM_1875",
+        "TXT-REAL-SMS-COM_1987"
+      ],
+      "splits": [
+        "None"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1772",
+        "TXT-REAL-SMS-COM_1815",
+        "TXT-REAL-SMS-COM_1845",
+        "TXT-REAL-SMS-COM_1909",
+        "TXT-REAL-SMS-COM_1915",
+        "TXT-REAL-SMS-COM_1922",
+        "TXT-REAL-SMS-COM_1936",
+        "TXT-REAL-SMS-COM_1943",
+        "TXT-REAL-SMS-COM_1990",
+        "TXT-REAL-SMS-COM_1993"
+      ],
+      "splits": [
+        "None"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1773",
+        "TXT-REAL-SMS-COM_1801",
+        "TXT-REAL-SMS-COM_1850"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1774",
+        "TXT-REAL-SMS-COM_1790"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1775",
+        "TXT-REAL-SMS-COM_1831",
+        "TXT-REAL-SMS-COM_1872",
+        "TXT-REAL-SMS-COM_1914",
+        "TXT-REAL-SMS-COM_1921"
+      ],
+      "splits": [
+        "None"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1779",
+        "TXT-REAL-SMS-COM_1958"
+      ],
+      "splits": [
+        "None"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1780",
+        "TXT-REAL-SMS-COM_1828"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1781",
+        "TXT-REAL-SMS-COM_1871",
+        "TXT-REAL-SMS-COM_1879",
+        "TXT-REAL-SMS-COM_1902",
+        "TXT-REAL-SMS-COM_1927",
+        "TXT-REAL-SMS-COM_1959",
+        "TXT-REAL-SMS-COM_1982",
+        "TXT-REAL-SMS-COM_1984",
+        "TXT-REAL-SMS-COM_1989"
+      ],
+      "splits": [
+        "None"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1782",
+        "TXT-REAL-SMS-COM_1912"
+      ],
+      "splits": [
+        "None"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1783",
+        "TXT-REAL-SMS-COM_1784",
+        "TXT-REAL-SMS-COM_1862"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1793",
+        "TXT-REAL-SMS-COM_1795",
+        "TXT-REAL-SMS-COM_1798",
+        "TXT-REAL-SMS-COM_1851",
+        "TXT-REAL-SMS-COM_1891",
+        "TXT-REAL-SMS-COM_1924",
+        "TXT-REAL-SMS-COM_1937",
+        "TXT-REAL-SMS-COM_1947",
+        "TXT-REAL-SMS-COM_1957",
+        "TXT-REAL-SMS-COM_1962"
+      ],
+      "splits": [
+        "None"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1794",
+        "TXT-REAL-SMS-COM_1901",
+        "TXT-REAL-SMS-COM_1974",
+        "TXT-REAL-SMS-COM_1995"
+      ],
+      "splits": [
+        "None"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1799",
+        "TXT-REAL-SMS-COM_1802",
+        "TXT-REAL-SMS-COM_1966",
+        "TXT-REAL-SMS-COM_1983"
+      ],
+      "splits": [
+        "None"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1804",
+        "TXT-REAL-SMS-COM_1899",
+        "TXT-REAL-SMS-COM_1939"
+      ],
+      "splits": [
+        "None"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1805",
+        "TXT-REAL-SMS-COM_1979"
+      ],
+      "splits": [
+        "None"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1806",
+        "TXT-REAL-SMS-COM_1885",
+        "TXT-REAL-SMS-COM_1964"
+      ],
+      "splits": [
+        "None"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1808",
+        "TXT-REAL-SMS-COM_1882"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1811",
+        "TXT-REAL-SMS-COM_1940"
+      ],
+      "splits": [
+        "None"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1827",
+        "TXT-REAL-SMS-COM_1888"
+      ],
+      "splits": [
+        "train"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1848",
+        "TXT-REAL-SMS-COM_2003"
+      ],
+      "splits": [
+        "None"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1849",
+        "TXT-REAL-SMS-COM_2000"
+      ],
+      "splits": [
+        "None"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1856",
+        "TXT-REAL-SMS-COM_2004"
+      ],
+      "splits": [
+        "None"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1884",
+        "TXT-REAL-SMS-COM_1951"
+      ],
+      "splits": [
+        "None"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1900",
+        "TXT-REAL-SMS-COM_1970"
+      ],
+      "splits": [
+        "None"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1908",
+        "TXT-REAL-SMS-COM_1934",
+        "TXT-REAL-SMS-COM_1946",
+        "TXT-REAL-SMS-COM_1954",
+        "TXT-REAL-SMS-COM_1996"
+      ],
+      "splits": [
+        "test"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    },
+    {
+      "sample_ids": [
+        "TXT-REAL-SMS-COM_1920",
+        "TXT-REAL-SMS-COM_1935"
+      ],
+      "splits": [
+        "test"
+      ],
+      "labels": [
+        "SPAM_OR_SCAM"
+      ]
+    }
+  ],
+  "potential_otp_privacy_review_ids": [
+    "TXT-REAL-SMS-COM_007",
+    "TXT-REAL-SMS-COM_088",
+    "TXT-REAL-SMS-COM_091",
+    "TXT-REAL-SMS-COM_098",
+    "TXT-REAL-SMS-COM_099",
+    "TXT-REAL-SMS-COM_110",
+    "TXT-REAL-SMS-COM_112",
+    "TXT-REAL-SMS-COM_115",
+    "TXT-REAL-SMS-COM_116",
+    "TXT-REAL-SMS-COM_119",
+    "TXT-REAL-SMS-COM_121",
+    "TXT-REAL-SMS-COM_126",
+    "TXT-REAL-SMS-COM_127",
+    "TXT-REAL-SMS-COM_129",
+    "TXT-REAL-SMS-COM_132",
+    "TXT-REAL-SMS-COM_133",
+    "TXT-REAL-SMS-COM_134",
+    "TXT-REAL-SMS-COM_137",
+    "TXT-REAL-SMS-COM_139",
+    "TXT-REAL-SMS-COM_141",
+    "TXT-REAL-SMS-COM_144",
+    "TXT-REAL-SMS-COM_145",
+    "TXT-REAL-SMS-COM_148",
+    "TXT-REAL-SMS-COM_152",
+    "TXT-REAL-SMS-COM_154",
+    "TXT-REAL-SMS-COM_158",
+    "TXT-REAL-SMS-COM_159",
+    "TXT-REAL-SMS-COM_161",
+    "TXT-REAL-SMS-COM_162",
+    "TXT-REAL-SMS-COM_166",
+    "TXT-REAL-SMS-COM_170",
+    "TXT-REAL-SMS-COM_175",
+    "TXT-REAL-SMS-COM_177",
+    "TXT-REAL-SMS-COM_181",
+    "TXT-REAL-SMS-COM_182",
+    "TXT-REAL-SMS-COM_184",
+    "TXT-REAL-SMS-COM_186",
+    "TXT-REAL-SMS-COM_188",
+    "TXT-REAL-SMS-COM_190",
+    "TXT-REAL-SMS-COM_192",
+    "TXT-REAL-SMS-COM_195",
+    "TXT-REAL-SMS-COM_196",
+    "TXT-REAL-SMS-COM_198",
+    "TXT-REAL-SMS-COM_200",
+    "TXT-REAL-SMS-COM_203",
+    "TXT-REAL-SMS-COM_204",
+    "TXT-REAL-SMS-COM_206",
+    "TXT-REAL-SMS-COM_207",
+    "TXT-REAL-SMS-COM_209",
+    "TXT-REAL-SMS-COM_210",
+    "TXT-REAL-SMS-COM_213",
+    "TXT-REAL-SMS-COM_218",
+    "TXT-REAL-SMS-COM_220",
+    "TXT-REAL-SMS-COM_221",
+    "TXT-REAL-SMS-COM_222",
+    "TXT-REAL-SMS-COM_224",
+    "TXT-REAL-SMS-COM_230",
+    "TXT-REAL-SMS-COM_232",
+    "TXT-REAL-SMS-COM_237",
+    "TXT-REAL-SMS-COM_239",
+    "TXT-REAL-SMS-COM_241",
+    "TXT-REAL-SMS-COM_243",
+    "TXT-REAL-SMS-COM_244",
+    "TXT-REAL-SMS-COM_245",
+    "TXT-REAL-SMS-COM_249",
+    "TXT-REAL-SMS-COM_253",
+    "TXT-REAL-SMS-COM_255",
+    "TXT-REAL-SMS-COM_259",
+    "TXT-REAL-SMS-COM_261",
+    "TXT-REAL-SMS-COM_263",
+    "TXT-REAL-SMS-COM_264",
+    "TXT-REAL-SMS-COM_269",
+    "TXT-REAL-SMS-COM_271",
+    "TXT-REAL-SMS-COM_279",
+    "TXT-REAL-SMS-COM_280",
+    "TXT-REAL-SMS-COM_283",
+    "TXT-REAL-SMS-COM_285",
+    "TXT-REAL-SMS-COM_290",
+    "TXT-REAL-SMS-COM_296",
+    "TXT-REAL-SMS-COM_298",
+    "TXT-REAL-SMS-COM_301",
+    "TXT-REAL-SMS-COM_306",
+    "TXT-REAL-SMS-COM_309",
+    "TXT-REAL-SMS-COM_317",
+    "TXT-REAL-SMS-COM_325",
+    "TXT-REAL-SMS-COM_328",
+    "TXT-REAL-SMS-COM_333",
+    "TXT-REAL-SMS-COM_337",
+    "TXT-REAL-SMS-COM_338",
+    "TXT-REAL-SMS-COM_341",
+    "TXT-REAL-SMS-COM_344",
+    "TXT-REAL-SMS-COM_354",
+    "TXT-REAL-SMS-COM_355",
+    "TXT-REAL-SMS-COM_356",
+    "TXT-REAL-SMS-COM_361",
+    "TXT-REAL-SMS-COM_367",
+    "TXT-REAL-SMS-COM_369",
+    "TXT-REAL-SMS-COM_373",
+    "TXT-REAL-SMS-COM_376",
+    "TXT-REAL-SMS-COM_378",
+    "TXT-REAL-SMS-COM_406",
+    "TXT-REAL-SMS-COM_417",
+    "TXT-REAL-SMS-COM_426",
+    "TXT-REAL-SMS-COM_430",
+    "TXT-REAL-SMS-COM_453",
+    "TXT-REAL-SMS-COM_530",
+    "TXT-REAL-SMS-COM_663",
+    "TXT-REAL-SMS-COM_775",
+    "TXT-REAL-SMS-COM_776",
+    "TXT-REAL-SMS-COM_779",
+    "TXT-REAL-SMS-COM_829",
+    "TXT-REAL-SMS-COM_906",
+    "TXT-REAL-SMS-COM_951",
+    "TXT-REAL-SMS-COM_960",
+    "TXT-REAL-SMS-COM_985",
+    "TXT-REAL-SMS-COM_987",
+    "TXT-REAL-SMS-COM_989",
+    "TXT-REAL-SMS-COM_1040",
+    "TXT-REAL-SMS-COM_1089",
+    "TXT-REAL-SMS-COM_1115",
+    "TXT-REAL-SMS-COM_1130",
+    "TXT-REAL-SMS-COM_1131",
+    "TXT-REAL-SMS-COM_1132",
+    "TXT-REAL-SMS-COM_1148",
+    "TXT-REAL-SMS-COM_1159",
+    "TXT-REAL-SMS-COM_1161",
+    "TXT-REAL-SMS-COM_1252",
+    "TXT-REAL-SMS-COM_1283",
+    "TXT-REAL-SMS-COM_1291",
+    "TXT-REAL-SMS-COM_1301",
+    "TXT-REAL-SMS-COM_1320",
+    "TXT-REAL-SMS-COM_1346",
+    "TXT-REAL-SMS-COM_1363",
+    "TXT-REAL-SMS-COM_1364",
+    "TXT-REAL-SMS-COM_1366",
+    "TXT-REAL-SMS-COM_1408",
+    "TXT-REAL-SMS-COM_1419",
+    "TXT-REAL-SMS-COM_1421",
+    "TXT-REAL-SMS-COM_1440",
+    "TXT-REAL-SMS-COM_1446",
+    "TXT-REAL-SMS-COM_1447",
+    "TXT-REAL-SMS-COM_1449",
+    "TXT-REAL-SMS-COM_2088",
+    "TXT-REAL-SMS-COM_2091",
+    "TXT-REAL-SMS-COM_2092",
+    "TXT-REAL-SMS-COM_2152",
+    "TXT-REAL-SMS-COM_2285",
+    "TXT-REAL-SMS-COM_2308",
+    "TXT-REAL-SMS-COM_2344",
+    "TXT-REAL-SMS-COM_2369",
+    "TXT-REAL-SMS-COM_2370",
+    "TXT-REAL-SMS-COM_2431",
+    "TXT-REAL-SMS-COM_2437",
+    "TXT-REAL-SMS-COM_2472",
+    "TXT-REAL-SMS-COM_2505",
+    "TXT-REAL-SMS-COM_2506",
+    "TXT-REAL-SMS-COM_2507",
+    "TXT-REAL-SMS-COM_2508",
+    "TXT-REAL-SMS-COM_2513",
+    "TXT-REAL-SMS-COM_2531",
+    "TXT-REAL-SMS-COM_2533",
+    "TXT-REAL-SMS-COM_2568",
+    "TXT-REAL-SMS-COM_2574",
+    "TXT-REAL-SMS-COM_2609",
+    "TXT-REAL-SMS-COM_2616",
+    "TXT-REAL-SMS-COM_2621",
+    "TXT-REAL-SMS-COM_2622",
+    "TXT-REAL-SMS-COM_2625",
+    "TXT-REAL-SMS-COM_2634",
+    "TXT-REAL-SMS-COM_2652",
+    "TXT-REAL-SMS-COM_2662",
+    "TXT-REAL-SMS-COM_2668",
+    "TXT-REAL-SMS-COM_2680",
+    "TXT-REAL-SMS-COM_2681",
+    "TXT-REAL-SMS-COM_2682",
+    "TXT-REAL-SMS-COM_2695",
+    "TXT-REAL-SMS-COM_2768",
+    "TXT-REAL-SMS-COM_2938",
+    "TXT-REAL-SMS-COM_2974",
+    "TXT-REAL-SMS-COM_1472",
+    "TXT-REAL-SMS-COM_1477"
+  ]
+}

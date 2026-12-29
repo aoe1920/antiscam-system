@@ -1,0 +1,2165 @@
+{
+  "samples": 500,
+  "exact": 381,
+  "mismatch_rows": 119,
+  "micro": {
+    "tp": 598,
+    "fp": 38,
+    "fn": 101,
+    "f1_pct": 89.59
+  },
+  "per_entity": {
+    "phone_numbers": {
+      "tp": 76,
+      "fp": 2,
+      "fn": 82,
+      "f1_pct": 64.41
+    },
+    "bank_accounts": {
+      "tp": 146,
+      "fp": 24,
+      "fn": 5,
+      "f1_pct": 90.97
+    },
+    "urls": {
+      "tp": 261,
+      "fp": 7,
+      "fn": 10,
+      "f1_pct": 96.85
+    },
+    "social_profiles": {
+      "tp": 115,
+      "fp": 5,
+      "fn": 4,
+      "f1_pct": 96.23
+    }
+  },
+  "categories_nonexclusive": {
+    "PHONE_FORMAT_NORMALIZATION": 82,
+    "BANK_CONTEXT_OR_GROUPING_MISSED": 5,
+    "URL_SMART_QUOTES_OR_BARE_HOST": 10,
+    "SOCIAL_URL_NORMALIZATION": 4,
+    "BANK_NON_ACCOUNT_CONTEXT_FALSE_POSITIVE": 24,
+    "PHONE_CONTEXT_FALSE_POSITIVE": 2,
+    "SOCIAL_HOST_VALIDATION": 2
+  },
+  "expected_value_not_found_in_text": [],
+  "status": "FAIL_NFR2_CONTROLLED_FIXTURE",
+  "labels_changed": 0,
+  "human_gold": "NOT_VERIFIED",
+  "failures": [
+    {
+      "id": "NER-P007",
+      "label": "POSITIVE_PHONE_SPACES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0700410002"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P010",
+      "label": "POSITIVE_PHONE_SPACES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0390410005"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P013",
+      "label": "POSITIVE_PHONE_SPACES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0890410008"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P019",
+      "label": "POSITIVE_PHONE_SPACES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0700410014"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P022",
+      "label": "POSITIVE_PHONE_SPACES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0390410017"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P025",
+      "label": "POSITIVE_PHONE_SPACES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0890410020"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P031",
+      "label": "POSITIVE_PHONE_DOTS",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0700410026"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P033",
+      "label": "POSITIVE_PHONE_SPACES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0910410028"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P034",
+      "label": "POSITIVE_PHONE_DOTS",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0390410029"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P036",
+      "label": "POSITIVE_PHONE_SPACES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0760410031"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P037",
+      "label": "POSITIVE_PHONE_DOTS",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0890410032"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P042",
+      "label": "POSITIVE_PHONE_SPACES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0560410037"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P043",
+      "label": "POSITIVE_PHONE_DOTS",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0700410038"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P045",
+      "label": "POSITIVE_PHONE_SPACES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0910410040"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P046",
+      "label": "POSITIVE_PHONE_DOTS",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0390410041"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P048",
+      "label": "POSITIVE_PHONE_SPACES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0760410043"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P049",
+      "label": "POSITIVE_PHONE_DOTS",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0890410044"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P054",
+      "label": "POSITIVE_PHONE_SPACES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0560410049"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P055",
+      "label": "POSITIVE_PHONE_DOTS",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0700410050"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P057",
+      "label": "POSITIVE_PHONE_DOTS",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0910410052"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P058",
+      "label": "POSITIVE_PHONE_HYPHENS",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0390410053"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P059",
+      "label": "POSITIVE_PHONE_SPACES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0580410054"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P060",
+      "label": "POSITIVE_PHONE_DOTS",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0760410055"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P061",
+      "label": "POSITIVE_PHONE_HYPHENS",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0890410056"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P062",
+      "label": "POSITIVE_PHONE_SPACES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0980410057"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P065",
+      "label": "POSITIVE_PHONE_SPACES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0320410060"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P066",
+      "label": "POSITIVE_PHONE_DOTS",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0560410061"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P067",
+      "label": "POSITIVE_PHONE_HYPHENS",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0700410062"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P068",
+      "label": "POSITIVE_PHONE_SPACES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0810410063"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P069",
+      "label": "POSITIVE_PHONE_DOTS",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0910410064"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P070",
+      "label": "POSITIVE_PHONE_HYPHENS",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0390410065"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P071",
+      "label": "POSITIVE_PHONE_SPACES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0580410066"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P072",
+      "label": "POSITIVE_PHONE_DOTS",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0760410067"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P073",
+      "label": "POSITIVE_PHONE_HYPHENS",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0890410068"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P074",
+      "label": "POSITIVE_PHONE_SPACES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0980410069"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P077",
+      "label": "POSITIVE_PHONE_SPACES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0320410072"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P078",
+      "label": "POSITIVE_PHONE_DOTS",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0560410073"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P079",
+      "label": "POSITIVE_PHONE_HYPHENS",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0700410074"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-P080",
+      "label": "POSITIVE_PHONE_SPACES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0810410075"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-B030",
+      "label": "POSITIVE_BANK_ACCOUNT_7_DIGITS_LEADING_ZERO",
+      "differences": {
+        "bank_accounts": {
+          "fn": [
+            "0000025"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "BANK_CONTEXT_OR_GROUPING_MISSED"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-B056",
+      "label": "POSITIVE_BANK_ACCOUNT_9_DIGITS",
+      "differences": {
+        "bank_accounts": {
+          "fn": [
+            "600000051"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "BANK_CONTEXT_OR_GROUPING_MISSED"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-U014",
+      "label": "POSITIVE_URL_HTTP",
+      "differences": {
+        "urls": {
+          "fn": [
+            "http://example.org/ve-xe/7310"
+          ],
+          "fp": [
+            "http://example.org/ve-xe/7310”"
+          ]
+        }
+      },
+      "issue_categories": [
+        "URL_SMART_QUOTES_OR_BARE_HOST"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-U040",
+      "label": "POSITIVE_URL_HTTPS",
+      "differences": {
+        "urls": {
+          "fn": [
+            "https://example.com/ho-so/7336?ref=qa&mode=view"
+          ],
+          "fp": [
+            "https://example.com/ho-so/7336?ref=qa&mode=view”"
+          ]
+        }
+      },
+      "issue_categories": [
+        "URL_SMART_QUOTES_OR_BARE_HOST"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-U066",
+      "label": "POSITIVE_URL_WWW",
+      "differences": {
+        "urls": {
+          "fn": [
+            "www.example.net/thanh-toan/7362#chi-tiet"
+          ],
+          "fp": [
+            "www.example.net/thanh-toan/7362#chi-tiet”"
+          ]
+        }
+      },
+      "issue_categories": [
+        "URL_SMART_QUOTES_OR_BARE_HOST"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-S017",
+      "label": "POSITIVE_SOCIAL_TIKTOK_WWW",
+      "differences": {
+        "urls": {
+          "fn": [
+            "https://www.tiktok.com/@qa_smartguard_fixture_8113"
+          ],
+          "fp": [
+            "https://www.tiktok.com/@qa_smartguard_fixture_8113”"
+          ]
+        },
+        "social_profiles": {
+          "fn": [
+            "https://www.tiktok.com/@qa_smartguard_fixture_8113"
+          ],
+          "fp": [
+            "https://www.tiktok.com/@qa_smartguard_fixture_8113”"
+          ]
+        }
+      },
+      "issue_categories": [
+        "URL_SMART_QUOTES_OR_BARE_HOST",
+        "SOCIAL_URL_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-S037",
+      "label": "POSITIVE_SOCIAL_FACEBOOK_WWW",
+      "differences": {
+        "urls": {
+          "fn": [
+            "https://www.facebook.com/qa_smartguard_fixture_8133"
+          ],
+          "fp": [
+            "https://www.facebook.com/qa_smartguard_fixture_8133”"
+          ]
+        },
+        "social_profiles": {
+          "fn": [
+            "https://www.facebook.com/qa_smartguard_fixture_8133"
+          ],
+          "fp": [
+            "https://www.facebook.com/qa_smartguard_fixture_8133”"
+          ]
+        }
+      },
+      "issue_categories": [
+        "URL_SMART_QUOTES_OR_BARE_HOST",
+        "SOCIAL_URL_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-S057",
+      "label": "POSITIVE_SOCIAL_TIKTOK",
+      "differences": {
+        "urls": {
+          "fn": [
+            "https://tiktok.com/@qa_smartguard_fixture_8153"
+          ],
+          "fp": [
+            "https://tiktok.com/@qa_smartguard_fixture_8153”"
+          ]
+        },
+        "social_profiles": {
+          "fn": [
+            "https://tiktok.com/@qa_smartguard_fixture_8153"
+          ],
+          "fp": [
+            "https://tiktok.com/@qa_smartguard_fixture_8153”"
+          ]
+        }
+      },
+      "issue_categories": [
+        "URL_SMART_QUOTES_OR_BARE_HOST",
+        "SOCIAL_URL_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M005",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0760410103"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M006",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0890410104"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M010",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0320410108"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M013",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0810410111"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M017",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0760410115"
+          ],
+          "fp": []
+        },
+        "bank_accounts": {
+          "fn": [],
+          "fp": [
+            "202612180945"
+          ]
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION",
+        "BANK_NON_ACCOUNT_CONTEXT_FALSE_POSITIVE"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M019",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0980410117"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M022",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0320410120"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M024",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0700410122"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M025",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0810410123"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M028",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0580410126"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M030",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0890410128"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M031",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0980410129"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M034",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0320410132"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M035",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0560410133"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M042",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0890410140"
+          ],
+          "fp": []
+        },
+        "bank_accounts": {
+          "fn": [],
+          "fp": [
+            "202612180945"
+          ]
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION",
+        "BANK_NON_ACCOUNT_CONTEXT_FALSE_POSITIVE"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M046",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0320410144"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M047",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0560410145"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M049",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0810410147"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M052",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0580410150"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M053",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0760410151"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M055",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0980410153"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M058",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0320410156"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M059",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0560410157"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M060",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0700410158"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M067",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0980410165"
+          ],
+          "fp": []
+        },
+        "bank_accounts": {
+          "fn": [],
+          "fp": [
+            "202612180945"
+          ]
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION",
+        "BANK_NON_ACCOUNT_CONTEXT_FALSE_POSITIVE"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M071",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0560410169"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M072",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0700410170"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M076",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0580410174"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M077",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0760410175"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M078",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0890410176"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M083",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0560410181"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M084",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0700410182"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M085",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0810410183"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M088",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0580410186"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M092",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "bank_accounts": {
+          "fn": [],
+          "fp": [
+            "202612180945"
+          ]
+        }
+      },
+      "issue_categories": [
+        "BANK_NON_ACCOUNT_CONTEXT_FALSE_POSITIVE"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M094",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0320410192"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M096",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0700410194"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M097",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0810410195"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-M100",
+      "label": "MIXED_ENTITIES",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0580410198"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-C005",
+      "label": "NEGATIVE_CCCD",
+      "differences": {
+        "bank_accounts": {
+          "fn": [],
+          "fp": [
+            "079000987654"
+          ]
+        }
+      },
+      "issue_categories": [
+        "BANK_NON_ACCOUNT_CONTEXT_FALSE_POSITIVE"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-C008",
+      "label": "NEGATIVE_OTP",
+      "differences": {
+        "bank_accounts": {
+          "fn": [],
+          "fp": [
+            "80012345"
+          ]
+        }
+      },
+      "issue_categories": [
+        "BANK_NON_ACCOUNT_CONTEXT_FALSE_POSITIVE"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-C009",
+      "label": "NEGATIVE_PIN",
+      "differences": {
+        "bank_accounts": {
+          "fn": [],
+          "fp": [
+            "123456"
+          ]
+        }
+      },
+      "issue_categories": [
+        "BANK_NON_ACCOUNT_CONTEXT_FALSE_POSITIVE"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-C011",
+      "label": "NEGATIVE_TRANSACTION_ID",
+      "differences": {
+        "bank_accounts": {
+          "fn": [],
+          "fp": [
+            "8820001234567890"
+          ]
+        }
+      },
+      "issue_categories": [
+        "BANK_NON_ACCOUNT_CONTEXT_FALSE_POSITIVE"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-C012",
+      "label": "NEGATIVE_CARD",
+      "differences": {
+        "bank_accounts": {
+          "fn": [],
+          "fp": [
+            "4111111111111111"
+          ]
+        }
+      },
+      "issue_categories": [
+        "BANK_NON_ACCOUNT_CONTEXT_FALSE_POSITIVE"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-C014",
+      "label": "NEGATIVE_PRICE",
+      "differences": {
+        "bank_accounts": {
+          "fn": [],
+          "fp": [
+            "12500000"
+          ]
+        }
+      },
+      "issue_categories": [
+        "BANK_NON_ACCOUNT_CONTEXT_FALSE_POSITIVE"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-C017",
+      "label": "NEGATIVE_DATE",
+      "differences": {
+        "bank_accounts": {
+          "fn": [],
+          "fp": [
+            "20261227103045"
+          ]
+        }
+      },
+      "issue_categories": [
+        "BANK_NON_ACCOUNT_CONTEXT_FALSE_POSITIVE"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-C020",
+      "label": "NEGATIVE_STUDENT_ID",
+      "differences": {
+        "bank_accounts": {
+          "fn": [],
+          "fp": [
+            "241000001"
+          ]
+        }
+      },
+      "issue_categories": [
+        "BANK_NON_ACCOUNT_CONTEXT_FALSE_POSITIVE"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-C021",
+      "label": "NEGATIVE_EMPLOYEE_ID",
+      "differences": {
+        "bank_accounts": {
+          "fn": [],
+          "fp": [
+            "601123456789"
+          ]
+        }
+      },
+      "issue_categories": [
+        "BANK_NON_ACCOUNT_CONTEXT_FALSE_POSITIVE"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-C022",
+      "label": "NEGATIVE_TAX_ID",
+      "differences": {
+        "phone_numbers": {
+          "fn": [],
+          "fp": [
+            "0310009876"
+          ]
+        }
+      },
+      "issue_categories": [
+        "PHONE_CONTEXT_FALSE_POSITIVE"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-C025",
+      "label": "NEGATIVE_TICKET",
+      "differences": {
+        "bank_accounts": {
+          "fn": [],
+          "fp": [
+            "654321098"
+          ]
+        }
+      },
+      "issue_categories": [
+        "BANK_NON_ACCOUNT_CONTEXT_FALSE_POSITIVE"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-C026",
+      "label": "NEGATIVE_SERIAL",
+      "differences": {
+        "bank_accounts": {
+          "fn": [],
+          "fp": [
+            "812345678901234"
+          ]
+        }
+      },
+      "issue_categories": [
+        "BANK_NON_ACCOUNT_CONTEXT_FALSE_POSITIVE"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-C027",
+      "label": "NEGATIVE_IMEI",
+      "differences": {
+        "bank_accounts": {
+          "fn": [],
+          "fp": [
+            "350000123456789"
+          ]
+        }
+      },
+      "issue_categories": [
+        "BANK_NON_ACCOUNT_CONTEXT_FALSE_POSITIVE"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-C028",
+      "label": "NEGATIVE_INSURANCE",
+      "differences": {
+        "bank_accounts": {
+          "fn": [],
+          "fp": [
+            "600001234567"
+          ]
+        }
+      },
+      "issue_categories": [
+        "BANK_NON_ACCOUNT_CONTEXT_FALSE_POSITIVE"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-C029",
+      "label": "NEGATIVE_PASSPORT",
+      "differences": {
+        "bank_accounts": {
+          "fn": [],
+          "fp": [
+            "12345678"
+          ]
+        }
+      },
+      "issue_categories": [
+        "BANK_NON_ACCOUNT_CONTEXT_FALSE_POSITIVE"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-E001",
+      "label": "EDGE_PHONE_TAB",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0890410800"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-E002",
+      "label": "EDGE_PHONE_0084",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0980410801"
+          ],
+          "fp": []
+        },
+        "bank_accounts": {
+          "fn": [],
+          "fp": [
+            "0084980410801"
+          ]
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION",
+        "BANK_NON_ACCOUNT_CONTEXT_FALSE_POSITIVE"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-E003",
+      "label": "EDGE_PHONE_PARENS",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "02800410802"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-E004",
+      "label": "EDGE_PHONE_NBSP",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "02400410803"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-E005",
+      "label": "EDGE_PHONE_NO_PLUS",
+      "differences": {
+        "phone_numbers": {
+          "fn": [
+            "0320410804"
+          ],
+          "fp": []
+        },
+        "bank_accounts": {
+          "fn": [],
+          "fp": [
+            "84320410804"
+          ]
+        }
+      },
+      "issue_categories": [
+        "PHONE_FORMAT_NORMALIZATION",
+        "BANK_NON_ACCOUNT_CONTEXT_FALSE_POSITIVE"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-E011",
+      "label": "EDGE_BANK_GROUPED_SPACE",
+      "differences": {
+        "bank_accounts": {
+          "fn": [
+            "000900"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "BANK_CONTEXT_OR_GROUPING_MISSED"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-E012",
+      "label": "EDGE_BANK_GROUPED_DOT",
+      "differences": {
+        "bank_accounts": {
+          "fn": [
+            "6000901"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "BANK_CONTEXT_OR_GROUPING_MISSED"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-E013",
+      "label": "EDGE_BANK_PHONE_SHAPED",
+      "differences": {
+        "phone_numbers": {
+          "fn": [],
+          "fp": [
+            "0700410902"
+          ]
+        },
+        "bank_accounts": {
+          "fn": [
+            "0700410902"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "PHONE_CONTEXT_FALSE_POSITIVE",
+        "BANK_CONTEXT_OR_GROUPING_MISSED"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-E017",
+      "label": "EDGE_BANK_WITH_PRICE",
+      "differences": {
+        "bank_accounts": {
+          "fn": [],
+          "fp": [
+            "15000000"
+          ]
+        }
+      },
+      "issue_categories": [
+        "BANK_NON_ACCOUNT_CONTEXT_FALSE_POSITIVE"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-E021",
+      "label": "EDGE_URL_BARE_DOMAIN",
+      "differences": {
+        "urls": {
+          "fn": [
+            "example.com/tra-cuu"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "URL_SMART_QUOTES_OR_BARE_HOST"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-E022",
+      "label": "EDGE_URL_BARE_HOST",
+      "differences": {
+        "urls": {
+          "fn": [
+            "example.org"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "URL_SMART_QUOTES_OR_BARE_HOST"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-E026",
+      "label": "EDGE_URL_SMART_QUOTES",
+      "differences": {
+        "urls": {
+          "fn": [
+            "https://example.com/b"
+          ],
+          "fp": [
+            "https://example.com/b”"
+          ]
+        }
+      },
+      "issue_categories": [
+        "URL_SMART_QUOTES_OR_BARE_HOST"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-E033",
+      "label": "EDGE_SOCIAL_PATH_SPOOF",
+      "differences": {
+        "social_profiles": {
+          "fn": [],
+          "fp": [
+            "https://example.org/facebook.com/qa"
+          ]
+        }
+      },
+      "issue_categories": [
+        "SOCIAL_HOST_VALIDATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-E034",
+      "label": "EDGE_SOCIAL_QUERY_SPOOF",
+      "differences": {
+        "social_profiles": {
+          "fn": [],
+          "fp": [
+            "https://example.net/?redirect=t.me/qa"
+          ]
+        }
+      },
+      "issue_categories": [
+        "SOCIAL_HOST_VALIDATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-E037",
+      "label": "EDGE_SOCIAL_BARE",
+      "differences": {
+        "urls": {
+          "fn": [
+            "t.me/qa_smartguard_fixture"
+          ],
+          "fp": []
+        },
+        "social_profiles": {
+          "fn": [
+            "t.me/qa_smartguard_fixture"
+          ],
+          "fp": []
+        }
+      },
+      "issue_categories": [
+        "URL_SMART_QUOTES_OR_BARE_HOST",
+        "SOCIAL_URL_NORMALIZATION"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-E042",
+      "label": "EDGE_NEGATIVE_NUMBER_IN_WORD",
+      "differences": {
+        "bank_accounts": {
+          "fn": [],
+          "fp": [
+            "0912345678"
+          ]
+        }
+      },
+      "issue_categories": [
+        "BANK_NON_ACCOUNT_CONTEXT_FALSE_POSITIVE"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-E043",
+      "label": "EDGE_NEGATIVE_NEGATED_ACCOUNT",
+      "differences": {
+        "bank_accounts": {
+          "fn": [],
+          "fp": [
+            "123456789012"
+          ]
+        }
+      },
+      "issue_categories": [
+        "BANK_NON_ACCOUNT_CONTEXT_FALSE_POSITIVE"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    },
+    {
+      "id": "NER-E048",
+      "label": "EDGE_NEGATIVE_DATE_COMPACT",
+      "differences": {
+        "bank_accounts": {
+          "fn": [],
+          "fp": [
+            "20001227"
+          ]
+        }
+      },
+      "issue_categories": [
+        "BANK_NON_ACCOUNT_CONTEXT_FALSE_POSITIVE"
+      ],
+      "disposition": "BACKEND_EXTRACTION_GAP_CANDIDATE_KEEP_EXPECTED",
+      "expected_label_changed": false
+    }
+  ]
+}

@@ -1,0 +1,316 @@
+[
+  {
+    "bin": "970403",
+    "code_candidate": "STB",
+    "backend_name_candidate": "Sacombank",
+    "source_names": [
+      "Sacombank"
+    ],
+    "row_count": 48,
+    "account_no_regex": null,
+    "transfer_supported_at_snapshot": true,
+    "active_db_status": "NOT_CONFIRMED",
+    "approval": "TEAM_REVIEW_REQUIRED"
+  },
+  {
+    "bin": "970405",
+    "code_candidate": "VBA",
+    "backend_name_candidate": "Agribank",
+    "source_names": [
+      "Agribank"
+    ],
+    "row_count": 42,
+    "account_no_regex": null,
+    "transfer_supported_at_snapshot": true,
+    "active_db_status": "NOT_CONFIRMED",
+    "approval": "TEAM_REVIEW_REQUIRED"
+  },
+  {
+    "bin": "970406",
+    "code_candidate": "Vikki",
+    "backend_name_candidate": "Vikki",
+    "source_names": [
+      "DongA Bank",
+      "Vikki"
+    ],
+    "row_count": 4,
+    "account_no_regex": null,
+    "transfer_supported_at_snapshot": false,
+    "active_db_status": "NOT_CONFIRMED",
+    "approval": "TEAM_REVIEW_REQUIRED"
+  },
+  {
+    "bin": "970409",
+    "code_candidate": "BAB",
+    "backend_name_candidate": "BacABank",
+    "source_names": [
+      "BacABank"
+    ],
+    "row_count": 1,
+    "account_no_regex": null,
+    "transfer_supported_at_snapshot": true,
+    "active_db_status": "NOT_CONFIRMED",
+    "approval": "TEAM_REVIEW_REQUIRED"
+  },
+  {
+    "bin": "970412",
+    "code_candidate": "PVCB",
+    "backend_name_candidate": "PVcomBank",
+    "source_names": [
+      "PVcomBank"
+    ],
+    "row_count": 1,
+    "account_no_regex": null,
+    "transfer_supported_at_snapshot": true,
+    "active_db_status": "NOT_CONFIRMED",
+    "approval": "TEAM_REVIEW_REQUIRED"
+  },
+  {
+    "bin": "970416",
+    "code_candidate": "ACB",
+    "backend_name_candidate": "ACB",
+    "source_names": [
+      "ACB"
+    ],
+    "row_count": 26,
+    "account_no_regex": null,
+    "transfer_supported_at_snapshot": true,
+    "active_db_status": "NOT_CONFIRMED",
+    "approval": "TEAM_REVIEW_REQUIRED"
+  },
+  {
+    "bin": "970419",
+    "code_candidate": "NCB",
+    "backend_name_candidate": "NCB",
+    "source_names": [
+      "NCB"
+    ],
+    "row_count": 2,
+    "account_no_regex": null,
+    "transfer_supported_at_snapshot": true,
+    "active_db_status": "NOT_CONFIRMED",
+    "approval": "TEAM_REVIEW_REQUIRED"
+  },
+  {
+    "bin": "970423",
+    "code_candidate": "TPB",
+    "backend_name_candidate": "TPBank",
+    "source_names": [
+      "TPBank"
+    ],
+    "row_count": 19,
+    "account_no_regex": null,
+    "transfer_supported_at_snapshot": true,
+    "active_db_status": "NOT_CONFIRMED",
+    "approval": "TEAM_REVIEW_REQUIRED"
+  },
+  {
+    "bin": "970424",
+    "code_candidate": "SHBVN",
+    "backend_name_candidate": "ShinhanBank",
+    "source_names": [
+      "Shinhan",
+      "Shinhan Bank"
+    ],
+    "row_count": 2,
+    "account_no_regex": null,
+    "transfer_supported_at_snapshot": true,
+    "active_db_status": "NOT_CONFIRMED",
+    "approval": "TEAM_REVIEW_REQUIRED"
+  },
+  {
+    "bin": "970425",
+    "code_candidate": "ABB",
+    "backend_name_candidate": "ABBANK",
+    "source_names": [
+      "ABBank"
+    ],
+    "row_count": 6,
+    "account_no_regex": null,
+    "transfer_supported_at_snapshot": true,
+    "active_db_status": "NOT_CONFIRMED",
+    "approval": "TEAM_REVIEW_REQUIRED"
+  },
+  {
+    "bin": "970426",
+    "code_candidate": "MSB",
+    "backend_name_candidate": "MSB",
+    "source_names": [
+      "MSB"
+    ],
+    "row_count": 13,
+    "account_no_regex": null,
+    "transfer_supported_at_snapshot": true,
+    "active_db_status": "NOT_CONFIRMED",
+    "approval": "TEAM_REVIEW_REQUIRED"
+  },
+  {
+    "bin": "970428",
+    "code_candidate": "NAB",
+    "backend_name_candidate": "NamABank",
+    "source_names": [
+      "NamABank"
+    ],
+    "row_count": 1,
+    "account_no_regex": null,
+    "transfer_supported_at_snapshot": true,
+    "active_db_status": "NOT_CONFIRMED",
+    "approval": "TEAM_REVIEW_REQUIRED"
+  },
+  {
+    "bin": "970429",
+    "code_candidate": "SCB",
+    "backend_name_candidate": "SCB",
+    "source_names": [
+      "SCB"
+    ],
+    "row_count": 9,
+    "account_no_regex": null,
+    "transfer_supported_at_snapshot": true,
+    "active_db_status": "NOT_CONFIRMED",
+    "approval": "TEAM_REVIEW_REQUIRED"
+  },
+  {
+    "bin": "970430",
+    "code_candidate": "PGB",
+    "backend_name_candidate": "PGBank",
+    "source_names": [
+      "PGBank"
+    ],
+    "row_count": 2,
+    "account_no_regex": null,
+    "transfer_supported_at_snapshot": true,
+    "active_db_status": "NOT_CONFIRMED",
+    "approval": "TEAM_REVIEW_REQUIRED"
+  },
+  {
+    "bin": "970431",
+    "code_candidate": "EIB",
+    "backend_name_candidate": "Eximbank",
+    "source_names": [
+      "Eximbank"
+    ],
+    "row_count": 14,
+    "account_no_regex": null,
+    "transfer_supported_at_snapshot": true,
+    "active_db_status": "NOT_CONFIRMED",
+    "approval": "TEAM_REVIEW_REQUIRED"
+  },
+  {
+    "bin": "970432",
+    "code_candidate": "VPB",
+    "backend_name_candidate": "VPBank",
+    "source_names": [
+      "VPBank"
+    ],
+    "row_count": 27,
+    "account_no_regex": null,
+    "transfer_supported_at_snapshot": true,
+    "active_db_status": "NOT_CONFIRMED",
+    "approval": "TEAM_REVIEW_REQUIRED"
+  },
+  {
+    "bin": "970433",
+    "code_candidate": "VIETBANK",
+    "backend_name_candidate": "VietBank",
+    "source_names": [
+      "VietBank"
+    ],
+    "row_count": 1,
+    "account_no_regex": null,
+    "transfer_supported_at_snapshot": true,
+    "active_db_status": "NOT_CONFIRMED",
+    "approval": "TEAM_REVIEW_REQUIRED"
+  },
+  {
+    "bin": "970437",
+    "code_candidate": "HDB",
+    "backend_name_candidate": "HDBank",
+    "source_names": [
+      "HDBank"
+    ],
+    "row_count": 6,
+    "account_no_regex": null,
+    "transfer_supported_at_snapshot": true,
+    "active_db_status": "NOT_CONFIRMED",
+    "approval": "TEAM_REVIEW_REQUIRED"
+  },
+  {
+    "bin": "970441",
+    "code_candidate": "VIB",
+    "backend_name_candidate": "VIB",
+    "source_names": [
+      "VIB"
+    ],
+    "row_count": 30,
+    "account_no_regex": null,
+    "transfer_supported_at_snapshot": true,
+    "active_db_status": "NOT_CONFIRMED",
+    "approval": "TEAM_REVIEW_REQUIRED"
+  },
+  {
+    "bin": "970443",
+    "code_candidate": "SHB",
+    "backend_name_candidate": "SHB",
+    "source_names": [
+      "SHB"
+    ],
+    "row_count": 7,
+    "account_no_regex": null,
+    "transfer_supported_at_snapshot": true,
+    "active_db_status": "NOT_CONFIRMED",
+    "approval": "TEAM_REVIEW_REQUIRED"
+  },
+  {
+    "bin": "970448",
+    "code_candidate": "OCB",
+    "backend_name_candidate": "OCB",
+    "source_names": [
+      "OCB"
+    ],
+    "row_count": 10,
+    "account_no_regex": null,
+    "transfer_supported_at_snapshot": true,
+    "active_db_status": "NOT_CONFIRMED",
+    "approval": "TEAM_REVIEW_REQUIRED"
+  },
+  {
+    "bin": "970449",
+    "code_candidate": "LPB",
+    "backend_name_candidate": "LPBank",
+    "source_names": [
+      "LPBank"
+    ],
+    "row_count": 1,
+    "account_no_regex": null,
+    "transfer_supported_at_snapshot": true,
+    "active_db_status": "NOT_CONFIRMED",
+    "approval": "TEAM_REVIEW_REQUIRED"
+  },
+  {
+    "bin": "970452",
+    "code_candidate": "KLB",
+    "backend_name_candidate": "KienLongBank",
+    "source_names": [
+      "KienlongBank"
+    ],
+    "row_count": 3,
+    "account_no_regex": null,
+    "transfer_supported_at_snapshot": true,
+    "active_db_status": "NOT_CONFIRMED",
+    "approval": "TEAM_REVIEW_REQUIRED"
+  },
+  {
+    "bin": "970454",
+    "code_candidate": "VCCB",
+    "backend_name_candidate": "VietCapitalBank",
+    "source_names": [
+      "BVBank"
+    ],
+    "row_count": 7,
+    "account_no_regex": null,
+    "transfer_supported_at_snapshot": true,
+    "active_db_status": "NOT_CONFIRMED",
+    "approval": "TEAM_REVIEW_REQUIRED"
+  }
+]

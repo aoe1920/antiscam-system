@@ -1,0 +1,66 @@
+{
+  "text_tactics": {
+    "status": "EXPLORATORY_NOT_HUMAN_GOLD",
+    "samples": 1000,
+    "exact": 851
+  },
+  "image": {
+    "algorithm": "BACKEND_DHASH_FALLBACK_NOT_PHASH",
+    "computed": 104,
+    "total": 105,
+    "algorithm_status": "BLOCKED_TRUE_PHASH",
+    "expected_size_rejections": 1,
+    "fallback_hash_collision_extras": 0,
+    "boundary_status": "PASS",
+    "hamming_boundary": [
+      {
+        "expected_distance": 0,
+        "actual_distance": 0,
+        "penalty": 100.0,
+        "pass": true
+      },
+      {
+        "expected_distance": 1,
+        "actual_distance": 1,
+        "penalty": 95.0,
+        "pass": true
+      },
+      {
+        "expected_distance": 10,
+        "actual_distance": 10,
+        "penalty": 50.0,
+        "pass": true
+      },
+      {
+        "expected_distance": 11,
+        "actual_distance": 11,
+        "penalty": 0.0,
+        "pass": true
+      },
+      {
+        "expected_distance": 64,
+        "actual_distance": 64,
+        "penalty": 0.0,
+        "pass": true
+      }
+    ]
+  },
+  "qr": {
+    "status": "FAIL",
+    "samples": 500,
+    "valid_tp": 250,
+    "invalid_tn": 174,
+    "false_valid": 76,
+    "false_invalid": 0,
+    "exact_validity_accuracy": 0.848,
+    "group_failures": {
+      "URL_COMPAT": 35,
+      "TLV_STRUCTURE": 1,
+      "MERCHANT_REQUIRED": 5,
+      "SEMANTIC": 35,
+      "AMOUNT": 15,
+      "URL_INVALID": 20
+    },
+    "bank_name": "NOT_TESTED_REQUIRES_LOCAL_DB"
+  }
+}
