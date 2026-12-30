@@ -224,4 +224,60 @@ describe("ReportsTable", () => {
       });
     });
   });
+
+  describe("khi không có dữ liệu", () => {
+    it("hiển thị thông báo khi không còn báo cáo chờ duyệt", () => {
+      const approvedRows: ReportRow[] = [
+        {
+          report_id: "RPT-002",
+          entity_type: "phone_number",
+          entity_value: "0900000000",
+          incident_type: "PHISHING",
+          description: "Mô tả báo cáo 2",
+          status: "APPROVED",
+          created_at: "2026-12-27T10:00:00Z",
+        },
+      ];
+
+      render(
+        <ReportsTable
+          rows={approvedRows}
+          onChanged={vi.fn()}
+        />,
+      );
+
+      expect(
+        screen.getByText(
+          "Không còn báo cáo nào chờ duyệt.",
+        ),
+      ).toBeInTheDocument();
+    });
+
+    it("hiển thị thông báo khi không có báo cáo nào", async () => {
+      const user = userEvent.setup();
+
+      render(
+        <ReportsTable
+          rows={[]}
+          onChanged={vi.fn()}
+        />,
+      );
+
+      expect(
+        screen.getByText(
+          "Không còn báo cáo nào chờ duyệt.",
+        ),
+      ).toBeInTheDocument();
+
+      await user.click(
+        screen.getByRole("radio", {
+          name: "Tất cả (0)",
+        }),
+      );
+
+      expect(
+        screen.getByText("Chưa có báo cáo nào."),
+      ).toBeInTheDocument();
+    });
+  });
 });
