@@ -15,6 +15,12 @@ class RiskLevel(str, Enum):
     HIGH_RISK = "HIGH_RISK"
     CRITICAL = "CRITICAL"
 
+class ProtectionMode(str, Enum):
+    """How early message text is flagged. The user picks it in the app; STRICT is the default."""
+
+    STRICT = "STRICT"
+    RELAXED = "RELAXED"
+
 class PenaltyBreakdown(BaseModel):
     graph_penalty: float = Field(0.0, description="Điểm phạt liên kết đồ thị (0-100), trọng số 0.40")
     psychology_penalty: float = Field(0.0, description="Điểm phạt thao túng tâm lý NLP (0-100), trọng số 0.25")
@@ -39,6 +45,7 @@ class VerifyPostRequest(BaseModel):
     qr_payloads: List[str] = Field(default_factory=list, description="Chuỗi EMVCo Napas VietQR giải mã từ ảnh")
     phone_numbers: List[str] = Field(default_factory=list, description="Các số điện thoại phát hiện trong bài")
     bank_accounts: List[str] = Field(default_factory=list, description="Các số tài khoản phát hiện trong bài")
+    protection_mode: ProtectionMode = Field(ProtectionMode.STRICT, description="Mức cảnh báo cho phần chữ: STRICT (khắt khe) hoặc RELAXED (nới lỏng)")
 
 class VerificationResult(BaseModel):
     success: bool = True

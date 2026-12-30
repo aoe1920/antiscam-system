@@ -90,7 +90,7 @@ class NLPService:
     }
 
     @classmethod
-    def analyze_text_manipulation(cls, text: str) -> Tuple[float, List[str], List[str]]:
+    def analyze_text_manipulation(cls, text: str, use_ml: bool = True) -> Tuple[float, List[str], List[str]]:
         if not text or not isinstance(text, str):
             return 0.0, [], []
 
@@ -114,7 +114,7 @@ class NLPService:
         total_penalty = min(100.0, total_penalty)
 
         from backend.app.services.ml_classifier_service import VietnameseScamMLClassifier
-        ml_pred = VietnameseScamMLClassifier.predict(text)
+        ml_pred = VietnameseScamMLClassifier.predict(text) if use_ml else {"is_scam": False}
         if ml_pred["is_scam"] and not cls.NEGATED_DEPOSIT_RE.search(text_lower):
             ml_label = f"ML: {ml_pred['label_name']} ({int(round(ml_pred['scam_probability'] * 100))}%)"
             detected_patterns.append(ml_label)
@@ -148,9 +148,11 @@ class NLPService:
         return ordered[:4]
 
     @classmethod
-    def analyze_deep_with_gemini_fallback(cls, text: str, api_key: str = "") -> Tuple[float, List[str], List[str]]:
-        penalty, patterns, scenarios = cls.analyze_text_manipulation(text)
-        candidate_keys = cls._next_gemini_keys(api_key)
+    def analyze_deep_with_gemini_fallback(
+        cls, text: str, api_key: str = "", use_ml: bool = True, allow_llm: bool = True
+    ) -> Tuple[float, List[str], List[str]]:
+        penalty, patterns, scenarios = cls.analyze_text_manipulation(text, use_ml=use_ml)
+        candidate_keys = cls._next_gemini_keys(api_key) if allow_llm else []
         if patterns or not candidate_keys or not text.strip():
             return penalty, patterns, scenarios
 
