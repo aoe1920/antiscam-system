@@ -209,7 +209,7 @@ def register(payload: UserRegisterRequest):
 
 @router.post("/login", response_model=GenericAuthResponse)
 def login(payload: UserLoginRequest):
-    user = USER_STORE.get(payload.phone) or SupabasePgStore.get_user_by_phone(payload.phone)
+    user = USER_STORE.get(payload.phone) or SupabasePgStore.get_user_by_phone(payload.phone, strict=True)
     if user:
         user = USER_STORE.setdefault(payload.phone, user)
     if not user or not verify_password(payload.password, user["hashed_password"]):
@@ -278,7 +278,7 @@ def get_current_user(authorization: Optional[str] = Header(None)):
             user = u
             break
     if not user and payload.get("phone"):
-        user = SupabasePgStore.get_user_by_phone(str(payload["phone"]))
+        user = SupabasePgStore.get_user_by_phone(str(payload["phone"]), strict=True)
         if user:
             user = USER_STORE.setdefault(user["phone"], user)
 

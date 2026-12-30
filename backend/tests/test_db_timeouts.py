@@ -288,7 +288,7 @@ def test_health_and_remembered_lookups_answer_while_a_login_waits(postgres, monk
     _go_live(monkeypatch, postgres.dsn)
     replies, quick, login, slow = _within(10, asyncio.run, scenario())
     assert replies == [200, 200] and quick < 0.5
-    assert login == 401 and slow >= 2
+    assert login == 503 and slow >= 2
 
 
 def test_keepalive_reports_a_silent_database_without_blocking(postgres, monkeypatch):

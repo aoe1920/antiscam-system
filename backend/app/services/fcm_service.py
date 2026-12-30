@@ -4,9 +4,9 @@ import threading
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Set
 
-from backend.app.core.pg_store import SupabasePgStore
+from backend.app.core.pg_store import StoreUnavailable, SupabasePgStore
 
 try:
     import firebase_admin
@@ -20,6 +20,8 @@ except ImportError:
 class FcmAdapter:
 
     DEVICE_REGISTRY: Dict[str, List[Dict[str, Any]]] = {}
+    # Phones whose newest device is only in memory; the row in the database is older.
+    UNSAVED_PHONES: Set[str] = set()
     _firebase_app: Optional[Any] = None
     _init_attempted: bool = False
     _init_lock = threading.Lock()
@@ -70,14 +72,19 @@ class FcmAdapter:
             "updated_at": datetime.now(timezone.utc).isoformat(),
         }
         cls.DEVICE_REGISTRY[phone] = [record]
-        SupabasePgStore.upsert_user_device(phone, token, state)
+        try:
+            SupabasePgStore.upsert_user_device(phone, token, state)
+        except StoreUnavailable:
+            cls.UNSAVED_PHONES.add(phone)
+            raise
+        cls.UNSAVED_PHONES.discard(phone)
         return record
 
     @classmethod
     def get_registered_devices(cls, user_phone: str) -> List[Dict[str, Any]]:
         phone = user_phone.strip()
         pg_devices = SupabasePgStore.list_user_devices(phone)
-        if pg_devices:
+        if pg_devices and phone not in cls.UNSAVED_PHONES:
             cls.DEVICE_REGISTRY[phone] = pg_devices
             return pg_devices
         if phone in cls.DEVICE_REGISTRY:

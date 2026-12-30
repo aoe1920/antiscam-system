@@ -21,6 +21,17 @@ class EmailInUse(StoreUnavailable):
     pass
 
 
+class InvalidRecord(ValueError):
+    """The database refuses this content, so sending the same request again cannot help."""
+
+
+def _failure(exc: Exception) -> Exception:
+    refused = (psycopg.DataError, psycopg.IntegrityError, psycopg.errors.ProgramLimitExceeded)
+    if isinstance(exc, refused):
+        return InvalidRecord("Nội dung quá dài, có ký tự không hợp lệ hoặc trùng với dữ liệu đã có")
+    return StoreUnavailable()
+
+
 class SupabasePgStore:
     @classmethod
     def dsn(cls) -> Optional[str]:
@@ -75,7 +86,7 @@ class SupabasePgStore:
         except psycopg.errors.UniqueViolation as exc:
             raise EmailInUse() from exc
         except Exception as exc:
-            raise StoreUnavailable() from exc
+            raise _failure(exc) from exc
 
     @classmethod
     def get_user_by_phone(cls, phone: str, strict: bool = False) -> Optional[Dict[str, Any]]:
@@ -92,7 +103,7 @@ class SupabasePgStore:
                     return cur.fetchone()
         except Exception as exc:
             if strict:
-                raise StoreUnavailable() from exc
+                raise _failure(exc) from exc
             return None
 
     @classmethod
@@ -111,7 +122,7 @@ class SupabasePgStore:
                     return cur.fetchone()
         except Exception as exc:
             if strict:
-                raise StoreUnavailable() from exc
+                raise _failure(exc) from exc
             return None
 
     @classmethod
@@ -134,8 +145,8 @@ class SupabasePgStore:
                         (status, suspended_until or None, phone.strip()),
                     )
                     return cur.fetchone()
-        except Exception:
-            return None
+        except Exception as exc:
+            raise _failure(exc) from exc
 
     @classmethod
     def fetch_account(cls, phone: str) -> Optional[Dict[str, Any]]:
@@ -161,7 +172,7 @@ class SupabasePgStore:
             except ValueError:
                 report_uuid = str(uuid.uuid4())
             with PgConnectionPool.connect(dsn, autocommit=True) as conn:
-                with conn.cursor() as cur:
+                with conn.transaction(), conn.cursor() as cur:
                     etype = record["entity_type"]
                     if etype not in ("bank_account", "phone_number", "domain", "social_profile"):
                         etype = "bank_account"
@@ -180,7 +191,7 @@ class SupabasePgStore:
                             cat_id,
                             etype,
                             record["entity_value"],
-                            f"[{inc_code}] {record['entity_value']}",
+                            f"[{inc_code}] {record['entity_value']}"[:250],
                             record["description"],
                         ),
                     )
@@ -211,8 +222,8 @@ class SupabasePgStore:
                                 ),
                             )
                         return db_report_id
-        except Exception:
-            return None
+        except Exception as exc:
+            raise _failure(exc) from exc
         return None
 
     @classmethod
@@ -309,8 +320,8 @@ class SupabasePgStore:
                     )
                     row = cur.fetchone()
                     return cls._format_report_row(row) if row else None
-        except Exception:
-            return None
+        except Exception as exc:
+            raise _failure(exc) from exc
 
     @staticmethod
     def _domain_host(value: str) -> str:
@@ -432,19 +443,20 @@ class SupabasePgStore:
         lng: Optional[float] = None,
         community_group: Optional[str] = None,
         alert_title: Optional[str] = None,
-    ) -> None:
+    ) -> Optional[bool]:
+        """False when the database no longer has this report."""
         dsn = cls.dsn()
         if not dsn:
-            return
+            return None
         try:
             import uuid
             uuid.UUID(str(report_id))
         except ValueError:
-            return
+            return None
         pg_sync = sync_status if sync_status in ("PENDING", "SYNCED", "FAILED") else "SYNCED"
         try:
             with PgConnectionPool.connect(dsn, autocommit=True) as conn:
-                with conn.cursor() as cur:
+                with conn.transaction(), conn.cursor() as cur:
                     cur.execute(
                         """
                         UPDATE scam_reports
@@ -469,10 +481,11 @@ class SupabasePgStore:
                                 INSERT INTO area_alerts (report_id, lat, lng, radius_m, community_group, content)
                                 VALUES (%s::uuid, %s, %s, 3000, %s, %s);
                                 """,
-                                (str(report_id), float(lat), float(lng), community_group, alert_title),
+                                (str(report_id), float(lat), float(lng), (community_group or "")[:100] or None, alert_title),
                             )
-        except Exception:
-            pass
+                    return updated is not None
+        except Exception as exc:
+            raise _failure(exc) from exc
 
     @classmethod
     def list_unsynced_approved_reports(cls, include_synced: bool = False) -> List[Dict[str, Any]]:
@@ -600,7 +613,7 @@ class SupabasePgStore:
             return None
         try:
             with PgConnectionPool.connect(dsn, autocommit=True) as conn:
-                with conn.cursor() as cur:
+                with conn.transaction(), conn.cursor() as cur:
                     cur.execute(
                         """
                         INSERT INTO disputes (
@@ -624,9 +637,11 @@ class SupabasePgStore:
                         ),
                     )
                     row = cur.fetchone()
+                    if row and record["status"] == "ACCEPTED":
+                        cls._decide_dispute(cur, row[0], "ACCEPTED", "PENDING", record["resolution_note"])
                     return row[0] if row else None
-        except Exception:
-            return None
+        except Exception as exc:
+            raise _failure(exc) from exc
 
     @classmethod
     def list_disputes(cls, limit: int = 20) -> List[Dict[str, Any]]:
@@ -701,47 +716,53 @@ class SupabasePgStore:
                     )
                     row = cur.fetchone()
                     return dict(row) if row else None
-        except Exception:
-            return None
+        except Exception as exc:
+            raise _failure(exc) from exc
 
     @classmethod
-    def resolve_dispute(cls, dispute_id: str, decision: str, sync_status: str, resolution_note: str) -> None:
+    def _decide_dispute(cls, cur: Any, dispute_id: str, decision: str, pg_sync: str, resolution_note: str) -> bool:
+        cur.execute(
+            """
+            UPDATE disputes
+            SET status = %s,
+                sync_status = %s,
+                resolution_note = %s,
+                resolved_at = CURRENT_TIMESTAMP
+            WHERE id = %s::uuid
+            RETURNING report_id::text;
+            """,
+            (decision, pg_sync, resolution_note, str(dispute_id)),
+        )
+        d_row = cur.fetchone()
+        if d_row and decision == "ACCEPTED":
+            rep_id = d_row[0]
+            cur.execute(
+                "UPDATE scam_reports SET status = 'DISPUTED' WHERE id = %s::uuid RETURNING entity_type, entity_value;",
+                (rep_id,),
+            )
+            r_row = cur.fetchone()
+            if r_row and not cls._has_approved_report(cur, r_row[0], r_row[1]):
+                cls._sync_reported_entity_table(cur, r_row[0], r_row[1], mark_blacklisted=False)
+        return d_row is not None
+
+    @classmethod
+    def resolve_dispute(cls, dispute_id: str, decision: str, sync_status: str, resolution_note: str) -> Optional[bool]:
+        """False when the database no longer has this dispute."""
         dsn = cls.dsn()
         if not dsn:
-            return
+            return None
         try:
             import uuid
             uuid.UUID(str(dispute_id))
         except ValueError:
-            return
+            return None
         pg_sync = sync_status if sync_status in ("PENDING", "SYNCED", "FAILED") else "SYNCED"
         try:
             with PgConnectionPool.connect(dsn, autocommit=True) as conn:
                 with conn.transaction(), conn.cursor() as cur:
-                    cur.execute(
-                        """
-                        UPDATE disputes
-                        SET status = %s,
-                            sync_status = %s,
-                            resolution_note = %s,
-                            resolved_at = CURRENT_TIMESTAMP
-                        WHERE id = %s::uuid
-                        RETURNING report_id::text;
-                        """,
-                        (decision, pg_sync, resolution_note, str(dispute_id)),
-                    )
-                    d_row = cur.fetchone()
-                    if d_row and decision == "ACCEPTED":
-                        rep_id = d_row[0]
-                        cur.execute(
-                            "UPDATE scam_reports SET status = 'DISPUTED' WHERE id = %s::uuid RETURNING entity_type, entity_value;",
-                            (rep_id,),
-                        )
-                        r_row = cur.fetchone()
-                        if r_row and not cls._has_approved_report(cur, r_row[0], r_row[1]):
-                            cls._sync_reported_entity_table(cur, r_row[0], r_row[1], mark_blacklisted=False)
-        except Exception:
-            pass
+                    return cls._decide_dispute(cur, dispute_id, decision, pg_sync, resolution_note)
+        except Exception as exc:
+            raise _failure(exc) from exc
 
     @classmethod
     def list_lookup_history(cls, user_id: str, limit: int = 20) -> List[Dict[str, Any]]:
@@ -826,7 +847,7 @@ class SupabasePgStore:
             return
         try:
             with PgConnectionPool.connection(dsn, max_idle=settings.PG_POOL_MAX_IDLE) as conn:
-                with conn.cursor() as cur:
+                with conn.transaction(), conn.cursor() as cur:
                     for key, val in updates.items():
                         if isinstance(val, bool):
                             vt = "BOOLEAN"
@@ -847,8 +868,8 @@ class SupabasePgStore:
                             (str(key)[:100], str(val)[:255], vt),
                         )
             HotLookupCache.invalidate("system_configs")
-        except Exception:
-            pass
+        except Exception as exc:
+            raise _failure(exc) from exc
 
     @staticmethod
     def _history_item(row: Dict[str, Any]) -> Dict[str, Any]:
@@ -1090,8 +1111,8 @@ class SupabasePgStore:
                             bool(record.get("is_active", True)),
                         ),
                     )
-        except Exception:
-            pass
+        except Exception as exc:
+            raise _failure(exc) from exc
 
     @classmethod
     def _ensure_user_id(cls, cur: Any, phone: str) -> str:
@@ -1123,7 +1144,7 @@ class SupabasePgStore:
         phone = user_phone.strip()[:20]
         try:
             with PgConnectionPool.connect(dsn, autocommit=True) as conn:
-                with conn.cursor() as cur:
+                with conn.transaction(), conn.cursor() as cur:
                     uid = cls._ensure_user_id(cur, phone)
                     cur.execute(
                         "DELETE FROM user_devices WHERE user_id = %s::uuid AND fcm_token <> %s;",
@@ -1142,8 +1163,8 @@ class SupabasePgStore:
                         """,
                         (uid, f"android_{phone}", token, state, is_active),
                     )
-        except Exception:
-            pass
+        except Exception as exc:
+            raise _failure(exc) from exc
 
     @classmethod
     def list_user_devices(cls, user_phone: str) -> List[Dict[str, Any]]:
@@ -1231,8 +1252,8 @@ class SupabasePgStore:
                         (uid, gid, rel),
                     )
                     return cur.fetchone() is not None
-        except Exception:
-            return None
+        except Exception as exc:
+            raise _failure(exc) from exc
 
     @classmethod
     def list_family_links(cls, phone: str) -> Optional[Dict[str, List[Dict[str, Any]]]]:
@@ -1302,8 +1323,8 @@ class SupabasePgStore:
                         (user_phone.strip()[:20], guardian_phone.strip()[:20]),
                     )
                     return cur.fetchone() is not None
-        except Exception:
-            return None
+        except Exception as exc:
+            raise _failure(exc) from exc
 
     @classmethod
     def confirm_family_guardian(cls, user_phone: str, guardian_phone: str) -> Optional[Dict[str, Any]]:
@@ -1333,8 +1354,8 @@ class SupabasePgStore:
                         (u_phone, g_phone),
                     )
                     return cur.fetchone()
-        except Exception:
-            return None
+        except Exception as exc:
+            raise _failure(exc) from exc
 
     @classmethod
     def list_sos_alerts_for(cls, phones: List[str], limit: int = 20) -> Optional[List[Dict[str, Any]]]:

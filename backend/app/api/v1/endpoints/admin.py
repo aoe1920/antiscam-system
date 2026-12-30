@@ -11,7 +11,7 @@ from backend.app.api.v1.endpoints.disputes import DISPUTE_STORE
 from backend.app.api.v1.endpoints.reports import REPORT_STORE
 from backend.app.api.v1.endpoints.sos import REGIONAL_ALERTS
 from backend.app.core.database import get_neo4j_driver
-from backend.app.core.pg_store import SupabasePgStore
+from backend.app.core.pg_store import StoreUnavailable, SupabasePgStore
 from backend.app.services.repositories import (
     AuditRepository,
     BankRepository,
@@ -84,16 +84,34 @@ def moderate_report(report_id: str, payload: ModerateReportRequest):
             detail={"code": "INVALID_DECISION", "message": "Quyết định chỉ nhận APPROVED hoặc REJECTED"},
         )
 
-    report = next((r for r in REPORT_STORE if r["report_id"] == report_id), None)
+    not_found = HTTPException(
+        status_code=404,
+        detail={"code": "REPORT_NOT_FOUND", "message": "Không tìm thấy báo cáo cần duyệt"},
+    )
+    remembered = next((r for r in REPORT_STORE if r["report_id"] == report_id), None)
+    report = remembered or SupabasePgStore.get_report_by_id(report_id)
     if report is None:
-        report = SupabasePgStore.get_report_by_id(report_id)
-        if report is not None:
-            REPORT_STORE.insert(0, report)
-    if report is None:
-        raise HTTPException(
-            status_code=404,
-            detail={"code": "REPORT_NOT_FOUND", "message": "Không tìm thấy báo cáo cần duyệt"},
-        )
+        raise not_found
+
+    approved = decision == "APPROVED"
+    alert_title = None
+    if approved and payload.lat is not None and payload.lng is not None:
+        alert_title = f"Cảnh báo lừa đảo ({report['incident_type']}): {report['description'][:90]}"
+    # Saved before anything else changes: a decision that is not stored must not turn a number red.
+    saved = SupabasePgStore.update_report_moderation(
+        report_id=report_id,
+        decision=decision,
+        sync_status="PENDING" if approved else "SYNCED",
+        reviewer_note=payload.reviewer_note,
+        lat=payload.lat,
+        lng=payload.lng,
+        community_group=payload.community_group,
+        alert_title=alert_title,
+    )
+    if saved is False:
+        raise not_found
+    if remembered is None:
+        REPORT_STORE.insert(0, report)
 
     old_snapshot = {"status": report.get("status"), "sync_status": report.get("sync_status")}
     now_iso = datetime.now(timezone.utc).isoformat()
@@ -102,15 +120,13 @@ def moderate_report(report_id: str, payload: ModerateReportRequest):
     report["reviewed_at"] = now_iso
 
     broadcast_alert = None
-    alert_title = None
-    if decision == "APPROVED":
+    if approved:
         sync_status = OutboxSyncService.sync_approved_report(
             report,
             neo4j_driver=get_neo4j_driver(),
             simulate_failure=payload.simulate_sync_failure,
         )
-        if payload.lat is not None and payload.lng is not None:
-            alert_title = f"Cảnh báo lừa đảo ({report['incident_type']}): {report['description'][:90]}"
+        if alert_title:
             broadcast_alert = {
                 "id": report_id,
                 "title": alert_title,
@@ -126,17 +142,6 @@ def moderate_report(report_id: str, payload: ModerateReportRequest):
         sync_status = "SKIPPED"
         report["sync_status"] = "SYNCED"
         OutboxSyncService.OUTBOX_QUEUE.pop(report_id, None)
-
-    SupabasePgStore.update_report_moderation(
-        report_id=report_id,
-        decision=decision,
-        sync_status=sync_status,
-        reviewer_note=payload.reviewer_note,
-        lat=payload.lat,
-        lng=payload.lng,
-        community_group=payload.community_group,
-        alert_title=alert_title,
-    )
     ReputationService.record_moderation_outcome(report.get("reporter_id"), decision)
 
     AuditRepository.record(
@@ -202,26 +207,35 @@ def resolve_dispute(dispute_id: str, payload: ResolveDisputeRequest):
             detail={"code": "INVALID_DECISION", "message": "Quyết định chỉ nhận ACCEPTED hoặc REJECTED"},
         )
 
-    dispute = next((d for d in DISPUTE_STORE if d["dispute_id"] == dispute_id), None)
+    not_found = HTTPException(
+        status_code=404,
+        detail={"code": "DISPUTE_NOT_FOUND", "message": "Không tìm thấy hồ sơ khiếu nại"},
+    )
+    remembered = next((d for d in DISPUTE_STORE if d["dispute_id"] == dispute_id), None)
+    dispute = remembered or SupabasePgStore.get_dispute_by_id(dispute_id)
     if dispute is None:
-        dispute = SupabasePgStore.get_dispute_by_id(dispute_id)
-        if dispute is not None:
-            DISPUTE_STORE.insert(0, dispute)
-    if dispute is None:
-        raise HTTPException(
-            status_code=404,
-            detail={"code": "DISPUTE_NOT_FOUND", "message": "Không tìm thấy hồ sơ khiếu nại"},
-        )
+        raise not_found
+    report = next((r for r in REPORT_STORE if r["report_id"] == dispute["report_id"]), None)
+    if report is None:
+        report = SupabasePgStore.get_report_by_id(dispute["report_id"])
+    clears_report = decision == "ACCEPTED" and report is not None
+
+    saved = SupabasePgStore.resolve_dispute(
+        dispute_id=dispute_id,
+        decision=decision,
+        sync_status="PENDING" if clears_report else "SYNCED",
+        resolution_note=payload.resolution_note,
+    )
+    if saved is False:
+        raise not_found
+    if remembered is None:
+        DISPUTE_STORE.insert(0, dispute)
 
     old_status = dispute["status"]
     dispute["status"] = decision
     dispute["resolution_note"] = payload.resolution_note
     dispute["resolved_at"] = datetime.now(timezone.utc).isoformat()
-
-    report = next((r for r in REPORT_STORE if r["report_id"] == dispute["report_id"]), None)
-    if report is None:
-        report = SupabasePgStore.get_report_by_id(dispute["report_id"])
-    if decision == "ACCEPTED" and report is not None:
+    if clears_report:
         report["status"] = "DISPUTED"
         dispute["sync_status"] = OutboxSyncService.sync_accepted_dispute(
             report, neo4j_driver=get_neo4j_driver()
@@ -230,13 +244,6 @@ def resolve_dispute(dispute_id: str, payload: ResolveDisputeRequest):
         ReputationService.record_moderation_outcome(report.get("reporter_id"), "DISPUTED")
     else:
         dispute["sync_status"] = "SYNCED"
-
-    SupabasePgStore.resolve_dispute(
-        dispute_id=dispute_id,
-        decision=decision,
-        sync_status=dispute["sync_status"],
-        resolution_note=payload.resolution_note,
-    )
 
     AuditRepository.record(
         action="RESOLVE_DISPUTE",
@@ -265,6 +272,8 @@ def list_banks(include_inactive: bool = Query(True)):
 def upsert_bank(payload: BankUpsertRequest):
     try:
         bank = BankRepository.upsert_bank(payload.model_dump())
+    except StoreUnavailable:
+        raise
     except Exception as exc:
         raise HTTPException(
             status_code=400,
@@ -279,6 +288,8 @@ def update_bank(bank_bin: str, payload: BankUpsertRequest):
     data["bin"] = bank_bin
     try:
         bank = BankRepository.upsert_bank(data)
+    except StoreUnavailable:
+        raise
     except Exception as exc:
         raise HTTPException(
             status_code=400,
@@ -326,20 +337,18 @@ def update_user_status(phone: str, payload: UserStatusUpdateRequest):
             )
         if new_status == "suspended":
             suspended_until = until.isoformat()
-    user = USER_STORE.get(phone) or SupabasePgStore.get_user_by_phone(phone)
+    not_found = HTTPException(
+        status_code=404,
+        detail={"code": "USER_NOT_FOUND", "message": "Không tìm thấy tài khoản người dùng"},
+    )
+    user = USER_STORE.get(phone) or SupabasePgStore.get_user_by_phone(phone, strict=True)
     if not user:
-        raise HTTPException(
-            status_code=404,
-            detail={"code": "USER_NOT_FOUND", "message": "Không tìm thấy tài khoản người dùng"},
-        )
+        raise not_found
 
     old_values = {"status": user.get("status", "active"), "suspended_until": user.get("suspended_until")}
     saved = SupabasePgStore.update_user_status(phone=phone, status=new_status, suspended_until=suspended_until)
     if saved is None and SupabasePgStore.is_enabled():
-        raise HTTPException(
-            status_code=503,
-            detail={"code": "DATABASE_UNAVAILABLE", "message": "Hệ thống dữ liệu đang tạm bận. Thử lại sau ít phút."},
-        )
+        raise not_found
     user["status"] = new_status
     user["suspended_until"] = suspended_until
     USER_STORE[phone] = user

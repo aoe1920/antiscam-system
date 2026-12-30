@@ -20,7 +20,7 @@ Tài liệu xác lập hợp đồng giao tiếp REST JSON giữa máy chủ Bac
 }
 ```
 
-### Phản hồi lỗi — HTTP `400`, `401`, `403`, `404`, `422`, `500`
+### Phản hồi lỗi — HTTP `400`, `401`, `403`, `404`, `422`, `500`, `503`
 ```json
 {
   "detail": {
@@ -29,6 +29,23 @@ Tài liệu xác lập hợp đồng giao tiếp REST JSON giữa máy chủ Bac
   }
 }
 ```
+
+### Không đọc hoặc không ghi được cơ sở dữ liệu — HTTP `503`
+
+Các API dưới đây trả `503` với mã `DATABASE_UNAVAILABLE` thay vì báo thành công, báo sai mật khẩu hay báo không tìm thấy. Yêu cầu đó chưa được lưu và máy chủ không giữ lại phần nào, trừ thiết bị nhận SOS.
+
+| API | Client làm gì |
+| :--- | :--- |
+| `/auth/register`, `/auth/google`, `/auth/login` | Giữ nội dung đang nhập, cho thử lại |
+| `/auth/me`, `/auth/refresh` | Giữ phiên cũ, thử lại lần sau |
+| `/reports/submit`, `/disputes/submit` | Giữ nội dung và ảnh đã chọn, cho gửi lại |
+| `/sos/link-guardian`, `/sos/confirm-guardian`, `/sos/unlink-guardian` | Giữ trạng thái cũ trên màn hình, cho thử lại |
+| `/sos/register-device` | Tự gửi lại sau. Thiết bị vẫn nhận SOS cho tới khi máy chủ khởi động lại |
+| `/admin/reports/{report_id}/moderate`, `/admin/disputes/{dispute_id}/resolve`, `/admin/users/{phone}/status`, `/admin/banks`, `/admin/banks/{bank_bin}`, `/admin/configs` | Giữ ghi chú và biểu mẫu, cho thử lại |
+
+- `/verify/*` và `/sos/trigger` vẫn trả `200` với đủ kết quả khi không ghi được lịch sử tra cứu hoặc nhật ký SOS. Quyết định quản trị đã lưu vẫn có hiệu lực khi không ghi được nhật ký kiểm toán.
+- Nội dung mà cơ sở dữ liệu từ chối, ví dụ họ tên quá dài, trả `400 INVALID_DATA`. Gửi lại y nguyên vẫn lỗi, client để người dùng sửa.
+- PostgreSQL đã lưu mà Neo4j lỗi thì quyết định vẫn trả thành công với `sync_status` là `FAILED`; `POST /admin/outbox/retry` đồng bộ lại sau.
 
 ---
 
@@ -54,7 +71,7 @@ Tài liệu xác lập hợp đồng giao tiếp REST JSON giữa máy chủ Bac
 }
 ```
 
-`POST /auth/register` trả `400` với mã `PHONE_ALREADY_EXISTS` hoặc `EMAIL_ALREADY_EXISTS` khi số điện thoại, email đã thuộc tài khoản khác. Đăng ký và đăng nhập Google trả `503 DATABASE_UNAVAILABLE` khi máy chủ không đọc hoặc không ghi được cơ sở dữ liệu; client giữ nội dung đang nhập và cho thử lại.
+`POST /auth/register` trả `400` với mã `PHONE_ALREADY_EXISTS` hoặc `EMAIL_ALREADY_EXISTS` khi số điện thoại, email đã thuộc tài khoản khác. `POST /auth/login` chỉ trả `401 INVALID_CREDENTIALS` khi đã đọc được tài khoản hoặc chắc chắn không có tài khoản.
 
 **Response `POST /auth/login` — HTTP `200`:**
 ```json

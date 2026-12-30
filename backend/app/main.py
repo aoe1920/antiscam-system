@@ -16,7 +16,7 @@ from backend.app.api.v1.endpoints.sos import router as sos_router
 from backend.app.api.v1.endpoints.verification import router as verification_router
 from backend.app.core.config import settings
 from backend.app.core.database import get_neo4j_driver
-from backend.app.core.pg_store import StoreUnavailable, SupabasePgStore
+from backend.app.core.pg_store import InvalidRecord, StoreUnavailable, SupabasePgStore
 from backend.app.core.runtime_infra import PgConnectionPool, RateLimitGuard
 
 app = FastAPI(
@@ -90,6 +90,11 @@ async def store_unavailable(request: Request, exc: StoreUnavailable):
             }
         },
     )
+
+
+@app.exception_handler(InvalidRecord)
+async def invalid_record(request: Request, exc: InvalidRecord):
+    return JSONResponse(status_code=400, content={"detail": {"code": "INVALID_DATA", "message": f"{exc}."}})
 
 
 app.include_router(verification_router, prefix=settings.API_V1_STR)

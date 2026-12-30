@@ -68,7 +68,7 @@ class _Database:
 
     def update(self, phone, status, suspended_until=None):
         if self.down:
-            return None
+            raise pg_store.StoreUnavailable()
         self.rows[phone].update(status=status, suspended_until=suspended_until)
         return self.get(phone)
 

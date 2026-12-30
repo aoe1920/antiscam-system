@@ -1,4 +1,5 @@
 import re
+import time
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
@@ -113,6 +114,7 @@ def submit_report(
         else (reporter_id.strip() if reporter_id and reporter_id.strip() else f"anon:{client_host}")
     )
 
+    submitted_at = time.time()
     integrity = ReputationService.evaluate_report_submission(
         reporter_key=str(effective_reporter),
         is_authenticated=is_authenticated,
@@ -121,6 +123,7 @@ def submit_report(
         description=clean_desc,
         evidence_phash=phash,
         existing_reports=list(REPORT_STORE),
+        now_ts=submitted_at,
     )
 
     report_id = str(uuid.uuid4()) if SupabasePgStore.is_enabled() else f"rep_{uuid.uuid4().hex[:8]}"
@@ -147,7 +150,11 @@ def submit_report(
         "reporter_trust_tier": integrity["reporter_trust_tier"],
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
-    db_id = SupabasePgStore.insert_report(record)
+    try:
+        db_id = SupabasePgStore.insert_report(record)
+    except Exception:
+        ReputationService.withdraw_report_submission(str(effective_reporter), integrity["spam_flagged"], submitted_at)
+        raise
     if db_id:
         record["report_id"] = db_id
         report_id = db_id

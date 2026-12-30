@@ -96,8 +96,8 @@ class ConfigRepository:
             raise ValueError("Ngưỡng phân tầng phải thỏa mãn 100 >= SAFE > CAUTION > HIGH_RISK > 0.")
 
         old_snapshot = dict(current)
-        cls.CONFIGS = candidate
         SupabasePgStore.upsert_system_configs(updates)
+        cls.CONFIGS = candidate
         AuditRepository.record(
             action="UPDATE_SYSTEM_CONFIGS",
             target_table="system_configs",
@@ -243,8 +243,8 @@ class BankRepository:
             "is_napas_supported": bool(payload.get("is_napas_supported", True)),
             "is_active": bool(payload.get("is_active", True)),
         }
-        cls.BANKS[bank_bin] = record
         SupabasePgStore.upsert_bank(record)
+        cls.BANKS[bank_bin] = record
         HotLookupCache.invalidate(f"bank_bin:{bank_bin}")
         AuditRepository.record(
             action="UPSERT_BANK",

@@ -170,6 +170,15 @@ class ReputationService:
         }
 
     @classmethod
+    def withdraw_report_submission(cls, reporter_key: str, spam_flagged: bool, submitted_at: float) -> None:
+        """Undoes evaluate_report_submission for a report that could not be saved."""
+        key = (reporter_key or "anonymous").strip() or "anonymous"
+        entry = cls._ensure_entry(key)
+        entry["submitted"] -= 1
+        entry["spam_flagged"] -= spam_flagged
+        cls.SUBMISSION_TIMESTAMPS[key] = [t for t in cls.SUBMISSION_TIMESTAMPS.get(key, []) if t != submitted_at]
+
+    @classmethod
     def evaluate_dispute_verification(
         cls,
         report: Dict[str, Any],

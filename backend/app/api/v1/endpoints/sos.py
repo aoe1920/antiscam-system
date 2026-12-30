@@ -334,7 +334,8 @@ def confirm_guardian(payload: ConfirmGuardianRequest, authorization: Optional[st
     g_phone = _normalize_vn_phone(payload.guardian_phone)
     _verify_sos_caller_identity([g_phone], authorization)
     pg_updated = SupabasePgStore.confirm_family_guardian(u_phone, g_phone)
-    links = GUARDIAN_LINKS.get(u_phone, [])
+    missing = pg_updated is None and SupabasePgStore.is_enabled()
+    links = [] if missing else GUARDIAN_LINKS.get(u_phone, [])
     for item in links:
         if item["guardian_phone"] == g_phone:
             item["is_confirmed"] = True
