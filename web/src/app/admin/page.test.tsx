@@ -201,6 +201,18 @@ describe("Trang Quản trị", () => {
     expect(await screen.findByRole("status")).toHaveTextContent("Đã đồng bộ lại 2 bản ghi");
   });
 
+  it("đồng bộ lại còn bản ghi hỏng thì báo lỗi và tải lại nhật ký", async () => {
+    admin.retryOutbox.mockResolvedValue({ retried_count: 5, failed_count: 5 });
+    const user = userEvent.setup();
+    render(<AdminPage />);
+    await screen.findByRole("table");
+    const before = admin.auditLogs.mock.calls.length;
+    await user.click(screen.getByRole("button", { name: "Đồng bộ lại đồ thị" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Còn 5 bản ghi chưa đồng bộ được");
+    expect(screen.queryByText(/Đã đồng bộ lại/)).toBeNull();
+    expect(admin.auditLogs.mock.calls.length).toBe(before + 1);
+  });
+
   it("đổi tab cập nhật địa chỉ", async () => {
     const user = userEvent.setup();
     render(<AdminPage />);

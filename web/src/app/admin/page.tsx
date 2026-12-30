@@ -16,7 +16,7 @@ import { apiErrorMessage } from "@/lib/apiError";
 import { isAdmin, type Session } from "@/lib/auth";
 import { toBanks, type BankRow } from "@/lib/banks";
 import { useSession } from "@/lib/useSession";
-import { isPendingDispute, isPendingReport, rowsOf, type AuditRow, type DisputeRow, type ReportRow } from "@/lib/admin";
+import { isPendingDispute, isPendingReport, outboxNotice, rowsOf, type AuditRow, type DisputeRow, type ReportRow } from "@/lib/admin";
 
 type Tab = "reports" | "disputes" | "scoring" | "banks" | "users" | "audit";
 const TAB_IDS: Tab[] = ["reports", "disputes", "scoring", "banks", "users", "audit"];
@@ -104,8 +104,8 @@ function AdminScreen() {
     if (syncing) return;
     setSyncing(true);
     try {
-      const r = await smartGuardApi.admin.retryOutbox();
-      setNotice({ text: r.retried_count > 0 ? `Đã đồng bộ lại ${r.retried_count} bản ghi sang đồ thị.` : "Không có bản ghi nào cần đồng bộ lại." });
+      setNotice(outboxNotice(await smartGuardApi.admin.retryOutbox()));
+      loadAudit();
     } catch (err) {
       setNotice({ text: apiErrorMessage(err, "Chưa đồng bộ lại được."), bad: true });
     } finally {
