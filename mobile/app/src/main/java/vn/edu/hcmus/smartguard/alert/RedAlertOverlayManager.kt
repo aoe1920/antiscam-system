@@ -13,6 +13,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.view.Gravity
 import android.view.View
@@ -28,6 +29,7 @@ import vn.edu.hcmus.smartguard.ui.MainActivity
 @SuppressLint("StaticFieldLeak")
 object RedAlertOverlayManager {
     const val CHANNEL_ID = "smartguard_critical_alerts"
+    const val EXTRA_ALARM_OFF = "smartguard_alarm_off"
     private const val AUTO_DISMISS_MS = 30_000L
     private const val OVERLAY_TOP_PERCENT = 28
     private const val MAX_WIDTH_DP = 440
@@ -35,6 +37,7 @@ object RedAlertOverlayManager {
     private val mainHandler = Handler(Looper.getMainLooper())
     private var currentOverlayView: View? = null
     private var autoDismissTask: Runnable? = null
+    private var alarm: AlertAlarm? = null
 
     fun show(
         context: Context,
@@ -45,7 +48,7 @@ object RedAlertOverlayManager {
     ) {
         val app = context.applicationContext
         if (!fromUserTap) {
-            AlertSound.play(app)
+            mainHandler.post { alarmOf(app).start(repeat = source.keepsRinging) }
             showHighPriorityNotification(app, source, alert, actions)
         }
 
@@ -58,7 +61,21 @@ object RedAlertOverlayManager {
 
     fun dismiss(context: Context) {
         val app = context.applicationContext
-        mainHandler.post { removeOverlay(app) }
+        mainHandler.post { closeCard(app) }
+    }
+
+    fun stopAlarm() {
+        mainHandler.post { alarm?.stop() }
+    }
+
+    private fun alarmOf(app: Context): AlertAlarm =
+        alarm ?: AlertAlarm(PhoneAlarm(app), now = SystemClock::elapsedRealtime) { delayMs, task ->
+            mainHandler.postDelayed(task, delayMs)
+        }.also { alarm = it }
+
+    private fun closeCard(context: Context) {
+        alarm?.stop()
+        removeOverlay(context)
     }
 
     private fun showOverlay(context: Context, source: AlertSource, alert: RedAlert, actions: SosAlertActions) {
@@ -79,7 +96,7 @@ object RedAlertOverlayManager {
         }
 
         fun openAndClose(intent: Intent) {
-            if (runCatching { context.startActivity(intent) }.isSuccess) removeOverlay(context)
+            if (runCatching { context.startActivity(intent) }.isSuccess) closeCard(context)
         }
         val buttons = listOfNotNull(
             actions.callPhone?.let { phone ->
@@ -90,12 +107,12 @@ object RedAlertOverlayManager {
             }
         )
 
-        val card = AlertCard.create(context, source, alert, buttons) { removeOverlay(context) }
+        val card = AlertCard.create(context, source, alert, buttons) { closeCard(context) }
         val added = runCatching { wm.addView(card, params) }.isSuccess
         if (added) {
             AlertCard.appear(card)
             currentOverlayView = card
-            val task = Runnable { removeOverlay(context) }
+            val task = Runnable { closeCard(context) }
             autoDismissTask = task
             mainHandler.postDelayed(task, AUTO_DISMISS_MS)
         }
@@ -146,7 +163,15 @@ object RedAlertOverlayManager {
         )
         val openApp = pending(
             notificationId,
-            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            Intent(context, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .putExtra(EXTRA_ALARM_OFF, true)
+        )
+        val alarmOff = PendingIntent.getBroadcast(
+            context,
+            0,
+            Intent(context, AlarmOffReceiver::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val details = source.notice(alert)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
@@ -157,6 +182,7 @@ object RedAlertOverlayManager {
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setContentIntent(openApp)
+            .setDeleteIntent(alarmOff)
             .setAutoCancel(true)
         actions.callPhone?.let {
             notification.addAction(0, context.getString(R.string.alert_notification_action_call), pending(notificationId xor 1, dial(it)))
@@ -164,6 +190,7 @@ object RedAlertOverlayManager {
         actions.location?.let {
             notification.addAction(0, context.getString(R.string.alert_notification_action_location), pending(notificationId xor 2, map(it)))
         }
+        if (source.keepsRinging) notification.addAction(0, context.getString(R.string.alert_notification_action_quiet), alarmOff)
         manager.notify(source.name, notificationId, notification.build())
     }
 }

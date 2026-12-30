@@ -11,6 +11,9 @@ enum class AlertSource(val title: String, @DrawableRes val icon: Int, val tone: 
     EMAIL("Email nguy hiểm", R.drawable.ic_alert_email, AlertTone.ORANGE),
     FAMILY("Cảnh báo từ người thân", R.drawable.ic_alert_family, AlertTone.RED);
 
+    val keepsRinging: Boolean
+        get() = this == CALL || this == FAMILY
+
     fun titleOf(alert: RedAlert): String = if (this == FAMILY && alert.entity == null) NEEDS_HELP else title
 
     fun advice(entityType: String): String = when (this) {

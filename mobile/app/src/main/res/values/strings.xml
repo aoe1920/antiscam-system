@@ -8,5 +8,6 @@
     <string name="alert_overlay_view_location">Xem vị trí gần nhất</string>
     <string name="alert_notification_action_call">Gọi</string>
     <string name="alert_notification_action_location">Xem vị trí</string>
+    <string name="alert_notification_action_quiet">Tắt chuông</string>
     <string name="alert_channel_name">Cảnh báo khẩn cấp SmartGuard</string>
 </resources>

@@ -64,6 +64,7 @@ class MainActivity : ComponentActivity() {
 
     private fun handleAlertIntent(intent: Intent?) {
         if (intent == null) return
+        if (intent.getBooleanExtra(RedAlertOverlayManager.EXTRA_ALARM_OFF, false)) RedAlertOverlayManager.stopAlarm()
         val data = ALERT_KEYS.mapNotNull { key -> intent.getStringExtra(key)?.let { key to it } }.toMap()
         val push = SosPush.parse(data, intent.getLongExtra(EXTRA_SENT_TIME, 0L)) ?: return
         ALERT_KEYS.forEach(intent::removeExtra)
