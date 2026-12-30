@@ -13,21 +13,28 @@ class PermissionStateTest {
         overlay = true,
         notifications = true,
         location = true,
-        contacts = true
+        contacts = true,
+        hangUp = true
     )
 
     @Test
     fun everyLayerIsCounted() {
-        assertEquals(List(5) { true }, allOn.layers)
+        assertEquals(List(6) { true }, allOn.layers)
         assertEquals(4, allOn.copy(callScreeningSupported = false, callScreening = false).layers.size)
     }
 
     @Test
     fun aMissingLocationDoesNotMakeNotificationsLookOff() {
         for (state in listOf(allOn.copy(location = false), allOn.copy(contacts = false), allOn.copy(location = false, contacts = false))) {
-            assertEquals(listOf(true, true, true, true, false), state.layers)
+            assertEquals(listOf(true, true, true, true, true, false), state.layers)
         }
-        assertEquals(listOf(true, true, true, false, true), allOn.copy(notifications = false).layers)
+        assertEquals(listOf(true, true, true, true, false, true), allOn.copy(notifications = false).layers)
+    }
+
+    @Test
+    fun theHangUpButtonIsOptional() {
+        assertFalse(allOn.copy(hangUp = false).layers.all { it })
+        assertTrue(PermissionChecker.coreReady(allOn.copy(hangUp = false)))
     }
 
     private fun refused(missing: Boolean = true, before: Boolean = false, now: Boolean = false, ms: Long = 80) =

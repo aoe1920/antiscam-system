@@ -15,7 +15,7 @@ import vn.edu.hcmus.smartguard.R
 import vn.edu.hcmus.smartguard.domain.RedAlert
 import vn.edu.hcmus.smartguard.domain.RiskDisplay
 
-class AlertButton(val label: String, val main: Boolean, val onClick: () -> Unit)
+class AlertButton(val label: String, val main: Boolean, val stays: () -> Boolean = { true }, val onClick: () -> Unit)
 
 object AlertCard {
     private const val SHORT_LABEL = 16
@@ -60,12 +60,21 @@ object AlertCard {
             row.addView(
                 (inflater.inflate(layout, row, false) as Button).apply {
                     text = button.label
+                    tag = button
                     setOnClickListener { button.onClick() }
                 }
             )
         }
         root.findViewById<View>(R.id.alert_close).setOnClickListener { onClose() }
         return root
+    }
+
+    fun hideStaleButtons(root: View) {
+        val row = root.findViewById<ViewGroup>(R.id.alert_buttons)
+        for (i in 0 until row.childCount) {
+            val view = row.getChildAt(i)
+            if (view.visibility == View.VISIBLE && (view.tag as? AlertButton)?.stays?.invoke() == false) view.visibility = View.GONE
+        }
     }
 
     fun appear(root: View) {

@@ -9,7 +9,7 @@ class AlertAlarmTest {
     private class Phone : AlarmOutput {
         override var talking = false
         var rings = 0
-        var vibrations = mutableListOf<Boolean>()
+        val vibrations = mutableListOf<Long>()
         var on = false
         var vibratorBroken = false
 
@@ -18,9 +18,9 @@ class AlertAlarmTest {
             on = true
         }
 
-        override fun vibrate(repeat: Boolean) {
+        override fun vibrate(patternMs: LongArray) {
             if (vibratorBroken) error("no vibrator")
-            vibrations += repeat
+            vibrations += patternMs.sum()
             on = true
         }
 
@@ -51,7 +51,7 @@ class AlertAlarmTest {
         pass(AlertAlarm.MAX_MS - 1)
         assertTrue(phone.on)
         assertEquals(20, phone.rings)
-        assertEquals(listOf(true), phone.vibrations)
+        assertEquals(listOf(AlertAlarm.MAX_MS), phone.vibrations)
         pass(1)
         assertFalse(phone.on)
         pass(60_000)
@@ -105,7 +105,7 @@ class AlertAlarmTest {
         assertTrue(phone.on)
         pass(60_000)
         assertEquals(1, phone.rings)
-        assertEquals(listOf(false), phone.vibrations)
+        assertEquals(listOf(1_000L), phone.vibrations)
         assertFalse(phone.on)
     }
 
@@ -124,7 +124,7 @@ class AlertAlarmTest {
         alarm.start(repeat = true)
         pass(60_000)
         assertEquals(0, phone.rings)
-        assertEquals(listOf(false), phone.vibrations)
+        assertEquals(listOf(1_000L), phone.vibrations)
         assertFalse(phone.on)
     }
 

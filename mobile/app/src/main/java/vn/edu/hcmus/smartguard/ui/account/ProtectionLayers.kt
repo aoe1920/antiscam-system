@@ -48,6 +48,16 @@ fun ProtectionLayers(permissions: PermissionState, actions: PermissionActions) {
                 onClick = actions.callScreening
             )
             HorizontalDivider(color = Water.Hairline)
+            if (permissions.callScreeningSupported) {
+                LayerRow(
+                    icon = WaterIcons.PhoneOff,
+                    title = "Nút ngắt cuộc gọi",
+                    detail = "Bấm một lần trên thẻ cảnh báo là ngắt. Cần quyền gọi điện và danh bạ. App không bao giờ tự ngắt.",
+                    on = permissions.hangUp,
+                    onClick = actions.hangUp
+                )
+                HorizontalDivider(color = Water.Hairline)
+            }
             LayerRow(
                 icon = WaterIcons.Message,
                 title = "Đọc tin nhắn",

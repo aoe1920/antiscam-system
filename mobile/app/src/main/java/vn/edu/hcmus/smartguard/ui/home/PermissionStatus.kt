@@ -8,6 +8,7 @@ import android.os.Build
 import android.provider.Settings
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import vn.edu.hcmus.smartguard.service.call.HangUp
 
 data class PermissionState(
 
@@ -17,7 +18,8 @@ data class PermissionState(
     val overlay: Boolean,
     val notifications: Boolean,
     val location: Boolean,
-    val contacts: Boolean
+    val contacts: Boolean,
+    val hangUp: Boolean = false
 ) {
     val locationAndContacts: Boolean
         get() = location && contacts
@@ -25,6 +27,7 @@ data class PermissionState(
     val layers: List<Boolean>
         get() = listOfNotNull(
             callScreening.takeIf { callScreeningSupported },
+            hangUp.takeIf { callScreeningSupported },
             notificationListener,
             overlay,
             notifications,
@@ -49,9 +52,14 @@ object PermissionChecker {
             overlay = Settings.canDrawOverlays(context),
             notifications = NotificationManagerCompat.from(context).areNotificationsEnabled(),
             location = hasAnyLocation(context),
-            contacts = granted(context, Manifest.permission.READ_CONTACTS)
+            contacts = granted(context, Manifest.permission.READ_CONTACTS),
+            hangUp = canHangUp(context)
         )
     }
+
+    fun canHangUp(context: Context): Boolean = missingHangUp(context).isEmpty()
+
+    fun missingHangUp(context: Context): List<String> = HangUp.PERMISSIONS.filterNot { granted(context, it) }
 
     fun missingNotifications(context: Context): List<String> =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&

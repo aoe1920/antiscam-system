@@ -65,6 +65,7 @@ private const val HISTORY_SHOWN = 10
 
 data class PermissionActions(
     val callScreening: () -> Unit,
+    val hangUp: () -> Unit,
     val notificationListener: () -> Unit,
     val overlay: () -> Unit,
     val notifications: () -> Unit,

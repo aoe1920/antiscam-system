@@ -18,19 +18,22 @@ import android.provider.Settings
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
+import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import vn.edu.hcmus.smartguard.R
 import vn.edu.hcmus.smartguard.domain.AreaAlert
 import vn.edu.hcmus.smartguard.domain.LatLng
 import vn.edu.hcmus.smartguard.domain.RedAlert
+import vn.edu.hcmus.smartguard.service.call.HangUp
 import vn.edu.hcmus.smartguard.ui.MainActivity
 
 @SuppressLint("StaticFieldLeak")
 object RedAlertOverlayManager {
     const val CHANNEL_ID = "smartguard_critical_alerts"
     const val EXTRA_ALARM_OFF = "smartguard_alarm_off"
-    private const val AUTO_DISMISS_MS = 30_000L
+    private const val AUTO_DISMISS_MS = AlertAlarm.MAX_MS
+    private const val REFRESH_MS = 500L
     private const val OVERLAY_TOP_PERCENT = 28
     private const val MAX_WIDTH_DP = 440
 
@@ -44,7 +47,8 @@ object RedAlertOverlayManager {
         source: AlertSource,
         alert: RedAlert,
         fromUserTap: Boolean = false,
-        actions: SosAlertActions = SosAlertActions()
+        actions: SosAlertActions = SosAlertActions(),
+        hangUp: HangUp? = null
     ) {
         val app = context.applicationContext
         if (!fromUserTap) {
@@ -56,7 +60,7 @@ object RedAlertOverlayManager {
             return
         }
 
-        mainHandler.post { showOverlay(app, source, alert, actions) }
+        mainHandler.post { showOverlay(app, source, alert, actions, hangUp) }
     }
 
     fun dismiss(context: Context) {
@@ -78,7 +82,7 @@ object RedAlertOverlayManager {
         removeOverlay(context)
     }
 
-    private fun showOverlay(context: Context, source: AlertSource, alert: RedAlert, actions: SosAlertActions) {
+    private fun showOverlay(context: Context, source: AlertSource, alert: RedAlert, actions: SosAlertActions, hangUp: HangUp?) {
         removeOverlay(context)
         val wm = context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager ?: return
         val screen = context.resources.displayMetrics
@@ -98,14 +102,23 @@ object RedAlertOverlayManager {
         fun openAndClose(intent: Intent) {
             if (runCatching { context.startActivity(intent) }.isSuccess) closeCard(context)
         }
-        val buttons = listOfNotNull(
-            actions.callPhone?.let { phone ->
-                AlertButton(context.getString(R.string.alert_overlay_call_family), main = true) { openAndClose(dial(phone)) }
-            },
-            actions.location?.let { place ->
-                AlertButton(context.getString(R.string.alert_overlay_view_location), main = false) { openAndClose(map(place)) }
+        fun endCallAndClose(call: HangUp) {
+            if (!call.press()) Toast.makeText(context, R.string.alert_hang_up_failed, Toast.LENGTH_LONG).show()
+            closeCard(context)
+        }
+        val buttons = source.actionsOnCard(actions, canHangUp = hangUp?.available() == true).mapNotNull { action ->
+            when (action) {
+                AlertAction.HANG_UP -> hangUp?.let { call ->
+                    AlertButton(context.getString(R.string.alert_overlay_hang_up), main = true, stays = call::available) { endCallAndClose(call) }
+                }
+                AlertAction.CALL_FAMILY -> actions.callPhone?.let { phone ->
+                    AlertButton(context.getString(R.string.alert_overlay_call_family), main = true) { openAndClose(dial(phone)) }
+                }
+                AlertAction.SEE_PLACE -> actions.location?.let { place ->
+                    AlertButton(context.getString(R.string.alert_overlay_view_location), main = false) { openAndClose(map(place)) }
+                }
             }
-        )
+        }
 
         val card = AlertCard.create(context, source, alert, buttons) { closeCard(context) }
         val added = runCatching { wm.addView(card, params) }.isSuccess
@@ -115,7 +128,14 @@ object RedAlertOverlayManager {
             val task = Runnable { closeCard(context) }
             autoDismissTask = task
             mainHandler.postDelayed(task, AUTO_DISMISS_MS)
+            if (hangUp != null) refreshButtons(card)
         }
+    }
+
+    private fun refreshButtons(card: View) {
+        if (currentOverlayView !== card) return
+        AlertCard.hideStaleButtons(card)
+        mainHandler.postDelayed({ refreshButtons(card) }, REFRESH_MS)
     }
 
     private fun removeOverlay(context: Context) {

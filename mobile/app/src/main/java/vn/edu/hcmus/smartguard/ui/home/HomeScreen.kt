@@ -280,6 +280,7 @@ fun HomeScreen(activity: MainActivity) {
                 activity.requestCallScreeningRole()
             }
         },
+        hangUp = { askFor(PermissionChecker.missingHangUp(context), appSettings) },
         notificationListener = { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) },
         overlay = { context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, packageUri)) },
         notifications = { askFor(PermissionChecker.missingNotifications(context), notificationSettings) },
