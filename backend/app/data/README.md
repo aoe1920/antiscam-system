@@ -13,3 +13,10 @@ Trọng số của mô hình chấm chữ dùng trong `text_filter_service.py`: 
 - **Ngưỡng:** hai mức do người dùng chọn (`protection_mode`). `STRICT` (mặc định) nhắc nhẹ từ 40%, cảnh báo rõ từ 60%. `RELAXED` nhắc nhẹ từ 70%, cảnh báo rõ từ 85%. Chọn bằng kiểm định chéo trên dữ liệu huấn luyện, đổi ở `TextFilterService.THRESHOLDS`.
 
 Muốn đổi hàm chuẩn hóa chữ trong `TextScamModel` thì phải huấn luyện lại. Không dùng các bộ dữ liệu trên để báo cáo độ chính xác, trừ phần test đã tách riêng.
+
+# vn_sms_train.csv
+
+Tập `train.csv` (2.394 SMS tiếng Việt: 1.754 hợp lệ, 640 rác/lừa đảo) từ `trannguyenthaituan/vietnamese_sms_dataset` (giấy phép **CC BY 4.0**, đã ẩn danh PII `[PHONE]`, `[BANK_ACC]`, `[MONEY]`, `[TIME]`).
+
+- Dùng trong `VietnameseScamMLClassifier` (`ml_classifier_service.py`) để cân bằng lớp `CLEAN` khi phân loại loại lừa đảo chi tiết và làm bộ phân loại dự phòng nếu thiếu `text_scam_model.npz`.
+- Tập `test.csv` (597 SMS) được tách riêng hoàn toàn để đánh giá, không đưa vào huấn luyện.

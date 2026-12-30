@@ -102,7 +102,7 @@ def test_fcm_dispatch_uses_data_only_high_priority_android_payload(monkeypatch):
 
     def fake_send(msg, app=None):
         captured["msg"] = msg
-        return "projects/smartguard-63673/messages/12345"
+        return "projects/smartguard-518821/messages/12345"
 
     monkeypatch.setattr(fcm_service.messaging, "send", fake_send)
     deliveries = FcmAdapter.dispatch_sos(
