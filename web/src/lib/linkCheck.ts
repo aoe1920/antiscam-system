@@ -30,6 +30,7 @@ export interface LinkVerdict {
   level: RiskLevel;
   score: number;
   malicious: boolean;
+  whitelisted: boolean;
   reason: string | null;
 }
 
@@ -51,6 +52,7 @@ export function toLinkVerdict(link: string, data: unknown): LinkVerdict | null {
     level: levelFromScore(score),
     score,
     malicious,
+    whitelisted: d.is_whitelisted === true,
     reason,
   };
 }
@@ -63,7 +65,7 @@ function postIsWorse(post: ResultView, verdict: LinkVerdict): boolean {
 
 export function withLinkVerdict(link: string, verdict: LinkVerdict, post: ResultView | null): ResultView {
   if (post && postIsWorse(post, verdict)) return { ...post, subject: link };
-  const isWhitelisted = verdict.level === "SAFE" && post?.isWhitelisted === true;
+  const isWhitelisted = verdict.level === "SAFE" && (verdict.whitelisted || post?.isWhitelisted === true);
   return {
     risk: verifiedRiskOf(verdict.level, verdict.score, isWhitelisted),
     score: verdict.score,
