@@ -99,7 +99,6 @@ async def submit_dispute(
         reason=payload.reason,
         citizen_id_front_url=payload.citizen_id_front_url,
         citizen_id_back_url=payload.citizen_id_back_url,
-        bank_confirmation_url=payload.bank_confirmation_url,
         authenticated_phone=auth_phone,
         all_reports=REPORT_STORE,
     )

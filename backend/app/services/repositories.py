@@ -370,7 +370,25 @@ class OutboxSyncService:
         elif is_neo4j_configured():
             sync_status = "FAILED"
 
-        GraphService.OFFLINE_REGISTRY.pop(entity_val, None)
+        cls.OUTBOX_QUEUE.pop(report["report_id"], None)
+        remaining = next(
+            (
+                item["payload"]
+                for item in cls.OUTBOX_QUEUE.values()
+                if item["type"] == "REPORT_APPROVAL"
+                and item["payload"]["entity_value"] == entity_val
+                and item["payload"].get("status") == "APPROVED"
+            ),
+            None,
+        )
+        if remaining is None:
+            GraphService.OFFLINE_REGISTRY.pop(entity_val, None)
+        else:
+            GraphService.OFFLINE_REGISTRY[entity_val] = {
+                "depth": 1,
+                "penalty": 100.0,
+                "reason": remaining.get("description") or f"Báo cáo đã duyệt #{remaining['report_id']}",
+            }
         phash = report.get("evidence_phash")
         if phash and phash in cls.APPROVED_PHASHES:
             cls.APPROVED_PHASHES.remove(phash)

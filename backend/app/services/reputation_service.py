@@ -178,7 +178,6 @@ class ReputationService:
         reason: str,
         citizen_id_front_url: str,
         citizen_id_back_url: str,
-        bank_confirmation_url: Optional[str],
         authenticated_phone: Optional[str],
         all_reports: List[Dict[str, Any]],
     ) -> Dict[str, Any]:
@@ -210,13 +209,9 @@ class ReputationService:
         if etype == "domain" and UrlService.is_whitelisted_domain(eval_val):
             ownership_verified = True
             checks_passed.append("OFFICIAL_WHITELIST_DOMAIN_MATCH")
-        elif etype == "phone_number" and authenticated_phone and authenticated_phone == norm_app_phone == eval_val:
-            ownership_verified = True
-            checks_passed.append("AUTHENTICATED_PHONE_OWNER_MATCH")
-        elif etype == "bank_account" and bank_confirmation_url and bank_confirmation_url.startswith("https://"):
-            ownership_verified = True
-            checks_passed.append("BANK_STATEMENT_CONFIRMATION_ATTACHED")
         else:
+            if etype == "phone_number" and authenticated_phone and authenticated_phone == norm_app_phone == eval_val:
+                checks_passed.append("AUTHENTICATED_PHONE_OWNER_MATCH")
             checks_failed.append("OWNERSHIP_PROOF_NEEDS_MANUAL_CHECK")
 
         corroborating_approved = sum(
@@ -240,17 +235,7 @@ class ReputationService:
         if report_tainted:
             checks_passed.append("SOURCE_REPORT_LOW_TRUST_OR_FLAGGED")
 
-        auto_accept = (
-            len(checks_failed) == 0
-            and ownership_verified
-            and has_kyc_docs
-            and low_corroboration
-            and (
-                report_tainted
-                or (etype == "bank_account" and bool(bank_confirmation_url) and authenticated_phone == norm_app_phone)
-                or (etype == "phone_number" and authenticated_phone == eval_val)
-            )
-        )
+        auto_accept = ownership_verified and len(checks_failed) == 0
 
         confidence = round(
             min(1.0, max(0.0, len(checks_passed) / float(max(1, len(checks_passed) + len(checks_failed))))),

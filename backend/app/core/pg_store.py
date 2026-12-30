@@ -282,6 +282,29 @@ class SupabasePgStore:
         except Exception:
             return None
 
+    @staticmethod
+    def _domain_host(value: str) -> str:
+        host = value.strip().lower().replace("https://", "").replace("http://", "").split("/")[0]
+        return host[4:] if host.startswith("www.") else host
+
+    @classmethod
+    def _has_approved_report(cls, cur: Any, entity_type: str, entity_value: str) -> bool:
+        if entity_type == "domain":
+            host = cls._domain_host(entity_value)
+            cur.execute(
+                """
+                SELECT entity_value FROM scam_reports
+                WHERE entity_type = %s AND status = 'APPROVED' AND strpos(lower(entity_value), %s) > 0;
+                """,
+                (entity_type, host),
+            )
+            return any(cls._domain_host(row[0]) == host for row in cur.fetchall())
+        cur.execute(
+            "SELECT 1 FROM scam_reports WHERE entity_type = %s AND entity_value = %s AND status = 'APPROVED' LIMIT 1;",
+            (entity_type, entity_value),
+        )
+        return cur.fetchone() is not None
+
     @classmethod
     def _sync_reported_entity_table(cls, cur: Any, entity_type: str, entity_value: str, mark_blacklisted: bool) -> None:
         val = entity_value.strip()
@@ -331,9 +354,7 @@ class SupabasePgStore:
                     (val[:50],),
                 )
         elif entity_type == "domain":
-            host = val.lower().replace("https://", "").replace("http://", "").split("/")[0]
-            if host.startswith("www."):
-                host = host[4:]
+            host = cls._domain_host(val)
             if not host:
                 return
             if mark_blacklisted:
@@ -665,7 +686,7 @@ class SupabasePgStore:
         pg_sync = sync_status if sync_status in ("PENDING", "SYNCED", "FAILED") else "SYNCED"
         try:
             with psycopg.connect(dsn, autocommit=True) as conn:
-                with conn.cursor() as cur:
+                with conn.transaction(), conn.cursor() as cur:
                     cur.execute(
                         """
                         UPDATE disputes
@@ -686,7 +707,7 @@ class SupabasePgStore:
                             (rep_id,),
                         )
                         r_row = cur.fetchone()
-                        if r_row:
+                        if r_row and not cls._has_approved_report(cur, r_row[0], r_row[1]):
                             cls._sync_reported_entity_table(cur, r_row[0], r_row[1], mark_blacklisted=False)
         except Exception:
             pass
