@@ -33,7 +33,6 @@ class TextScamModel:
     """
 
     WINDOW_CHARS = 1500
-    # Shorter ordinary sentences ("Bạn nhận được sách chưa") look like the scrambled spam in the training data.
     MIN_WORDS = 8
     HEADS = ("SCAM", "URGENCY", "DEPOSIT", "COMMISSION", "AUTHORITY")
     VIEWS = (
@@ -246,13 +245,11 @@ class TextFilterService:
     modes, and so are known accounts, phone numbers, images and links, which other services check.
     """
 
-    # Chosen on out-of-fold training scores, not on the test sets.
     THRESHOLDS = {
         ProtectionMode.STRICT: TextThresholds(keyword_floor=0.05, uncertain=0.15, tactic_floor=0.30, notice=0.40, clear=0.60),
         ProtectionMode.RELAXED: TextThresholds(keyword_floor=0.30, uncertain=0.30, tactic_floor=0.50, notice=0.70, clear=0.85),
     }
 
-    # All thresholds were picked by grouped cross-validation over the training data, never on test data.
     TACTIC_THRESHOLDS = {"URGENCY": 0.35, "DEPOSIT": 0.63, "COMMISSION": 0.47, "AUTHORITY": 0.25}
     TACTIC_REASONS = {
         "URGENCY": "Thúc ép làm nhanh hoặc dọa mất quyền lợi",
@@ -362,7 +359,6 @@ class TextFilterService:
         probability = scores["SCAM"] if scores else None
         p = probability or 0.0
 
-        # All zeros means the text was too short to score, so the keywords decide alone.
         unscored = scores is None or not any(scores.values())
         counted = list(tactics) if unscored or p >= limits.keyword_floor else []
         keyword_hit = bool(counted)

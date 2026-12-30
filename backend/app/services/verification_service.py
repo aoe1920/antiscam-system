@@ -150,8 +150,6 @@ class VerificationService:
             official_urls_only=bool(extracted["urls"]) and whitelisted_url_count == len(extracted["urls"]),
             mode=request.protection_mode,
         )
-        # The seed-corpus classifier flags most ordinary messages, so it only names the scam type
-        # once the text filter has raised a warning. Without the model file it decides as before.
         text_flagged = verdict.level > TextLevel.NONE or verdict.probability is None
         tactics, tactic_score = verdict.tactics, tactic_score if verdict.tactics else 0.0
         s_p, nlp_patterns, what_if_scenarios = 0.0, [], []
