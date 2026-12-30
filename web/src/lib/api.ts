@@ -1,4 +1,5 @@
 import axios from "axios";
+import type { OutboxRetry } from "./admin";
 import type { BankRow } from "./banks";
 import { installAuth, loadSession, sessionFromLogin, type Role, type Session } from "./auth";
 import { formatPhone } from "./phone";
@@ -251,7 +252,7 @@ export const smartGuardApi = {
         status: string;
         suspended_until: string | null;
       },
-    retryOutbox: async () => (await apiClient.post("/admin/outbox/retry")).data.data as { retried_count: number },
+    retryOutbox: async () => (await apiClient.post("/admin/outbox/retry")).data.data as OutboxRetry,
   },
   fetchNearbyAlerts: async (lat = 10.762622, lng = 106.682333, radius_km = 3) => {
     const res = await apiClient.get("/alerts/nearby", {

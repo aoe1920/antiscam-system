@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkScoring, deadlineText, rowsOf, sortDisputes, sortReports, toForm, toPayload, type DisputeRow, type ReportRow } from "./admin";
+import { checkScoring, deadlineText, outboxNotice, rowsOf, sortDisputes, sortReports, toForm, toPayload, type DisputeRow, type ReportRow } from "./admin";
 
 const rep = (id: string, status: string, created_at?: string) => ({ report_id: id, status, created_at }) as ReportRow;
 const dsp = (id: string, status: string, deadline_at?: string) => ({ dispute_id: id, status, deadline_at }) as DisputeRow;
@@ -87,5 +87,19 @@ describe("rowsOf", () => {
   it("bỏ bản ghi hỏng và dữ liệu không phải mảng", () => {
     expect(rowsOf<ReportRow>([{ report_id: "a" }, null, { report_id: 3 }, "x"], "report_id")).toEqual([{ report_id: "a" }]);
     expect(rowsOf<ReportRow>(null, "report_id")).toEqual([]);
+  });
+});
+
+describe("kết quả đồng bộ lại đồ thị", () => {
+  it.each([
+    ["hỏng hết", { retried_count: 3, failed_count: 3 }, "Còn 3 bản ghi chưa đồng bộ được. Thử lại sau ít phút.", true],
+    ["hỏng một phần", { retried_count: 5, failed_count: 2 }, "Đã đồng bộ lại 3 bản ghi, còn 2 bản ghi chưa đồng bộ được. Thử lại sau ít phút.", true],
+    ["xong hết", { retried_count: 4, failed_count: 0 }, "Đã đồng bộ lại 4 bản ghi sang đồ thị.", undefined],
+    ["không có gì để làm", { retried_count: 0, failed_count: 0 }, "Không có bản ghi nào cần đồng bộ lại.", undefined],
+    ["máy chủ cũ không trả failed_count", { retried_count: 2 }, "Đã đồng bộ lại 2 bản ghi sang đồ thị.", undefined],
+  ])("%s", (_, result, text, bad) => {
+    const notice = outboxNotice(result);
+    expect(notice.text).toBe(text);
+    expect(notice.bad).toBe(bad);
   });
 });

@@ -72,7 +72,22 @@ export const ACTION_LABEL: Record<string, string> = {
   UPDATE_SYSTEM_CONFIGS: "Đổi trọng số",
   UPDATE_USER_STATUS: "Đổi trạng thái người dùng",
   UPSERT_BANK: "Cập nhật ngân hàng",
+  RETRY_OUTBOX: "Đồng bộ lại đồ thị",
 };
+
+export interface OutboxRetry {
+  retried_count: number;
+  failed_count?: number;
+}
+
+export function outboxNotice({ retried_count, failed_count = 0 }: OutboxRetry): { text: string; bad?: boolean } {
+  const synced = retried_count - failed_count;
+  if (failed_count > 0) {
+    const done = synced > 0 ? `Đã đồng bộ lại ${synced} bản ghi, còn ` : "Còn ";
+    return { text: `${done}${failed_count} bản ghi chưa đồng bộ được. Thử lại sau ít phút.`, bad: true };
+  }
+  return { text: synced > 0 ? `Đã đồng bộ lại ${synced} bản ghi sang đồ thị.` : "Không có bản ghi nào cần đồng bộ lại." };
+}
 
 export const isPendingReport = (r: ReportRow) => r.status === "PENDING_VERIFICATION";
 export const isPendingDispute = (d: DisputeRow) => d.status === "PROCESSING";
