@@ -14,7 +14,7 @@ from backend.app.api.v1.endpoints.sos import router as sos_router
 from backend.app.api.v1.endpoints.verification import router as verification_router
 from backend.app.core.config import settings
 from backend.app.core.database import get_neo4j_driver
-from backend.app.core.pg_store import SupabasePgStore
+from backend.app.core.pg_store import StoreUnavailable, SupabasePgStore
 from backend.app.core.runtime_infra import RateLimitGuard
 
 app = FastAPI(
@@ -75,6 +75,19 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.exception_handler(StoreUnavailable)
+async def store_unavailable(request: Request, exc: StoreUnavailable):
+    return JSONResponse(
+        status_code=503,
+        content={
+            "detail": {
+                "code": "DATABASE_UNAVAILABLE",
+                "message": "Hệ thống dữ liệu đang tạm bận. Thử lại sau ít phút.",
+            }
+        },
+    )
 
 
 app.include_router(verification_router, prefix=settings.API_V1_STR)

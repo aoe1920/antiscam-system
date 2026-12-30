@@ -13,6 +13,14 @@ except ImportError:
     dict_row = None
 
 
+class StoreUnavailable(Exception):
+    pass
+
+
+class EmailInUse(StoreUnavailable):
+    pass
+
+
 class SupabasePgStore:
     @classmethod
     def dsn(cls) -> Optional[str]:
@@ -31,10 +39,11 @@ class SupabasePgStore:
         return bool(cls.dsn())
 
     @classmethod
-    def upsert_user(cls, user: Dict[str, Any]) -> None:
+    def upsert_user(cls, user: Dict[str, Any]) -> Optional[str]:
+        """Returns the account id, or None when the phone already belongs to a registered account."""
         dsn = cls.dsn()
         if not dsn:
-            return
+            return user["user_id"]
         try:
             with psycopg.connect(dsn, autocommit=True) as conn:
                 with conn.cursor() as cur:
@@ -48,7 +57,9 @@ class SupabasePgStore:
                             hashed_password = EXCLUDED.hashed_password,
                             status = EXCLUDED.status,
                             role = EXCLUDED.role,
-                            updated_at = CURRENT_TIMESTAMP;
+                            updated_at = CURRENT_TIMESTAMP
+                        WHERE users.hashed_password = 'unclaimed_mobile_account'
+                        RETURNING id::text;
                         """,
                         (
                             user["full_name"],
@@ -59,11 +70,15 @@ class SupabasePgStore:
                             user.get("status", "active"),
                         ),
                     )
-        except Exception:
-            pass
+                    row = cur.fetchone()
+                    return row[0] if row else None
+        except psycopg.errors.UniqueViolation as exc:
+            raise EmailInUse() from exc
+        except Exception as exc:
+            raise StoreUnavailable() from exc
 
     @classmethod
-    def get_user_by_phone(cls, phone: str) -> Optional[Dict[str, Any]]:
+    def get_user_by_phone(cls, phone: str, strict: bool = False) -> Optional[Dict[str, Any]]:
         dsn = cls.dsn()
         if not dsn:
             return None
@@ -75,11 +90,13 @@ class SupabasePgStore:
                         (phone.strip(),),
                     )
                     return cur.fetchone()
-        except Exception:
+        except Exception as exc:
+            if strict:
+                raise StoreUnavailable() from exc
             return None
 
     @classmethod
-    def get_user_by_email(cls, email: str) -> Optional[Dict[str, Any]]:
+    def get_user_by_email(cls, email: str, strict: bool = False) -> Optional[Dict[str, Any]]:
         dsn = cls.dsn()
         clean_email = (email or "").strip().lower()
         if not dsn or not clean_email:
@@ -92,7 +109,9 @@ class SupabasePgStore:
                         (clean_email,),
                     )
                     return cur.fetchone()
-        except Exception:
+        except Exception as exc:
+            if strict:
+                raise StoreUnavailable() from exc
             return None
 
     @classmethod

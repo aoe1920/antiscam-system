@@ -19,7 +19,7 @@ from backend.app.core.security import (
     decode_access_token
 )
 from backend.app.core.config import settings
-from backend.app.core.pg_store import SupabasePgStore
+from backend.app.core.pg_store import EmailInUse, SupabasePgStore
 
 router = APIRouter()
 
@@ -74,13 +74,15 @@ async def login_with_google(payload: GoogleAuthRequest):
 
     user = next((u for u in USER_STORE.values() if str(u.get("email") or "").lower() == email), None)
     if not user:
-        user = SupabasePgStore.get_user_by_email(email)
+        user = SupabasePgStore.get_user_by_email(email, strict=True)
         if user:
             USER_STORE[user["phone"]] = user
 
     if not user:
         synthetic_phone = "gg_" + hashlib.sha256(sub.encode("utf-8")).hexdigest()[:12]
-        existing_by_key = USER_STORE.get(synthetic_phone) or SupabasePgStore.get_user_by_phone(synthetic_phone)
+        existing_by_key = USER_STORE.get(synthetic_phone) or SupabasePgStore.get_user_by_phone(
+            synthetic_phone, strict=True
+        )
         if existing_by_key:
             user = existing_by_key
             USER_STORE[user["phone"]] = user
@@ -97,12 +99,9 @@ async def login_with_google(payload: GoogleAuthRequest):
                 "suspended_until": None,
                 "created_at": now_iso,
             }
-            USER_STORE[synthetic_phone] = user
             SupabasePgStore.upsert_user(user)
-            persisted = SupabasePgStore.get_user_by_phone(synthetic_phone)
-            if persisted:
-                user = persisted
-                USER_STORE[synthetic_phone] = user
+            user = SupabasePgStore.get_user_by_phone(synthetic_phone, strict=True) or user
+            USER_STORE[synthetic_phone] = user
 
     if user.get("status") in ("suspended", "banned"):
         raise HTTPException(
@@ -145,7 +144,7 @@ async def register(payload: UserRegisterRequest):
 
     clean_phone = payload.phone.strip()
     existing_ram = USER_STORE.get(clean_phone)
-    existing_pg = SupabasePgStore.get_user_by_phone(clean_phone)
+    existing_pg = SupabasePgStore.get_user_by_phone(clean_phone, strict=True)
     if existing_ram and existing_ram.get("hashed_password") != "unclaimed_mobile_account":
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -158,10 +157,9 @@ async def register(payload: UserRegisterRequest):
             detail={"code": "PHONE_ALREADY_EXISTS", "message": "Số điện thoại đã được đăng ký"}
         )
 
-    user_id = (existing_pg or {}).get("user_id") or str(uuid.uuid4())
     now_iso = datetime.now(timezone.utc).isoformat()
     user_record = {
-        "user_id": user_id,
+        "user_id": (existing_pg or {}).get("user_id") or str(uuid.uuid4()),
         "full_name": payload.full_name.strip(),
         "phone": clean_phone,
         "email": payload.email,
@@ -171,8 +169,20 @@ async def register(payload: UserRegisterRequest):
         "suspended_until": None,
         "created_at": now_iso
     }
+    try:
+        user_id = SupabasePgStore.upsert_user(user_record)
+    except EmailInUse:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={"code": "EMAIL_ALREADY_EXISTS", "message": "Email đã được dùng cho tài khoản khác"}
+        )
+    if user_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={"code": "PHONE_ALREADY_EXISTS", "message": "Số điện thoại đã được đăng ký"}
+        )
+    user_record["user_id"] = user_id
     USER_STORE[clean_phone] = user_record
-    SupabasePgStore.upsert_user(user_record)
 
     return GenericAuthResponse(
         success=True,

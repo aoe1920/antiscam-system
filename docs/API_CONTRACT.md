@@ -53,6 +53,8 @@ Tài liệu xác lập hợp đồng giao tiếp REST JSON giữa máy chủ Bac
 }
 ```
 
+`POST /auth/register` trả `400` với mã `PHONE_ALREADY_EXISTS` hoặc `EMAIL_ALREADY_EXISTS` khi số điện thoại, email đã thuộc tài khoản khác. Đăng ký và đăng nhập Google trả `503 DATABASE_UNAVAILABLE` khi máy chủ không đọc hoặc không ghi được cơ sở dữ liệu; client giữ nội dung đang nhập và cho thử lại.
+
 **Response `POST /auth/login` — HTTP `200`:**
 ```json
 {
