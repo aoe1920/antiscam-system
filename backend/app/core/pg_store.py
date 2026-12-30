@@ -423,7 +423,23 @@ class SupabasePgStore:
             pass
 
     @classmethod
-    def list_unsynced_approved_reports(cls) -> List[Dict[str, Any]]:
+    def list_unsynced_approved_reports(cls, include_synced: bool = False) -> List[Dict[str, Any]]:
+        condition = "sr.status = 'APPROVED'"
+        if not include_synced:
+            condition += " AND sr.sync_status IN ('FAILED', 'PENDING')"
+        return cls._list_outbox_reports(condition)
+
+    @classmethod
+    def list_unsynced_accepted_disputes(cls, include_synced: bool = False) -> List[Dict[str, Any]]:
+        condition = "d.report_id = sr.id AND d.status = 'ACCEPTED'"
+        if not include_synced:
+            condition += " AND d.sync_status IN ('FAILED', 'PENDING')"
+        return cls._list_outbox_reports(
+            f"sr.status = 'DISPUTED' AND EXISTS (SELECT 1 FROM disputes d WHERE {condition})"
+        )
+
+    @classmethod
+    def _list_outbox_reports(cls, condition: str) -> List[Dict[str, Any]]:
         dsn = cls.dsn()
         if not dsn:
             return []
@@ -431,7 +447,7 @@ class SupabasePgStore:
             with psycopg.connect(dsn, row_factory=dict_row) as conn:
                 with conn.cursor() as cur:
                     cur.execute(
-                        """
+                        f"""
                         SELECT sr.id::text AS report_id,
                                sr.entity_type,
                                sr.entity_value,
@@ -444,7 +460,7 @@ class SupabasePgStore:
                                (SELECT ih.phash FROM image_hashes ih WHERE ih.report_id = sr.id ORDER BY ih.created_at ASC LIMIT 1) AS evidence_phash
                         FROM scam_reports sr
                         LEFT JOIN incident_categories ic ON ic.id = sr.category_id
-                        WHERE sr.status = 'APPROVED' AND sr.sync_status IN ('FAILED', 'PENDING');
+                        WHERE {condition};
                         """
                     )
                     return [cls._format_report_row(r) for r in cur.fetchall()]
@@ -452,23 +468,32 @@ class SupabasePgStore:
             return []
 
     @classmethod
-    def update_report_sync_status(cls, report_id: str, sync_status: str) -> None:
+    def update_sync_status(cls, report_ids: List[str], sync_status: str, disputes: bool = False) -> None:
         dsn = cls.dsn()
         if not dsn:
             return
-        try:
-            import uuid
-            uuid.UUID(str(report_id))
-        except ValueError:
+        import uuid
+        ids = []
+        for report_id in report_ids:
+            try:
+                ids.append(str(uuid.UUID(str(report_id))))
+            except ValueError:
+                continue
+        if not ids:
             return
         pg_sync = sync_status if sync_status in ("PENDING", "SYNCED", "FAILED") else "SYNCED"
         try:
             with psycopg.connect(dsn, autocommit=True) as conn:
                 with conn.cursor() as cur:
                     cur.execute(
-                        "UPDATE scam_reports SET sync_status = %s WHERE id = %s::uuid;",
-                        (pg_sync, str(report_id)),
+                        "UPDATE scam_reports SET sync_status = %s WHERE id = ANY(%s::uuid[]);",
+                        (pg_sync, ids),
                     )
+                    if disputes:
+                        cur.execute(
+                            "UPDATE disputes SET sync_status = %s WHERE report_id = ANY(%s::uuid[]) AND status = 'ACCEPTED';",
+                            (pg_sync, ids),
+                        )
         except Exception:
             pass
 

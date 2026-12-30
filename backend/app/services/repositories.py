@@ -3,6 +3,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
+from backend.app.core.database import is_neo4j_configured
 from backend.app.core.pg_store import SupabasePgStore
 from backend.app.core.runtime_infra import AsyncTaskQueue, HotLookupCache
 from backend.app.services.graph_service import GraphService
@@ -257,8 +258,61 @@ class BankRepository:
 
 class OutboxSyncService:
 
+    BATCH_SIZE = 100
     APPROVED_PHASHES: List[str] = []
     OUTBOX_QUEUE: Dict[str, Dict[str, Any]] = {}
+
+    @classmethod
+    def _record_sync(cls, kind: str, reports: List[Dict[str, Any]], sync_status: str) -> None:
+        for report in reports:
+            report["sync_status"] = sync_status
+            cls.OUTBOX_QUEUE[report["report_id"]] = {
+                "type": kind,
+                "payload": report,
+                "sync_status": sync_status,
+            }
+        SupabasePgStore.update_sync_status(
+            [r["report_id"] for r in reports], sync_status, disputes=kind == "DISPUTE_ACCEPTED"
+        )
+
+    @classmethod
+    def _push_approved_reports(cls, reports: List[Dict[str, Any]], neo4j_driver: Optional[Any]) -> str:
+        if neo4j_driver is None:
+            return "FAILED" if is_neo4j_configured() else "SYNCED"
+        label_map = {
+            "phone_number": ("PhoneNumber", "TARGETS_PHONE"),
+            "bank_account": ("BankAccount", "TARGETS_ACCOUNT"),
+            "domain": ("Domain", "TARGETS_DOMAIN"),
+            "social_profile": ("SocialProfile", "TARGETS_PROFILE"),
+        }
+        groups: Dict[Any, List[Dict[str, Any]]] = {}
+        for report in reports:
+            target = label_map.get(report["entity_type"], ("BankAccount", "TARGETS_ACCOUNT"))
+            groups.setdefault(target, []).append(
+                {
+                    "report_id": report["report_id"],
+                    "title": (report.get("description") or "")[:120],
+                    "incident_type": report.get("incident_type", "SCAM"),
+                    "val": report["entity_value"],
+                }
+            )
+        try:
+            from backend.app.core.config import settings
+            db_kwargs = {"database": settings.NEO4J_DATABASE} if settings.NEO4J_DATABASE else {}
+            with neo4j_driver.session(**db_kwargs) as session:
+                for (label, rel), rows in groups.items():
+                    cypher = f"""
+                    UNWIND $rows AS row
+                    MERGE (r:ScamReport {{report_id: row.report_id}})
+                    SET r.status = 'APPROVED', r.title = row.title, r.incident_type = row.incident_type
+                    MERGE (e:{label} {{value: row.val}})
+                    SET e.risk_level = 'CRITICAL'
+                    MERGE (r)-[:{rel}]->(e)
+                    """
+                    session.run(cypher, rows=rows).consume()
+        except Exception:
+            return "FAILED"
+        return "SYNCED"
 
     @classmethod
     def sync_approved_report(
@@ -267,73 +321,30 @@ class OutboxSyncService:
         neo4j_driver: Optional[Any] = None,
         simulate_failure: bool = False,
     ) -> str:
-        report_id = report["report_id"]
-        cls.OUTBOX_QUEUE[report_id] = {
-            "type": "REPORT_APPROVAL",
-            "payload": report,
-            "sync_status": "PENDING",
-        }
-        if simulate_failure:
-            cls.OUTBOX_QUEUE[report_id]["sync_status"] = "FAILED"
-            report["sync_status"] = "FAILED"
-            return "FAILED"
-
         entity_val = report["entity_value"]
-        if neo4j_driver is not None:
-            try:
-                from backend.app.core.config import settings
-                db_kwargs = {"database": settings.NEO4J_DATABASE} if settings.NEO4J_DATABASE else {}
-                with neo4j_driver.session(**db_kwargs) as session:
-                    label_map = {
-                        "phone_number": ("PhoneNumber", "TARGETS_PHONE"),
-                        "bank_account": ("BankAccount", "TARGETS_ACCOUNT"),
-                        "domain": ("Domain", "TARGETS_DOMAIN"),
-                        "social_profile": ("SocialProfile", "TARGETS_PROFILE"),
-                    }
-                    label, rel = label_map.get(report["entity_type"], ("BankAccount", "TARGETS_ACCOUNT"))
-                    cypher = f"""
-                    MERGE (r:ScamReport {{report_id: $report_id}})
-                    SET r.status = 'APPROVED', r.title = $title, r.incident_type = $incident_type
-                    MERGE (e:{label} {{value: $val}})
-                    SET e.risk_level = 'CRITICAL'
-                    MERGE (r)-[:{rel}]->(e)
-                    """
-                    session.run(
-                        cypher,
-                        report_id=report_id,
-                        title=report.get("description", "")[:120],
-                        incident_type=report.get("incident_type", "SCAM"),
-                        val=entity_val,
-                    )
-            except Exception:
-                cls.OUTBOX_QUEUE[report_id]["sync_status"] = "FAILED"
-                report["sync_status"] = "FAILED"
-                SupabasePgStore.update_report_sync_status(report_id, "FAILED")
-                return "FAILED"
-
         GraphService.OFFLINE_REGISTRY[entity_val] = {
             "depth": 1,
             "penalty": 100.0,
-            "reason": report.get("description") or f"Báo cáo đã duyệt #{report_id}",
+            "reason": report.get("description") or f"Báo cáo đã duyệt #{report['report_id']}",
         }
         phash = report.get("evidence_phash")
         if phash and phash not in cls.APPROVED_PHASHES:
             cls.APPROVED_PHASHES.append(phash)
 
-        cls.OUTBOX_QUEUE[report_id]["sync_status"] = "SYNCED"
-        report["sync_status"] = "SYNCED"
-        SupabasePgStore.update_report_sync_status(report_id, "SYNCED")
+        sync_status = "FAILED" if simulate_failure else cls._push_approved_reports([report], neo4j_driver)
+        cls._record_sync("REPORT_APPROVAL", [report], sync_status)
         HotLookupCache.invalidate(
             f"graph_risk:{entity_val}",
             f"pg_blacklist:{entity_val}",
             f"domain:{entity_val}",
             "approved_phashes",
         )
-        return "SYNCED"
+        return sync_status
 
     @classmethod
     def sync_accepted_dispute(cls, report: Dict[str, Any], neo4j_driver: Optional[Any] = None) -> str:
         entity_val = report["entity_value"]
+        sync_status = "SYNCED"
         if neo4j_driver is not None:
             try:
                 from backend.app.core.config import settings
@@ -353,9 +364,11 @@ class OutboxSyncService:
                         SET e.risk_level = 'SAFE'
                         """,
                         report_id=report["report_id"],
-                    )
+                    ).consume()
             except Exception:
-                return "FAILED"
+                sync_status = "FAILED"
+        elif is_neo4j_configured():
+            sync_status = "FAILED"
 
         GraphService.OFFLINE_REGISTRY.pop(entity_val, None)
         phash = report.get("evidence_phash")
@@ -367,25 +380,48 @@ class OutboxSyncService:
             f"domain:{entity_val}",
             "approved_phashes",
         )
-        return "SYNCED"
+        cls._record_sync("DISPUTE_ACCEPTED", [report], sync_status)
+        return sync_status
 
     @classmethod
-    def retry_failed(cls, neo4j_driver: Optional[Any] = None) -> Dict[str, Any]:
-        for pg_rep in SupabasePgStore.list_unsynced_approved_reports():
-            rid = pg_rep["report_id"]
-            if rid not in cls.OUTBOX_QUEUE:
-                cls.OUTBOX_QUEUE[rid] = {
-                    "type": "REPORT_APPROVAL",
-                    "payload": pg_rep,
-                    "sync_status": pg_rep.get("sync_status", "FAILED"),
-                }
-        retried = []
-        for key, item in list(cls.OUTBOX_QUEUE.items()):
-            if item.get("sync_status") in ("FAILED", "PENDING"):
-                status = cls.sync_approved_report(
-                    item["payload"],
-                    neo4j_driver=neo4j_driver,
-                    simulate_failure=False,
-                )
-                retried.append({"id": key, "sync_status": status})
-        return {"retried_count": len(retried), "items": retried}
+    def retry_failed(cls, neo4j_driver: Optional[Any] = None, force_all: bool = False) -> Dict[str, Any]:
+        pending = {
+            report_id: item
+            for report_id, item in cls.OUTBOX_QUEUE.items()
+            if force_all or item["sync_status"] in ("FAILED", "PENDING")
+        }
+        for kind, rows in (
+            ("REPORT_APPROVAL", SupabasePgStore.list_unsynced_approved_reports(include_synced=force_all)),
+            ("DISPUTE_ACCEPTED", SupabasePgStore.list_unsynced_accepted_disputes(include_synced=force_all)),
+        ):
+            for row in rows:
+                known = cls.OUTBOX_QUEUE.get(row["report_id"])
+                if known is None or known["sync_status"] == "SYNCED":
+                    pending[row["report_id"]] = {"type": kind, "payload": row}
+
+        disputed = [i["payload"] for i in pending.values() if i["type"] == "DISPUTE_ACCEPTED"]
+        approved = [i["payload"] for i in pending.values() if i["type"] == "REPORT_APPROVAL"]
+        batches = [("DISPUTE_ACCEPTED", [report]) for report in disputed]
+        for start in range(0, len(approved), cls.BATCH_SIZE):
+            batches.append(("REPORT_APPROVAL", approved[start : start + cls.BATCH_SIZE]))
+
+        items = []
+        failed_kinds = set()
+        for kind, reports in batches:
+            if kind == "DISPUTE_ACCEPTED" and kind not in failed_kinds:
+                status = cls.sync_accepted_dispute(reports[0], neo4j_driver=neo4j_driver)
+            else:
+                status = "FAILED" if kind in failed_kinds else cls._push_approved_reports(reports, neo4j_driver)
+                cls._record_sync(kind, reports, status)
+            if status == "FAILED":
+                failed_kinds.add(kind)
+            items.extend({"id": r["report_id"], "type": kind, "sync_status": status} for r in reports)
+        HotLookupCache.invalidate_prefix("graph_risk:")
+
+        failed_count = sum(1 for item in items if item["sync_status"] == "FAILED")
+        return {
+            "retried_count": len(items),
+            "synced_count": len(items) - failed_count,
+            "failed_count": failed_count,
+            "items": items,
+        }
