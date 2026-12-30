@@ -2,6 +2,7 @@ import os
 from typing import Any, Dict, Optional, Tuple
 
 from backend.app.core.config import settings
+from backend.app.core.database import is_neo4j_configured
 from backend.app.core.runtime_infra import HotLookupCache
 
 
@@ -51,27 +52,29 @@ class GraphService:
         if hit and isinstance(cached, list) and len(cached) == 3:
             return float(cached[0]), int(cached[1]), cached[2]
 
+        graph_answered = self.driver is not None or not is_neo4j_configured()
         if self.driver is not None:
             try:
                 database = {"database": settings.NEO4J_DATABASE} if settings.NEO4J_DATABASE else {}
                 with self.driver.session(**database) as session:
                     record = session.run(self.CYPHER_SHORTEST_PATH, value=value).single()
-                if record is not None:
-                    if record["depth"] is None:
-                        HotLookupCache.set(cache_key, [0.0, 0, None], ttl_sec=120)
-                        return 0.0, 0, None
+                if record is not None and record["depth"] is not None:
                     depth = int(record["depth"])
                     reason = record["reason"] or "Liên kết với báo cáo vi phạm đã xác minh"
                     penalty = self.DEPTH_PENALTY.get(depth, 0.0)
                     HotLookupCache.set(cache_key, [penalty, depth, reason], ttl_sec=120)
                     return penalty, depth, reason
             except Exception:
-                pass
+                graph_answered = False
 
         from backend.app.core.pg_store import SupabasePgStore
-        pg_reason = SupabasePgStore.find_blacklisted_entity(value)
+        try:
+            pg_reason = SupabasePgStore.find_blacklisted_entity(value)
+        except Exception:
+            return 0.0, 0, None
         if pg_reason:
             HotLookupCache.set(cache_key, [100.0, 1, pg_reason], ttl_sec=120)
             return 100.0, 1, pg_reason
-        HotLookupCache.set(cache_key, [0.0, 0, None], ttl_sec=120)
+        if graph_answered:
+            HotLookupCache.set(cache_key, [0.0, 0, None], ttl_sec=120)
         return 0.0, 0, None

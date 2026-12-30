@@ -910,36 +910,33 @@ class SupabasePgStore:
         hit, cached = HotLookupCache.get(cache_key)
         if hit:
             return cached
-        try:
-            with PgConnectionPool.connection(dsn, max_idle=settings.PG_POOL_MAX_IDLE) as conn:
-                with conn.cursor() as cur:
-                    cur.execute(
-                        "SELECT 1 FROM phone_numbers WHERE phone_number = %s AND is_blacklisted = TRUE LIMIT 1;",
-                        (val[:20],),
-                    )
-                    if cur.fetchone():
-                        reason = "Số điện thoại nằm trong danh sách đen đã xác minh trên hệ thống"
-                        HotLookupCache.set(cache_key, reason, ttl_sec=180)
-                        return reason
-                    cur.execute(
-                        "SELECT 1 FROM bank_accounts WHERE account_number = %s AND is_blacklisted = TRUE LIMIT 1;",
-                        (val[:50],),
-                    )
-                    if cur.fetchone():
-                        reason = "Số tài khoản nằm trong danh sách đen đã xác minh trên hệ thống"
-                        HotLookupCache.set(cache_key, reason, ttl_sec=180)
-                        return reason
-                    cur.execute(
-                        "SELECT 1 FROM social_profiles WHERE profile_url = %s AND is_blacklisted = TRUE LIMIT 1;",
-                        (val[:255],),
-                    )
-                    if cur.fetchone():
-                        reason = "Tài khoản mạng xã hội nằm trong danh sách đen đã xác minh"
-                        HotLookupCache.set(cache_key, reason, ttl_sec=180)
-                        return reason
-            HotLookupCache.set(cache_key, None, ttl_sec=120)
-        except Exception:
-            return None
+        with PgConnectionPool.connection(dsn, max_idle=settings.PG_POOL_MAX_IDLE) as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "SELECT 1 FROM phone_numbers WHERE phone_number = %s AND is_blacklisted = TRUE LIMIT 1;",
+                    (val[:20],),
+                )
+                if cur.fetchone():
+                    reason = "Số điện thoại nằm trong danh sách đen đã xác minh trên hệ thống"
+                    HotLookupCache.set(cache_key, reason, ttl_sec=180)
+                    return reason
+                cur.execute(
+                    "SELECT 1 FROM bank_accounts WHERE account_number = %s AND is_blacklisted = TRUE LIMIT 1;",
+                    (val[:50],),
+                )
+                if cur.fetchone():
+                    reason = "Số tài khoản nằm trong danh sách đen đã xác minh trên hệ thống"
+                    HotLookupCache.set(cache_key, reason, ttl_sec=180)
+                    return reason
+                cur.execute(
+                    "SELECT 1 FROM social_profiles WHERE profile_url = %s AND is_blacklisted = TRUE LIMIT 1;",
+                    (val[:255],),
+                )
+                if cur.fetchone():
+                    reason = "Tài khoản mạng xã hội nằm trong danh sách đen đã xác minh"
+                    HotLookupCache.set(cache_key, reason, ttl_sec=180)
+                    return reason
+        HotLookupCache.set(cache_key, None, ttl_sec=120)
         return None
 
     @classmethod
