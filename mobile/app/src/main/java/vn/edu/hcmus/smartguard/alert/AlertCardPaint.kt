@@ -4,15 +4,14 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.ColorFilter
 import android.graphics.LinearGradient
-import android.graphics.Matrix
 import android.graphics.Outline
 import android.graphics.Paint
 import android.graphics.PixelFormat
-import android.graphics.RadialGradient
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.view.View
 import androidx.core.content.res.ResourcesCompat
@@ -23,54 +22,31 @@ import kotlin.math.sin
 import vn.edu.hcmus.smartguard.R
 import vn.edu.hcmus.smartguard.domain.RiskDisplay
 
-private const val CARD_BOTTOM = 0xFF101A2B.toInt()
-private const val GLOW_DEPTH = 0.58f
-private const val HALO_RING = 0x19FF9482
 private const val SLANT = 150.0
 
-private fun slantedGradient(box: RectF, start: Int, end: Int, stop: Float = 1f): Shader {
-    val angle = Math.toRadians(SLANT)
-    val half = (abs(box.width() * sin(angle)) + abs(box.height() * cos(angle))) / 2
-    val dx = (sin(angle) * half).toFloat()
-    val dy = (-cos(angle) * half).toFloat()
-    return LinearGradient(
-        box.centerX() - dx, box.centerY() - dy, box.centerX() + dx, box.centerY() + dy,
-        intArrayOf(start, end), floatArrayOf(0f, stop), Shader.TileMode.CLAMP
-    )
-}
-
-private abstract class PlainDrawable : Drawable() {
-    override fun setAlpha(alpha: Int) = Unit
-    override fun setColorFilter(colorFilter: ColorFilter?) = Unit
-
-    @Deprecated("Deprecated in Java")
-    override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
-}
-
-private class CardBackground(private val tone: AlertTone, private val radius: Float, private val stroke: Float) : PlainDrawable() {
+private class CardBackground(private val radius: Float, private val stroke: Float) : Drawable() {
     private val box = RectF()
-    private val base = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val glow = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = stroke
-        color = tone.edge
+        color = AlertPalette.CARD_EDGE
     }
 
     override fun onBoundsChange(bounds: Rect) {
         box.set(bounds)
-        base.shader = slantedGradient(box, tone.top, CARD_BOTTOM)
-        glow.shader = RadialGradient(0f, 0f, 1f, tone.glow, tone.glow and 0x00FFFFFF, Shader.TileMode.CLAMP).apply {
-            setLocalMatrix(Matrix().apply {
-                setScale(box.width() * tone.glowReach, box.height() * GLOW_DEPTH)
-                postTranslate(box.centerX(), box.top)
-            })
-        }
+        val angle = Math.toRadians(SLANT)
+        val half = (abs(box.width() * sin(angle)) + abs(box.height() * cos(angle))) / 2
+        val dx = (sin(angle) * half).toFloat()
+        val dy = (-cos(angle) * half).toFloat()
+        fill.shader = LinearGradient(
+            box.centerX() - dx, box.centerY() - dy, box.centerX() + dx, box.centerY() + dy,
+            AlertPalette.CARD_TOP, AlertPalette.CARD_BOTTOM, Shader.TileMode.CLAMP
+        )
     }
 
     override fun draw(canvas: Canvas) {
-        canvas.drawRoundRect(box, radius, radius, base)
-        canvas.drawRoundRect(box, radius, radius, glow)
+        canvas.drawRoundRect(box, radius, radius, fill)
         val inset = stroke / 2
         canvas.drawRoundRect(
             box.left + inset, box.top + inset, box.right - inset, box.bottom - inset, radius - inset, radius - inset, edge
@@ -78,41 +54,32 @@ private class CardBackground(private val tone: AlertTone, private val radius: Fl
     }
 
     override fun getOutline(outline: Outline) = outline.setRoundRect(bounds, radius)
+
+    override fun setAlpha(alpha: Int) = Unit
+    override fun setColorFilter(colorFilter: ColorFilter?) = Unit
+
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 }
 
-private class HaloBackground(private val tone: AlertTone, private val ring: Float) : PlainDrawable() {
-    private val disc = RectF()
-    private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val outer = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = HALO_RING }
-
-    override fun onBoundsChange(bounds: Rect) {
-        disc.set(bounds)
-        disc.inset(ring, ring)
-        fill.shader = slantedGradient(disc, tone.haloStart, tone.haloEnd, tone.haloStop)
-    }
-
-    override fun draw(canvas: Canvas) {
-        canvas.drawCircle(disc.centerX(), disc.centerY(), disc.width() / 2 + ring, outer)
-        canvas.drawCircle(disc.centerX(), disc.centerY(), disc.width() / 2, fill)
-    }
-}
-
-internal fun cardBackground(context: Context, tone: AlertTone): Drawable {
+internal fun cardBackground(context: Context): Drawable {
     val density = context.resources.displayMetrics.density
-    return CardBackground(tone, 28 * density, density)
+    return CardBackground(28 * density, density)
 }
 
-internal fun haloBackground(context: Context, tone: AlertTone): Drawable =
-    HaloBackground(tone, 5 * context.resources.displayMetrics.density)
+internal fun iconBackground(): Drawable = GradientDrawable().apply {
+    shape = GradientDrawable.OVAL
+    setColor(AlertPalette.ICON_DISC)
+}
 
 class ScoreRing @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
     private val unit = resources.displayMetrics.density * min(resources.configuration.fontScale, MAX_FONT_SCALE)
     private val box = RectF()
-    private val core = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF172336.toInt() }
-    private val track = band(0x2BFFFFFF)
-    private val arc = band(0xFFFF7379.toInt())
-    private val value = label(R.font.plus_jakarta_sans_bold, 0xFFFF858A.toInt()).apply { letterSpacing = -0.044f }
-    private val total = label(R.font.plus_jakarta_sans_medium, 0xFFE3E5ED.toInt())
+    private val core = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = AlertPalette.RING_CORE }
+    private val track = band(AlertPalette.RING_TRACK)
+    private val arc = band(AlertPalette.RING_ARC)
+    private val value = label(R.font.plus_jakarta_sans_bold).apply { letterSpacing = -0.03f }
+    private val total = label(R.font.plus_jakarta_sans_semibold)
 
     var score: Double = 0.0
         set(next) {
@@ -126,9 +93,10 @@ class ScoreRing @JvmOverloads constructor(context: Context, attrs: AttributeSet?
         color = tint
     }
 
-    private fun label(font: Int, tint: Int) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    private fun label(font: Int) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = runCatching { ResourcesCompat.getFont(context, font) }.getOrNull()
-        color = tint
+        color = AlertPalette.RING_TEXT
+        textAlign = Paint.Align.CENTER
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -147,24 +115,18 @@ class ScoreRing @JvmOverloads constructor(context: Context, attrs: AttributeSet?
         val number = RiskDisplay.formatScore(score)
         value.textSize = VALUE_TEXT * unit
         total.textSize = TOTAL_TEXT * unit
-        val room = (SIZE - 2 * BAND - 3) * unit
-        val fit = min(1f, room / (value.measureText(number) + total.measureText(TOTAL)))
-        value.textSize *= fit
-        total.textSize *= fit
-        val numberWidth = value.measureText(number)
-        val left = (width - numberWidth - total.measureText(TOTAL)) / 2
-        val baseline = height / 2f + value.textSize * CAP_HEIGHT / 2
-        canvas.drawText(number, left, baseline, value)
-        canvas.drawText(TOTAL, left + numberWidth, baseline, total)
+        value.textSize *= min(1f, (SIZE - 2 * BAND - 6) * unit / value.measureText(number))
+        val middle = width / 2f
+        canvas.drawText(number, middle, height / 2f + unit, value)
+        canvas.drawText(TOTAL, middle, height / 2f + (TOTAL_TEXT + 1) * unit, total)
     }
 
-    private companion object {
-        const val SIZE = 60f
-        const val BAND = 4.7f
-        const val VALUE_TEXT = 21f
-        const val TOTAL_TEXT = 12f
-        const val CAP_HEIGHT = 0.7f
-        const val MAX_FONT_SCALE = 1.3f
-        const val TOTAL = "/100"
+    companion object {
+        const val VALUE_TEXT = 24f
+        const val TOTAL_TEXT = 14f
+        private const val SIZE = 68f
+        private const val BAND = 4.7f
+        private const val MAX_FONT_SCALE = 1.3f
+        private const val TOTAL = "/100"
     }
 }

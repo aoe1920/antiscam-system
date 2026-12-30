@@ -19,7 +19,7 @@ class AlertButton(val label: String, val main: Boolean, val stays: () -> Boolean
 
 object AlertCard {
     private const val SHORT_LABEL = 16
-    private const val LONG_LABEL_SP = 16f
+    const val LONG_LABEL_SP = 20f
     private const val APPEAR_MS = 240L
 
     @SuppressLint("InflateParams")
@@ -32,15 +32,12 @@ object AlertCard {
     ): View {
         val inflater = LayoutInflater.from(context)
         val root = inflater.inflate(R.layout.alert_card, null)
-        root.findViewById<View>(R.id.alert_card).background = cardBackground(context, source.tone)
+        root.findViewById<View>(R.id.alert_card).background = cardBackground(context)
         root.findViewById<ImageView>(R.id.alert_icon).apply {
-            background = haloBackground(context, source.tone)
+            background = iconBackground()
             setImageResource(source.icon)
         }
-        root.findViewById<TextView>(R.id.alert_source).apply {
-            text = source.titleOf(alert)
-            setTextColor(source.tone.eyebrow)
-        }
+        root.findViewById<TextView>(R.id.alert_source).text = source.titleOf(alert)
         root.findViewById<TextView>(R.id.alert_advice).text = source.advice(alert.entityType)
         val label = alert.label
         root.findViewById<TextView>(R.id.alert_entity).apply {
@@ -49,8 +46,8 @@ object AlertCard {
             if (label != null && label.length > SHORT_LABEL) setTextSize(TypedValue.COMPLEX_UNIT_SP, LONG_LABEL_SP)
         }
         root.findViewById<TextView>(R.id.alert_reason).text = alert.reason
-        root.findViewById<ScoreRing>(R.id.alert_ring).score = alert.creditScore
-        root.findViewById<View>(R.id.alert_score).apply {
+        root.findViewById<ScoreRing>(R.id.alert_ring).apply {
+            score = alert.creditScore
             visibility = if (label == null) View.GONE else View.VISIBLE
             contentDescription = context.getString(R.string.alert_score_description, RiskDisplay.formatScore(alert.creditScore))
         }

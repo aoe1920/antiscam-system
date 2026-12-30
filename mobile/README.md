@@ -17,7 +17,7 @@
 
 ### 2.1. `SmartGuardCallScreeningService`
 - Đón đầu các cuộc gọi đến từ số ngoài danh bạ, gửi tra cứu nhanh lên nhánh Fast-Path của Backend hoặc tự động chuyển sang danh sách đen ngoại tuyến `LocalOfflineBlacklist` khi mất kết nối mạng.
-- Hiển thị biểu ngữ cảnh báo đỏ `RedAlertOverlayManager` trước khi người dùng quyết định nghe máy, tuân thủ nguyên tắc không tự ý ngắt cuộc gọi.
+- Hiển thị biểu ngữ cảnh báo đỏ `RedAlertOverlayManager` trước khi người dùng quyết định nghe máy, kèm chuông và rung lặp lại tối đa 30 giây. App không bao giờ tự ý ngắt cuộc gọi: thẻ chỉ có nút "Ngắt cuộc gọi" để người dùng tự bấm (Android 10 trở lên, cần quyền gọi điện và danh bạ).
 
 ### 2.2. `SmartGuardNotificationListenerService`
 - Đọc thông báo đến từ ứng dụng nhắn tin và chỉ bóc tách cục bộ các định danh thanh toán gồm số điện thoại, số tài khoản ngân hàng có ngữ cảnh giao dịch và đường dẫn URL.

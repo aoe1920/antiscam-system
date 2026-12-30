@@ -22,13 +22,6 @@ class AlertSourceTest {
     }
 
     @Test
-    fun callsAndMessagesHaveDifferentColours() {
-        assertEquals(AlertTone.RED, AlertSource.CALL.tone)
-        assertEquals(AlertTone.ORANGE, AlertSource.MESSAGE.tone)
-        assertEquals(AlertTone.ORANGE, AlertSource.EMAIL.tone)
-    }
-
-    @Test
     fun theAdviceFitsWhatTheMessageContains() {
         val expected = mapOf(
             "domain" to "Đừng mở liên kết",
