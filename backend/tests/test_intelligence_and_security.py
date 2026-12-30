@@ -51,6 +51,36 @@ def test_url_homograph_no_false_positives_on_clean_and_official_domains():
         assert res["is_malicious"] is False, f"Unexpected false positive on {clean_url}: {res}"
 
 
+def test_real_carrier_sms_links_are_not_reported_as_scams():
+    for official_url in (
+        "https://km.vnptmoney.vn/uu-dai",
+        "https://km.vtmoney.vn/sinh-trac-hoc",
+        "https://vt.viettelpay.vn/dk2",
+        "https://m.viettelstore.vn/iphone",
+        "https://antuongviettel.tv360.vn",
+        "https://vinaphone.vietlottsms.vn",
+    ):
+        assert UrlService.inspect_url(official_url)["is_malicious"] is False, official_url
+        assert UrlService.is_whitelisted_domain(official_url.split("/")[2]) is True, official_url
+
+    for app_link in ("https://viettelmoney.go.link/abc", "https://myviettel.go.link/abc", "https://mymobifone.page.link/abc"):
+        assert UrlService.inspect_url(app_link)["is_malicious"] is False, app_link
+        assert UrlService.is_whitelisted_domain(app_link.split("/")[2]) is False, app_link
+
+
+def test_lookalikes_of_carrier_links_are_still_reported():
+    for fake_url in (
+        "https://viettelmoney-uudai.go.link/abc",
+        "https://a.viettelmoney.go.link/abc",
+        "https://viettelmoney.page.link/abc",
+        "https://vnptmoney.vn.nhanqua.top",
+        "https://km-vnptmoney.vn",
+        "https://viettelpay.vn.xacthuc.click",
+        "https://viettelmoney.go.link/vi.apk",
+    ):
+        assert UrlService.inspect_url(fake_url)["is_malicious"] is True, fake_url
+
+
 def test_ml_text_classifier_catches_novel_paraphrased_scams_and_spares_clean_messages():
     from backend.app.schemas.verification import VerifyPostRequest
     from backend.app.services.ml_classifier_service import VietnameseScamMLClassifier
