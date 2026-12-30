@@ -3,17 +3,22 @@ import re
 import unicodedata
 from typing import List, Dict, Any, Tuple
 
+from backend.app.services.url_service import UrlService
+
 _HOST_LABEL = r"[^\W_](?:[\w-]{0,61}[^\W_])?"
 
 class NLPService:
     BARE_DOMAIN_RE = re.compile(
-        rf"(?<![\w@.:/-])((?:{_HOST_LABEL}\.){{1,8}})"
+        rf"(?<![\w@./])(?<!\w-)((?:{_HOST_LABEL}\.){{1,8}})"
         r"(com|vn|net|org|info|biz|xyz|icu|cfd|sbs|cyou|buzz|monster"
         r"|top|click|shop|site|online|store|app|live|link|vip|work|fun|rest|cam|loan|me|io|co|cc|pw|tk|ml|ga|cf)"
-        r"(?::\d{2,5})?(/[^\s<>\"')]*)?(?![\w@-])(?!\.\w)",
+        r"(?::\d{2,5})?(/[^\s<>\"')]*)?(?![\w@]|-\w)(?!\.\w)",
         flags=re.IGNORECASE,
     )
     UNAMBIGUOUS_TLDS = {"com", "vn", "net", "org", "info", "biz", "xyz", "icu", "cfd", "sbs", "cyou", "buzz", "monster"}
+    # Often just the next word after a missing space ("shopee.shop minh giao", "vietcombank.tk 0123").
+    SENTENCE_WORD_TLDS = {"shop", "app", "link", "me", "co", "cam", "tk", "ga", "cf"}
+    INNER_SUFFIXES = {"com", "vn", "net", "org", "gov", "edu"}
     SCAM_PATTERNS = {
         "RENTAL_DEPOSIT": {
             "name": "Lừa cọc phòng trọ / Căn hộ ma",
@@ -273,6 +278,23 @@ class NLPService:
         return detected, s_s
 
     @classmethod
+    def _is_link_without_scheme(cls, host: str, tld: str, path: str) -> bool:
+        labels = host.lower().rstrip(".").split(".")
+        if not re.search(r"[^\W\d_]", labels[-1]):
+            return False
+        if tld.lower() in cls.UNAMBIGUOUS_TLDS or re.search(r"[\d-]", host) or len(path) >= 2:
+            return True
+        if not (tld.islower() or (tld.isupper() and host.isupper())):
+            return False
+        if labels[-1] not in cls.INNER_SUFFIXES and cls.INNER_SUFFIXES.intersection(labels[1:-1]):
+            return True
+        if tld.lower() in cls.SENTENCE_WORD_TLDS:
+            return False
+        if len(labels) >= 2 and len(labels[-1]) >= 4:
+            return True
+        return any(UrlService._brand_matches_domain(brand, host.lower()) for brand in UrlService.PROTECTED_BRANDS)
+
+    @classmethod
     def extract_vietnamese_entities(cls, text: str) -> Dict[str, List[str]]:
         if not text:
             return {"phone_numbers": [], "bank_accounts": [], "urls": [], "social_profiles": []}
@@ -287,10 +309,7 @@ class NLPService:
         for m in cls.BARE_DOMAIN_RE.finditer(text):
             if any(not (m.end() <= s or m.start() >= e) for s, e in excluded_spans):
                 continue
-            host, tld, path = m.group(1), m.group(2).lower(), m.group(3) or ""
-            if not re.search(r"[^\W\d_]", host.rstrip(".").rsplit(".", 1)[-1]):
-                continue
-            if tld not in cls.UNAMBIGUOUS_TLDS and not re.search(r"[\d-]", host) and len(path) < 2:
+            if not cls._is_link_without_scheme(m.group(1), m.group(2), m.group(3) or ""):
                 continue
             url_set.add(m.group(0).rstrip(".,;:!?)]}"))
         urls = sorted(url_set)

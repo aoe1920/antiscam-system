@@ -1,3 +1,5 @@
+import time
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -41,6 +43,71 @@ def test_message_with_a_fake_bank_link_is_critical(text):
     assert result.trigger_sos is True
     assert result.is_whitelisted is False
     assert "đường dẫn nguy hiểm" in result.message
+
+
+@pytest.mark.parametrize(
+    ("text", "link"),
+    [
+        ("Vui long cap nhat tai bidv.com.vn.khuyenmai.click", "bidv.com.vn.khuyenmai.click"),
+        ("Nhan uu dai tai viettel.vn.nhanqua.top", "viettel.vn.nhanqua.top"),
+        ("Kiem tra hoa don tai evn.com.vn.hoadon.vip", "evn.com.vn.hoadon.vip"),
+        ("Dang nhap vietcombank.top de nhan qua", "vietcombank.top"),
+        ("Vao bidv.click nhan thuong", "bidv.click"),
+        ("Vao BIDV.click nhan thuong", "BIDV.click"),
+        ("Đăng nhập evn.vip để xem hóa đơn", "evn.vip"),
+        ("Dinh danh tai dangky.gov.vn.dinhdanh.shop nhe", "dangky.gov.vn.dinhdanh.shop"),
+        ("(BIDV.COM.VN.KHUYENMAI.CLICK).", "BIDV.COM.VN.KHUYENMAI.CLICK"),
+        ("Vao ngay “VIETCOMBANK.TOP”!", "VIETCOMBANK.TOP"),
+        ("Link:bidv.click, nhan thuong", "bidv.click"),
+        ("- Buoc 1\n-bidv.click- nhan thuong", "bidv.click"),
+        ("Dang nhap vietcombank.top...", "vietcombank.top"),
+    ],
+)
+def test_fake_brand_link_without_scheme_is_found_and_critical(text, link):
+    result = _check(text)
+    assert result.extracted_entities["urls"] == [link]
+    assert (result.risk_level, result.trigger_sos) == (RiskLevel.CRITICAL, True)
+
+
+def test_unknown_link_with_a_subdomain_is_found_without_scheme():
+    result = _check("Xem uudai.nhanqua.top nhe")
+    assert result.extracted_entities["urls"] == ["uudai.nhanqua.top"]
+    assert result.risk_level == RiskLevel.CAUTION
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Mang giay to, tien mat, v.v",
+        "Mua but, vo, v.v.top 1 lop",
+        "Hoc Node.js co ban",
+        "Giai nen file.zip",
+        "Gia 3.5tr mot thang",
+        "Mai hẹn 10.30 nhé",
+        "Mục 2.1.top rất hay",
+        "Hop xong.top nhat lop",
+        "Lam xong.vip qua",
+        "Shop minh o quan.shop nhe",
+        "Giao nhanh TP.HCM.shop minh co san",
+        "giao nhanh tp.hcm.shop minh co san",
+        "Quán ngon ở TP.HCM.Top 10 đây",
+        "Chuyen qua vietcombank.tk 0944000123 nhe",
+        "CHUYEN QUA VIETCOMBANK.TK 0944000123 NHE",
+        "Dat tren shopee.shop minh giao nhanh",
+        "Tra bang momo.me oi",
+        "Mua ở Shopee.Top deal hôm nay",
+    ],
+)
+def test_ordinary_words_around_a_full_stop_are_not_links(text):
+    assert _urls(text) == []
+
+
+def test_very_long_text_is_scanned_quickly():
+    for piece in ("a.", "a-", "ab.cd.top ", "1 ", "-a", ":a", "bidv.com.vn.", "x" * 62 + "."):
+        text = (piece * (100_000 // len(piece) + 1))[:100_000]
+        started = time.perf_counter()
+        NLPService.extract_vietnamese_entities(text)
+        assert time.perf_counter() - started < 5
 
 
 def test_message_is_never_rated_safer_than_its_worst_link():

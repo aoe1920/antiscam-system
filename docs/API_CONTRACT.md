@@ -82,7 +82,7 @@ Tài liệu xác lập hợp đồng giao tiếp REST JSON giữa máy chủ Bac
 | `POST` | `/verify/post` | Nhánh phân tích sâu kết hợp trích xuất thực thể, VietQR, URL, pHash, NLP và đồ thị |
 | `POST` | `/verify/vietqr` | Giải mã chuỗi EMVCo Napas247 và đánh giá rủi ro tài khoản thụ hưởng |
 | `POST` | `/verify/qr-image` | Giải mã trực tiếp tệp ảnh QR tải lên qua `multipart/form-data` |
-| `POST` | `/verify/url` | Chuẩn hóa đường dẫn, phát hiện IDN homograph và typosquatting Levenshtein, đối chiếu `malicious_domains` và Google Safe Browsing API v4 |
+| `POST` | `/verify/url` | Chuẩn hóa đường dẫn, phát hiện IDN homograph, typosquatting Levenshtein và tên miền giả thương hiệu, cơ quan nhà nước (`gov.vn`, `gov-vn` nằm sai chỗ), điện lực EVN, đối chiếu `malicious_domains` và Google Safe Browsing API v4 |
 | `POST` | `/verify/image-phash` | Tính mã băm tri giác 64-bit và so khớp khoảng cách Hamming với kho ảnh vi phạm |
 | `POST` | `/verify/receipt` | Kiểm tra dấu hiệu bất thường ảnh biên lai chuyển khoản qua ELA, metadata, pHash, VietQR và cảnh báo kiểm tra số dư |
 | `POST` | `/verify/audio` | Phân tích tệp ghi âm, tin nhắn thoại hoặc luồng lời thoại cuộc gọi thời gian thực kết hợp phát hiện kịch bản đe dọa |
@@ -103,6 +103,8 @@ Tài liệu xác lập hợp đồng giao tiếp REST JSON giữa máy chủ Bac
 ```
 
 *Trường tùy chọn `protection_mode` dùng chung cho `POST /verify/entity` (khi có `content_text`) và `POST /verify/post`: nhận `STRICT` (mặc định, khắt khe) hoặc `RELAXED` (nới lỏng); giá trị khác trả HTTP `422`. Chế độ này chỉ đổi ngưỡng chấm văn bản, không thay đổi xử lý thực thể đã biết (SĐT, STK, link, ảnh) hay SOS.*
+
+*Link trong nội dung được nhận cả khi không có `http://`. Với đuôi dễ nhầm với chữ thường (`.top`, `.click`, `.vip`...), chỉ nhận khi tên miền có số, gạch nối, đường dẫn, từ 2 tầng trở lên trước đuôi, hoặc chứa tên thương hiệu được bảo vệ. Riêng `.shop`, `.app`, `.link`, `.me`, `.co`, `.cam`, `.tk`, `.ga`, `.cf` thì hai điều kiện cuối không đủ, trừ khi bên trong có đuôi như `.vn`, `.com` (ví dụ `gov.vn.dinhdanh.shop`).*
 
 **Response chuẩn của `/verify/entity` và `/verify/post` — HTTP `200`:**
 ```json
