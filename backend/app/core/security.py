@@ -5,6 +5,7 @@ import json
 import secrets
 import time
 from typing import Any, Dict, Optional
+from fastapi import Header, HTTPException, status
 from backend.app.core.config import settings
 
 def hash_password(password: str) -> str:
@@ -66,3 +67,29 @@ def decode_access_token(token: str) -> Optional[Dict[str, Any]]:
         return payload
     except Exception:
         return None
+
+
+def require_admin_token(authorization: Optional[str] = Header(None)) -> Dict[str, Any]:
+    if not authorization or not authorization.strip():
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"code": "ADMIN_TOKEN_REQUIRED", "message": "Yêu cầu đăng nhập tài khoản quản trị viên"},
+        )
+    if not authorization.startswith("Bearer "):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"code": "INVALID_AUTH_HEADER", "message": "Định dạng Bearer token không hợp lệ"},
+        )
+    token = authorization.split("Bearer ", 1)[1].strip()
+    claims = decode_access_token(token)
+    if not claims:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"code": "TOKEN_EXPIRED_OR_INVALID", "message": "Token không hợp lệ hoặc đã hết hạn"},
+        )
+    if claims.get("role") != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={"code": "ADMIN_REQUIRED", "message": "Tài khoản không có quyền quản trị hệ thống"},
+        )
+    return claims

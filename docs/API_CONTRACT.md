@@ -187,10 +187,10 @@ Trả về danh sách nút và cạnh định dạng chuẩn cho thư viện Cyt
 | Phương thức | Đường dẫn | Mô tả |
 | :---: | :--- | :--- |
 | `POST` | `/reports/submit` | Tiếp nhận tố cáo qua `multipart/form-data`, tính điểm uy tín người gửi, tự động gắn cờ spam hoặc phá hoại và tính `pHash` |
-| `GET` | `/reports` | Lấy danh sách báo cáo gần đây |
+| `GET` | `/reports` | Lấy danh sách báo cáo gần đây (chỉ quản trị viên) |
 | `GET` | `/reports/reputation/{reporter_id}` | Truy vấn điểm uy tín và phân hạng tin cậy của người báo cáo |
 | `POST` | `/disputes/submit` | Tiếp nhận khiếu nại chính chủ, băm SHA-256 số CCCD, tự động xác minh gỡ cảnh báo khi đủ căn cứ và tính hạn 48 giờ làm việc |
-| `GET` | `/disputes` | Lấy danh sách hồ sơ khiếu nại |
+| `GET` | `/disputes` | Lấy danh sách hồ sơ khiếu nại (chỉ quản trị viên) |
 | `POST` | `/admin/reports/{report_id}/moderate` | Duyệt hoặc từ chối báo cáo, đồng bộ Neo4j theo mẫu Outbox và phát cảnh báo khu vực |
 | `POST` | `/admin/outbox/retry` | Đồng bộ lại các bản ghi Outbox trạng thái `FAILED` hoặc `PENDING` bằng `MERGE` luỹ đẳng |
 | `POST` | `/admin/disputes/{dispute_id}/resolve` | Chấp nhận hoặc bác bỏ khiếu nại và gỡ nhãn trên đồ thị nếu hợp lệ |

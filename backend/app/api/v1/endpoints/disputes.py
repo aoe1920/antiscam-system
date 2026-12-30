@@ -4,14 +4,14 @@ import urllib.parse
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
-from fastapi import APIRouter, Header, HTTPException, Query, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from pydantic import BaseModel, Field
 
 from backend.app.api.v1.endpoints.reports import REPORT_STORE
 from backend.app.api.v1.endpoints.sos import REGIONAL_ALERTS
 from backend.app.core.database import get_neo4j_driver
 from backend.app.core.pg_store import SupabasePgStore
-from backend.app.core.security import decode_access_token
+from backend.app.core.security import decode_access_token, require_admin_token
 from backend.app.services.repositories import AuditRepository, ConfigRepository, OutboxSyncService
 from backend.app.services.reputation_service import ReputationService
 
@@ -66,25 +66,6 @@ def _validate_safe_document_url(url_val: Optional[str], field_label: str) -> Non
             )
     except ValueError:
         pass
-
-
-def _mask_phone(phone: str) -> str:
-    p = (phone or "").strip()
-    if len(p) < 7:
-        return "***"
-    return f"{p[:3]}****{p[-3:]}"
-
-
-def _sanitize_dispute_for_public(item: Dict[str, Any], is_admin_viewer: bool) -> Dict[str, Any]:
-    if is_admin_viewer:
-        return item
-    out = dict(item)
-    out["applicant_phone"] = _mask_phone(str(out.get("applicant_phone") or ""))
-    out["citizen_id_front_url"] = "[REDACTED_ADMIN_ONLY]"
-    out["citizen_id_back_url"] = "[REDACTED_ADMIN_ONLY]"
-    if out.get("bank_confirmation_url"):
-        out["bank_confirmation_url"] = "[REDACTED_ADMIN_ONLY]"
-    return out
 
 
 @router.post("/submit", status_code=status.HTTP_201_CREATED, summary="Gửi khiếu nại chính chủ gỡ nhãn cảnh báo (FR-5.3, TC-30)")
@@ -190,20 +171,14 @@ async def submit_dispute(
     }
 
 
-@router.get("", summary="Danh sách hồ sơ khiếu nại chính chủ")
+@router.get("", summary="Danh sách hồ sơ khiếu nại chính chủ", dependencies=[Depends(require_admin_token)])
 async def list_disputes(
     limit: int = Query(20, ge=1, le=100),
-    authorization: Optional[str] = Header(None),
 ):
-    is_admin_viewer = False
-    if authorization and authorization.startswith("Bearer "):
-        claims = decode_access_token(authorization.split("Bearer ", 1)[1].strip())
-        is_admin_viewer = bool(claims and claims.get("role") == "admin")
-
     pg_rows = SupabasePgStore.list_disputes(limit=limit)
     rows = pg_rows if pg_rows else DISPUTE_STORE[: max(1, min(limit, 100))]
     return {
         "success": True,
-        "data": [_sanitize_dispute_for_public(r, is_admin_viewer=is_admin_viewer) for r in rows],
+        "data": [dict(r) for r in rows],
         "message": "Lấy danh sách khiếu nại thành công",
     }
