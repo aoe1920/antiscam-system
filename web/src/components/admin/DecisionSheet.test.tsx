@@ -142,4 +142,96 @@ describe("DecisionSheet", () => {
       });
     });
   });
+
+  describe("khi API thất bại", () => {
+    it("hiển thị lỗi API", async () => {
+      const user = userEvent.setup();
+
+      const onDecide = vi.fn()
+        .mockRejectedValueOnce(
+          new Error("API hỏng"),
+        );
+
+      renderSheet(onDecide);
+
+      await user.click(
+        screen.getByRole("button", {
+          name: "Từ chối",
+        }),
+      );
+
+      expect(
+        await screen.findByRole("alert"),
+      ).toHaveTextContent(
+        "Không kết nối được máy chủ kiểm chứng",
+      );
+    });
+
+    it("hiển thị lỗi dự phòng", async () => {
+      const user = userEvent.setup();
+
+      const onDecide = vi.fn()
+        .mockRejectedValueOnce(null);
+
+      renderSheet(onDecide);
+
+      await user.click(
+        screen.getByRole("button", {
+          name: "Từ chối",
+        }),
+      );
+
+      expect(
+        await screen.findByRole("alert"),
+      ).toHaveTextContent(
+        "Chưa lưu được quyết định. Thử lại sau ít phút.",
+      );
+    });
+  });
+
+  describe("khi ở chế độ chỉ đọc", () => {
+    it("ẩn ô ghi chú và nút quyết định", () => {
+      render(
+        <DecisionSheet
+          open
+          title="RPT-002"
+          readOnly
+          choices={[
+            {
+              decision: "A",
+              label: "A",
+              tone: "ok",
+            },
+            {
+              decision: "B",
+              label: "B",
+              tone: "no",
+            },
+          ]}
+          onDecide={vi.fn()}
+          onClose={vi.fn()}
+        >
+          <p>Đã xử lý</p>
+        </DecisionSheet>,
+      );
+
+      expect(
+        screen.queryByLabelText(
+          /Ghi chú cho quyết định/,
+        ),
+      ).not.toBeInTheDocument();
+
+      expect(
+        screen.queryByRole("button", {
+          name: "A",
+        }),
+      ).not.toBeInTheDocument();
+
+      expect(
+        screen.queryByRole("button", {
+          name: "B",
+        }),
+      ).not.toBeInTheDocument();
+    });
+  });
 });
