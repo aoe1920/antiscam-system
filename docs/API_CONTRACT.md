@@ -88,7 +88,7 @@ Tài liệu xác lập hợp đồng giao tiếp REST JSON giữa máy chủ Bac
 | `POST` | `/verify/audio` | Phân tích tệp ghi âm, tin nhắn thoại hoặc luồng lời thoại cuộc gọi thời gian thực kết hợp phát hiện kịch bản đe dọa |
 | `POST` | `/verify/jobs` | Đẩy tác vụ phân tích nặng vào hàng đợi bất đồng bộ và trả về `job_id` |
 | `GET` | `/verify/jobs/{job_id}` | Truy vấn trạng thái và kết quả xử lý của tác vụ bất đồng bộ |
-| `GET` | `/verify/history` | Truy vấn lịch sử kiểm chứng theo `user_id` và `limit` |
+| `GET` | `/verify/history` | Truy vấn lịch sử kiểm chứng theo `user_id` và `limit`. Khi yêu cầu có Bearer token, các API `/verify/*` chỉ ghi và API này chỉ trả lịch sử của chủ token |
 
 **Request `POST /verify/entity`:**
 ```json
