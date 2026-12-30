@@ -6,6 +6,7 @@ import secrets
 import time
 from typing import Any, Dict, Optional
 from fastapi import Header, HTTPException, status
+from backend.app.core.account_status import ensure_account_active
 from backend.app.core.config import settings
 
 def hash_password(password: str) -> str:
@@ -87,9 +88,21 @@ def require_admin_token(authorization: Optional[str] = Header(None)) -> Dict[str
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail={"code": "TOKEN_EXPIRED_OR_INVALID", "message": "Token không hợp lệ hoặc đã hết hạn"},
         )
-    if claims.get("role") != "admin":
+    is_admin = claims.get("role") == "admin"
+    if is_admin:
+        state = ensure_account_active(str(claims.get("phone") or ""))
+        is_admin = state is None or state.get("role") == "admin"
+    if not is_admin:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail={"code": "ADMIN_REQUIRED", "message": "Tài khoản không có quyền quản trị hệ thống"},
         )
     return claims
+
+
+def optional_active_caller(authorization: Optional[str] = Header(None)) -> Optional[str]:
+    """Signing in stays optional, but the token of a locked account is refused."""
+    if authorization and authorization.startswith("Bearer "):
+        claims = decode_access_token(authorization.split("Bearer ", 1)[1].strip())
+        ensure_account_active(str((claims or {}).get("phone") or ""))
+    return authorization

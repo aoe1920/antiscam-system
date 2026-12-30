@@ -53,6 +53,7 @@ class Settings(BaseSettings):
     SECRET_KEY: str = _DEFAULT_DEV_SECRET
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24
+    USER_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 30
     SOS_REQUIRE_AUTH: bool = False
     HISTORY_REQUIRE_AUTH: bool = False
     VAPID_PUBLIC_KEY: str = ""

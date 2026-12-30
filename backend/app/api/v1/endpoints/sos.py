@@ -11,7 +11,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from pydantic import BaseModel, Field
 
-from backend.app.api.v1.endpoints.auth import USER_STORE
+from backend.app.core.account_status import USER_STORE, admin_role_revoked, ensure_account_active
 from backend.app.core.config import settings
 from backend.app.core.pg_store import SupabasePgStore
 from backend.app.core.runtime_infra import AsyncTaskQueue, PgConnectionPool
@@ -33,6 +33,16 @@ SOS_LOOKUP_GIVE_UP_SEC = 10.0
 # SOS has its own threads so that requests stuck on the database cannot hold it back.
 _SOS_WORKERS = ThreadPoolExecutor(max_workers=32, thread_name_prefix="sg-sos")
 _SOS_LOOKUPS = ThreadPoolExecutor(max_workers=32, thread_name_prefix="sg-sos-lookup")
+
+# Sent by the app and the website on their own when a result is dangerous.
+AUTO_SOS_INCIDENT_TYPES = (
+    "HIGH_RISK_CALL_OR_TRANSFER",
+    "MESSAGE_LINK_OR_TRANSFER",
+    "HIGH_RISK_CONTENT",
+    "HIGH_RISK_CALL",
+    "RISKY_BANK_TRANSFER",
+    "RISKY_QR_TRANSFER",
+)
 
 
 class LinkGuardianRequest(BaseModel):
@@ -127,14 +137,17 @@ def _verify_sos_caller_identity(
     expected_phones: List[str],
     authorization: Optional[str],
     claims: Optional[Dict[str, Any]] = None,
+    allow_locked: bool = False,
 ) -> bool:
     resolved = claims if claims is not None else _decode_sos_caller(authorization)
     if resolved is None:
         return False
-    if resolved.get("role") == "admin":
-        return True
     caller_phone = str(resolved.get("phone") or "").strip()
-    if caller_phone not in expected_phones:
+    if not allow_locked:
+        ensure_account_active(caller_phone)
+    if caller_phone in expected_phones:
+        return True
+    if resolved.get("role") != "admin" or admin_role_revoked(caller_phone):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail={
@@ -416,7 +429,7 @@ def unlink_guardian(payload: UnlinkGuardianRequest, authorization: Optional[str]
 @router.post("/sos/register-device", summary="Đăng ký FCM token thiết bị nhận cảnh báo SOS")
 def register_device(payload: RegisterDeviceRequest, authorization: Optional[str] = Header(None)):
     u_phone = _normalize_vn_phone(payload.user_phone)
-    _verify_sos_caller_identity([u_phone], authorization)
+    _verify_sos_caller_identity([u_phone], authorization, allow_locked=True)
     clean_token = payload.fcm_token.strip()
     if any(ord(ch) < 32 or ch.isspace() for ch in clean_token):
         raise HTTPException(
@@ -446,7 +459,13 @@ def _trigger_sos(payload: SosTriggerRequest, authorization: Optional[str]) -> Di
     clean_uid = payload.user_id.strip()
     if re.fullmatch(r"(?:\+?84|0)[\d\s.\-()]{8,13}", clean_uid):
         clean_uid = _normalize_vn_phone(clean_uid)
-    is_authenticated = _verify_sos_caller_identity([clean_uid], authorization)
+    is_authenticated = _verify_sos_caller_identity([clean_uid], authorization, allow_locked=True)
+    if payload.incident_type.strip().upper() not in AUTO_SOS_INCIDENT_TYPES:
+        ensure_account_active(
+            clean_uid,
+            message="Tài khoản đang bị khóa nên không gửi được SOS. Hãy gọi thẳng cho người thân.",
+            quick=True,
+        )
 
     if not os.getenv("PYTEST_CURRENT_TEST") and not _claim_sos(f"{clean_uid}:{payload.suspicious_entity.strip()}"):
         raise HTTPException(

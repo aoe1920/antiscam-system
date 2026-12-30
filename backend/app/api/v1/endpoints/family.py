@@ -57,14 +57,14 @@ class UnsubscribeRequest(BaseModel):
     endpoint: str = Field(..., min_length=12, max_length=2048)
 
 
-def _me(phone: str, authorization: Optional[str]) -> str:
+def _me(phone: str, authorization: Optional[str], allow_locked: bool = False) -> str:
     if not authorization:
         raise HTTPException(
             status_code=401,
             detail={"code": "FAMILY_AUTH_REQUIRED", "message": "Vui lòng đăng nhập để dùng tính năng gia đình"},
         )
     me = _normalize_vn_phone(phone)
-    _verify_sos_caller_identity([me], authorization)
+    _verify_sos_caller_identity([me], authorization, allow_locked=allow_locked)
     return me
 
 
@@ -159,7 +159,7 @@ async def web_push_key():
 
 @router.post("/push/web/subscribe", summary="Đăng ký trình duyệt nhận thông báo khẩn cấp")
 def web_push_subscribe(payload: SubscribeRequest, authorization: Optional[str] = Header(None)):
-    me = _me(payload.phone, authorization)
+    me = _me(payload.phone, authorization, allow_locked=True)
     sub = payload.subscription
     if not sub.endpoint.startswith("https://") or any(ch.isspace() for ch in sub.endpoint):
         raise HTTPException(status_code=400, detail={"code": "INVALID_PUSH_ENDPOINT", "message": "Địa chỉ nhận thông báo không hợp lệ"})
@@ -171,14 +171,14 @@ def web_push_subscribe(payload: SubscribeRequest, authorization: Optional[str] =
 
 @router.post("/push/web/unsubscribe", summary="Huỷ nhận thông báo trên một trình duyệt")
 def web_push_unsubscribe(payload: UnsubscribeRequest, authorization: Optional[str] = Header(None)):
-    me = _me(payload.phone, authorization)
+    me = _me(payload.phone, authorization, allow_locked=True)
     removed = WebPushService.unsubscribe(me, payload.endpoint)
     return _ok({"phone": me, "removed": removed}, "Đã tắt thông báo trên trình duyệt này")
 
 
 @router.post("/push/web/test", summary="Gửi thử một thông báo tới các trình duyệt của chính mình")
 def web_push_test(payload: PhoneRequest, authorization: Optional[str] = Header(None)):
-    me = _me(payload.phone, authorization)
+    me = _me(payload.phone, authorization, allow_locked=True)
     deliveries = WebPushService.send(
         [me],
         {"type": "TEST", "title": "SmartGuard", "body": "Thông báo trên máy tính đã hoạt động.", "url": "/family"},

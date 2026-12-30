@@ -2,9 +2,9 @@ import re
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
-from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Query, Request, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile, status
 from backend.app.core.pg_store import SupabasePgStore
-from backend.app.core.security import decode_access_token, require_admin_token
+from backend.app.core.security import decode_access_token, optional_active_caller, require_admin_token
 from backend.app.services.reputation_service import ReputationService
 from backend.app.services.storage_service import SupabaseStorageAdapter
 from backend.app.services.url_service import UrlService
@@ -72,7 +72,7 @@ def submit_report(
     description: str = Form(...),
     evidence_image: UploadFile = File(...),
     reporter_id: Optional[str] = Form(None),
-    authorization: Optional[str] = Header(None),
+    authorization: Optional[str] = Depends(optional_active_caller),
 ):
     etype, normalized_value = normalize_and_validate_report_entity(entity_type, entity_value)
     clean_desc = (description or "").strip()

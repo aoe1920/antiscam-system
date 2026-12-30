@@ -4,14 +4,14 @@ import urllib.parse
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
-from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 
 from backend.app.api.v1.endpoints.reports import REPORT_STORE
 from backend.app.api.v1.endpoints.sos import REGIONAL_ALERTS
 from backend.app.core.database import get_neo4j_driver
 from backend.app.core.pg_store import SupabasePgStore
-from backend.app.core.security import decode_access_token, require_admin_token
+from backend.app.core.security import decode_access_token, optional_active_caller, require_admin_token
 from backend.app.services.repositories import AuditRepository, ConfigRepository, OutboxSyncService
 from backend.app.services.reputation_service import ReputationService
 
@@ -71,7 +71,7 @@ def _validate_safe_document_url(url_val: Optional[str], field_label: str) -> Non
 @router.post("/submit", status_code=status.HTTP_201_CREATED, summary="Gửi khiếu nại chính chủ gỡ nhãn cảnh báo (FR-5.3, TC-30)")
 def submit_dispute(
     payload: DisputeSubmitRequest,
-    authorization: Optional[str] = Header(None),
+    authorization: Optional[str] = Depends(optional_active_caller),
 ):
     _validate_safe_document_url(payload.citizen_id_front_url, "CCCD mặt trước")
     _validate_safe_document_url(payload.citizen_id_back_url, "CCCD mặt sau")

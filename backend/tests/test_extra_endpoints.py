@@ -237,7 +237,7 @@ def test_admin_lists_reject_non_admin_roles(monkeypatch, path, role):
 
 def test_admin_lists_return_full_records_and_enforce_limit_for_admin(monkeypatch):
     _seed_admin_list_records(monkeypatch)
-    admin_token = create_access_token({"sub": "adm-1", "phone": "0933100200", "role": "admin"})
+    admin_token = create_access_token({"sub": "usr-test-admin", "phone": "0900000001", "role": "admin"})
     headers = {"Authorization": f"Bearer {admin_token}"}
 
     rep_res = client.get("/api/v1/reports", headers=headers)

@@ -1,12 +1,12 @@
 from datetime import datetime, timezone
 from functools import wraps
 from typing import Any, Callable, Dict, Optional
-from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from pydantic import BaseModel, Field
 
-from backend.app.api.v1.endpoints.auth import USER_STORE
+from backend.app.core.account_status import USER_STORE, parse_suspended_until, remember_account
 from backend.app.core.config import settings
-from backend.app.core.security import decode_access_token
+from backend.app.core.security import require_admin_token
 from backend.app.api.v1.endpoints.disputes import DISPUTE_STORE
 from backend.app.api.v1.endpoints.reports import REPORT_STORE
 from backend.app.api.v1.endpoints.sos import REGIONAL_ALERTS
@@ -22,30 +22,9 @@ from backend.app.services.reputation_service import ReputationService
 from backend.app.services.threat_feed_service import ThreatFeedSyncService
 
 def require_admin_role(authorization: Optional[str] = Header(None)) -> None:
-    if not authorization:
-        if settings.APP_ENV.lower() == "production":
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail={"code": "ADMIN_TOKEN_REQUIRED", "message": "Yêu cầu đăng nhập tài khoản quản trị viên"},
-            )
+    if not authorization and settings.APP_ENV.lower() != "production":
         return
-    if not authorization.startswith("Bearer "):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail={"code": "INVALID_AUTH_HEADER", "message": "Định dạng Bearer token không hợp lệ"},
-        )
-    token = authorization.split("Bearer ", 1)[1].strip()
-    claims = decode_access_token(token)
-    if not claims:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail={"code": "TOKEN_EXPIRED_OR_INVALID", "message": "Token không hợp lệ hoặc đã hết hạn"},
-        )
-    if claims.get("role") != "admin":
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail={"code": "ADMIN_REQUIRED", "message": "Tài khoản không có quyền quản trị hệ thống"},
-        )
+    require_admin_token(authorization)
 
 
 def _one_decision_at_a_time(endpoint: Callable[..., Any]) -> Callable[..., Any]:
@@ -333,6 +312,20 @@ def update_user_status(phone: str, payload: UserStatusUpdateRequest):
             status_code=400,
             detail={"code": "INVALID_USER_STATUS", "message": "Trạng thái chỉ nhận active, suspended hoặc banned"},
         )
+    suspended_until = None
+    if payload.suspended_until:
+        try:
+            until = parse_suspended_until(payload.suspended_until)
+        except ValueError:
+            raise HTTPException(
+                status_code=400,
+                detail={
+                    "code": "INVALID_SUSPENDED_UNTIL",
+                    "message": "Hạn khóa phải là thời điểm ISO 8601, ví dụ 2027-01-31T18:00:00+07:00",
+                },
+            )
+        if new_status == "suspended":
+            suspended_until = until.isoformat()
     user = USER_STORE.get(phone) or SupabasePgStore.get_user_by_phone(phone)
     if not user:
         raise HTTPException(
@@ -341,11 +334,17 @@ def update_user_status(phone: str, payload: UserStatusUpdateRequest):
         )
 
     old_values = {"status": user.get("status", "active"), "suspended_until": user.get("suspended_until")}
+    saved = SupabasePgStore.update_user_status(phone=phone, status=new_status, suspended_until=suspended_until)
+    if saved is None and SupabasePgStore.is_enabled():
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "DATABASE_UNAVAILABLE", "message": "Hệ thống dữ liệu đang tạm bận. Thử lại sau ít phút."},
+        )
     user["status"] = new_status
-    user["suspended_until"] = payload.suspended_until
+    user["suspended_until"] = suspended_until
     USER_STORE[phone] = user
-    SupabasePgStore.update_user_status(phone=phone, status=new_status, suspended_until=payload.suspended_until)
-    new_values = {"status": new_status, "suspended_until": payload.suspended_until, "reason": payload.reason}
+    remember_account(phone, saved or user)
+    new_values = {"status": new_status, "suspended_until": suspended_until, "reason": payload.reason}
 
     audit = AuditRepository.record(
         action="UPDATE_USER_STATUS",
@@ -356,7 +355,7 @@ def update_user_status(phone: str, payload: UserStatusUpdateRequest):
     )
     return {
         "success": True,
-        "data": {"phone": phone, "status": new_status, "suspended_until": payload.suspended_until, "audit_id": audit["id"]},
+        "data": {"phone": phone, "status": new_status, "suspended_until": suspended_until, "audit_id": audit["id"]},
         "message": "Đã cập nhật trạng thái tài khoản người dùng",
     }
 

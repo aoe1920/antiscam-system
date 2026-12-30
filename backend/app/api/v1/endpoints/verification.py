@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 from backend.app.core.config import settings
 from backend.app.core.database import get_neo4j_driver
 from backend.app.core.runtime_infra import AsyncTaskQueue, HotLookupCache
-from backend.app.core.security import decode_access_token
+from backend.app.core.security import decode_access_token, optional_active_caller
 from backend.app.schemas.verification import (
     EntityType,
     ProtectionMode,
@@ -378,7 +378,7 @@ def _history_owner(user_id: Optional[str], authorization: Optional[str]) -> str:
 def get_lookup_history(
     user_id: Optional[str] = Query(None),
     limit: int = Query(20, ge=1, le=100),
-    authorization: Optional[str] = Header(None),
+    authorization: Optional[str] = Depends(optional_active_caller),
 ):
     records = LookupRepository.list_history(user_id=_history_owner(user_id, authorization), limit=limit)
     return {

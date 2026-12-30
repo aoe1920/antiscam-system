@@ -13,6 +13,7 @@ from backend.app.schemas.auth import (
     GoogleAuthRequest,
     GenericAuthResponse
 )
+from backend.app.core.account_status import USER_STORE, ensure_account_active, read_account, refuse_locked
 from backend.app.core.security import (
     hash_password,
     verify_password,
@@ -24,7 +25,6 @@ from backend.app.core.pg_store import EmailInUse, SupabasePgStore
 
 router = APIRouter()
 
-USER_STORE: Dict[str, Dict[str, Any]] = {}
 _REGISTER_LOCK = threading.Lock()
 
 
@@ -56,6 +56,30 @@ def verify_google_id_token(credential: str) -> Dict[str, Any]:
             detail={"code": "GOOGLE_AUDIENCE_MISMATCH", "message": "Token Google không thuộc ứng dụng SmartGuard"},
         )
     return info
+
+
+def _session_data(user: Dict[str, Any]) -> Dict[str, Any]:
+    minutes = settings.ACCESS_TOKEN_EXPIRE_MINUTES if user["role"] == "admin" else settings.USER_TOKEN_EXPIRE_MINUTES
+    return {
+        "access_token": create_access_token(
+            data={"sub": user["user_id"], "phone": user["phone"], "role": user["role"]},
+            expires_delta=minutes * 60,
+        ),
+        "token_type": "bearer",
+        "expires_in": minutes * 60,
+        "user": {
+            "user_id": user["user_id"],
+            "full_name": user["full_name"],
+            "phone": user["phone"],
+            "role": user["role"],
+        },
+    }
+
+
+def _google_session_data(user: Dict[str, Any]) -> Dict[str, Any]:
+    data = _session_data(user)
+    data["user"]["email"] = user.get("email")
+    return data
 
 
 @router.get("/oauth-config", response_model=GenericAuthResponse)
@@ -104,33 +128,11 @@ def login_with_google(payload: GoogleAuthRequest):
             user = SupabasePgStore.get_user_by_phone(synthetic_phone, strict=True) or user
             USER_STORE[synthetic_phone] = user
 
-    if user.get("status") in ("suspended", "banned"):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail={
-                "code": f"ACCOUNT_{user['status'].upper()}",
-                "message": "Tài khoản đang bị tạm khóa hoặc cấm truy cập do vi phạm quy định",
-            },
-        )
+    ensure_account_active(user["phone"], fresh=True)
 
-    token = create_access_token(
-        data={"sub": user["user_id"], "phone": user["phone"], "role": user["role"]},
-        expires_delta=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
-    )
     return GenericAuthResponse(
         success=True,
-        data={
-            "access_token": token,
-            "token_type": "bearer",
-            "expires_in": settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
-            "user": {
-                "user_id": user["user_id"],
-                "full_name": user["full_name"],
-                "phone": user["phone"],
-                "email": user.get("email"),
-                "role": user["role"],
-            },
-        },
+        data=_google_session_data(user),
         message="Đăng nhập Google thành công",
     )
 
@@ -159,6 +161,7 @@ def register(payload: UserRegisterRequest):
         )
 
     now_iso = datetime.now(timezone.utc).isoformat()
+    refuse_locked(existing_pg or existing_ram)
     user_record = {
         "user_id": (existing_pg or {}).get("user_id") or str(uuid.uuid4()),
         "full_name": payload.full_name.strip(),
@@ -215,34 +218,42 @@ def login(payload: UserLoginRequest):
             detail={"code": "INVALID_CREDENTIALS", "message": "Số điện thoại hoặc mật khẩu không chính xác"}
         )
 
-    if user.get("status") in ("suspended", "banned"):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail={
-                "code": f"ACCOUNT_{user['status'].upper()}",
-                "message": "Tài khoản đang bị tạm khóa hoặc cấm truy cập do vi phạm quy định",
-            },
-        )
-
-    token = create_access_token(
-        data={"sub": user["user_id"], "phone": user["phone"], "role": user["role"]},
-        expires_delta=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60
-    )
+    ensure_account_active(user["phone"], fresh=True)
 
     return GenericAuthResponse(
         success=True,
-        data={
-            "access_token": token,
-            "token_type": "bearer",
-            "expires_in": settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
-            "user": {
-                "user_id": user["user_id"],
-                "full_name": user["full_name"],
-                "phone": user["phone"],
-                "role": user["role"]
-            }
-        },
+        data=_session_data(user),
         message="Đăng nhập thành công"
+    )
+
+
+@router.post("/refresh", response_model=GenericAuthResponse)
+def refresh_session(authorization: Optional[str] = Header(None)):
+    token = authorization[7:].strip() if authorization and authorization.startswith("Bearer ") else ""
+    claims = decode_access_token(token) or {}
+    phone = str(claims.get("phone") or "").strip()
+    try:
+        account = read_account(phone) if phone else None
+    except Exception:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={"code": "DATABASE_UNAVAILABLE", "message": "Hệ thống dữ liệu đang tạm bận. Thử lại sau ít phút."},
+        )
+    if not account:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"code": "TOKEN_EXPIRED_OR_INVALID", "message": "Token không hợp lệ hoặc đã hết hạn"},
+        )
+    if "admin" in (claims.get("role"), account["role"]):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={"code": "ADMIN_REFRESH_FORBIDDEN", "message": "Phiên quản trị không gia hạn được, vui lòng đăng nhập lại"},
+        )
+    refuse_locked(account)
+    return GenericAuthResponse(
+        success=True,
+        data=_google_session_data(account) if phone.startswith("gg_") else _session_data(account),
+        message="Đã gia hạn phiên đăng nhập",
     )
 
 @router.get("/me", response_model=GenericAuthResponse)
@@ -277,14 +288,7 @@ def get_current_user(authorization: Optional[str] = Header(None)):
             detail={"code": "USER_NOT_FOUND", "message": "Người dùng không tồn tại"}
         )
 
-    if user.get("status") in ("suspended", "banned"):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail={
-                "code": f"ACCOUNT_{user['status'].upper()}",
-                "message": "Tài khoản đã bị khóa quyền truy cập",
-            },
-        )
+    ensure_account_active(user["phone"])
 
     return GenericAuthResponse(
         success=True,

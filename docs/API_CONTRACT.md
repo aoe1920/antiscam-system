@@ -40,6 +40,7 @@ Tài liệu xác lập hợp đồng giao tiếp REST JSON giữa máy chủ Bac
 | :---: | :--- | :--- |
 | `POST` | `/auth/register` | Đăng ký tài khoản mới và đồng bộ xuống bảng `users` |
 | `POST` | `/auth/login` | Xác thực mật khẩu PBKDF2, kiểm tra trạng thái khóa và cấp JWT |
+| `POST` | `/auth/refresh` | Đổi token còn hạn lấy phiên mới 30 ngày |
 | `GET` | `/auth/me` | Giải mã Bearer Token và trả thông tin tài khoản hiện tại |
 
 **Payload `POST /auth/register`:**
@@ -62,7 +63,7 @@ Tài liệu xác lập hợp đồng giao tiếp REST JSON giữa máy chủ Bac
   "data": {
     "access_token": "<jwt-hs256>",
     "token_type": "bearer",
-    "expires_in": 86400,
+    "expires_in": 2592000,
     "user": {
       "user_id": "uuid",
       "full_name": "Nguyễn Văn A",
@@ -73,6 +74,24 @@ Tài liệu xác lập hợp đồng giao tiếp REST JSON giữa máy chủ Bac
   "message": "Đăng nhập thành công"
 }
 ```
+
+**Thời hạn phiên:** `expires_in` là 30 ngày (`2592000` giây) với người dùng thường và 24 giờ (`86400` giây) với quản trị viên, áp dụng cả khi đăng nhập Google. Máy chủ đổi hai mức này bằng biến môi trường `USER_TOKEN_EXPIRE_MINUTES` và `ACCESS_TOKEN_EXPIRE_MINUTES`. Token đã cấp giữ nguyên hạn cũ.
+
+**`POST /auth/refresh`:** gửi token hiện tại ở `Authorization`, không cần nội dung. Phản hồi `200` có `data` giống lúc đăng nhập.
+
+| Trả về | Khi nào | Client làm gì |
+| :--- | :--- | :--- |
+| `200` | Gia hạn được | Lưu phiên mới |
+| `401 TOKEN_EXPIRED_OR_INVALID` | Phiên hỏng, đã hết hạn hoặc tài khoản không còn | Xóa phiên, nhắc đăng nhập lại |
+| `403 ACCOUNT_SUSPENDED`, `403 ACCOUNT_BANNED` | Tài khoản bị khóa | Giữ phiên cũ, không thử lại trong 24 giờ |
+| `403 ADMIN_REFRESH_FORBIDDEN` | Phiên hoặc tài khoản là quản trị viên | Giữ phiên cũ, không thử lại trong 24 giờ |
+| `503 DATABASE_UNAVAILABLE` | Máy chủ chưa kiểm tra được tài khoản | Giữ phiên cũ, thử lại lần sau |
+
+**Tài khoản bị khóa:** Khi tài khoản bị khóa tạm còn hạn hoặc bị khóa vĩnh viễn, máy chủ trả `403` với mã `ACCOUNT_SUSPENDED` hoặc `ACCOUNT_BANNED` ngay từ yêu cầu kế tiếp, kể cả với token đã cấp trước đó.
+
+- Bị chặn: đăng nhập, `/auth/me`, `/family/*`, `/sos/guardians`, `/sos/link-guardian`, `/sos/confirm-guardian`, `/sos/unlink-guardian`, `/verify/history`, `/reports/submit`, `/disputes/submit` và mọi API quản trị.
+- Vẫn dùng được: các API kiểm chứng `/verify/*` còn lại, `/sos/register-device` và `/push/web/*` để tiếp tục nhận SOS của người thân.
+- Khóa tạm tự hết khi qua `suspended_until`. Đổi trạng thái hoặc vai trò trực tiếp trong bảng `users` có tác dụng sau tối đa 60 giây.
 
 ---
 
@@ -182,6 +201,8 @@ Trả về danh sách nút và cạnh định dạng chuẩn cho thư viện Cyt
 | `POST` | `/sos/trigger` | Ghi nhận sự kiện SOS và đẩy thông báo qua Firebase Cloud Messaging HTTP v1. Khi PostgreSQL chậm hoặc lỗi, máy chủ gửi ngay cho người thân đã biết gần nhất: `deliveries` chỉ gồm lượt gửi tính tới lúc trả lời, người tìm thấy sau vẫn được gửi tiếp. Nhật ký SOS được ghi sau khi trả lời |
 | `GET` | `/alerts/nearby` | Lấy cảnh báo trong bán kính `radius_km` tính theo khoảng cách Haversine từ `lat`, `lng` |
 
+*`/sos/trigger` xét trạng thái theo tài khoản `user_id` của người gửi, dù có token hay không. SOS do app và web tự gửi khi kết quả nguy hiểm luôn được gửi: `incident_type` là `HIGH_RISK_CALL_OR_TRANSFER`, `MESSAGE_LINK_OR_TRANSFER`, `HIGH_RISK_CONTENT`, `HIGH_RISK_CALL`, `RISKY_BANK_TRANSFER` hoặc `RISKY_QR_TRANSFER`. Các loại khác, gồm `MANUAL_BUTTON`, trả `403 ACCOUNT_SUSPENDED` hoặc `403 ACCOUNT_BANNED` khi người gửi đang bị khóa; client nhắc người dùng gọi thẳng cho người thân.*
+
 ---
 
 ### 2.5. Tố cáo, Khiếu nại và Quản trị Hệ thống
@@ -204,7 +225,9 @@ Trả về danh sách nút và cạnh định dạng chuẩn cho thư viện Cyt
 | `GET` | `/admin/threat-feeds/status` | Xem báo cáo kết quả lần đồng bộ nguồn dữ liệu đe dọa gần nhất |
 | `GET` | `/admin/infra/metrics` | Giám sát tỷ lệ trúng bộ đệm tra cứu nóng, hồ kết nối PostgreSQL và hàng đợi tác vụ |
 
-*Lưu ý: Toàn bộ nhóm endpoint `/admin/*` kiểm tra quyền `role == "admin"` trong JWT khi `APP_ENV=production` hoặc khi có header `Authorization`.*
+*Lưu ý: Toàn bộ nhóm endpoint `/admin/*` kiểm tra quyền `role == "admin"` trong JWT khi `APP_ENV=production` hoặc khi có header `Authorization`. Vai trò hiện tại của tài khoản cũng phải là `admin`: token của quản trị viên đã bị hạ quyền hoặc không còn tài khoản nhận `403 ADMIN_REQUIRED`, kể cả ở `GET /reports` và `GET /disputes`.*
+
+*`POST /admin/users/{phone}/status` nhận `suspended_until` theo ISO 8601, ví dụ `2027-01-31T18:00:00+07:00` hoặc `2027-01-31T11:00:00Z`; thiếu múi giờ thì hiểu là UTC. Sai định dạng trả `400 INVALID_SUSPENDED_UNTIL`, không lưu được trả `503 DATABASE_UNAVAILABLE`; cả hai trường hợp trạng thái cũ giữ nguyên.*
 
 **Đồng bộ Neo4j khi mất kết nối:** Nếu máy chủ có cấu hình `NEO4J_URI` nhưng không nối được, duyệt báo cáo và chấp nhận khiếu nại vẫn được lưu, `sync_status` trả `FAILED` và cảnh báo vẫn đổi theo dữ liệu PostgreSQL. Yêu cầu đầu tiên sau 30 giây sẽ thử nối lại, không cần khởi động lại máy chủ.
 

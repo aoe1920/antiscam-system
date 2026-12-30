@@ -138,6 +138,17 @@ class SupabasePgStore:
             return None
 
     @classmethod
+    def fetch_account(cls, phone: str) -> Optional[Dict[str, Any]]:
+        """Unlike get_user_by_phone, raises when the database cannot be read."""
+        with PgConnectionPool.connection(cls.dsn(), row_factory=dict_row, max_idle=settings.PG_POOL_MAX_IDLE) as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "SELECT id::text AS user_id, full_name, phone, email, role, status, suspended_until::text AS suspended_until FROM users WHERE phone = %s LIMIT 1;",
+                    (phone,),
+                )
+                return cur.fetchone()
+
+    @classmethod
     def insert_report(cls, record: Dict[str, Any]) -> Optional[str]:
         dsn = cls.dsn()
         if not dsn:

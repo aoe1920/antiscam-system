@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta, timezone
 from io import BytesIO
 from fastapi.testclient import TestClient
 from PIL import Image
@@ -32,9 +33,10 @@ def test_tc02_tc33_suspend_and_ban_user_blocks_login_with_audit_log():
         "/api/v1/auth/register",
         json={"full_name": "Lê Văn Rác", "phone": phone, "password": "Password123@"},
     )
+    until = (datetime.now(timezone.utc) + timedelta(days=7)).isoformat()
     res_lock = client.post(
         f"/api/v1/admin/users/{phone}/status",
-        json={"status": "suspended", "suspended_until": "2026-12-31T00:00:00Z", "reason": "Spam báo cáo giả"},
+        json={"status": "suspended", "suspended_until": until, "reason": "Spam báo cáo giả"},
     )
     assert res_lock.status_code == 200
     assert res_lock.json()["data"]["status"] == "suspended"
