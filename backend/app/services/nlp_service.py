@@ -16,7 +16,6 @@ class NLPService:
         flags=re.IGNORECASE,
     )
     UNAMBIGUOUS_TLDS = {"com", "vn", "net", "org", "info", "biz", "xyz", "icu", "cfd", "sbs", "cyou", "buzz", "monster"}
-    # Often just the next word after a missing space ("shopee.shop minh giao", "vietcombank.tk 0123").
     SENTENCE_WORD_TLDS = {"shop", "app", "link", "me", "co", "cam", "tk", "ga", "cf"}
     INNER_SUFFIXES = {"com", "vn", "net", "org", "gov", "edu"}
     SCAM_PATTERNS = {
@@ -383,7 +382,6 @@ class NLPService:
         bank_set = set()
         without_phones = "".join("_" if t else ch for ch, t in zip(without_links, taken))
         grouped = cls._find_grouped_accounts(without_phones, ascii_text)
-        # "STK 0381 000 123 456" starts like a phone, so a labelled number is also read past the phone.
         grouped += [
             found
             for found in cls._find_grouped_accounts(without_links, ascii_text)
