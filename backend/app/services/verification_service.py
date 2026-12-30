@@ -56,7 +56,8 @@ class VerificationService:
             s_g=s_g,
             s_p=0.0,
             s_s=s_s,
-            s_i=0.0
+            s_i=0.0,
+            graph_depth=depth,
         )
 
         is_whitelisted = False
