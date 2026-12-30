@@ -50,6 +50,7 @@ import vn.edu.hcmus.smartguard.domain.Family
 import vn.edu.hcmus.smartguard.domain.FamilyAlert
 import vn.edu.hcmus.smartguard.domain.FamilyInvite
 import vn.edu.hcmus.smartguard.domain.FamilyMember
+import vn.edu.hcmus.smartguard.domain.OldLinks
 import vn.edu.hcmus.smartguard.domain.PhoneFormat
 import vn.edu.hcmus.smartguard.domain.RiskDisplay
 import vn.edu.hcmus.smartguard.domain.ServerTime
@@ -76,7 +77,7 @@ private val SentGlow = CornerBrush(0.35f, 0.30f, 0f to Color(0xFF4FD69A), 0.75f 
 @Composable
 fun FamilyTab(family: FamilyController, savedPhone: String, onEditPhone: (String) -> Unit, onSavePhone: () -> Unit, onSignIn: () -> Unit) {
     if (family.phone == null) {
-        SignInCard(onSignIn)
+        SignInCard(usedOldLinks = savedPhone.isNotBlank(), onSignIn = onSignIn)
         OwnNumberCard(savedPhone, onEditPhone, onSavePhone)
         return
     }
@@ -107,6 +108,7 @@ fun FamilyTab(family: FamilyController, savedPhone: String, onEditPhone: (String
                 }
             }
             FamilyCard(family, group)
+            if (family.oldLinkNotes.isNotEmpty()) OldLinksCard(family.oldLinkNotes)
             if (group != null) AlertsCard(family.alerts)
         }
     }
@@ -124,11 +126,20 @@ private fun ErrorText(text: String) {
 }
 
 @Composable
-private fun SignInCard(onSignIn: () -> Unit) {
+private fun SignInCard(usedOldLinks: Boolean, onSignIn: () -> Unit) {
     FrostCard(title = null, gap = 16.dp) {
         CardHeading("Gia đình")
         Note("Đăng nhập để tạo gia đình trên SmartGuard. Khi một người gặp số điện thoại hoặc tài khoản lừa đảo nguy hiểm, cả nhà nhận được cảnh báo ngay.")
+        if (usedOldLinks) Note(OldLinks.SIGNED_OUT)
         WaterButton("Đăng nhập", onClick = onSignIn, modifier = Modifier.align(Alignment.End))
+    }
+}
+
+@Composable
+private fun OldLinksCard(notes: List<String>) {
+    FrostCard(title = null, gap = 12.dp) {
+        CardHeading("Liên kết bảo hộ kiểu cũ")
+        notes.forEach { Note(it) }
     }
 }
 

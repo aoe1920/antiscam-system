@@ -174,8 +174,10 @@ function VerifyScreen() {
         const verdict = link && url.status === "fulfilled" ? toLinkVerdict(link, url.value) : null;
         if (post.status === "rejected" && !verdict) throw post.reason;
         const postView = post.status === "fulfilled" ? fromVerification(post.value) : null;
-        if (link && verdict) view = withLinkVerdict(link, verdict, postView);
-        else {
+        if (link && verdict) {
+          view = withLinkVerdict(link, verdict, postView);
+          if (!postView && !verdict.malicious && id === req.current) setNote("Chưa kiểm tra được phần nội dung nên kết quả có thể chưa đủ. Thử lại sau ít phút.");
+        } else {
           view = link ? { ...postView!, subject: link } : postView!;
           if (link && id === req.current) setNote("Chưa kiểm tra riêng được đường dẫn này nên kết quả có thể chưa đủ. Thử lại sau ít phút.");
         }

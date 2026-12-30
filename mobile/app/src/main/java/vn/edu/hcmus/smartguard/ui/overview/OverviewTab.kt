@@ -269,9 +269,11 @@ private fun QuickDock(actions: OverviewActions) {
     ) {
         DockPill("Tra SĐT", WaterIcons.Phone) { actions.lookup(LookupMode.PHONE) }
         DockPill("Tra STK", WaterIcons.Card) { actions.lookup(LookupMode.BANK) }
-        DockButton("Quét QR", WaterIcons.Qr, actions.scanQr)
-        DockButton("Tố cáo", WaterIcons.Flag, actions.report)
-        DockButton("Lịch sử", WaterIcons.History, actions.history)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            DockButton("Quét QR", WaterIcons.Qr, actions.scanQr)
+            DockButton("Tố cáo", WaterIcons.Flag, actions.report)
+            DockButton("Lịch sử", WaterIcons.History, actions.history)
+        }
     }
 }
 
@@ -282,7 +284,7 @@ private fun DockPill(label: String, icon: ImageVector, onClick: () -> Unit) {
             .slate(CircleShape)
             .clickable(role = Role.Button, onClick = onClick)
             .heightIn(min = 40.dp)
-            .padding(start = 5.dp, end = 11.dp),
+            .padding(start = 5.dp, end = 9.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

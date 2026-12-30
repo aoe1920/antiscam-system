@@ -36,6 +36,9 @@ import vn.edu.hcmus.smartguard.data.remote.FamilyMemberPayload
 import vn.edu.hcmus.smartguard.data.remote.FamilyMutePayload
 import vn.edu.hcmus.smartguard.data.remote.FamilyRespondPayload
 import vn.edu.hcmus.smartguard.data.remote.FamilyViewDto
+import vn.edu.hcmus.smartguard.data.remote.OldLinkApi
+import vn.edu.hcmus.smartguard.data.remote.OldLinkDto
+import vn.edu.hcmus.smartguard.data.remote.OldLinksDto
 
 class FamilyControllerTest {
     private val an = "0900000001"
@@ -87,7 +90,15 @@ class FamilyControllerTest {
     )
     private val api = FakeFamilyApi()
     private val seen = MemorySeen()
-    private val controller = FamilyController(scope, seen, api)
+    private var oldLinks: suspend (String) -> ApiEnvelope<OldLinksDto> = { ApiEnvelope(true, OldLinksDto(), null) }
+    private val oldLinkCalls = mutableListOf<String>()
+    private val oldLinkApi = object : OldLinkApi {
+        override suspend fun links(phone: String): ApiEnvelope<OldLinksDto> {
+            oldLinkCalls += phone
+            return oldLinks(phone)
+        }
+    }
+    private val controller = FamilyController(scope, seen, api, oldLinkApi)
 
     @After
     fun tearDown() {
@@ -120,6 +131,45 @@ class FamilyControllerTest {
 
     private fun bad(code: Int, detail: String) =
         HttpException(Response.error<Any>(code, """{"detail":"$detail"}""".toResponseBody(null)))
+
+    private fun linkedWith(name: String) =
+        ApiEnvelope(true, OldLinksDto(guardians = listOf(OldLinkDto("0900000009", name, true))), null)
+
+    @Test
+    fun oldLinksAreShownForTheSignedInAccountOnly() {
+        api.view = { home(it) }
+        oldLinks = { linkedWith(if (it == an) "Cô Sáu" else "Chú Bảy") }
+        controller.follow(an)
+        assertTrue("Cô Sáu" in controller.oldLinkNotes.single())
+
+        val slow = CompletableDeferred<Unit>()
+        oldLinks = { withContext(NonCancellable) { slow.await() }; linkedWith("Cô Sáu") }
+        controller.refresh()
+        oldLinks = { ApiEnvelope(true, OldLinksDto(), null) }
+        controller.follow(binh)
+        slow.complete(Unit)
+        assertEquals(emptyList<String>(), controller.oldLinkNotes)
+
+        controller.follow(null)
+        assertEquals(emptyList<String>(), controller.oldLinkNotes)
+        assertEquals(listOf(an, an, binh), oldLinkCalls)
+    }
+
+    @Test
+    fun theFamilyStillLoadsWhenOldLinksCannotBeRead() {
+        api.view = { home() }
+        oldLinks = { throw IOException("offline") }
+        controller.follow(an)
+        assertTrue(controller.load is FamilyLoad.Ready)
+        assertEquals(emptyList<String>(), controller.oldLinkNotes)
+        assertNull(controller.notice)
+
+        oldLinks = { linkedWith("Cô Sáu") }
+        controller.refresh()
+        oldLinks = { throw IOException("offline") }
+        controller.refresh()
+        assertEquals(1, controller.oldLinkNotes.size)
+    }
 
     @Test
     fun followingAnAccountLoadsItsFamilyAndCountsUnreadAlerts() {

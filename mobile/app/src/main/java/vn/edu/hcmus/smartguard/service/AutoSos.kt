@@ -17,8 +17,8 @@ object AutoSos {
 
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    suspend fun send(app: Context, entity: String, verdict: VerificationDto, incidentType: String) {
-        val ownerPhone = UserPrefs.getUserPhone(app) ?: return
+    suspend fun send(app: Context, entity: String, verdict: VerificationDto, incidentType: String): Boolean {
+        val ownerPhone = UserPrefs.getUserPhone(app) ?: return false
         val location = LocationHelper.lastKnown(app)
         val payload = SosTriggerPayload(
             user_id = ownerPhone,
@@ -29,5 +29,6 @@ object AutoSos {
             lng = location?.second
         )
         SmartGuardNetwork.ownerSosApi.call(ownerPhone) { it.triggerSos(payload) }
+        return true
     }
 }

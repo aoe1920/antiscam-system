@@ -1,6 +1,8 @@
+import csv
 import math
 import re
 import unicodedata
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 
@@ -231,6 +233,8 @@ class VietnameseScamMLClassifier:
         ("CLEAN", "ngân hàng chính thức triển khai gói vay mua nhà ưu đãi có hợp đồng thế chấp minh bạch và lịch trả góp rõ ràng tại quầy giao dịch"),
         ("CLEAN", "cuối tuần này hai đứa mình đi xem phim rồi ăn tối nhé anh đặt bàn ở quán gần công viên rồi"),
         ("CLEAN", "trung tâm ngoại ngữ công bố học phí khóa luyện thi chứng chỉ rõ ràng kèm biên lai điện tử và thời khóa biểu cố định"),
+        ("CLEAN", "chào mọi người hôm nay trời mát mẻ nắng nhẹ rất hợp đi dạo cà phê với bạn bè sau giờ làm"),
+        ("CLEAN", "xin chào cả nhóm chiều nay mình rảnh hẹn gặp nhau ôn bài ở quán quen nhé"),
     )
 
     _trained: bool = False
@@ -240,6 +244,23 @@ class VietnameseScamMLClassifier:
     _class_default_log_prob: Dict[str, float] = {}
     _binary_log_probs: Dict[str, Dict[str, float]] = {}
     _binary_default_log_prob: Dict[str, float] = {}
+    _binary_priors: Dict[str, float] = {"SCAM": 0.0, "CLEAN": 0.0}
+    _binary_idf: Dict[str, float] = {}
+
+    @classmethod
+    def _load_external_sms_corpus(cls) -> List[Tuple[str, str]]:
+        csv_path = Path(__file__).resolve().parents[1] / "data" / "vn_sms_train.csv"
+        if not csv_path.is_file():
+            return []
+        rows: List[Tuple[str, str]] = []
+        with csv_path.open(encoding="utf-8-sig") as f:
+            for row in csv.DictReader(f):
+                msg = (row.get("message") or "").strip()
+                raw_label = str(row.get("label") or "").strip()
+                if not msg or raw_label not in ("0", "1"):
+                    continue
+                rows.append(("SCAM" if raw_label == "1" else "CLEAN", msg))
+        return rows
 
     @staticmethod
     def _strip_accents(text: str) -> str:
@@ -329,8 +350,13 @@ class VietnameseScamMLClassifier:
 
     @classmethod
     def _extract_features(cls, text: str) -> Dict[str, float]:
-        cleaned = re.sub(r"https?://\S+|www\.\S+", " __url__ ", text.lower())
-        cleaned = re.sub(r"\b\d{6,19}\b", " __num__ ", cleaned)
+        cleaned = text.lower()
+        cleaned = re.sub(r"\[phone\]|\b(?:\+84|0)(?:[\s.\-]?\d){9,10}\b", " __phone__ ", cleaned)
+        cleaned = re.sub(r"\[bank_acc\]", " __bank__ ", cleaned)
+        cleaned = re.sub(r"\[money\]|\b\d[\d.,]*\s*(?:vnd|vnđ|đ|dong|k|tr|trieu|ty)\b", " __money__ ", cleaned)
+        cleaned = re.sub(r"\[time\]|\b\d{1,2}:\d{2}(?::\d{2})?\b", " __time__ ", cleaned)
+        cleaned = re.sub(r"https?://\S+|www\.\S+", " __url__ ", cleaned)
+        cleaned = re.sub(r"\b\d{4,19}\b", " __num__ ", cleaned)
         words = re.findall(r"[a-zA-ZÀ-ỹ0-9_]{2,}", cleaned)
         ascii_words = [cls._strip_accents(w) for w in words]
 
@@ -412,13 +438,68 @@ class VietnameseScamMLClassifier:
                 feat: math.log((w + alpha) / denom)
                 for feat, w in bucket.items()
             }
+        external_rows = cls._load_external_sms_corpus()
+        bin_docs: List[Tuple[str, Dict[str, float]]] = [
+            ("CLEAN" if lbl == "CLEAN" else "SCAM", feats)
+            for lbl, feats in parsed_docs
+        ]
+        for b_label, sample_text in external_rows:
+            bin_docs.append((b_label, cls._extract_features(sample_text)))
+
+        bin_n = len(bin_docs)
+        bin_df: Dict[str, int] = {}
+        bin_counts: Dict[str, int] = {"SCAM": 0, "CLEAN": 0}
+        for b_label, feats in bin_docs:
+            bin_counts[b_label] += 1
+            for feat in feats:
+                bin_df[feat] = bin_df.get(feat, 0) + 1
+
+        cls._binary_idf = {
+            feat: math.log((1.0 + bin_n) / (1.0 + df)) + 1.0
+            for feat, df in bin_df.items()
+            if df >= (2 if external_rows else 1)
+        }
+        bin_vocab = max(1, len(cls._binary_idf))
+        bin_alpha = 0.5
+        cls._binary_priors = {
+            "SCAM": math.log(0.30),
+            "CLEAN": math.log(0.70),
+        }
+        curated_counts = {
+            "SCAM": sum(1 for lbl, _ in parsed_docs if lbl != "CLEAN"),
+            "CLEAN": sum(1 for lbl, _ in parsed_docs if lbl == "CLEAN"),
+        }
+        curated_target = max(1.0, len(external_rows) / 4.0)
+        binary_totals = {"SCAM": {}, "CLEAN": {}}
+        binary_sums = {"SCAM": 0.0, "CLEAN": 0.0}
+        for idx_doc, (b_label, feats) in enumerate(bin_docs):
+            b_tfidf = {}
+            norm_sq = 0.0
+            for feat, tf in feats.items():
+                idf_val = cls._binary_idf.get(feat)
+                if idf_val is None:
+                    continue
+                val = (1.0 + math.log(tf)) * idf_val
+                b_tfidf[feat] = val
+                norm_sq += val * val
+            norm = math.sqrt(norm_sq) or 1.0
+            if idx_doc < len(parsed_docs):
+                doc_w = curated_target / max(1, curated_counts[b_label])
+            else:
+                doc_w = bin_n / (2.0 * max(1, bin_counts[b_label]))
+            b_bucket = binary_totals[b_label]
+            for feat, val in b_tfidf.items():
+                scaled = doc_w * (val / norm)
+                b_bucket[feat] = b_bucket.get(feat, 0.0) + scaled
+                binary_sums[b_label] += scaled
+
         cls._binary_log_probs = {}
         cls._binary_default_log_prob = {}
         for b_key, b_bucket in binary_totals.items():
-            denom = binary_sums[b_key] + alpha * vocab_size
-            cls._binary_default_log_prob[b_key] = math.log(alpha / denom)
+            denom = binary_sums[b_key] + bin_alpha * bin_vocab
+            cls._binary_default_log_prob[b_key] = math.log(bin_alpha / denom)
             cls._binary_log_probs[b_key] = {
-                feat: math.log((w + alpha) / denom)
+                feat: math.log((w + bin_alpha) / denom)
                 for feat, w in b_bucket.items()
             }
         cls._trained = True
@@ -455,13 +536,27 @@ class VietnameseScamMLClassifier:
             norm_sq += val * val
         norm = math.sqrt(norm_sq) or 1.0
 
-        temperature = 5.5
-        bin_scores: Dict[str, float] = {"SCAM": 0.0, "CLEAN": 0.0}
+        b_tfidf: Dict[str, float] = {}
+        b_norm_sq = 0.0
+        for feat, tf in feats.items():
+            idf_val = cls._binary_idf.get(feat)
+            if idf_val is None:
+                continue
+            val = (1.0 + math.log(tf)) * idf_val
+            b_tfidf[feat] = val
+            b_norm_sq += val * val
+        b_norm = math.sqrt(b_norm_sq) or 1.0
+
+        temperature = 5.0
+        bin_scores: Dict[str, float] = {
+            "SCAM": cls._binary_priors["SCAM"],
+            "CLEAN": cls._binary_priors["CLEAN"],
+        }
         for b_key in ("SCAM", "CLEAN"):
             b_probs = cls._binary_log_probs[b_key]
             b_def = cls._binary_default_log_prob[b_key]
-            for feat, val in tfidf.items():
-                bin_scores[b_key] += temperature * (val / norm) * b_probs.get(feat, b_def)
+            for feat, val in b_tfidf.items():
+                bin_scores[b_key] += temperature * (val / b_norm) * b_probs.get(feat, b_def)
         diff = max(-30.0, min(30.0, bin_scores["SCAM"] - bin_scores["CLEAN"]))
         scam_prob = round(1.0 / (1.0 + math.exp(-diff)), 4)
 

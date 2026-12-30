@@ -179,6 +179,21 @@ class UrlService:
         "nld.com.vn",
         "nhandan.vn",
         "vtv.vn",
+        "vtmoney.vn",
+        "viettelpay.vn",
+        "viettelstore.vn",
+        "tv360.vn",
+        "vnptmoney.vn",
+        "vietlott.vn",
+        "vietlottsms.vn",
+    )
+    # App links on shared link services, matched exactly because anyone can register another subdomain.
+    # Checked through assetlinks.json: each host opens the brand's own app. They skip the brand spoof
+    # check but are not marked official, since such a link can redirect elsewhere.
+    VERIFIED_APP_LINK_HOSTS: Tuple[str, ...] = (
+        "viettelmoney.go.link",
+        "myviettel.go.link",
+        "mymobifone.page.link",
     )
     GOVERNMENT_ZONE = ".gov.vn"
     PROTECTED_BRANDS: Dict[str, Tuple[str, str]] = {
@@ -528,15 +543,16 @@ class UrlService:
             penalty = 100.0
             matched_technique = "BLACKLIST_DB"
         elif not domain.endswith(cls.GOVERNMENT_ZONE):
+            is_app_link = domain in cls.VERIFIED_APP_LINK_HOSTS
             for brand_token, (b_threat, b_label) in cls.PROTECTED_BRANDS.items():
-                if cls._brand_matches_domain(brand_token, domain):
+                if not is_app_link and cls._brand_matches_domain(brand_token, domain):
                     is_malicious = True
                     threat_type = b_threat
                     target_brand = b_label
                     penalty = 95.0
                     matched_technique = "BRAND_SUBDOMAIN_SPOOF"
                     break
-            if not is_malicious:
+            if not is_malicious and not is_app_link:
                 spoof = cls.detect_homograph_or_typosquat(domain, unicode_domain, used_idn)
                 if spoof is not None:
                     is_malicious = True
