@@ -16,12 +16,15 @@ import vn.edu.hcmus.smartguard.data.remote.FamilyLeavePayload
 import vn.edu.hcmus.smartguard.data.remote.FamilyMemberPayload
 import vn.edu.hcmus.smartguard.data.remote.FamilyMutePayload
 import vn.edu.hcmus.smartguard.data.remote.FamilyRespondPayload
+import vn.edu.hcmus.smartguard.data.remote.OldLinkApi
+import vn.edu.hcmus.smartguard.data.remote.OldLinksDto
 import vn.edu.hcmus.smartguard.data.remote.SmartGuardNetwork
 import vn.edu.hcmus.smartguard.domain.FamilyAlert
 import vn.edu.hcmus.smartguard.domain.FamilyInvite
 import vn.edu.hcmus.smartguard.domain.FamilyMember
 import vn.edu.hcmus.smartguard.domain.FamilyRules
 import vn.edu.hcmus.smartguard.domain.FamilyView
+import vn.edu.hcmus.smartguard.domain.OldLinks
 import vn.edu.hcmus.smartguard.domain.PhoneValidator
 import vn.edu.hcmus.smartguard.util.runSuspendCatching
 
@@ -45,7 +48,8 @@ enum class FamilyPanel { NONE, INVITE, LEAVE }
 class FamilyController(
     private val scope: CoroutineScope,
     private val seen: AlertSeen,
-    private val api: FamilyApi = SmartGuardNetwork.accountService(FamilyApi::class.java)
+    private val api: FamilyApi = SmartGuardNetwork.accountService(FamilyApi::class.java),
+    private val oldLinkApi: OldLinkApi = SmartGuardNetwork.accountService(OldLinkApi::class.java)
 ) {
     var phone by mutableStateOf<String?>(null)
         private set
@@ -70,18 +74,25 @@ class FamilyController(
     var busy by mutableStateOf(false)
         private set
 
+    private var oldLinks by mutableStateOf<OldLinksDto?>(null)
     private var viewJob: Job? = null
+    private var oldLinkJob: Job? = null
     private var alertJob: Job? = null
     private var reading = false
 
     val view: FamilyView?
         get() = (load as? FamilyLoad.Ready)?.view
 
+    val oldLinkNotes: List<String>
+        get() = view?.let { OldLinks.notes(oldLinks, it.family) }.orEmpty()
+
     fun follow(next: String?) {
         if (next == phone) return
         viewJob?.cancel()
         alertJob?.cancel()
+        oldLinkJob?.cancel()
         phone = next
+        oldLinks = null
         load = FamilyLoad.Loading
         alerts = AlertLoad.Loading
         unread = 0
@@ -97,6 +108,8 @@ class FamilyController(
         val me = phone ?: return
         viewJob?.cancel()
         viewJob = scope.launch { fetchView(me) }
+        oldLinkJob?.cancel()
+        oldLinkJob = scope.launch { fetchOldLinks(me) }
         refreshAlerts()
     }
 
@@ -222,6 +235,11 @@ class FamilyController(
         if (me != phone) return
         if (quiet && result.isFailure && load is FamilyLoad.Ready) return
         load = result.fold({ FamilyLoad.Ready(FamilyView.from(it.data)) }, { FamilyLoad.Failed(ApiError.message(it, LOAD_FAILED)) })
+    }
+
+    private suspend fun fetchOldLinks(me: String) {
+        val result = runSuspendCatching { oldLinkApi.links(me).requireSuccess() }
+        if (me == phone) result.onSuccess { oldLinks = it.data }
     }
 
     private suspend fun fetchAlerts(me: String) {
