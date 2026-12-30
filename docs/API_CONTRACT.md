@@ -97,9 +97,12 @@ Tài liệu xác lập hợp đồng giao tiếp REST JSON giữa máy chủ Bac
   "value": "1029384756",
   "bank_code": "970415",
   "content_text": "Chuyển cọc giữ chỗ trước khi xem phòng",
-  "channel": "WEB"
+  "channel": "WEB",
+  "protection_mode": "STRICT"
 }
 ```
+
+*Trường tùy chọn `protection_mode` dùng chung cho `POST /verify/entity` (khi có `content_text`) và `POST /verify/post`: nhận `STRICT` (mặc định, khắt khe) hoặc `RELAXED` (nới lỏng); giá trị khác trả HTTP `422`. Chế độ này chỉ đổi ngưỡng chấm văn bản, không thay đổi xử lý thực thể đã biết (SĐT, STK, link, ảnh) hay SOS.*
 
 **Response chuẩn của `/verify/entity` và `/verify/post` — HTTP `200`:**
 ```json
