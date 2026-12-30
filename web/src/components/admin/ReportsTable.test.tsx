@@ -1,8 +1,17 @@
-import {render, screen, within,} from "@testing-library/react";
+import {render, screen, waitFor, within,} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {describe, expect, it, vi,} from "vitest";
 import ReportsTable from "./ReportsTable";
+import { smartGuardApi } from "@/lib/api";
 import type { ReportRow } from "@/lib/admin";
+
+vi.mock("@/lib/api", () => ({
+  smartGuardApi: {
+    admin: {
+      moderate: vi.fn(),
+    },
+  },
+}));
 
 const rows: ReportRow[] = [
   {
@@ -152,6 +161,67 @@ describe("ReportsTable", () => {
           name: "Mở ảnh biên lai",
         }),
       ).toHaveAttribute("target", "_blank");
+    });
+  });
+
+  describe("khi duyệt báo cáo", () => {
+    it("gọi API với đúng dữ liệu", async () => {
+      const user = userEvent.setup();
+      const onChanged = vi.fn();
+
+      vi.mocked(smartGuardApi.admin.moderate)
+        .mockResolvedValue({
+          status: "APPROVED",
+          sync_status: "OK",
+        } as never);
+
+      render(
+        <ReportsTable
+          rows={rows}
+          onChanged={onChanged}
+        />,
+      );
+
+      await user.click(
+        screen.getByRole("button", {
+          name: /RPT-001/,
+        }),
+      );
+
+      await user.type(
+        screen.getByLabelText(
+          /Ghi chú cho quyết định/,
+        ),
+        "  hợp lệ  ",
+      );
+
+      await user.click(
+        screen.getByRole("button", {
+          name: "Duyệt, gắn nhãn",
+        }),
+      );
+
+      await waitFor(() => {
+        expect(
+          smartGuardApi.admin.moderate,
+        ).toHaveBeenCalledWith(
+          "RPT-001",
+          "APPROVED",
+          "hợp lệ",
+        );
+      });
+
+      expect(onChanged).toHaveBeenCalledWith(
+        "RPT-001",
+        "APPROVED",
+        "RPT-001: đã duyệt.",
+      );
+
+      await waitFor(() => {
+        expect(
+          screen.queryByRole("dialog"),
+        ).not.toBeInTheDocument();
+      });
     });
   });
 });
