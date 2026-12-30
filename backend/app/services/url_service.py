@@ -187,9 +187,6 @@ class UrlService:
         "vietlott.vn",
         "vietlottsms.vn",
     )
-    # App links on shared link services, matched exactly because anyone can register another subdomain.
-    # Checked through assetlinks.json: each host opens the brand's own app. They skip the brand spoof
-    # check but are not marked official, since such a link can redirect elsewhere.
     VERIFIED_APP_LINK_HOSTS: Tuple[str, ...] = (
         "viettelmoney.go.link",
         "myviettel.go.link",
