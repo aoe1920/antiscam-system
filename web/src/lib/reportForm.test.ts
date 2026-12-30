@@ -78,14 +78,53 @@ describe("validateDispute", () => {
     expect(validateDispute(ok)).toEqual({});
   });
 
+  it("nhận mã hồ sơ dạng đầy đủ chữ thường, chữ hoa, có khoảng trắng hai đầu và giữ mẫu rep_ cũ", () => {
+    const validIds = [
+      "550e8400-e29b-41d4-a716-446655440000",
+      "550E8400-E29B-41D4-A716-446655440000",
+      "  550e8400-E29B-41d4-a716-446655440000  ",
+      "rep_abc",
+      "REP_123",
+      "  rep_demo_001  ",
+    ];
+    for (const reportId of validIds) {
+      expect(validateDispute({ ...ok, reportId })).toEqual({});
+    }
+  });
+
+  it("từ chối mã hồ sơ sai định dạng và báo lỗi hướng dẫn nhập mã hồ sơ", () => {
+    const invalidIds = [
+      "",
+      "   ",
+      "demo_001",
+      "550e8400-e29b-41d4-a716-44665544000",
+      "550e8400-e29b-41d4-a716-4466554400000",
+      "550e8400e29b41d4a716446655440000",
+      "550e8400-e29b-41d4-a716-44665544000g",
+      "rep_ab",
+      "550e8400-e29b-41d4-a716-446655440000 550e8400-e29b-41d4-a716-446655440000",
+      "550e8400-e29b-41d4-a716-446655440000rep_001",
+      "rep_001 rep_002",
+    ];
+    for (const reportId of invalidIds) {
+      const err = validateDispute({ ...ok, reportId }).reportId;
+      expect(err).toBeDefined();
+      expect(err).toMatch(/mã hồ sơ/i);
+      expect(err).not.toMatch(/rep_xxxxxxxx|uuid|[—–]/i);
+    }
+  });
+
   it("CCCD đúng 12 số, họ tên không có số, mã báo cáo đúng dạng", () => {
     expect(validateDispute({ ...ok, citizenId: "12345678901" }).citizenId).toBeDefined();
     expect(validateDispute({ ...ok, citizenId: "1234567890123" }).citizenId).toBeDefined();
     expect(validateDispute({ ...ok, name: "A1" }).name).toBeDefined();
     expect(validateDispute({ ...ok, name: "A" }).name).toBeDefined();
+    expect(validateDispute({ ...ok, name: "A".repeat(101) }).name).toBeDefined();
     expect(validateDispute({ ...ok, reportId: "demo_001" }).reportId).toBeDefined();
     expect(validateDispute({ ...ok, reason: "ngắn" }).reason).toBeDefined();
+    expect(validateDispute({ ...ok, reason: "123456789" }).reason).toBeDefined();
     expect(validateDispute({ ...ok, phone: "123" }).phone).toBeDefined();
+    expect(validateDispute({ ...ok, phone: "+84 933 100 201" })).toEqual({});
   });
 });
 

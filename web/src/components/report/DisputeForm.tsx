@@ -76,7 +76,7 @@ export default function DisputeForm() {
     <form className="rp-card rp-card-compact frost" onSubmit={submit} noValidate aria-busy={busy}>
       <h2 className="rp-head">Khiếu nại gỡ nhãn cảnh báo</h2>
       <p className="vf-muted">Dành cho chủ tài khoản hoặc số điện thoại bị gắn nhãn nhầm. Hồ sơ được xử lý trong 48 giờ làm việc.</p>
-      {text("reportId", "Mã báo cáo bị khiếu nại", { placeholder: "rep_xxxxxxxx", autoComplete: "off" })}
+      {text("reportId", "Mã báo cáo bị khiếu nại", { placeholder: "Nhập mã hồ sơ nhận được khi gửi tố cáo", autoComplete: "off" })}
       <div className="rp-grid">
         {text("name", "Họ và tên chủ tài khoản", { autoComplete: "name" })}
         {text("phone", "Số điện thoại liên hệ", { inputMode: "tel", autoComplete: "tel" })}
