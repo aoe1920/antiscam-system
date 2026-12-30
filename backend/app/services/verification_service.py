@@ -15,6 +15,11 @@ from backend.app.services.graph_service import GraphService
 from backend.app.core.config import settings
 
 class VerificationService:
+    GENERIC_WHAT_IF = (
+        "Bước 1: Đối tượng tạo lòng tin hoặc thúc ép làm nhanh để người nhận không kịp kiểm tra.",
+        "Bước 2: Dẫn dụ chuyển tiền, đưa mã OTP, giấy tờ, bấm đường dẫn hoặc cài ứng dụng lạ.",
+        "Bước 3: Chiếm đoạt tiền hoặc tài khoản, rồi đòi đóng thêm phí hoặc chặn liên lạc.",
+    )
     OFFICIAL_HOTLINES = {
         "111": "Tổng đài Quốc gia bảo vệ trẻ em",
         "113": "Cảnh sát phản ứng nhanh",
@@ -135,12 +140,33 @@ class VerificationService:
                 detected_patterns.append(f"Phát hiện ảnh căn hộ trùng lặp với kho lừa đảo (Hamming distance: {dist})")
 
         from backend.app.services.ml_classifier_service import VietnameseScamMLClassifier
+        from backend.app.services.text_filter_service import TextFilterService, TextLevel
         ml_res = VietnameseScamMLClassifier.predict(request.content)
-        s_p, nlp_patterns, what_if_scenarios = NLPService.analyze_deep_with_gemini_fallback(
-            request.content, api_key=settings.GEMINI_API_KEY
-        )
         tactics, tactic_score = NLPService.classify_tactics(request.content)
+        verdict = TextFilterService.assess(
+            request.content,
+            tactics,
+            urls=extracted["urls"],
+            official_urls_only=bool(extracted["urls"]) and whitelisted_url_count == len(extracted["urls"]),
+            mode=request.protection_mode,
+        )
+        # The seed-corpus classifier flags most ordinary messages, so it only names the scam type
+        # once the text filter has raised a warning. Without the model file it decides as before.
+        text_flagged = verdict.level > TextLevel.NONE or verdict.probability is None
+        tactics, tactic_score = verdict.tactics, tactic_score if verdict.tactics else 0.0
+        s_p, nlp_patterns, what_if_scenarios = 0.0, [], []
+        if text_flagged or verdict.probability >= TextFilterService.THRESHOLDS[request.protection_mode].keyword_floor:
+            s_p, nlp_patterns, what_if_scenarios = NLPService.analyze_deep_with_gemini_fallback(
+                request.content,
+                api_key=settings.GEMINI_API_KEY,
+                use_ml=text_flagged,
+                allow_llm=text_flagged or verdict.uncertain,
+            )
+        if verdict.level > TextLevel.NONE:
+            s_p = max(s_p, 100.0 * (verdict.probability or 0.0))
+            what_if_scenarios = what_if_scenarios or list(self.GENERIC_WHAT_IF)
         s_p = max(s_p, url_penalty)
+        detected_patterns.extend(verdict.reasons)
         detected_patterns.extend(nlp_patterns)
 
         max_s_g = 0.0
@@ -156,7 +182,11 @@ class VerificationService:
 
         ml_community_signal = (
             float(ml_res["penalty"]) * 0.45
-            if (ml_res["is_scam"] and not NLPService.NEGATED_DEPOSIT_RE.search(request.content.lower()))
+            if (
+                text_flagged
+                and ml_res["is_scam"]
+                and not NLPService.NEGATED_DEPOSIT_RE.search(request.content.lower())
+            )
             else 0.0
         )
         s_s = max(
@@ -170,7 +200,7 @@ class VerificationService:
             s_p=s_p,
             s_s=s_s,
             s_i=s_i,
-            tactic_count=len(tactics),
+            tactic_count=max(len(tactics), int(verdict.level)),
             graph_depth=max_depth,
             url_penalty=url_penalty,
         )
@@ -189,6 +219,12 @@ class VerificationService:
             post_msg = "Nội dung trỏ tới cổng thông tin chính thức đã xác minh."
         elif level == RiskLevel.SAFE:
             post_msg = "Chưa ghi nhận dấu hiệu lừa đảo rõ ràng, nhưng vẫn cần cảnh giác trước khi chuyển tiền hoặc cung cấp mã OTP."
+        elif max_s_g <= 0 and s_i <= 0 and verdict.level == TextLevel.CLEAR:
+            why = f" Dấu hiệu: {'; '.join(verdict.reasons)}." if verdict.reasons else ""
+            post_msg = f"Nội dung giống tin lừa đảo.{why} Không chuyển tiền, không đưa mã OTP hay giấy tờ."
+        elif max_s_g <= 0 and s_i <= 0 and verdict.level == TextLevel.NOTICE:
+            why = f" Dấu hiệu: {'; '.join(verdict.reasons)}." if verdict.reasons else ""
+            post_msg = f"Nội dung có dấu hiệu cần kiểm tra lại.{why} Hãy xác minh qua kênh chính thức trước khi làm theo."
         else:
             post_msg = "Thẩm định đa kênh bài đăng hoàn tất"
 
@@ -206,7 +242,7 @@ class VerificationService:
             trigger_sos=trigger_sos,
             is_whitelisted=post_whitelisted,
             graph_depth=max_depth,
-            ml_scam_probability=ml_res["scam_probability"],
-            ml_category=ml_res["predicted_category"],
+            ml_scam_probability=ml_res["scam_probability"] if verdict.probability is None else verdict.probability,
+            ml_category=ml_res["predicted_category"] if text_flagged else "CLEAN",
             message=post_msg
         )

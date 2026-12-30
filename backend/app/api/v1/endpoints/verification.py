@@ -10,6 +10,7 @@ from backend.app.core.runtime_infra import AsyncTaskQueue, HotLookupCache
 from backend.app.core.security import decode_access_token
 from backend.app.schemas.verification import (
     EntityType,
+    ProtectionMode,
     VerifyEntityRequest,
     VerifyPostRequest,
 )
@@ -31,6 +32,7 @@ class VerifyEntityContractRequest(BaseModel):
     content_text: Optional[str] = None
     user_id: Optional[str] = None
     channel: str = "API"
+    protection_mode: ProtectionMode = Field(ProtectionMode.STRICT, description="Chỉ áp dụng khi có content_text")
 
 
 class VietQRContractRequest(BaseModel):
@@ -82,6 +84,7 @@ async def verify_entity(
             content=payload.content_text,
             phone_numbers=[payload.value] if e_type == EntityType.PHONE else [],
             bank_accounts=[payload.value] if e_type == EntityType.BANK_ACCOUNT else [],
+            protection_mode=payload.protection_mode,
         )
         res = service.verify_post(req)
         res.entity_value = payload.value
