@@ -552,6 +552,24 @@ describe("Trang Kiểm tra", () => {
       expect(screen.getByRole("heading", { name: "https://vietcombank-xacthuc.top" })).toBeInTheDocument();
     });
 
+    it("phần nội dung lỗi thì nói rõ kết quả có thể chưa đủ, trang chính thức vẫn An toàn", async () => {
+      api.verifyPost.mockRejectedValue({ response: { status: 503 } });
+      api.verifyUrl.mockResolvedValue({ normalized_url: "https://viettel.vn/", is_malicious: false, is_whitelisted: true, threat_type: null, target_brand: null, url_penalty: 0 });
+      await check("https://viettel.vn");
+      expect(await screen.findByText(/kết quả có thể chưa đủ/)).toBeInTheDocument();
+      expect(screen.getAllByText(/An toàn/).length).toBeGreaterThan(0);
+      expect(screen.queryByText(/Chưa có dữ liệu/)).toBeNull();
+    });
+
+    it("link đã Nguy hiểm thì không thêm ghi chú chưa đủ", async () => {
+      api.verifyPost.mockRejectedValue({ response: { status: 503 } });
+      api.verifyUrl.mockResolvedValue(bad);
+      api.sos.trigger.mockResolvedValue({ deliveries: [] });
+      await check("https://vietcombank-xacthuc.top");
+      expect(await screen.findByText(/Nguy hiểm · 0–24/)).toBeInTheDocument();
+      expect(screen.queryByText(/kết quả có thể chưa đủ/)).toBeNull();
+    });
+
     it("kiểm tra nội dung lỗi thì vẫn hiện kết quả của đường dẫn; cả hai lỗi thì báo lỗi", async () => {
       api.verifyPost.mockRejectedValue({ code: "ERR_NETWORK", message: "Network Error" });
       api.verifyUrl.mockResolvedValueOnce(bad);
