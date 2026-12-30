@@ -116,6 +116,9 @@ class UrlService:
         "baohiemxahoi.gov.vn",
         "gdt.gov.vn",
         "evn.com.vn",
+        "evn.at",
+        "evn.bg",
+        "evn.mk",
         "csgt.vn",
         "tinnhiemmang.vn",
         "khonggianmang.vn",
@@ -240,6 +243,8 @@ class UrlService:
         "thuedientu": ("PHISHING", "THUEDIENTU"),
         "etax": ("PHISHING", "ETAX"),
         "chinhphu": ("PHISHING", "CHINHPHU"),
+        "bocongan": ("PHISHING", "BOCONGAN"),
+        "evn": ("PHISHING", "EVN"),
         "tinnhiemmang": ("PHISHING", "TINNHIEMMANG"),
         "viettelpost": ("PHISHING", "VIETTELPOST"),
         "viettel": ("PHISHING", "VIETTEL"),
@@ -262,6 +267,8 @@ class UrlService:
         "zalo": ("PHISHING", "ZALO"),
         "telegram": ("PHISHING", "TELEGRAM"),
     }
+    GOVERNMENT_NAME_RE = re.compile(r"(?:^|[.-])gov[.-]")
+    GOVERNMENT_ZONE_COPY_RE = re.compile(r"(?:^|[.-])gov[.-]?vn[.-]|-gov\.vn$")
     PHISHING_LURE_RE = re.compile(
         r"(?:sinh[-_]?trac[-_]?hoc|xac[-_]?thuc[-_]?tai[-_]?khoan|mo[-_]?khoa[-_]?the"
         r"|hoan[-_]?thue|phat[-_]?nguoi|huy[-_]?hoi[-_]?vien|huy[-_]?goi[-_]?cuoc"
@@ -454,6 +461,15 @@ class UrlService:
                 "threat_type": "MALWARE_APK_DROP",
                 "penalty": 96.0,
                 "matched_technique": "SIDELOAD_PACKAGE_URL",
+            }
+        if cls.GOVERNMENT_ZONE_COPY_RE.search(domain) or (
+            domain.endswith(cls.SUSPICIOUS_TLDS) and cls.GOVERNMENT_NAME_RE.search(domain)
+        ):
+            return {
+                "is_malicious": True,
+                "threat_type": "PHISHING",
+                "penalty": 95.0,
+                "matched_technique": "GOVERNMENT_DOMAIN_SPOOF",
             }
         if cls.PHISHING_LURE_RE.search(lowered_url):
             return {
