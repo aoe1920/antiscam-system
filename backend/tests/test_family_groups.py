@@ -403,7 +403,7 @@ def test_sos_reaches_every_family_member_except_those_who_muted_the_sender(monke
     subscribe(OTHER, "https://push.example/other")
     FcmAdapter.register_device(DAD, "fcm_token_for_dad_phone_1234567890")
 
-    res = client.post("/api/v1/sos/trigger", json={"user_id": NAMED, "suspicious_entity": "0909999888", "credit_score": 12})
+    res = client.post("/api/v1/sos/trigger", json={"user_id": NAMED, "suspicious_entity": "0909999888", "credit_score": 12}, headers=_bearer(NAMED))
     assert res.status_code == 200
     deliveries = res.json()["deliveries"]
     web = {d["guardian_phone"]: d["delivery_status"] for d in deliveries if d.get("channel") == "WEB_PUSH"}
@@ -431,7 +431,7 @@ def test_sos_still_reaches_old_guardian_links_once(monkeypatch):
     client.post("/api/v1/sos/link-guardian", json={"user_phone": OWNER, "guardian_phone": KID, "relationship": "Con"})
     for p in (MOM, DAD, KID):
         subscribe(p, f"https://push.example/{p}")
-    deliveries = client.post("/api/v1/sos/trigger", json={"user_id": OWNER, "suspicious_entity": "x", "credit_score": 9}).json()["deliveries"]
+    deliveries = client.post("/api/v1/sos/trigger", json={"user_id": OWNER, "suspicious_entity": "x", "credit_score": 9}, headers=_bearer(OWNER)).json()["deliveries"]
     assert sorted(e for e, _ in sent) == sorted([f"https://push.example/{DAD}", f"https://push.example/{MOM}"])
     assert sorted(d["guardian_phone"] for d in deliveries if d.get("channel") != "WEB_PUSH") == sorted([DAD, MOM])
     sos_module.GUARDIAN_LINKS.pop(OWNER, None)
@@ -442,7 +442,7 @@ def test_family_member_with_an_unanswered_old_invite_still_gets_the_phone_alert(
     client.post("/api/v1/family/mute", json={"phone": KID, "member_phone": OWNER, "muted": True})
     for p in (MOM, DAD, KID):
         client.post("/api/v1/sos/link-guardian", json={"user_phone": OWNER, "guardian_phone": p, "relationship": "Nhà"})
-    deliveries = client.post("/api/v1/sos/trigger", json={"user_id": OWNER, "suspicious_entity": "x", "credit_score": 9}).json()["deliveries"]
+    deliveries = client.post("/api/v1/sos/trigger", json={"user_id": OWNER, "suspicious_entity": "x", "credit_score": 9}, headers=_bearer(OWNER)).json()["deliveries"]
     sos_module.GUARDIAN_LINKS.pop(OWNER, None)
     assert [d["guardian_phone"] for d in deliveries if d.get("channel") != "WEB_PUSH"] == [MOM]
 

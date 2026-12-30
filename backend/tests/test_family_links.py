@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 
 from backend.app.api.v1.endpoints import sos as sos_module
@@ -5,7 +6,9 @@ from backend.app.core.config import settings
 from backend.app.core.pg_store import SupabasePgStore
 from backend.app.core.security import create_access_token
 from backend.app.main import app
+from backend.app.services.fcm_service import FcmAdapter
 from backend.app.services.repositories import LookupRepository, normalize_user_key
+from backend.app.services.web_push_service import WebPushService
 
 client = TestClient(app)
 
@@ -26,24 +29,24 @@ def test_family_links_listed_from_both_sides_then_confirmed_and_unlinked():
     )
     assert res.status_code == 200
 
-    mine = _links(ward).json()["data"]
+    mine = _links(ward, _bearer(ward)).json()["data"]
     assert mine["phone"] == ward
     assert [(g["phone"], g["relationship"], g["is_confirmed"]) for g in mine["guardians"]] == [(guardian, "Con trai", False)]
     assert mine["wards"] == []
 
-    theirs = _links(guardian).json()["data"]
+    theirs = _links(guardian, _bearer(guardian)).json()["data"]
     assert theirs["guardians"] == []
     assert [(w["phone"], w["relationship"], w["is_confirmed"]) for w in theirs["wards"]] == [(ward, "Con trai", False)]
 
     assert client.post("/api/v1/sos/confirm-guardian", json={"user_phone": ward, "guardian_phone": guardian}).status_code == 200
-    assert _links(ward).json()["data"]["guardians"][0]["is_confirmed"] is True
-    assert _links(guardian).json()["data"]["wards"][0]["is_confirmed"] is True
+    assert _links(ward, _bearer(ward)).json()["data"]["guardians"][0]["is_confirmed"] is True
+    assert _links(guardian, _bearer(guardian)).json()["data"]["wards"][0]["is_confirmed"] is True
 
     gone = client.post("/api/v1/sos/unlink-guardian", json={"user_phone": ward, "guardian_phone": guardian})
     assert gone.status_code == 200
     assert gone.json()["data"]["removed"] is True
-    assert _links(ward).json()["data"]["guardians"] == []
-    assert _links(guardian).json()["data"]["wards"] == []
+    assert _links(ward, _bearer(ward)).json()["data"]["guardians"] == []
+    assert _links(guardian, _bearer(guardian)).json()["data"]["wards"] == []
 
     again = client.post("/api/v1/sos/unlink-guardian", json={"user_phone": ward, "guardian_phone": guardian})
     assert again.status_code == 404
@@ -55,9 +58,9 @@ def test_family_links_show_registered_names_without_database():
         "/api/v1/sos/link-guardian",
         json={"user_phone": "0912345678", "guardian_phone": "0933100150", "relationship": "Em"},
     )
-    data = _links("0933100150").json()["data"]
+    data = _links("0933100150", _bearer("0933100150")).json()["data"]
     assert data["wards"][0]["full_name"] == "Test User"
-    assert _links("0912345678").json()["data"]["guardians"][-1]["full_name"] is None
+    assert _links("0912345678", _bearer("0912345678")).json()["data"]["guardians"][-1]["full_name"] is None
     client.post("/api/v1/sos/unlink-guardian", json={"user_phone": "0912345678", "guardian_phone": "0933100150"})
 
 
@@ -66,10 +69,10 @@ def test_family_links_accepts_international_format_and_rejects_bad_phone():
         "/api/v1/sos/link-guardian",
         json={"user_phone": "0933100300", "guardian_phone": "0933100301", "relationship": "Mẹ"},
     )
-    data = _links("+84 933 100 300").json()["data"]
+    data = _links("+84 933 100 300", _bearer("0933100300")).json()["data"]
     assert data["phone"] == "0933100300"
     assert data["guardians"][0]["phone"] == "0933100301"
-    bad = _links("12345abcde")
+    bad = _links("12345abcde", _bearer("0933100300"))
     assert bad.status_code == 400
     assert bad.json()["detail"]["code"] == "INVALID_PHONE_NUMBER"
 
@@ -79,7 +82,7 @@ def test_unlink_only_removes_the_named_pair():
     for g in ("0933100401", "0933100402"):
         client.post("/api/v1/sos/link-guardian", json={"user_phone": ward, "guardian_phone": g, "relationship": "Anh"})
     client.post("/api/v1/sos/unlink-guardian", json={"user_phone": ward, "guardian_phone": "0933100401"})
-    assert [g["phone"] for g in _links(ward).json()["data"]["guardians"]] == ["0933100402"]
+    assert [g["phone"] for g in _links(ward, _bearer(ward)).json()["data"]["guardians"]] == ["0933100402"]
 
 
 def test_family_links_identity_checks_with_bearer_token():
@@ -98,7 +101,7 @@ def test_family_links_identity_checks_with_bearer_token():
         headers=_bearer(ward),
     )
     assert self_confirm.status_code == 403
-    assert _links(ward).json()["data"]["guardians"][0]["is_confirmed"] is False
+    assert _links(ward, _bearer(ward)).json()["data"]["guardians"][0]["is_confirmed"] is False
 
     ok = client.post(
         "/api/v1/sos/confirm-guardian",
@@ -140,7 +143,7 @@ def test_family_links_prefers_database_rows(monkeypatch):
     }
     seen = []
     monkeypatch.setattr(SupabasePgStore, "list_family_links", classmethod(lambda cls, phone: seen.append(phone) or rows))
-    data = _links("0933100700").json()["data"]
+    data = _links("0933100700", _bearer("0933100700")).json()["data"]
     assert seen == ["0933100700"]
     assert data["guardians"] == [
         {"phone": "0933100701", "full_name": "Nguyễn Văn A", "relationship": "Con", "is_confirmed": True, "can_receive_sos": True, "created_at": "2026-12-01"}
@@ -190,3 +193,153 @@ def test_history_record_keeps_user_key_for_database_insert(monkeypatch):
     monkeypatch.setattr(SupabasePgStore, "insert_lookup_history", classmethod(lambda cls, entry: sent.append(entry)))
     LookupRepository.save("phone_number", "0987654321", 40.0, "HIGH_RISK", {}, channel="WEB", user_id="+84933100950")
     assert sent[-1]["user_id"] == "0933100950"
+
+
+@pytest.mark.parametrize("require_sos_auth", [False, True])
+@pytest.mark.parametrize("headers", [{}, {"Authorization": ""}, {"Authorization": "   "}])
+@pytest.mark.parametrize("phone", ["0933100210", "12345abcde", "123"])
+def test_guardians_requires_auth_header_before_phone_validation(monkeypatch, require_sos_auth, headers, phone):
+    monkeypatch.setattr(settings, "SOS_REQUIRE_AUTH", require_sos_auth)
+    sos_module.GUARDIAN_LINKS["0933100210"] = [
+        {"guardian_phone": "0933100211", "relationship": "Mẹ", "is_confirmed": True, "can_receive_sos": True}
+    ]
+    try:
+        res = _links(phone, headers)
+        assert res.status_code == 401
+        assert "data" not in res.json()
+    finally:
+        sos_module.GUARDIAN_LINKS.pop("0933100210", None)
+
+
+def test_guardians_rejects_bad_expired_and_wrong_scheme_tokens():
+    good = _bearer("0933100215")["Authorization"]
+    expired = f"Bearer {create_access_token({'sub': 'u-exp', 'phone': '0933100215', 'role': 'user'}, expires_delta=-5)}"
+    bad_headers = [
+        "abc",
+        "Basic abc",
+        good.replace("Bearer ", "Digest "),
+        "Bearer ",
+        "Bearer forged.token.value",
+        good[:-3] + "AAA",
+        expired,
+    ]
+    for auth_val in bad_headers:
+        for phone in ("0933100215", "12345abcde"):
+            res = _links(phone, {"Authorization": auth_val})
+            assert res.status_code == 401, (auth_val, phone, res.text)
+            assert "data" not in res.json()
+
+
+def test_guardians_forbids_other_users_including_linked_family_with_identical_response():
+    ward, guardian, stranger, empty_phone = "0933100220", "0933100221", "0933100228", "0933100229"
+    client.post("/api/v1/sos/link-guardian", json={"user_phone": ward, "guardian_phone": guardian, "relationship": "Con"})
+    client.post("/api/v1/sos/confirm-guardian", json={"user_phone": ward, "guardian_phone": guardian})
+    try:
+        by_guardian = _links(ward, _bearer(guardian))
+        by_ward = _links(guardian, _bearer(ward))
+        by_stranger_with_data = _links(ward, _bearer(stranger))
+        by_stranger_without_data = _links(empty_phone, _bearer(stranger))
+
+        for res in (by_guardian, by_ward, by_stranger_with_data, by_stranger_without_data):
+            assert res.status_code == 403
+            assert "data" not in res.json()
+        assert by_stranger_with_data.json() == by_stranger_without_data.json()
+        assert by_guardian.json() == by_stranger_without_data.json()
+
+        owner_res = _links(ward, _bearer(ward))
+        admin_res = _links(ward, _bearer("0900000001", role="admin"))
+        assert owner_res.status_code == 200
+        assert admin_res.status_code == 200
+        assert owner_res.json()["data"]["guardians"][0]["phone"] == guardian
+        assert owner_res.json()["data"]["wards"] == []
+        assert admin_res.json()["data"] == owner_res.json()["data"]
+    finally:
+        sos_module.GUARDIAN_LINKS.pop(ward, None)
+
+
+def test_legacy_sos_endpoints_keep_working_without_token_and_flag_stays_off():
+    assert settings.SOS_REQUIRE_AUTH is False
+    ward, guardian = "0933100240", "0933100241"
+    try:
+        assert client.post("/api/v1/sos/link-guardian", json={"user_phone": ward, "guardian_phone": guardian, "relationship": "Bố"}).status_code == 200
+        assert client.post("/api/v1/sos/confirm-guardian", json={"user_phone": ward, "guardian_phone": guardian}).status_code == 200
+        assert client.post("/api/v1/sos/register-device", json={"user_phone": guardian, "fcm_token": "fcm_legacy_ok_1234", "device_state": "OFFLINE"}).status_code == 200
+        trig = client.post("/api/v1/sos/trigger", json={"user_id": ward, "suspicious_entity": "0933100298", "credit_score": 10.0})
+        assert trig.status_code == 200
+        assert trig.json()["deliveries"][0]["delivery_status"] == "PENDING"
+        assert client.post("/api/v1/sos/unlink-guardian", json={"user_phone": ward, "guardian_phone": guardian}).status_code == 200
+    finally:
+        sos_module.GUARDIAN_LINKS.pop(ward, None)
+        FcmAdapter.DEVICE_REGISTRY.pop(guardian, None)
+
+
+def test_sos_trigger_without_token_masks_response_handles_collisions_and_keeps_internal_phones(monkeypatch):
+    ward = "0933100230"
+    g_collide_1, g_collide_2, g_other = "0933100231", "0933200231", "0933100232"
+    guardians = [g_collide_1, g_collide_2, g_other]
+
+    saved_alerts = []
+    web_push_targets = []
+    fcm_seen_phones = []
+    monkeypatch.setattr(SupabasePgStore, "insert_sos_alert", classmethod(lambda cls, **kw: saved_alerts.append(kw)))
+    monkeypatch.setattr(settings, "VAPID_PUBLIC_KEY", "BPublicKey")
+    monkeypatch.setattr(settings, "VAPID_PRIVATE_KEY", "private")
+
+    def fake_send_one(cls, sub, data):
+        web_push_targets.append(sub["endpoint"])
+        return None
+
+    monkeypatch.setattr(WebPushService, "_send_one", classmethod(fake_send_one))
+
+    orig_dispatch = FcmAdapter.dispatch_sos
+
+    def spy_dispatch(cls, alert_id, guardians, payload):
+        fcm_seen_phones.extend(g["guardian_phone"] for g in guardians if g.get("is_confirmed"))
+        return orig_dispatch(alert_id=alert_id, guardians=guardians, payload=payload)
+
+    monkeypatch.setattr(FcmAdapter, "dispatch_sos", classmethod(spy_dispatch))
+
+    try:
+        sos_module.SOS_EVENTS_LOG.clear()
+        for g in guardians:
+            assert client.post("/api/v1/sos/link-guardian", json={"user_phone": ward, "guardian_phone": g, "relationship": "Nhà"}).status_code == 200
+            assert client.post("/api/v1/sos/confirm-guardian", json={"user_phone": ward, "guardian_phone": g}).status_code == 200
+            FcmAdapter.register_device(g, f"fcm_tok_{g}", "OFFLINE")
+            WebPushService.subscribe(g, f"https://push.example/{g}", "B" * 87, "a" * 22)
+
+        res = client.post("/api/v1/sos/trigger", json={"user_id": ward, "suspicious_entity": "0933100299", "credit_score": 5.0})
+        assert res.status_code == 200
+        raw_text = res.text
+        for g in guardians:
+            assert g not in raw_text
+
+        deliveries = res.json()["deliveries"]
+        fcm_masked = [d["guardian_phone"] for d in deliveries if d.get("channel") != "WEB_PUSH"]
+        web_masked = [d["guardian_phone"] for d in deliveries if d.get("channel") == "WEB_PUSH"]
+
+        assert len(fcm_masked) == 3 and len(web_masked) == 3
+        assert fcm_masked == web_masked
+        assert len(set(fcm_masked)) == 3
+        assert fcm_masked[0] != fcm_masked[1]
+        assert fcm_masked[0].startswith("093****231") and fcm_masked[1].startswith("093****231")
+        assert fcm_masked[2] == "093****232"
+
+        assert sorted(fcm_seen_phones) == sorted(guardians)
+        assert sorted(web_push_targets) == sorted(f"https://push.example/{g}" for g in guardians)
+        assert len(saved_alerts) == 1
+        assert sorted({d["guardian_phone"] for d in saved_alerts[0]["deliveries"]}) == sorted(guardians)
+        assert sorted({d["guardian_phone"] for d in sos_module.SOS_EVENTS_LOG[-1]["deliveries"]}) == sorted(guardians)
+
+        authed = client.post(
+            "/api/v1/sos/trigger",
+            json={"user_id": ward, "suspicious_entity": "0933100299", "credit_score": 5.0},
+            headers=_bearer(ward),
+        )
+        assert authed.status_code == 200
+        authed_phones = sorted({d["guardian_phone"] for d in authed.json()["deliveries"]})
+        assert authed_phones == sorted(guardians)
+    finally:
+        sos_module.GUARDIAN_LINKS.pop(ward, None)
+        for g in guardians:
+            FcmAdapter.DEVICE_REGISTRY.pop(g, None)
+            WebPushService.MEMORY.pop(g, None)

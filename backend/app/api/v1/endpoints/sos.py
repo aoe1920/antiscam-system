@@ -5,7 +5,7 @@ import time
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
-from fastapi import APIRouter, Header, HTTPException, Query, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from pydantic import BaseModel, Field
 
 from backend.app.api.v1.endpoints.auth import USER_STORE
@@ -73,14 +73,14 @@ def _normalize_vn_phone(raw: str) -> str:
     return cleaned
 
 
-def _verify_sos_caller_identity(expected_phones: List[str], authorization: Optional[str]) -> None:
+def _decode_sos_caller(authorization: Optional[str], require_auth: bool = False) -> Optional[Dict[str, Any]]:
     if not authorization:
-        if settings.SOS_REQUIRE_AUTH:
+        if require_auth or settings.SOS_REQUIRE_AUTH:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail={"code": "SOS_AUTH_REQUIRED", "message": "Yêu cầu xác thực Bearer token cho thao tác SOS"},
             )
-        return
+        return None
     if not authorization.startswith("Bearer "):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -92,9 +92,24 @@ def _verify_sos_caller_identity(expected_phones: List[str], authorization: Optio
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail={"code": "TOKEN_EXPIRED_OR_INVALID", "message": "Token xác thực không hợp lệ hoặc đã hết hạn"},
         )
-    if claims.get("role") == "admin":
-        return
-    caller_phone = str(claims.get("phone") or "").strip()
+    return claims
+
+
+def _require_sos_caller(authorization: Optional[str] = Header(None)) -> Dict[str, Any]:
+    return _decode_sos_caller(authorization, require_auth=True)
+
+
+def _verify_sos_caller_identity(
+    expected_phones: List[str],
+    authorization: Optional[str],
+    claims: Optional[Dict[str, Any]] = None,
+) -> bool:
+    resolved = claims if claims is not None else _decode_sos_caller(authorization)
+    if resolved is None:
+        return False
+    if resolved.get("role") == "admin":
+        return True
+    caller_phone = str(resolved.get("phone") or "").strip()
     if caller_phone not in expected_phones:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -103,6 +118,16 @@ def _verify_sos_caller_identity(expected_phones: List[str], authorization: Optio
                 "message": "Không được phép thao tác liên kết hoặc thiết bị SOS của số điện thoại khác",
             },
         )
+    return True
+
+
+def _mask_deliveries(deliveries: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    masked: Dict[str, str] = {}
+    for phone in dict.fromkeys(d["guardian_phone"] for d in deliveries):
+        short = f"{phone[:3]}****{phone[-3:]}"
+        same = sum(1 for m in masked.values() if m.split("#")[0] == short)
+        masked[phone] = f"{short}#{same + 1}" if same else short
+    return [{**d, "guardian_phone": masked[d["guardian_phone"]]} for d in deliveries]
 
 
 def _haversine_meters(lat1: float, lng1: float, lat2: float, lng2: float) -> int:
@@ -226,9 +251,12 @@ def _public_link(item: Dict[str, Any], phone: str, full_name: Optional[str] = No
 
 
 @router.get("/sos/guardians", summary="Danh sách người bảo hộ và người được bảo hộ của một số điện thoại")
-async def list_family_links(phone: str = Query(..., min_length=9, max_length=15), authorization: Optional[str] = Header(None)):
+async def list_family_links(
+    phone: str = Query(..., min_length=9, max_length=15),
+    claims: Dict[str, Any] = Depends(_require_sos_caller),
+):
     me = _normalize_vn_phone(phone)
-    _verify_sos_caller_identity([me], authorization)
+    _verify_sos_caller_identity([me], None, claims=claims)
     pg_links = SupabasePgStore.list_family_links(me)
     if pg_links is not None:
         guardians = [_public_link(i, i["phone"], i.get("full_name")) for i in pg_links["guardians"]]
@@ -300,7 +328,7 @@ async def trigger_sos(payload: SosTriggerRequest, authorization: Optional[str] =
     clean_uid = payload.user_id.strip()
     if re.fullmatch(r"(?:\+?84|0)[\d\s.\-()]{8,13}", clean_uid):
         clean_uid = _normalize_vn_phone(clean_uid)
-    _verify_sos_caller_identity([clean_uid], authorization)
+    is_authenticated = _verify_sos_caller_identity([clean_uid], authorization)
 
     if not os.getenv("PYTEST_CURRENT_TEST"):
         dedup_key = f"{clean_uid}:{payload.suspicious_entity.strip()}"
@@ -374,10 +402,11 @@ async def trigger_sos(payload: SosTriggerRequest, authorization: Optional[str] =
     }
     SOS_EVENTS_LOG.append(event_record)
     notified_count = sum(1 for d in deliveries if d.get("delivery_status") == "SENT")
+    response_deliveries = deliveries if is_authenticated else _mask_deliveries(deliveries)
     return {
         "success": True,
         "alert_id": alert_id,
-        "deliveries": deliveries,
+        "deliveries": response_deliveries,
         "message": f"Đã gửi thành công cảnh báo SOS đến {notified_count}/{len(deliveries)} thiết bị người bảo hộ",
         "sent_time": now_iso,
     }

@@ -175,6 +175,7 @@ Trả về danh sách nút và cạnh định dạng chuẩn cho thư viện Cyt
 | :---: | :--- | :--- |
 | `POST` | `/sos/link-guardian` | Gửi yêu cầu liên kết người bảo hộ, chặn tự liên kết và liên kết trùng |
 | `POST` | `/sos/confirm-guardian` | Người bảo hộ xác nhận chấp nhận liên kết hai chiều |
+| `GET` | `/sos/guardians` | Lấy danh sách người bảo hộ và người được bảo hộ theo `phone`; yêu cầu Bearer token của chính chủ hoặc `admin` |
 | `POST` | `/sos/register-device` | Lưu `fcm_token` và trạng thái thiết bị phục vụ chuyển phát đẩy |
 | `POST` | `/sos/trigger` | Ghi nhận sự kiện SOS và đẩy thông báo qua Firebase Cloud Messaging HTTP v1 |
 | `GET` | `/alerts/nearby` | Lấy cảnh báo trong bán kính `radius_km` tính theo khoảng cách Haversine từ `lat`, `lng` |

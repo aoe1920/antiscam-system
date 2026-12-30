@@ -173,9 +173,12 @@ def test_sos_recovers_guardians_and_devices_from_pg_store_after_ram_wipe(monkeyp
     )
     assert dup.status_code == 400
 
+    from backend.app.core.security import create_access_token
+
     res = client.post(
         "/api/v1/sos/trigger",
         json={"user_id": "0955000111", "suspicious_entity": "0987654321", "credit_score": 8.0},
+        headers={"Authorization": f"Bearer {create_access_token({'sub': 'u-0955000111', 'phone': '0955000111', 'role': 'user'})}"},
     )
     assert res.status_code == 200
     body = res.json()
