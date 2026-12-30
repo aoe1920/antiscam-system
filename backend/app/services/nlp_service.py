@@ -254,6 +254,22 @@ class NLPService:
         r"|ma so thue|mst|hop dong|cong van|kien hang|otp|ma xac thuc|ma xac nhan)\b"
     )
 
+    GROUPED_ACCOUNT_RE = re.compile(
+        r"(?<![\d+])(?<!\d[ .,:/-])"
+        r"(?:\d{3,7}([ .-])\d{3,7}(?:\1\d{3,7})*|\d{4}([ .-])\d{4}(?:\2\d{4})*\2\d{1,2})"
+        r"(?![ .,:/-]?\d)"
+    )
+    GROUPED_AMOUNT_OR_YEARS_RE = re.compile(
+        r"\d{3}(?:\.\d{3})+|\d{3}(?:([ -])\d{3})*[ -]000|(?:19|20)\d\d\D(?:19|20)\d\d"
+    )
+    GROUPED_PHONE_RE = re.compile(r"1[89]00\d{4}(?:\d{2})?|0084\d{9}")
+    GROUPED_OTHER_CONTEXT_RE = re.compile(
+        r"\b(?:hotline|t[ổo]ng [đd][àa]i|s[ốo] ti[ềe]n)\b|\bm[ãa]\b(?=(?:\W+\w+){0,3}\W*$)", flags=re.IGNORECASE
+    )
+    ACCOUNT_LABEL_RE = re.compile(r"\b(?:stk|so tk|so tai khoan)\b\D*$")
+    CURRENCY_AFTER_RE = re.compile(r"\s*(?:vnd|dong|d|k|tr|trieu|nghin|ngan|ty|usd)\b")
+    CODE_WORD_RE = re.compile(r"\b(?:otp|ma|code|pin)\b")
+
     @staticmethod
     def _strip_accents(value: str) -> str:
         decomposed = unicodedata.normalize("NFD", value.lower().replace("đ", "d"))
@@ -295,22 +311,50 @@ class NLPService:
         return any(UrlService._brand_matches_domain(brand, host.lower()) for brand in UrlService.PROTECTED_BRANDS)
 
     @classmethod
+    def _find_grouped_accounts(cls, text: str, ascii_text: str) -> List[Tuple[int, int, str]]:
+        found: List[Tuple[int, int, str]] = []
+        for m in cls.GROUPED_ACCOUNT_RE.finditer(re.sub(r"[^\S\r\n]", " ", text)):
+            start, end = m.start(), m.end()
+            num = re.sub(r"\D", "", m.group(0))
+            if not 8 <= len(num) <= 16 or cls.GROUPED_AMOUNT_OR_YEARS_RE.fullmatch(m.group(0)):
+                continue
+            before = ascii_text[max(0, start - 48) : start]
+            after = ascii_text[end : end + 24]
+            pos_acc = max((cm.end() for cm in cls.ACCOUNT_CONTEXT_RE.finditer(before)), default=-1)
+            others = [cm.end() for cm in cls.NON_ACCOUNT_ID_RE.finditer(before)]
+            others += [cm.end() for cm in cls.GROUPED_OTHER_CONTEXT_RE.finditer(text[max(0, start - 48) : start])]
+            pos_non = max(others, default=-1)
+            if pos_non > pos_acc or (before[-1:].isalnum() and pos_acc < len(before)):
+                continue
+            if not cls.ACCOUNT_LABEL_RE.search(before):
+                if cls.GROUPED_PHONE_RE.fullmatch(num) or cls.CURRENCY_AFTER_RE.match(after):
+                    continue
+                has_context = pos_acc >= 0 or cls.ACCOUNT_CONTEXT_RE.search(after)
+                if len(num) == 8 and (not has_context or cls.CODE_WORD_RE.search(before + " " + after)):
+                    continue
+            found.append((start, end, num))
+        return found
+
+    @classmethod
     def extract_vietnamese_entities(cls, text: str) -> Dict[str, List[str]]:
         if not text:
             return {"phone_numbers": [], "bank_accounts": [], "urls": [], "social_profiles": []}
 
-        excluded_spans: List[Tuple[int, int]] = []
+        text = unicodedata.normalize("NFC", text)
+        taken = bytearray(len(text))
+        bare_links = bytearray(len(text))
         url_set = set()
         for m in re.finditer(r"(?:https?://|(?<![A-Za-z0-9@:/])www\.)[^\s<>\"')”’]+", text, flags=re.IGNORECASE):
-            excluded_spans.append((m.start(), m.end()))
+            taken[m.start() : m.end()] = b"\x01" * (m.end() - m.start())
             cleaned_url = m.group(0).rstrip(".,;:!?)]}”’\"")
             if cleaned_url:
                 url_set.add(cleaned_url)
         for m in cls.BARE_DOMAIN_RE.finditer(text):
-            if any(not (m.end() <= s or m.start() >= e) for s, e in excluded_spans):
+            if 1 in taken[m.start() : m.end()]:
                 continue
             if not cls._is_link_without_scheme(m.group(1), m.group(2), m.group(3) or ""):
                 continue
+            bare_links[m.start() : m.end()] = b"\x01" * (m.end() - m.start())
             url_set.add(m.group(0).rstrip(".,;:!?)]}"))
         urls = sorted(url_set)
 
@@ -320,25 +364,38 @@ class NLPService:
             if any(p in u.lower() for p in ("facebook.com/", "fb.com/", "zalo.me/", "t.me/", "tiktok.com/"))
         )
 
+        without_links = "".join("_" if t or b else ch for ch, t, b in zip(text, taken, bare_links))
         phone_set = set()
         phone_pattern = r"(?<![\w+])(?:\+84|0)(?:[\s.\-]?\d){9,10}(?!\d)"
         for m in re.finditer(phone_pattern, text):
             start, end = m.start(), m.end()
-            if any(not (end <= s or start >= e) for s, e in excluded_spans):
+            if 1 in taken[start:end]:
                 continue
             raw_digits = re.sub(r"\D", "", m.group(0))
             norm_phone = ("0" + raw_digits[2:]) if m.group(0).startswith("+84") else raw_digits
             if not re.fullmatch(r"0(?:(?:3|5|7|8|9)\d{8}|2\d{8,9})", norm_phone):
                 continue
-            excluded_spans.append((start, end))
+            taken[start:end] = b"\x01" * (end - start)
             phone_set.add(norm_phone)
         phones = sorted(phone_set)
 
         ascii_text = cls._strip_accents(text)
         bank_set = set()
+        without_phones = "".join("_" if t else ch for ch, t in zip(without_links, taken))
+        grouped = cls._find_grouped_accounts(without_phones, ascii_text)
+        # "STK 0381 000 123 456" starts like a phone, so a labelled number is also read past the phone.
+        grouped += [
+            found
+            for found in cls._find_grouped_accounts(without_links, ascii_text)
+            if 1 in taken[found[0] : found[1]] and cls.ACCOUNT_LABEL_RE.search(ascii_text[max(0, found[0] - 48) : found[0]])
+        ]
+        for start, end, num in grouped:
+            taken[start:end] = b"\x01" * (end - start)
+            if num not in phone_set:
+                bank_set.add(num)
         for m in re.finditer(r"(?<![\d+])(?<!\d[./-])\d{6,19}(?![./-]?\d)", text):
             start, end = m.start(), m.end()
-            if any(not (end <= s or start >= e) for s, e in excluded_spans):
+            if 1 in taken[start:end]:
                 continue
             num = m.group(0)
             if num in phone_set:

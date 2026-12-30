@@ -43,10 +43,22 @@ class VerificationService:
     def __init__(self, graph_service: Optional[GraphService] = None):
         self.graph_service = graph_service or GraphService()
 
+    @staticmethod
+    def _normalize_number(e_type: EntityType, value: str) -> str:
+        val = value.strip()
+        if e_type == EntityType.PHONE:
+            digits = re.sub(r"[\s.\-()]", "", val)
+            digits = re.sub(r"^(?:\+84|0084|84(?=\d{9,10}$))0?", "0", digits)
+            return digits if re.fullmatch(r"(?:0|1[89]00)\d{4,10}", digits) else val
+        if e_type == EntityType.BANK_ACCOUNT:
+            account = re.sub(r"[\s.\-]", "", val)
+            return account if re.fullmatch(r"[A-Za-z0-9]{6,25}", account) else val
+        return val
+
     def verify_single_entity(self, request: VerifyEntityRequest) -> VerificationResult:
-        val = request.entity_value.strip()
-        normalized_digits = re.sub(r"[\s.\-()]", "", val)
         e_type = request.entity_type
+        val = self._normalize_number(e_type, request.entity_value)
+        normalized_digits = re.sub(r"[\s.\-()]", "", val)
 
         s_g, depth, reason = self.graph_service.query_entity_risk(val)
 
@@ -95,8 +107,8 @@ class VerificationService:
         )
 
     def verify_post(self, request: VerifyPostRequest) -> VerificationResult:
-        all_phone_numbers = list(request.phone_numbers)
-        all_bank_accounts = list(request.bank_accounts)
+        all_phone_numbers = [self._normalize_number(EntityType.PHONE, p) for p in request.phone_numbers]
+        all_bank_accounts = [self._normalize_number(EntityType.BANK_ACCOUNT, a) for a in request.bank_accounts]
         detected_patterns = []
 
         extracted = NLPService.extract_vietnamese_entities(request.content)

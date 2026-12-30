@@ -106,6 +106,8 @@ Tài liệu xác lập hợp đồng giao tiếp REST JSON giữa máy chủ Bac
 
 *Link trong nội dung được nhận cả khi không có `http://`. Với đuôi dễ nhầm với chữ thường (`.top`, `.click`, `.vip`...), chỉ nhận khi tên miền có số, gạch nối, đường dẫn, từ 2 tầng trở lên trước đuôi, hoặc chứa tên thương hiệu được bảo vệ. Riêng `.shop`, `.app`, `.link`, `.me`, `.co`, `.cam`, `.tk`, `.ga`, `.cf` thì hai điều kiện cuối không đủ, trừ khi bên trong có đuôi như `.vn`, `.com` (ví dụ `gov.vn.dinhdanh.shop`).*
 
+*STK trong nội dung được nhận cả khi các nhóm số cách nhau bằng một dấu cách (kể cả dấu cách không ngắt), dấu chấm hoặc gạch ngang, và luôn trả về dạng viết liền trong `extracted_entities`. Mã đơn hàng, số tiền, CCCD, mã OTP và tổng đài viết cách nhau thì không tính là STK. Với `/verify/entity`, SĐT và STK trong `value` được bỏ dấu cách, dấu chấm, gạch ngang và đổi đầu `+84`, `84`, `0084` thành `0` trước khi tra; khi không có `content_text`, `entity_value` trả về là số đã chuẩn hóa.*
+
 **Response chuẩn của `/verify/entity` và `/verify/post` — HTTP `200`:**
 ```json
 {
