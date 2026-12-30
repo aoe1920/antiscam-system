@@ -1,6 +1,6 @@
+import {beforeEach, describe, expect, it, vi,} from "vitest";
 import {render, screen, waitFor, within,} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import {describe, expect, it, vi,} from "vitest";
 import ReportsTable from "./ReportsTable";
 import { smartGuardApi } from "@/lib/api";
 import type { ReportRow } from "@/lib/admin";
@@ -35,6 +35,10 @@ const rows: ReportRow[] = [
     created_at: "2026-12-27T10:00:00Z",
   },
 ];
+
+beforeEach(() => {
+  vi.clearAllMocks();
+});
 
 describe("ReportsTable", () => {
   describe("khi bảng được mở", () => {
@@ -278,6 +282,46 @@ describe("ReportsTable", () => {
       expect(
         screen.getByText("Chưa có báo cáo nào."),
       ).toBeInTheDocument();
+    });
+  });
+
+  describe("khi đồng bộ đồ thị thất bại", () => {
+    it("thông báo lỗi đồng bộ sau khi duyệt", async () => {
+      const user = userEvent.setup();
+      const onChanged = vi.fn();
+
+      vi.mocked(smartGuardApi.admin.moderate)
+        .mockResolvedValue({
+          status: "APPROVED",
+          sync_status: "FAILED",
+        } as never);
+
+      render(
+        <ReportsTable
+          rows={rows}
+          onChanged={onChanged}
+        />,
+      );
+
+      await user.click(
+        screen.getByRole("button", {
+          name: /RPT-001/,
+        }),
+      );
+
+      await user.click(
+        screen.getByRole("button", {
+          name: "Duyệt, gắn nhãn",
+        }),
+      );
+
+      await waitFor(() => {
+        expect(onChanged).toHaveBeenCalledWith(
+          "RPT-001",
+          "APPROVED",
+          "RPT-001: đã duyệt. Đồng bộ đồ thị lỗi, bấm Đồng bộ lại.",
+        );
+      });
     });
   });
 });
