@@ -199,6 +199,12 @@ Trả về danh sách nút và cạnh định dạng chuẩn cho thư viện Cyt
 
 *Lưu ý: Toàn bộ nhóm endpoint `/admin/*` kiểm tra quyền `role == "admin"` trong JWT khi `APP_ENV=production` hoặc khi có header `Authorization`.*
 
+**Đồng bộ Neo4j khi mất kết nối:** Nếu máy chủ có cấu hình `NEO4J_URI` nhưng không nối được, duyệt báo cáo và chấp nhận khiếu nại vẫn được lưu, `sync_status` trả `FAILED` và cảnh báo vẫn đổi theo dữ liệu PostgreSQL. Yêu cầu đầu tiên sau 30 giây sẽ thử nối lại, không cần khởi động lại máy chủ.
+
+- `POST /admin/outbox/retry`: đồng bộ lại các báo cáo đã duyệt và khiếu nại đã chấp nhận còn `FAILED` hoặc `PENDING`.
+- `POST /admin/outbox/retry?force_all=true`: đồng bộ bù toàn bộ báo cáo đã duyệt và khiếu nại đã chấp nhận, kể cả bản ghi đang ghi `SYNCED`. Báo cáo ghi theo lô 100, chạy lại nhiều lần không tạo thêm nút hay cạnh.
+- `data` gồm `retried_count` (số bản ghi đã thử), `synced_count`, `failed_count` và `items` (`id` là mã báo cáo, `type` là `REPORT_APPROVAL` hoặc `DISPUTE_ACCEPTED`, `sync_status`). `success` là `false` khi `failed_count > 0`. Mỗi lần gọi ghi một dòng nhật ký `RETRY_OUTBOX`.
+
 ---
 
 ### 2.6. Giám sát Trạng thái Dịch vụ

@@ -1,4 +1,7 @@
 import os
+import threading
+import time
+from contextlib import suppress
 from typing import Any, AsyncGenerator, Optional
 from backend.app.core.config import settings
 
@@ -14,32 +17,46 @@ except ImportError:
     async_sessionmaker = None
     create_async_engine = None
 
+NEO4J_RETRY_SEC = 30.0
+
 _neo4j_driver: Optional[Any] = None
-_neo4j_checked_uri: Optional[str] = None
+_neo4j_retry_at: float = 0.0
+_neo4j_lock = threading.Lock()
 _async_engine: Optional[Any] = None
 _async_session_factory: Optional[Any] = None
 
 
+def is_neo4j_configured() -> bool:
+    if os.getenv("PYTEST_CURRENT_TEST"):
+        return False
+    return bool(settings.NEO4J_URI) and "NEO4J_URI" in settings.model_fields_set
+
+
 def get_neo4j_driver() -> Optional[Any]:
-    global _neo4j_driver, _neo4j_checked_uri
+    global _neo4j_driver, _neo4j_retry_at
     if _neo4j_driver is not None:
         return _neo4j_driver
     if GraphDatabase is None or not settings.NEO4J_URI or os.getenv("PYTEST_CURRENT_TEST"):
         return None
-    if _neo4j_checked_uri == settings.NEO4J_URI:
+    if time.monotonic() < _neo4j_retry_at or not _neo4j_lock.acquire(blocking=False):
         return None
-    _neo4j_checked_uri = settings.NEO4J_URI
+    driver = None
     try:
-        driver = GraphDatabase.driver(
-            settings.NEO4J_URI,
-            auth=(settings.EFFECTIVE_NEO4J_USER, settings.NEO4J_PASSWORD),
-            connection_timeout=3.0,
-        )
-        driver.verify_connectivity()
-        _neo4j_driver = driver
-        return _neo4j_driver
+        if _neo4j_driver is None and time.monotonic() >= _neo4j_retry_at:
+            driver = GraphDatabase.driver(
+                settings.NEO4J_URI,
+                auth=(settings.EFFECTIVE_NEO4J_USER, settings.NEO4J_PASSWORD),
+                connection_timeout=3.0,
+            )
+            driver.verify_connectivity()
+            _neo4j_driver = driver
     except Exception:
-        return None
+        _neo4j_retry_at = time.monotonic() + (NEO4J_RETRY_SEC if is_neo4j_configured() else float("inf"))
+        with suppress(Exception):
+            driver.close()
+    finally:
+        _neo4j_lock.release()
+    return _neo4j_driver
 
 
 async def get_db_session() -> AsyncGenerator[Optional[Any], None]:

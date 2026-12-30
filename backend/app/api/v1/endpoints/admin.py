@@ -135,6 +135,7 @@ async def moderate_report(report_id: str, payload: ModerateReportRequest):
     else:
         sync_status = "SKIPPED"
         report["sync_status"] = "SYNCED"
+        OutboxSyncService.OUTBOX_QUEUE.pop(report_id, None)
 
     SupabasePgStore.update_report_moderation(
         report_id=report_id,
@@ -168,12 +169,35 @@ async def moderate_report(report_id: str, payload: ModerateReportRequest):
 
 
 @router.post("/outbox/retry", summary="Đồng bộ lại các bản ghi Outbox lỗi sang Neo4j bằng MERGE (TC-29)")
-async def retry_outbox():
-    result = OutboxSyncService.retry_failed(neo4j_driver=get_neo4j_driver())
+async def retry_outbox(
+    force_all: bool = Query(False, description="Đồng bộ bù mọi báo cáo đã duyệt và khiếu nại đã chấp nhận, kể cả bản ghi SYNCED"),
+):
+    result = OutboxSyncService.retry_failed(neo4j_driver=get_neo4j_driver(), force_all=force_all)
+    synced = {(item["type"], item["id"]): item["sync_status"] for item in result["items"]}
+    for dispute in DISPUTE_STORE:
+        if dispute["status"] == "ACCEPTED":
+            dispute["sync_status"] = synced.get(("DISPUTE_ACCEPTED", dispute["report_id"]), dispute["sync_status"])
+
+    failed = result["failed_count"]
+    AuditRepository.record(
+        action="RETRY_OUTBOX",
+        target_table="scam_reports",
+        target_id="outbox",
+        new_values={
+            "force_all": force_all,
+            "retried": result["retried_count"],
+            "synced": result["synced_count"],
+            "failed": failed,
+        },
+    )
     return {
-        "success": True,
+        "success": failed == 0,
         "data": result,
-        "message": "Đã thực thi đồng bộ lại hàng đợi Outbox sang Neo4j",
+        "message": (
+            f"Còn {failed} bản ghi chưa ghi được sang Neo4j, vui lòng thử lại sau ít phút"
+            if failed
+            else "Đã thực thi đồng bộ lại hàng đợi Outbox sang Neo4j"
+        ),
     }
 
 
