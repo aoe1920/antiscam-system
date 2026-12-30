@@ -166,6 +166,17 @@ describe("ResultDetail", () => {
       expect(screen.queryByText("Đang tải đồ thị…")).toBeNull();
     });
 
+    it("có dữ liệu nhưng phần vẽ chưa nạp xong thì báo đang vẽ, nạp xong thì thay bằng đồ thị", async () => {
+      vi.resetModules();
+      const { default: FreshResultDetail } = await import("./ResultDetail");
+      render(<FreshResultDetail view={viewOf()} graph={{ state: "ready", nodes: [], edges: [] }} />);
+      expect(block(GRAPH).getByText("Đang vẽ đồ thị…")).toBeInTheDocument();
+      expect(screen.queryByText("Đang tải đồ thị…")).toBeNull();
+      expect(screen.queryByTestId("graph")).toBeNull();
+      expect(await block(GRAPH).findByTestId("graph")).toBeInTheDocument();
+      expect(screen.queryByText("Đang vẽ đồ thị…")).toBeNull();
+    });
+
     it("tải xong thì vẽ đúng thực thể và liên kết", async () => {
       show(
         {},

@@ -71,6 +71,19 @@ describe("EntityGraphCanvas", () => {
     expect(screen.getByText("Thực thể liên quan").firstElementChild).toHaveClass("bg-[#8eeaff]");
   });
 
+  describe("hướng của liên kết", () => {
+    it("đường liên kết có mũi tên ở phía đích", () => {
+      render(<EntityGraphCanvas nodes={nodes} edges={edges} />);
+      const edgeStyle = optionsOf().style.find((s: any) => s.selector === "edge").style;
+      expect(edgeStyle["target-arrow-shape"]).toBe("triangle");
+    });
+
+    it("bố cục xếp tầng theo chiều của liên kết", () => {
+      render(<EntityGraphCanvas nodes={nodes} edges={edges} />);
+      expect(optionsOf().layout).toMatchObject({ name: "breadthfirst", directed: true });
+    });
+  });
+
   it("rời trang thì huỷ đồ thị", () => {
     const { unmount } = render(<EntityGraphCanvas nodes={nodes} edges={edges} />);
     expect(destroy).not.toHaveBeenCalled();
@@ -86,6 +99,19 @@ describe("EntityGraphCanvas", () => {
     expect(destroy).toHaveBeenCalledTimes(1);
     expect(cytoscape).toHaveBeenCalledTimes(2);
     expect(optionsOf(1).elements).toHaveLength(1);
+  });
+
+  it("chỉ liên kết đổi, thực thể giữ nguyên thì vẫn huỷ đồ thị cũ và vẽ lại theo liên kết mới", () => {
+    const { rerender } = render(<EntityGraphCanvas nodes={nodes} edges={edges} />);
+    rerender(<EntityGraphCanvas nodes={nodes} edges={[{ source: "b1", target: "p1", relationship: "CHUYỂN TIỀN" }]} />);
+    expect(destroy).toHaveBeenCalledTimes(1);
+    expect(cytoscape).toHaveBeenCalledTimes(2);
+    expect(destroy.mock.invocationCallOrder[0]).toBeLessThan(vi.mocked(cytoscape).mock.invocationCallOrder[1]);
+    expect(optionsOf(1).elements).toEqual([
+      { data: { id: "p1", label: "SĐT\n0365862273", violation: "yes" } },
+      { data: { id: "b1", label: "STK\n1903812940", violation: "no" } },
+      { data: { id: "e_0", source: "b1", target: "p1", label: "CHUYỂN TIỀN" } },
+    ]);
   });
 
   it("dữ liệu về rỗng thì huỷ đồ thị và hiện lại câu thông báo", () => {
