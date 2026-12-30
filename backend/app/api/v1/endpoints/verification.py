@@ -2,6 +2,7 @@ import base64
 from io import BytesIO
 from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Query, Request, UploadFile, status
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
 from backend.app.core.config import settings
@@ -67,7 +68,7 @@ def get_verification_service() -> VerificationService:
 
 
 @router.post("/entity", summary="Kiểm tra an toàn thực thể (Phone, Bank, Domain, Content)")
-async def verify_entity(
+def verify_entity(
     payload: VerifyEntityContractRequest,
     authorization: Optional[str] = Header(None),
     service: VerificationService = Depends(get_verification_service),
@@ -113,7 +114,7 @@ async def verify_entity(
 
 
 @router.post("/vietqr", summary="Bóc tách mã thanh toán VietQR Napas EMVCo")
-async def verify_vietqr(
+def verify_vietqr(
     payload: VietQRContractRequest,
     authorization: Optional[str] = Header(None),
     service: VerificationService = Depends(get_verification_service),
@@ -166,8 +167,8 @@ async def verify_vietqr(
 
 
 @router.post("/qr-image", summary="Giải mã ảnh QR / VietQR tải lên và từ chối ảnh hỏng (FR-2.6, TC-14)")
-async def verify_qr_image(image: UploadFile = File(...)):
-    raw_bytes = await image.read(VisionService.MAX_IMAGE_BYTES + 1)
+def verify_qr_image(image: UploadFile = File(...)):
+    raw_bytes = image.file.read(VisionService.MAX_IMAGE_BYTES + 1)
     if not raw_bytes:
         raise HTTPException(
             status_code=400,
@@ -211,7 +212,7 @@ async def verify_qr_image(image: UploadFile = File(...)):
 
 
 @router.post("/url", summary="Kiểm tra an toàn đường dẫn URL & tên miền giả mạo (FR-2.7, TC-15, TC-16)")
-async def verify_url(
+def verify_url(
     payload: UrlInspectRequest,
     authorization: Optional[str] = Header(None),
 ):
@@ -252,8 +253,18 @@ async def verify_image_phash(
     image: Optional[UploadFile] = File(None),
 ):
     target_phash: Optional[str] = None
+    if image is None:
+        try:
+            body = await request.json()
+            target_phash = body.get("phash") if isinstance(body, dict) else None
+        except Exception:
+            target_phash = None
+    return await run_in_threadpool(_match_image, image, target_phash)
+
+
+def _match_image(image: Optional[UploadFile], target_phash: Optional[str]) -> Dict[str, Any]:
     if image is not None:
-        raw_bytes = await image.read(VisionService.MAX_IMAGE_BYTES + 1)
+        raw_bytes = image.file.read(VisionService.MAX_IMAGE_BYTES + 1)
         if len(raw_bytes) > VisionService.MAX_IMAGE_BYTES:
             raise HTTPException(
                 status_code=413,
@@ -266,12 +277,6 @@ async def verify_image_phash(
                 status_code=400,
                 detail={"code": "INVALID_IMAGE", "message": "Tệp ảnh không hợp lệ hoặc không thể đọc được"},
             )
-    else:
-        try:
-            body = await request.json()
-            target_phash = body.get("phash") if isinstance(body, dict) else None
-        except Exception:
-            target_phash = None
 
     if not target_phash:
         raise HTTPException(
@@ -301,7 +306,7 @@ async def verify_image_phash(
 
 
 @router.post("/post", summary="Thẩm định toàn diện bài đăng đa kênh (Web deep audit)")
-async def verify_post(
+def verify_post(
     payload: VerifyPostRequest,
     user_id: Optional[str] = Query(None),
     authorization: Optional[str] = Header(None),
@@ -370,7 +375,7 @@ def _history_owner(user_id: Optional[str], authorization: Optional[str]) -> str:
 
 
 @router.get("/history", summary="Tra cứu lịch sử các lần kiểm chứng (FR-2.8, TC-21)")
-async def get_lookup_history(
+def get_lookup_history(
     user_id: Optional[str] = Query(None),
     limit: int = Query(20, ge=1, le=100),
     authorization: Optional[str] = Header(None),
@@ -384,14 +389,14 @@ async def get_lookup_history(
 
 
 @router.post("/receipt", summary="Kiểm tra biên lai chuyển khoản bất thường (ELA, metadata, pHash, QR & cảnh báo số dư)")
-async def verify_transfer_receipt(
+def verify_transfer_receipt(
     image: UploadFile = File(...),
     caption_text: str = Form(""),
     user_id: Optional[str] = Query(None),
     authorization: Optional[str] = Header(None),
     service: VerificationService = Depends(get_verification_service),
 ):
-    raw_bytes = await image.read(VisionService.MAX_IMAGE_BYTES + 1)
+    raw_bytes = image.file.read(VisionService.MAX_IMAGE_BYTES + 1)
     if not raw_bytes:
         raise HTTPException(
             status_code=400,
@@ -474,12 +479,33 @@ async def verify_audio_or_call_stream(
     authorization: Optional[str] = Header(None),
     service: VerificationService = Depends(get_verification_service),
 ):
+    if audio is None and transcript_text is None:
+        try:
+            body = await request.json()
+            if isinstance(body, dict):
+                transcript_text = body.get("transcript_text")
+                is_realtime_call = bool(body.get("is_realtime_call", is_realtime_call))
+        except Exception:
+            transcript_text = None
+    return await run_in_threadpool(
+        _analyze_audio, audio, transcript_text, is_realtime_call, user_id, authorization, service
+    )
+
+
+def _analyze_audio(
+    audio: Optional[UploadFile],
+    transcript_text: Optional[str],
+    is_realtime_call: bool,
+    user_id: Optional[str],
+    authorization: Optional[str],
+    service: VerificationService,
+) -> Dict[str, Any]:
     raw_audio: Optional[bytes] = None
     filename: Optional[str] = None
     content_type: Optional[str] = None
 
     if audio is not None:
-        raw_audio = await audio.read(AudioService.MAX_AUDIO_BYTES + 1)
+        raw_audio = audio.file.read(AudioService.MAX_AUDIO_BYTES + 1)
         if not raw_audio:
             raise HTTPException(
                 status_code=400,
@@ -492,14 +518,6 @@ async def verify_audio_or_call_stream(
             )
         filename = audio.filename
         content_type = audio.content_type
-    elif transcript_text is None:
-        try:
-            body = await request.json()
-            if isinstance(body, dict):
-                transcript_text = body.get("transcript_text")
-                is_realtime_call = bool(body.get("is_realtime_call", is_realtime_call))
-        except Exception:
-            transcript_text = None
 
     if raw_audio is None and not (transcript_text and transcript_text.strip()):
         raise HTTPException(
@@ -537,7 +555,7 @@ async def verify_audio_or_call_stream(
 
 
 @router.post("/jobs", status_code=status.HTTP_202_ACCEPTED, summary="Đẩy tác vụ phân tích AI/ảnh/ghi âm nặng vào hàng đợi xử lý bất đồng bộ")
-async def enqueue_verification_job(payload: AsyncVerifyJobRequest):
+def enqueue_verification_job(payload: AsyncVerifyJobRequest):
     t_type = (payload.task_type or "").strip().lower()
     if t_type not in ("post", "url", "receipt_base64", "audio_base64"):
         raise HTTPException(
@@ -585,7 +603,7 @@ async def enqueue_verification_job(payload: AsyncVerifyJobRequest):
 
 
 @router.get("/jobs/{job_id}", summary="Truy vấn trạng thái và kết quả tác vụ phân tích bất đồng bộ")
-async def get_verification_job_status(job_id: str):
+def get_verification_job_status(job_id: str):
     job = AsyncTaskQueue.get_job(job_id)
     if job is None:
         raise HTTPException(

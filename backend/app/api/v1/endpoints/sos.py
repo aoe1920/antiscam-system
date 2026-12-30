@@ -1,18 +1,22 @@
+import asyncio
 import math
 import os
 import re
+import threading
 import time
 import uuid
+from concurrent.futures import Future, ThreadPoolExecutor
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from pydantic import BaseModel, Field
 
 from backend.app.api.v1.endpoints.auth import USER_STORE
 from backend.app.core.config import settings
 from backend.app.core.pg_store import SupabasePgStore
+from backend.app.core.runtime_infra import AsyncTaskQueue, PgConnectionPool
 from backend.app.core.security import decode_access_token
-from backend.app.services.family_service import FamilyError, family_service
+from backend.app.services.family_service import family_service
 from backend.app.services.fcm_service import FcmAdapter
 from backend.app.services.web_push_service import WebPushService
 
@@ -22,6 +26,13 @@ GUARDIAN_LINKS: Dict[str, List[Dict[str, Any]]] = {}
 SOS_EVENTS_LOG: List[Dict[str, Any]] = []
 
 REGIONAL_ALERTS: List[Dict[str, Any]] = []
+
+SOS_COOLDOWN_SEC = 10.0
+SOS_LOOKUP_WAIT_SEC = 3.0
+SOS_LOOKUP_GIVE_UP_SEC = 10.0
+# SOS has its own threads so that requests stuck on the database cannot hold it back.
+_SOS_WORKERS = ThreadPoolExecutor(max_workers=32, thread_name_prefix="sg-sos")
+_SOS_LOOKUPS = ThreadPoolExecutor(max_workers=32, thread_name_prefix="sg-sos-lookup")
 
 
 class LinkGuardianRequest(BaseModel):
@@ -57,6 +68,19 @@ class SosTriggerRequest(BaseModel):
 
 
 _RECENT_SOS_COOLDOWN: Dict[str, float] = {}
+_SOS_COOLDOWN_LOCK = threading.Lock()
+
+
+def _claim_sos(key: str) -> bool:
+    with _SOS_COOLDOWN_LOCK:
+        now = time.monotonic()
+        if now - _RECENT_SOS_COOLDOWN.get(key, float("-inf")) < SOS_COOLDOWN_SEC:
+            return False
+        if len(_RECENT_SOS_COOLDOWN) >= 1024:
+            for old in [k for k, sent_at in _RECENT_SOS_COOLDOWN.items() if now - sent_at >= SOS_COOLDOWN_SEC]:
+                del _RECENT_SOS_COOLDOWN[old]
+        _RECENT_SOS_COOLDOWN[key] = now
+        return True
 
 
 def _normalize_vn_phone(raw: str) -> str:
@@ -144,22 +168,107 @@ def _resolve_guardians(user_phone: str) -> List[Dict[str, Any]]:
     pg_links = SupabasePgStore.list_family_guardians(phone)
     if pg_links:
         GUARDIAN_LINKS[phone] = [dict(item) for item in pg_links]
-        return GUARDIAN_LINKS[phone]
-    return GUARDIAN_LINKS.get(phone, [])
+    return list(GUARDIAN_LINKS.get(phone, []))
 
 
-def _family_recipients(phone: str) -> tuple:
+def _sos_targets(phone: str, database_sec: float) -> Dict[str, Any]:
+    with PgConnectionPool.give_up_after(database_sec):
+        guardians = _resolve_guardians(phone)
+        family_phones, family_name = family_service.sos_contacts(phone)
+        linked = {g["guardian_phone"] for g in guardians if g.get("is_confirmed")}
+        extra = [{"guardian_phone": p, "is_confirmed": True, "can_receive_sos": True} for p in family_phones if p not in linked]
+        reachable = [g["guardian_phone"] for g in guardians if g.get("is_confirmed") and g.get("can_receive_sos", True)]
+        phones = list(dict.fromkeys(reachable + family_phones))
+        return {
+            "sender_name": family_name or _registered_name(phone),
+            "guardians": guardians + extra,
+            "phones": phones,
+            "devices": {p: FcmAdapter.get_registered_devices(p) for p in phones},
+            "subscriptions": {p: WebPushService.subscriptions(p) for p in phones},
+        }
+
+
+def _await_sos_targets(phone: str, lookup: "Future[Dict[str, Any]]") -> Tuple[Dict[str, Any], bool]:
+    known = _sos_targets(phone, 0) if PgConnectionPool.recently_failed() else {}
+    someone_known = any([*known.get("devices", {}).values(), *known.get("subscriptions", {}).values()])
     try:
-        recipients = family_service.recipients(phone)
-        family = family_service.view(phone)["family"]
-    except FamilyError:
-        return [], _registered_name(phone)
-    me = next((m for m in family["members"] if m["is_me"]), None) if family else None
-    return recipients, (me or {}).get("full_name") or _registered_name(phone)
+        return lookup.result(timeout=0 if someone_known else SOS_LOOKUP_WAIT_SEC), True
+    except Exception:
+        if not someone_known:
+            PgConnectionPool.note_failure()
+        return known or _sos_targets(phone, 0), False
+
+
+def _not_yet_alerted(found: Dict[str, Any], alerted: Dict[str, Any]) -> Dict[str, Any]:
+    tokens = {d.get("fcm_token") for devices in alerted["devices"].values() for d in devices}
+    endpoints = {s["endpoint"] for subs in alerted["subscriptions"].values() for s in subs}
+    devices = {p: [d for d in found["devices"][p] if d.get("fcm_token") not in tokens] for p in found["phones"]}
+    return {
+        **found,
+        "guardians": [
+            g
+            for g in found["guardians"]
+            if devices.get(g["guardian_phone"]) or g["guardian_phone"] not in alerted["phones"]
+        ],
+        "devices": devices,
+        "subscriptions": {
+            p: [s for s in found["subscriptions"][p] if s["endpoint"] not in endpoints] for p in found["phones"]
+        },
+    }
+
+
+def _send_sos(alert: Dict[str, Any], targets: Dict[str, Any]) -> List[Dict[str, Any]]:
+    uid, entity, sender_name = alert["user_phone"], alert["suspicious_entity"], targets["sender_name"]
+    deliveries = FcmAdapter.dispatch_sos(
+        alert_id=alert["alert_id"],
+        guardians=targets["guardians"],
+        payload={
+            "user_id": uid,
+            "sender_name": sender_name,
+            "suspicious_entity": entity,
+            "credit_score": alert["credit_score"],
+            "lat": alert["lat"],
+            "lng": alert["lng"],
+        },
+        known_devices=targets["devices"],
+    )
+    return deliveries + WebPushService.send(
+        targets["phones"],
+        {
+            "type": "SOS",
+            "alert_id": alert["alert_id"],
+            "title": "Người thân cần bạn hỗ trợ",
+            "body": f"{sender_name or uid} vừa gặp đối tượng nguy hiểm: {entity}. Hãy gọi hỏi thăm ngay.",
+            "url": "/family",
+            "user_phone": uid,
+            "suspicious_entity": entity,
+            "credit_score": alert["credit_score"],
+        },
+        known_subscriptions=targets["subscriptions"],
+    )
+
+
+def _save_sos(alert: Dict[str, Any]) -> None:
+    SupabasePgStore.insert_sos_alert(
+        user_phone=alert["user_phone"],
+        suspicious_entity=alert["suspicious_entity"],
+        risk_score=alert["credit_score"],
+        incident_type=alert["incident_type"],
+        lat=alert["lat"],
+        lng=alert["lng"],
+        deliveries=alert["deliveries"],
+    )
+
+
+def _finish_sos(alert: Dict[str, Any], alerted: Dict[str, Any], lookup: "Future[Dict[str, Any]]") -> None:
+    try:
+        alert["deliveries"] = alert["deliveries"] + _send_sos(alert, _not_yet_alerted(lookup.result(), alerted))
+    finally:
+        _save_sos(alert)
 
 
 @router.post("/sos/link-guardian", summary="Liên kết tài khoản với người bảo hộ gia đình")
-async def link_guardian(payload: LinkGuardianRequest, authorization: Optional[str] = Header(None)):
+def link_guardian(payload: LinkGuardianRequest, authorization: Optional[str] = Header(None)):
     u_phone = _normalize_vn_phone(payload.user_phone)
     g_phone = _normalize_vn_phone(payload.guardian_phone)
     _verify_sos_caller_identity([u_phone], authorization)
@@ -207,7 +316,7 @@ async def link_guardian(payload: LinkGuardianRequest, authorization: Optional[st
 
 
 @router.post("/sos/confirm-guardian", summary="Người bảo hộ xác nhận chấp nhận liên kết hai chiều")
-async def confirm_guardian(payload: ConfirmGuardianRequest, authorization: Optional[str] = Header(None)):
+def confirm_guardian(payload: ConfirmGuardianRequest, authorization: Optional[str] = Header(None)):
     u_phone = _normalize_vn_phone(payload.user_phone)
     g_phone = _normalize_vn_phone(payload.guardian_phone)
     _verify_sos_caller_identity([g_phone], authorization)
@@ -251,7 +360,7 @@ def _public_link(item: Dict[str, Any], phone: str, full_name: Optional[str] = No
 
 
 @router.get("/sos/guardians", summary="Danh sách người bảo hộ và người được bảo hộ của một số điện thoại")
-async def list_family_links(
+def list_family_links(
     phone: str = Query(..., min_length=9, max_length=15),
     claims: Dict[str, Any] = Depends(_require_sos_caller),
 ):
@@ -259,13 +368,18 @@ async def list_family_links(
     _verify_sos_caller_identity([me], None, claims=claims)
     pg_links = SupabasePgStore.list_family_links(me)
     if pg_links is not None:
+        if pg_links["guardians"]:
+            GUARDIAN_LINKS[me] = [
+                {"guardian_phone" if k == "phone" else k: v for k, v in i.items() if k != "full_name"}
+                for i in pg_links["guardians"]
+            ]
         guardians = [_public_link(i, i["phone"], i.get("full_name")) for i in pg_links["guardians"]]
         wards = [_public_link(i, i["phone"], i.get("full_name")) for i in pg_links["wards"]]
     else:
         guardians = [_public_link(i, i["guardian_phone"], _registered_name(i["guardian_phone"])) for i in GUARDIAN_LINKS.get(me, [])]
         wards = [
             _public_link(i, ward_phone, _registered_name(ward_phone))
-            for ward_phone, items in GUARDIAN_LINKS.items()
+            for ward_phone, items in list(GUARDIAN_LINKS.items())
             for i in items
             if i["guardian_phone"] == me
         ]
@@ -277,7 +391,7 @@ async def list_family_links(
 
 
 @router.post("/sos/unlink-guardian", summary="Hủy liên kết bảo hộ, gọi được từ cả hai phía")
-async def unlink_guardian(payload: UnlinkGuardianRequest, authorization: Optional[str] = Header(None)):
+def unlink_guardian(payload: UnlinkGuardianRequest, authorization: Optional[str] = Header(None)):
     u_phone = _normalize_vn_phone(payload.user_phone)
     g_phone = _normalize_vn_phone(payload.guardian_phone)
     _verify_sos_caller_identity([u_phone, g_phone], authorization)
@@ -300,7 +414,7 @@ async def unlink_guardian(payload: UnlinkGuardianRequest, authorization: Optiona
 
 
 @router.post("/sos/register-device", summary="Đăng ký FCM token thiết bị nhận cảnh báo SOS")
-async def register_device(payload: RegisterDeviceRequest, authorization: Optional[str] = Header(None)):
+def register_device(payload: RegisterDeviceRequest, authorization: Optional[str] = Header(None)):
     u_phone = _normalize_vn_phone(payload.user_phone)
     _verify_sos_caller_identity([u_phone], authorization)
     clean_token = payload.fcm_token.strip()
@@ -325,70 +439,25 @@ async def register_device(payload: RegisterDeviceRequest, authorization: Optiona
 
 @router.post("/sos/trigger", summary="Phát tín hiệu SOS khẩn cấp tới người bảo hộ qua FCM")
 async def trigger_sos(payload: SosTriggerRequest, authorization: Optional[str] = Header(None)):
+    return await asyncio.get_running_loop().run_in_executor(_SOS_WORKERS, _trigger_sos, payload, authorization)
+
+
+def _trigger_sos(payload: SosTriggerRequest, authorization: Optional[str]) -> Dict[str, Any]:
     clean_uid = payload.user_id.strip()
     if re.fullmatch(r"(?:\+?84|0)[\d\s.\-()]{8,13}", clean_uid):
         clean_uid = _normalize_vn_phone(clean_uid)
     is_authenticated = _verify_sos_caller_identity([clean_uid], authorization)
 
-    if not os.getenv("PYTEST_CURRENT_TEST"):
-        dedup_key = f"{clean_uid}:{payload.suspicious_entity.strip()}"
-        now_mono = time.monotonic()
-        last_ts = _RECENT_SOS_COOLDOWN.get(dedup_key, 0.0)
-        if now_mono - last_ts < 10.0:
-            raise HTTPException(
-                status_code=429,
-                detail={"code": "SOS_COOLDOWN_ACTIVE", "message": "Tín hiệu SOS vừa được phát đi, vui lòng đợi 10 giây"},
-            )
-        _RECENT_SOS_COOLDOWN[dedup_key] = now_mono
-        if len(_RECENT_SOS_COOLDOWN) > 1024:
-            _RECENT_SOS_COOLDOWN.clear()
+    if not os.getenv("PYTEST_CURRENT_TEST") and not _claim_sos(f"{clean_uid}:{payload.suspicious_entity.strip()}"):
+        raise HTTPException(
+            status_code=429,
+            detail={"code": "SOS_COOLDOWN_ACTIVE", "message": "Tín hiệu SOS vừa được phát đi, vui lòng đợi 10 giây"},
+        )
 
     now_iso = datetime.now(timezone.utc).isoformat()
     alert_id = f"sos_{uuid.uuid4().hex[:8]}"
     effective_score = payload.credit_score if payload.credit_score is not None else (payload.risk_score or 0.0)
-    guardians = _resolve_guardians(clean_uid)
-    family_phones, sender_name = _family_recipients(clean_uid)
-    linked = {g["guardian_phone"] for g in guardians if g.get("is_confirmed")}
-    extra = [{"guardian_phone": p, "is_confirmed": True, "can_receive_sos": True} for p in family_phones if p not in linked]
-    deliveries = FcmAdapter.dispatch_sos(
-        alert_id=alert_id,
-        guardians=guardians + extra,
-        payload={
-            "user_id": clean_uid,
-            "sender_name": sender_name,
-            "suspicious_entity": payload.suspicious_entity,
-            "credit_score": effective_score,
-            "lat": payload.lat,
-            "lng": payload.lng,
-        },
-    )
-    web_targets = list(dict.fromkeys(
-        [g["guardian_phone"] for g in guardians if g.get("is_confirmed") and g.get("can_receive_sos", True)] + family_phones
-    ))
-    who = sender_name or clean_uid
-    deliveries += WebPushService.send(
-        web_targets,
-        {
-            "type": "SOS",
-            "alert_id": alert_id,
-            "title": "Người thân cần bạn hỗ trợ",
-            "body": f"{who} vừa gặp đối tượng nguy hiểm: {payload.suspicious_entity}. Hãy gọi hỏi thăm ngay.",
-            "url": "/family",
-            "user_phone": clean_uid,
-            "suspicious_entity": payload.suspicious_entity,
-            "credit_score": effective_score,
-        },
-    )
-    SupabasePgStore.insert_sos_alert(
-        user_phone=clean_uid,
-        suspicious_entity=payload.suspicious_entity,
-        risk_score=effective_score,
-        incident_type=payload.incident_type,
-        lat=payload.lat,
-        lng=payload.lng,
-        deliveries=deliveries,
-    )
-    event_record = {
+    alert = {
         "alert_id": alert_id,
         "user_id": payload.user_id,
         "user_phone": clean_uid,
@@ -398,9 +467,15 @@ async def trigger_sos(payload: SosTriggerRequest, authorization: Optional[str] =
         "lat": payload.lat,
         "lng": payload.lng,
         "sent_time": now_iso,
-        "deliveries": deliveries,
     }
-    SOS_EVENTS_LOG.append(event_record)
+    lookup = _SOS_LOOKUPS.submit(_sos_targets, clean_uid, SOS_LOOKUP_GIVE_UP_SEC)
+    targets, complete = _await_sos_targets(clean_uid, lookup)
+    deliveries = alert["deliveries"] = _send_sos(alert, targets)
+    SOS_EVENTS_LOG.append(alert)
+    if complete:
+        AsyncTaskQueue.fire_and_forget(_save_sos, alert)
+    else:
+        _SOS_LOOKUPS.submit(_finish_sos, alert, targets, lookup)
     notified_count = sum(1 for d in deliveries if d.get("delivery_status") == "SENT")
     response_deliveries = deliveries if is_authenticated else _mask_deliveries(deliveries)
     return {
@@ -413,14 +488,14 @@ async def trigger_sos(payload: SosTriggerRequest, authorization: Optional[str] =
 
 
 @router.get("/alerts/nearby", summary="Lấy danh sách cảnh báo lừa đảo gần vị trí hiện tại")
-async def get_nearby_alerts(
+def get_nearby_alerts(
     lat: float = Query(10.762622, ge=-90.0, le=90.0),
     lng: float = Query(106.682333, ge=-180.0, le=180.0),
     radius_km: float = Query(3.0, gt=0.1, le=50.0),
 ):
     max_meters = radius_km * 1000.0
     pg_alerts = SupabasePgStore.list_area_alerts(limit=200)
-    source_alerts = pg_alerts if pg_alerts else REGIONAL_ALERTS
+    source_alerts = pg_alerts if pg_alerts else list(REGIONAL_ALERTS)
     results = []
     for alert in source_alerts:
         dist = _haversine_meters(lat, lng, alert["lat"], alert["lng"])

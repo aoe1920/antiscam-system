@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
-from typing import Any, Dict, Optional
+from functools import wraps
+from typing import Any, Callable, Dict, Optional
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from pydantic import BaseModel, Field
 
@@ -47,6 +48,15 @@ def require_admin_role(authorization: Optional[str] = Header(None)) -> None:
         )
 
 
+def _one_decision_at_a_time(endpoint: Callable[..., Any]) -> Callable[..., Any]:
+    @wraps(endpoint)
+    def run(*args: Any, **kwargs: Any) -> Any:
+        with OutboxSyncService.DECISION_LOCK:
+            return endpoint(*args, **kwargs)
+
+    return run
+
+
 router = APIRouter(prefix="/admin", tags=["Administration"], dependencies=[Depends(require_admin_role)])
 
 
@@ -86,7 +96,8 @@ class ThreatFeedSyncRequest(BaseModel):
 
 
 @router.post("/reports/{report_id}/moderate", summary="Kiểm duyệt báo cáo, đồng bộ Neo4j Outbox & phát sóng 3 km (TC-28)")
-async def moderate_report(report_id: str, payload: ModerateReportRequest):
+@_one_decision_at_a_time
+def moderate_report(report_id: str, payload: ModerateReportRequest):
     decision = payload.decision.upper()
     if decision not in ("APPROVED", "REJECTED"):
         raise HTTPException(
@@ -169,12 +180,13 @@ async def moderate_report(report_id: str, payload: ModerateReportRequest):
 
 
 @router.post("/outbox/retry", summary="Đồng bộ lại các bản ghi Outbox lỗi sang Neo4j bằng MERGE (TC-29)")
-async def retry_outbox(
+@_one_decision_at_a_time
+def retry_outbox(
     force_all: bool = Query(False, description="Đồng bộ bù mọi báo cáo đã duyệt và khiếu nại đã chấp nhận, kể cả bản ghi SYNCED"),
 ):
     result = OutboxSyncService.retry_failed(neo4j_driver=get_neo4j_driver(), force_all=force_all)
     synced = {(item["type"], item["id"]): item["sync_status"] for item in result["items"]}
-    for dispute in DISPUTE_STORE:
+    for dispute in list(DISPUTE_STORE):
         if dispute["status"] == "ACCEPTED":
             dispute["sync_status"] = synced.get(("DISPUTE_ACCEPTED", dispute["report_id"]), dispute["sync_status"])
 
@@ -202,7 +214,8 @@ async def retry_outbox(
 
 
 @router.post("/disputes/{dispute_id}/resolve", summary="Xử lý khiếu nại chính chủ & gỡ nhãn cảnh báo (FR-5.3, TC-30)")
-async def resolve_dispute(dispute_id: str, payload: ResolveDisputeRequest):
+@_one_decision_at_a_time
+def resolve_dispute(dispute_id: str, payload: ResolveDisputeRequest):
     decision = payload.decision.upper()
     if decision not in ("ACCEPTED", "REJECTED"):
         raise HTTPException(
@@ -261,7 +274,7 @@ async def resolve_dispute(dispute_id: str, payload: ResolveDisputeRequest):
 
 
 @router.get("/banks", summary="Danh sách ngân hàng Napas & biểu thức nhận diện STK (FR-5.4, TC-31)")
-async def list_banks(include_inactive: bool = Query(True)):
+def list_banks(include_inactive: bool = Query(True)):
     return {
         "success": True,
         "data": BankRepository.list_banks(include_inactive=include_inactive),
@@ -270,7 +283,7 @@ async def list_banks(include_inactive: bool = Query(True)):
 
 
 @router.post("/banks", summary="Thêm mới hoặc cập nhật ngân hàng Napas (FR-5.4, TC-31)")
-async def upsert_bank(payload: BankUpsertRequest):
+def upsert_bank(payload: BankUpsertRequest):
     try:
         bank = BankRepository.upsert_bank(payload.model_dump())
     except Exception as exc:
@@ -282,7 +295,7 @@ async def upsert_bank(payload: BankUpsertRequest):
 
 
 @router.put("/banks/{bank_bin}", summary="Cập nhật hoặc ngừng kích hoạt ngân hàng theo mã BIN (TC-31)")
-async def update_bank(bank_bin: str, payload: BankUpsertRequest):
+def update_bank(bank_bin: str, payload: BankUpsertRequest):
     data = payload.model_dump()
     data["bin"] = bank_bin
     try:
@@ -296,12 +309,12 @@ async def update_bank(bank_bin: str, payload: BankUpsertRequest):
 
 
 @router.get("/configs", summary="Xem cấu hình trọng số rủi ro & ngưỡng phân tầng (FR-5.5)")
-async def get_configs():
+def get_configs():
     return {"success": True, "data": ConfigRepository.get_all(), "message": "Lấy cấu hình hệ thống thành công"}
 
 
 @router.put("/configs", summary="Hiệu chỉnh trọng số rủi ro (tổng = 1.00) & lưu nhật ký kiểm toán (FR-5.5, TC-32)")
-async def update_configs(updates: Dict[str, Any]):
+def update_configs(updates: Dict[str, Any]):
     try:
         updated = ConfigRepository.update_configs(updates)
     except ValueError as exc:
@@ -313,7 +326,7 @@ async def update_configs(updates: Dict[str, Any]):
 
 
 @router.post("/users/{phone}/status", summary="Khóa tạm / khóa vĩnh viễn tài khoản vi phạm & ghi kiểm toán (FR-5.6, TC-33)")
-async def update_user_status(phone: str, payload: UserStatusUpdateRequest):
+def update_user_status(phone: str, payload: UserStatusUpdateRequest):
     new_status = payload.status.lower()
     if new_status not in ("active", "suspended", "banned"):
         raise HTTPException(
@@ -349,7 +362,7 @@ async def update_user_status(phone: str, payload: UserStatusUpdateRequest):
 
 
 @router.get("/audit-logs", summary="Truy vấn nhật ký kiểm toán quản trị (FR-5.5, FR-5.6)")
-async def get_audit_logs(limit: int = Query(50, ge=1, le=200)):
+def get_audit_logs(limit: int = Query(50, ge=1, le=200)):
     return {
         "success": True,
         "data": AuditRepository.list_logs(limit=limit),
@@ -358,7 +371,7 @@ async def get_audit_logs(limit: int = Query(50, ge=1, le=200)):
 
 
 @router.post("/threat-feeds/sync", summary="Đồng bộ tự động tên miền độc hại mới từ OpenPhish, URLhaus và NCSC vào Supabase + Neo4j")
-async def trigger_threat_feed_sync(payload: Optional[ThreatFeedSyncRequest] = None):
+def trigger_threat_feed_sync(payload: Optional[ThreatFeedSyncRequest] = None):
     req = payload or ThreatFeedSyncRequest()
     summary = ThreatFeedSyncService.run_sync(
         limit_per_source=req.limit_per_source,

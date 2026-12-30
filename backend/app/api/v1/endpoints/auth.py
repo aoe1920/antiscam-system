@@ -1,5 +1,6 @@
 import hashlib
 import json
+import threading
 import urllib.parse
 import urllib.request
 import uuid
@@ -24,6 +25,7 @@ from backend.app.core.pg_store import EmailInUse, SupabasePgStore
 router = APIRouter()
 
 USER_STORE: Dict[str, Dict[str, Any]] = {}
+_REGISTER_LOCK = threading.Lock()
 
 
 def verify_google_id_token(credential: str) -> Dict[str, Any]:
@@ -66,17 +68,17 @@ async def get_oauth_config():
 
 
 @router.post("/google", response_model=GenericAuthResponse)
-async def login_with_google(payload: GoogleAuthRequest):
+def login_with_google(payload: GoogleAuthRequest):
     info = verify_google_id_token(payload.credential)
     email = str(info["email"]).strip().lower()[:100]
     sub = str(info.get("sub") or email)
     full_name = str(info.get("name") or email.split("@", 1)[0]).strip()[:100] or "Người dùng Google"
 
-    user = next((u for u in USER_STORE.values() if str(u.get("email") or "").lower() == email), None)
+    user = next((u for u in list(USER_STORE.values()) if str(u.get("email") or "").lower() == email), None)
     if not user:
         user = SupabasePgStore.get_user_by_email(email, strict=True)
         if user:
-            USER_STORE[user["phone"]] = user
+            user = USER_STORE.setdefault(user["phone"], user)
 
     if not user:
         synthetic_phone = "gg_" + hashlib.sha256(sub.encode("utf-8")).hexdigest()[:12]
@@ -84,8 +86,7 @@ async def login_with_google(payload: GoogleAuthRequest):
             synthetic_phone, strict=True
         )
         if existing_by_key:
-            user = existing_by_key
-            USER_STORE[user["phone"]] = user
+            user = USER_STORE.setdefault(synthetic_phone, existing_by_key)
         else:
             now_iso = datetime.now(timezone.utc).isoformat()
             user = {
@@ -134,7 +135,7 @@ async def login_with_google(payload: GoogleAuthRequest):
     )
 
 @router.post("/register", status_code=status.HTTP_201_CREATED, response_model=GenericAuthResponse)
-async def register(payload: UserRegisterRequest):
+def register(payload: UserRegisterRequest):
     requested_role = (payload.role or "user").strip().lower()
     if requested_role not in ("user", "guardian"):
         raise HTTPException(
@@ -182,7 +183,14 @@ async def register(payload: UserRegisterRequest):
             detail={"code": "PHONE_ALREADY_EXISTS", "message": "Số điện thoại đã được đăng ký"}
         )
     user_record["user_id"] = user_id
-    USER_STORE[clean_phone] = user_record
+    with _REGISTER_LOCK:
+        known = USER_STORE.get(clean_phone)
+        if known and known.get("hashed_password") != "unclaimed_mobile_account" and known["user_id"] != user_id:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail={"code": "PHONE_ALREADY_EXISTS", "message": "Số điện thoại đã được đăng ký"}
+            )
+        USER_STORE[clean_phone] = user_record
 
     return GenericAuthResponse(
         success=True,
@@ -197,10 +205,10 @@ async def register(payload: UserRegisterRequest):
     )
 
 @router.post("/login", response_model=GenericAuthResponse)
-async def login(payload: UserLoginRequest):
+def login(payload: UserLoginRequest):
     user = USER_STORE.get(payload.phone) or SupabasePgStore.get_user_by_phone(payload.phone)
-    if user and payload.phone not in USER_STORE:
-        USER_STORE[payload.phone] = user
+    if user:
+        user = USER_STORE.setdefault(payload.phone, user)
     if not user or not verify_password(payload.password, user["hashed_password"]):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -238,7 +246,7 @@ async def login(payload: UserLoginRequest):
     )
 
 @router.get("/me", response_model=GenericAuthResponse)
-async def get_current_user(authorization: Optional[str] = Header(None)):
+def get_current_user(authorization: Optional[str] = Header(None)):
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -254,14 +262,14 @@ async def get_current_user(authorization: Optional[str] = Header(None)):
         )
 
     user = None
-    for u in USER_STORE.values():
+    for u in list(USER_STORE.values()):
         if u["user_id"] == payload.get("sub"):
             user = u
             break
     if not user and payload.get("phone"):
         user = SupabasePgStore.get_user_by_phone(str(payload["phone"]))
         if user:
-            USER_STORE[user["phone"]] = user
+            user = USER_STORE.setdefault(user["phone"], user)
 
     if not user:
         raise HTTPException(

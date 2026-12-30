@@ -179,7 +179,7 @@ Trả về danh sách nút và cạnh định dạng chuẩn cho thư viện Cyt
 | `POST` | `/sos/confirm-guardian` | Người bảo hộ xác nhận chấp nhận liên kết hai chiều |
 | `GET` | `/sos/guardians` | Lấy danh sách người bảo hộ và người được bảo hộ theo `phone`; yêu cầu Bearer token của chính chủ hoặc `admin` |
 | `POST` | `/sos/register-device` | Lưu `fcm_token` và trạng thái thiết bị phục vụ chuyển phát đẩy |
-| `POST` | `/sos/trigger` | Ghi nhận sự kiện SOS và đẩy thông báo qua Firebase Cloud Messaging HTTP v1 |
+| `POST` | `/sos/trigger` | Ghi nhận sự kiện SOS và đẩy thông báo qua Firebase Cloud Messaging HTTP v1. Khi PostgreSQL chậm hoặc lỗi, máy chủ gửi ngay cho người thân đã biết gần nhất: `deliveries` chỉ gồm lượt gửi tính tới lúc trả lời, người tìm thấy sau vẫn được gửi tiếp. Nhật ký SOS được ghi sau khi trả lời |
 | `GET` | `/alerts/nearby` | Lấy cảnh báo trong bán kính `radius_km` tính theo khoảng cách Haversine từ `lat`, `lng` |
 
 ---
@@ -217,4 +217,4 @@ Trả về danh sách nút và cạnh định dạng chuẩn cho thư viện Cyt
 ### 2.6. Giám sát Trạng thái Dịch vụ
 
 - `GET /health`: Kiểm tra trạng thái sống của máy chủ ứng dụng.
-- `GET /keepalive`: Kiểm tra nhanh cho tác vụ giữ thức định kỳ; truyền `?db=true` để kiểm tra đồng thời kết nối Supabase PostgreSQL và Neo4j AuraDB.
+- `GET /keepalive`: Kiểm tra nhanh cho tác vụ giữ thức định kỳ; truyền `?db=true` để kiểm tra đồng thời kết nối Supabase PostgreSQL và Neo4j AuraDB. PostgreSQL không trả lời trong khoảng 8 giây thì `postgres` là `error`.

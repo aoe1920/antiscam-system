@@ -69,7 +69,7 @@ def _validate_safe_document_url(url_val: Optional[str], field_label: str) -> Non
 
 
 @router.post("/submit", status_code=status.HTTP_201_CREATED, summary="Gửi khiếu nại chính chủ gỡ nhãn cảnh báo (FR-5.3, TC-30)")
-async def submit_dispute(
+def submit_dispute(
     payload: DisputeSubmitRequest,
     authorization: Optional[str] = Header(None),
 ):
@@ -100,7 +100,7 @@ async def submit_dispute(
         citizen_id_front_url=payload.citizen_id_front_url,
         citizen_id_back_url=payload.citizen_id_back_url,
         authenticated_phone=auth_phone,
-        all_reports=REPORT_STORE,
+        all_reports=list(REPORT_STORE),
     )
 
     now_utc = datetime.now(timezone.utc)
@@ -112,10 +112,11 @@ async def submit_dispute(
     initial_status = "ACCEPTED" if auto_eval["auto_accepted"] else "PROCESSING"
     initial_sync = "PENDING"
     if auto_eval["auto_accepted"]:
-        report["status"] = "DISPUTED"
-        initial_sync = OutboxSyncService.sync_accepted_dispute(report, neo4j_driver=get_neo4j_driver())
-        REGIONAL_ALERTS[:] = [a for a in REGIONAL_ALERTS if a.get("id") != payload.report_id]
-        ReputationService.record_moderation_outcome(report.get("reporter_id"), "DISPUTED")
+        with OutboxSyncService.DECISION_LOCK:
+            report["status"] = "DISPUTED"
+            initial_sync = OutboxSyncService.sync_accepted_dispute(report, neo4j_driver=get_neo4j_driver())
+            REGIONAL_ALERTS[:] = [a for a in REGIONAL_ALERTS if a.get("id") != payload.report_id]
+            ReputationService.record_moderation_outcome(report.get("reporter_id"), "DISPUTED")
 
     record = {
         "dispute_id": dispute_id,
@@ -171,7 +172,7 @@ async def submit_dispute(
 
 
 @router.get("", summary="Danh sách hồ sơ khiếu nại chính chủ", dependencies=[Depends(require_admin_token)])
-async def list_disputes(
+def list_disputes(
     limit: int = Query(20, ge=1, le=100),
 ):
     pg_rows = SupabasePgStore.list_disputes(limit=limit)

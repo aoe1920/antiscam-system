@@ -64,7 +64,7 @@ def normalize_and_validate_report_entity(entity_type: str, entity_value: str) ->
 
 
 @router.post("/submit", status_code=status.HTTP_201_CREATED, summary="Gửi báo cáo tố cáo kèm ảnh bằng chứng")
-async def submit_report(
+def submit_report(
     request: Request,
     entity_type: str = Form(...),
     entity_value: str = Form(...),
@@ -82,7 +82,7 @@ async def submit_report(
             detail={"code": "SHORT_DESCRIPTION", "message": "Nội dung mô tả vụ việc quá ngắn"},
         )
 
-    raw_bytes = await evidence_image.read(VisionService.MAX_IMAGE_BYTES + 1)
+    raw_bytes = evidence_image.file.read(VisionService.MAX_IMAGE_BYTES + 1)
     if not raw_bytes:
         raise HTTPException(
             status_code=400,
@@ -120,7 +120,7 @@ async def submit_report(
         entity_value=normalized_value,
         description=clean_desc,
         evidence_phash=phash,
-        existing_reports=REPORT_STORE,
+        existing_reports=list(REPORT_STORE),
     )
 
     report_id = str(uuid.uuid4()) if SupabasePgStore.is_enabled() else f"rep_{uuid.uuid4().hex[:8]}"
@@ -175,7 +175,7 @@ async def get_reporter_reputation(reporter_id: str):
     profile = ReputationService.get_reputation(
         reporter_id,
         is_authenticated=not reporter_id.startswith("anon:"),
-        reports_snapshot=REPORT_STORE,
+        reports_snapshot=list(REPORT_STORE),
     )
     return {
         "success": True,
@@ -185,7 +185,7 @@ async def get_reporter_reputation(reporter_id: str):
 
 
 @router.get("", summary="Danh sách báo cáo tố cáo gần đây", dependencies=[Depends(require_admin_token)])
-async def list_reports(
+def list_reports(
     limit: int = Query(20, ge=1, le=100),
 ):
     pg_rows = SupabasePgStore.list_reports(limit=limit)

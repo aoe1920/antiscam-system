@@ -83,7 +83,7 @@ class _Connection:
 def database(monkeypatch):
     db = _Database()
     monkeypatch.setattr(SupabasePgStore, "dsn", classmethod(lambda cls: "postgresql://test"))
-    monkeypatch.setattr(pg_store.psycopg, "connect", db.connect)
+    monkeypatch.setattr(pg_store.PgConnectionPool, "connect", db.connect)
     users = dict(auth.USER_STORE)
     yield db
     auth.USER_STORE.clear()

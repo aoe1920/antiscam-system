@@ -446,7 +446,7 @@ def test_outbox_queries_send_matching_placeholders(monkeypatch):
             return [{**_row("r-1", "0900000409"), "title": "[DEPOSIT_SCAM] 0900000409", "incident_code": None}]
 
     monkeypatch.setattr(SupabasePgStore, "dsn", classmethod(lambda cls: "postgresql://test"))
-    monkeypatch.setattr(pg_store.psycopg, "connect", lambda *_, **__: _Cursor())
+    monkeypatch.setattr(pg_store.PgConnectionPool, "connect", lambda *_, **__: _Cursor())
 
     assert SupabasePgStore.list_unsynced_approved_reports()[0]["report_id"] == "r-1"
     assert "'APPROVED'" in sent[-1][0] and "'FAILED'" in sent[-1][0]

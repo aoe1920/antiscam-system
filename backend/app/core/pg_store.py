@@ -45,7 +45,7 @@ class SupabasePgStore:
         if not dsn:
             return user["user_id"]
         try:
-            with psycopg.connect(dsn, autocommit=True) as conn:
+            with PgConnectionPool.connect(dsn, autocommit=True) as conn:
                 with conn.cursor() as cur:
                     cur.execute(
                         """
@@ -83,7 +83,7 @@ class SupabasePgStore:
         if not dsn:
             return None
         try:
-            with psycopg.connect(dsn, row_factory=dict_row) as conn:
+            with PgConnectionPool.connect(dsn, row_factory=dict_row) as conn:
                 with conn.cursor() as cur:
                     cur.execute(
                         "SELECT id::text AS user_id, full_name, phone, email, hashed_password, role, status, suspended_until::text AS suspended_until, created_at::text FROM users WHERE phone = %s LIMIT 1;",
@@ -102,7 +102,7 @@ class SupabasePgStore:
         if not dsn or not clean_email:
             return None
         try:
-            with psycopg.connect(dsn, row_factory=dict_row) as conn:
+            with PgConnectionPool.connect(dsn, row_factory=dict_row) as conn:
                 with conn.cursor() as cur:
                     cur.execute(
                         "SELECT id::text AS user_id, full_name, phone, email, hashed_password, role, status, suspended_until::text AS suspended_until, created_at::text FROM users WHERE lower(email) = %s LIMIT 1;",
@@ -120,7 +120,7 @@ class SupabasePgStore:
         if not dsn:
             return None
         try:
-            with psycopg.connect(dsn, row_factory=dict_row, autocommit=True) as conn:
+            with PgConnectionPool.connect(dsn, row_factory=dict_row, autocommit=True) as conn:
                 with conn.cursor() as cur:
                     cur.execute(
                         """
@@ -149,7 +149,7 @@ class SupabasePgStore:
                 report_uuid = str(uuid.UUID(raw_rid))
             except ValueError:
                 report_uuid = str(uuid.uuid4())
-            with psycopg.connect(dsn, autocommit=True) as conn:
+            with PgConnectionPool.connect(dsn, autocommit=True) as conn:
                 with conn.cursor() as cur:
                     etype = record["entity_type"]
                     if etype not in ("bank_account", "phone_number", "domain", "social_profile"):
@@ -233,7 +233,7 @@ class SupabasePgStore:
         if not dsn:
             return []
         try:
-            with psycopg.connect(dsn, row_factory=dict_row) as conn:
+            with PgConnectionPool.connect(dsn, row_factory=dict_row) as conn:
                 with conn.cursor() as cur:
                     cur.execute(
                         """
@@ -272,7 +272,7 @@ class SupabasePgStore:
         except ValueError:
             return None
         try:
-            with psycopg.connect(dsn, row_factory=dict_row) as conn:
+            with PgConnectionPool.connect(dsn, row_factory=dict_row) as conn:
                 with conn.cursor() as cur:
                     cur.execute(
                         """
@@ -408,6 +408,7 @@ class SupabasePgStore:
                     "UPDATE social_profiles SET risk_level = 'SAFE', is_blacklisted = FALSE WHERE profile_url = %s;",
                     (val[:255],),
                 )
+        HotLookupCache.invalidate(f"graph_risk:{val}", f"pg_blacklist:{val}", f"domain:{val}")
 
     @classmethod
     def update_report_moderation(
@@ -431,7 +432,7 @@ class SupabasePgStore:
             return
         pg_sync = sync_status if sync_status in ("PENDING", "SYNCED", "FAILED") else "SYNCED"
         try:
-            with psycopg.connect(dsn, autocommit=True) as conn:
+            with PgConnectionPool.connect(dsn, autocommit=True) as conn:
                 with conn.cursor() as cur:
                     cur.execute(
                         """
@@ -484,7 +485,7 @@ class SupabasePgStore:
         if not dsn:
             return []
         try:
-            with psycopg.connect(dsn, row_factory=dict_row) as conn:
+            with PgConnectionPool.connect(dsn, row_factory=dict_row) as conn:
                 with conn.cursor() as cur:
                     cur.execute(
                         f"""
@@ -523,7 +524,7 @@ class SupabasePgStore:
             return
         pg_sync = sync_status if sync_status in ("PENDING", "SYNCED", "FAILED") else "SYNCED"
         try:
-            with psycopg.connect(dsn, autocommit=True) as conn:
+            with PgConnectionPool.connect(dsn, autocommit=True) as conn:
                 with conn.cursor() as cur:
                     cur.execute(
                         "UPDATE scam_reports SET sync_status = %s WHERE id = ANY(%s::uuid[]);",
@@ -543,7 +544,7 @@ class SupabasePgStore:
         if not dsn:
             return []
         try:
-            with psycopg.connect(dsn, row_factory=dict_row) as conn:
+            with PgConnectionPool.connect(dsn, row_factory=dict_row) as conn:
                 with conn.cursor() as cur:
                     cur.execute(
                         """
@@ -587,7 +588,7 @@ class SupabasePgStore:
         except ValueError:
             return None
         try:
-            with psycopg.connect(dsn, autocommit=True) as conn:
+            with PgConnectionPool.connect(dsn, autocommit=True) as conn:
                 with conn.cursor() as cur:
                     cur.execute(
                         """
@@ -622,7 +623,7 @@ class SupabasePgStore:
         if not dsn:
             return []
         try:
-            with psycopg.connect(dsn, row_factory=dict_row) as conn:
+            with PgConnectionPool.connect(dsn, row_factory=dict_row) as conn:
                 with conn.cursor() as cur:
                     cur.execute(
                         """
@@ -662,7 +663,7 @@ class SupabasePgStore:
         except ValueError:
             return None
         try:
-            with psycopg.connect(dsn, row_factory=dict_row) as conn:
+            with PgConnectionPool.connect(dsn, row_factory=dict_row) as conn:
                 with conn.cursor() as cur:
                     cur.execute(
                         """
@@ -704,7 +705,7 @@ class SupabasePgStore:
             return
         pg_sync = sync_status if sync_status in ("PENDING", "SYNCED", "FAILED") else "SYNCED"
         try:
-            with psycopg.connect(dsn, autocommit=True) as conn:
+            with PgConnectionPool.connect(dsn, autocommit=True) as conn:
                 with conn.transaction(), conn.cursor() as cur:
                     cur.execute(
                         """
@@ -737,7 +738,7 @@ class SupabasePgStore:
         if not dsn or not user_id:
             return []
         try:
-            with psycopg.connect(dsn, row_factory=dict_row) as conn:
+            with PgConnectionPool.connect(dsn, row_factory=dict_row) as conn:
                 with conn.cursor() as cur:
                     cur.execute(
                         """
@@ -760,7 +761,7 @@ class SupabasePgStore:
         if not dsn:
             return []
         try:
-            with psycopg.connect(dsn, row_factory=dict_row) as conn:
+            with PgConnectionPool.connect(dsn, row_factory=dict_row) as conn:
                 with conn.cursor() as cur:
                     cur.execute(
                         """
@@ -899,7 +900,7 @@ class SupabasePgStore:
                 target_uuid = str(uuid.UUID(str(entry["target_id"])))
             except ValueError:
                 target_uuid = str(uuid.uuid5(uuid.NAMESPACE_DNS, str(entry["target_id"])))
-            with psycopg.connect(dsn, autocommit=True) as conn:
+            with PgConnectionPool.connect(dsn, autocommit=True) as conn:
                 with conn.cursor() as cur:
                     cur.execute(
                         """
@@ -1017,7 +1018,7 @@ class SupabasePgStore:
             if not include_inactive:
                 query += "WHERE is_active = TRUE "
             query += "ORDER BY short_name ASC;"
-            with psycopg.connect(dsn, row_factory=dict_row) as conn:
+            with PgConnectionPool.connect(dsn, row_factory=dict_row) as conn:
                 with conn.cursor() as cur:
                     cur.execute(query)
                     return list(cur.fetchall())
@@ -1054,7 +1055,7 @@ class SupabasePgStore:
         if not dsn:
             return
         try:
-            with psycopg.connect(dsn, autocommit=True) as conn:
+            with PgConnectionPool.connect(dsn, autocommit=True) as conn:
                 with conn.cursor() as cur:
                     cur.execute(
                         """
@@ -1110,7 +1111,7 @@ class SupabasePgStore:
         token = fcm_token.strip()
         phone = user_phone.strip()[:20]
         try:
-            with psycopg.connect(dsn, autocommit=True) as conn:
+            with PgConnectionPool.connect(dsn, autocommit=True) as conn:
                 with conn.cursor() as cur:
                     uid = cls._ensure_user_id(cur, phone)
                     cur.execute(
@@ -1140,7 +1141,7 @@ class SupabasePgStore:
             return []
         phone = user_phone.strip()[:20]
         try:
-            with psycopg.connect(dsn, row_factory=dict_row) as conn:
+            with PgConnectionPool.connection(dsn, row_factory=dict_row, max_idle=settings.PG_POOL_MAX_IDLE) as conn:
                 with conn.cursor() as cur:
                     cur.execute(
                         """
@@ -1175,7 +1176,7 @@ class SupabasePgStore:
             return []
         phone = user_phone.strip()[:20]
         try:
-            with psycopg.connect(dsn, row_factory=dict_row) as conn:
+            with PgConnectionPool.connection(dsn, row_factory=dict_row, max_idle=settings.PG_POOL_MAX_IDLE) as conn:
                 with conn.cursor() as cur:
                     cur.execute(
                         """
@@ -1205,7 +1206,7 @@ class SupabasePgStore:
         g_phone = guardian_phone.strip()[:20]
         rel = relationship.strip()[:50]
         try:
-            with psycopg.connect(dsn, autocommit=True) as conn:
+            with PgConnectionPool.connect(dsn, autocommit=True) as conn:
                 with conn.cursor() as cur:
                     uid = cls._ensure_user_id(cur, u_phone)
                     gid = cls._ensure_user_id(cur, g_phone)
@@ -1229,7 +1230,7 @@ class SupabasePgStore:
             return None
         cleaned = phone.strip()[:20]
         try:
-            with psycopg.connect(dsn, row_factory=dict_row) as conn:
+            with PgConnectionPool.connect(dsn, row_factory=dict_row) as conn:
                 with conn.cursor() as cur:
                     cur.execute(
                         """
@@ -1275,7 +1276,7 @@ class SupabasePgStore:
         if not dsn:
             return None
         try:
-            with psycopg.connect(dsn, autocommit=True) as conn:
+            with PgConnectionPool.connect(dsn, autocommit=True) as conn:
                 with conn.cursor() as cur:
                     cur.execute(
                         """
@@ -1301,7 +1302,7 @@ class SupabasePgStore:
         u_phone = user_phone.strip()[:20]
         g_phone = guardian_phone.strip()[:20]
         try:
-            with psycopg.connect(dsn, row_factory=dict_row, autocommit=True) as conn:
+            with PgConnectionPool.connect(dsn, row_factory=dict_row, autocommit=True) as conn:
                 with conn.cursor() as cur:
                     cur.execute(
                         """
@@ -1332,7 +1333,7 @@ class SupabasePgStore:
         if not phones:
             return []
         try:
-            with psycopg.connect(dsn, row_factory=dict_row) as conn:
+            with PgConnectionPool.connect(dsn, row_factory=dict_row) as conn:
                 with conn.cursor() as cur:
                     cur.execute(
                         """
@@ -1372,7 +1373,7 @@ class SupabasePgStore:
         else:
             trigger_source = "CALL_SCREENER"
         try:
-            with psycopg.connect(dsn, autocommit=True) as conn:
+            with PgConnectionPool.connect(dsn, autocommit=True) as conn:
                 with conn.cursor() as cur:
                     uid = cls._ensure_user_id(cur, user_phone.strip()[:20])
                     cur.execute(

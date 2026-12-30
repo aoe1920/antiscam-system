@@ -9,7 +9,7 @@ SUBGRAPH_CACHE: Dict[str, Dict[str, List[Dict[str, Any]]]] = {}
 
 
 @router.get("/entity-tree", summary="Lấy cây đồ thị liên kết Cytoscape.js cho thực thể")
-async def get_entity_tree(
+def get_entity_tree(
     entity_value: str = Query(..., min_length=1, description="SĐT hoặc số tài khoản cần dựng đồ thị"),
     max_depth: int = Query(3, ge=1, le=5),
 ):

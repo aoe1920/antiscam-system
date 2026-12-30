@@ -1,4 +1,5 @@
 import re
+import threading
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
@@ -168,7 +169,7 @@ class LookupRepository:
         if not owner:
             return []
         stored = SupabasePgStore.list_lookup_history(user_id=owner, limit=limit)
-        items = [item for item in cls.HISTORY if item.get("user_id") == owner]
+        items = [item for item in list(cls.HISTORY) if item.get("user_id") == owner]
         if stored:
             newest = datetime.fromisoformat(stored[0]["created_at"])
             waiting = [i for i in items if datetime.fromisoformat(i["created_at"]) > newest]
@@ -261,6 +262,9 @@ class OutboxSyncService:
     BATCH_SIZE = 100
     APPROVED_PHASHES: List[str] = []
     OUTBOX_QUEUE: Dict[str, Dict[str, Any]] = {}
+    # Held for a whole decision, database calls included: two opposite decisions running at once
+    # would leave a number cleared in one store and still flagged in another.
+    DECISION_LOCK = threading.RLock()
 
     @classmethod
     def _record_sync(cls, kind: str, reports: List[Dict[str, Any]], sync_status: str) -> None:
@@ -405,7 +409,7 @@ class OutboxSyncService:
     def retry_failed(cls, neo4j_driver: Optional[Any] = None, force_all: bool = False) -> Dict[str, Any]:
         pending = {
             report_id: item
-            for report_id, item in cls.OUTBOX_QUEUE.items()
+            for report_id, item in list(cls.OUTBOX_QUEUE.items())
             if force_all or item["sync_status"] in ("FAILED", "PENDING")
         }
         for kind, rows in (

@@ -293,9 +293,9 @@ def test_sos_trigger_without_token_masks_response_handles_collisions_and_keeps_i
 
     orig_dispatch = FcmAdapter.dispatch_sos
 
-    def spy_dispatch(cls, alert_id, guardians, payload):
+    def spy_dispatch(cls, alert_id, guardians, payload, **known):
         fcm_seen_phones.extend(g["guardian_phone"] for g in guardians if g.get("is_confirmed"))
-        return orig_dispatch(alert_id=alert_id, guardians=guardians, payload=payload)
+        return orig_dispatch(alert_id=alert_id, guardians=guardians, payload=payload, **known)
 
     monkeypatch.setattr(FcmAdapter, "dispatch_sos", classmethod(spy_dispatch))
 

@@ -204,7 +204,7 @@ class _FakeDatabase:
 def test_the_database_label_goes_with_the_last_approved_report(monkeypatch, entity_type, first_value, second_value, stored):
     database = _FakeDatabase(entity_type, first_value, second_value)
     monkeypatch.setattr(SupabasePgStore, "dsn", classmethod(lambda cls: "postgresql://test"))
-    monkeypatch.setattr(pg_store.psycopg, "connect", lambda *_, **__: database)
+    monkeypatch.setattr(pg_store.PgConnectionPool, "connect", lambda *_, **__: database)
 
     SupabasePgStore.resolve_dispute(R1, "ACCEPTED", "SYNCED", "ok")
     assert database.cleared == []
@@ -216,7 +216,7 @@ def test_the_database_label_goes_with_the_last_approved_report(monkeypatch, enti
 def test_a_longer_domain_does_not_keep_another_one_red(monkeypatch):
     database = _FakeDatabase("domain", "gia.xyz", "trang-gia.xyz")
     monkeypatch.setattr(SupabasePgStore, "dsn", classmethod(lambda cls: "postgresql://test"))
-    monkeypatch.setattr(pg_store.psycopg, "connect", lambda *_, **__: database)
+    monkeypatch.setattr(pg_store.PgConnectionPool, "connect", lambda *_, **__: database)
 
     SupabasePgStore.resolve_dispute(R1, "ACCEPTED", "SYNCED", "ok")
     assert database.cleared == ["gia.xyz"]

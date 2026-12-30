@@ -1,6 +1,8 @@
+import asyncio
 import time
 
 from fastapi import FastAPI, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
@@ -15,7 +17,7 @@ from backend.app.api.v1.endpoints.verification import router as verification_rou
 from backend.app.core.config import settings
 from backend.app.core.database import get_neo4j_driver
 from backend.app.core.pg_store import StoreUnavailable, SupabasePgStore
-from backend.app.core.runtime_infra import RateLimitGuard
+from backend.app.core.runtime_infra import PgConnectionPool, RateLimitGuard
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -131,9 +133,7 @@ def _ping_postgres() -> str:
     if not dsn:
         return "skipped"
     try:
-        import psycopg
-
-        with psycopg.connect(dsn) as connection:
+        with PgConnectionPool.connect(dsn) as connection:
             connection.execute("SELECT 1")
         return "awake"
     except Exception:
@@ -157,6 +157,7 @@ def _ping_neo4j() -> str:
 async def keepalive(db: bool = False):
     payload = {"status": "awake", "service": settings.PROJECT_NAME}
     if db:
-        payload["postgres"] = _ping_postgres()
-        payload["neo4j"] = _ping_neo4j()
+        payload["postgres"], payload["neo4j"] = await asyncio.gather(
+            run_in_threadpool(_ping_postgres), run_in_threadpool(_ping_neo4j)
+        )
     return payload
