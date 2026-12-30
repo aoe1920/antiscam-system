@@ -123,6 +123,12 @@ describe("ResultDetail", () => {
     });
   });
 
+  it("vẫn hiện cảnh báo khi chỉ có một dấu hiệu thao túng", () => {
+    show({ tactics: [{ code: "URGENCY", label: "Hối thúc, tạo khan hiếm giả" }] });
+    const item = block("Dấu hiệu thao túng tâm lý").getByRole("listitem");
+    expect(item).toHaveTextContent("Hối thúc, tạo khan hiếm giả");
+  });
+
   it("liệt kê dấu hiệu thao túng theo đúng thứ tự", () => {
     show({
       tactics: [

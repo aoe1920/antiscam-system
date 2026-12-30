@@ -101,6 +101,19 @@ describe("EntityGraphCanvas", () => {
     expect(optionsOf(1).elements).toHaveLength(1);
   });
 
+  it("vẽ lại khi chỉ trạng thái tố cáo của thực thể thay đổi", () => {
+    const { rerender } = render(<EntityGraphCanvas nodes={nodes} edges={edges} />);
+    const updatedNodes = [nodes[0], { ...nodes[1], is_violation: true }];
+
+    rerender(<EntityGraphCanvas nodes={updatedNodes} edges={edges} />);
+
+    expect(destroy).toHaveBeenCalledTimes(1);
+    expect(cytoscape).toHaveBeenCalledTimes(2);
+    expect(optionsOf(1).elements).toContainEqual({
+      data: { id: "b1", label: "STK\n1903812940", violation: "yes" },
+    });
+  });
+
   it("chỉ liên kết đổi, thực thể giữ nguyên thì vẫn huỷ đồ thị cũ và vẽ lại theo liên kết mới", () => {
     const { rerender } = render(<EntityGraphCanvas nodes={nodes} edges={edges} />);
     rerender(<EntityGraphCanvas nodes={nodes} edges={[{ source: "b1", target: "p1", relationship: "CHUYỂN TIỀN" }]} />);
