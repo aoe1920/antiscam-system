@@ -10,15 +10,17 @@
 ## 1. Đồ án hiện tại
 
 ### Đang có và hoạt động
-- **Backend API:** Triển khai trên Render Singapore với 7 nhóm endpoint gồm `auth`, `verify`, `graph`, `reports`, `disputes`, `sos` và `admin`; lưu trữ thật trên Supabase PostgreSQL, vận hành 24/7 qua UptimeRobot và vượt qua 98 ca kiểm thử tự động `pytest`.
-- **Cơ sở dữ liệu & Lưu trữ:** Supabase PostgreSQL 16 đã khởi tạo đủ 19 bảng chuẩn 3NF, bật RLS, có sẵn 77 ngân hàng Napas, 2.837 tên miền độc hại, 4 loại vụ việc, 14 tham số hệ thống, 4 báo cáo `APPROVED` (`image_hashes`=4, `evidence_attachments`=4, `area_alerts`=4), tài khoản quản trị/người dùng và bucket Storage `evidence`. Neo4j AuraDB đã đồng bộ 2.837 nút `Domain`, 4 nút `ScamReport` và 4 cạnh `TARGETS_DOMAIN`.
-- **Dịch vụ ngoài:** Đã kết nối Gemini Flash-Lite xoay vòng 12 khóa qua 4 project, Google Safe Browsing API v4 và Firebase Cloud Messaging HTTP v1.
-- **Web Frontend:** Đã hợp nhất Liquid Water, `FE-1`, `FE-2`, `FE-3`, Google OAuth, `/privacy`, bản đồ tương tác nâng cao và toàn bộ PR `#26`–`#33`; triển khai công khai tại `https://antiscam-system.vercel.app`; vượt qua `vitest` (45 tệp, 448 test), `lint`, `typecheck` và `npm run build` (11 route).
-- **Mobile Android:** Đã hoàn tất `MB-1`, xuất bản `SmartGuard v1.0.0` trên GitHub Releases, hợp nhất giao diện **Liquid Water** (`PR #34`) và biểu tượng SmartGuard mới; chuẩn bị phát hành `SmartGuard v1.0.1`.
+- **Backend API:** Triển khai trên Render Singapore với các nhóm endpoint gồm `auth`, `verify`, `graph`, `reports`, `disputes`, `sos`, `push` và `admin`; lưu trữ thật trên Supabase PostgreSQL, vận hành 24/7 qua UptimeRobot và đạt `561` ca kiểm thử tự động `pytest` (CI `test-and-lint` xanh trên `main`). Đã bổ sung receipt forensics (`ai_likelihood_score`, `c2pa_detected`, FFT/noise), `TextFilterService` (`STRICT`/`RELAXED` + `text_scam_model.npz`), `VietnameseScamMLClassifier` (`vn_sms_train.csv`), tối ưu nhận diện VietQR/NER và scraper RSS `scripts/scraper/scrape_warnings.py` (Scrapling).
+- **Cơ sở dữ liệu & Lưu trữ:** Supabase PostgreSQL 16 có **23 bảng** trong schema `public`: `78` ngân hàng Napas, `2.837` tên miền độc hại (`is_active = true`), `100` SĐT và `100` STK `CRITICAL`, `4` loại vụ việc, `14` tham số hệ thống, `6` báo cáo (`5 APPROVED`, `1 PENDING`), `6` `image_hashes`, `6` `evidence_attachments`, `5` `area_alerts`, `418` `lookup_history`, `12` `users`, `40` `sos_alerts` và bucket Storage `evidence`.
+- **Dịch vụ ngoài:** Đã kết nối Gemini Flash-Lite, Google Safe Browsing API v4, Firebase Cloud Messaging HTTP v1 (project `smartguard-518821`) và Web Push (VAPID `enabled: true`).
+- **Web Frontend:** Đã hợp nhất Liquid Water, `FE-1`, `FE-2`, `FE-3`, Google OAuth, `/privacy`, bản đồ tương tác nâng cao và các bản sửa PR `#26`–`#70`; triển khai công khai tại `https://antiscam-system.vercel.app`.
+- **Mobile Android:** Đã hoàn tất `MB-1`, xuất bản **`SmartGuard v1.0.2`** (`versionCode = 4`) trên GitHub Releases, đã đồng bộ giao diện theo Web (Liquid Water + night theme + `FamilyTab` + `PermissionSetupSheet`) và sửa lỗi SOS/nhận diện link.
+- **Dữ liệu QA:** Đã gộp bộ dữ liệu mở rộng sạch vào `main` (`scripts/qa/samples/`): `1.000` mẫu văn bản (500/500), `500` VietQR (synthetic), `500` NER (synthetic), `105` PNG, `414` SĐT, `649` STK, `1.743` URL và `250` vụ `graph_samples.json` (1.263 node, 1.013 edge).
 
 ### Điểm còn thiếu sót cần hoàn thiện
-- **Mobile Android:** Phát hành `SmartGuard-v1.0.1.apk` (đã có giao diện Liquid Water + icon mới) và quay video kiểm thử thực tế trên hai máy Android thật (`MB-2`).
-- **Kiểm thử & Bàn giao:** Đã hoàn tất `QA-1` trên `main` (đo `NFR-2` đạt 100%, nạp dữ liệu thật đồng bộ Neo4j AuraDB); còn chờ nghiệm thu `QA-2`, gộp `origin/qa-data` (112 mẫu văn bản), slide bảo vệ và video demo (`QA-3`).
+- **Mobile Android:** Quay video kiểm thử thực tế trên hai máy Android thật (`MB-2`).
+- **Dữ liệu & DB:** Chưa có bảng `whitelist_entities` và cột liveness (`status`, `last_checked_at`) cho `malicious_domains`; toàn bộ dữ liệu mở rộng `phone`/`bank`/`url`/`graph` đang gắn `production_approved: False` (`url_samples.json` còn lẫn domain sạch như `youtube.com`) nên chưa nạp đại trà vào DB; `web_push_subscriptions` hiện là `0`.
+- **Kiểm thử & Bàn giao:** Còn chờ nghiệm thu toàn trình `QA-2`, slide bảo vệ và video demo (`QA-3`).
 
 ---
 
@@ -66,12 +68,14 @@
   - [x] 3. Gửi riêng tệp `google-services.json` cho Trương Bảo Nguyên; rà soát và gộp Pull Request của các thành viên.
 - **Output:** Máy chủ chạy 24/7 và dữ liệu tên miền độc hại thật trong DB.
 
-#### ⬜ Việc BE-2: Hỗ trợ tích hợp & Đóng gói phát hành `v1.0.0` / `v1.0.1`
+#### ✅ Việc BE-2: Hỗ trợ tích hợp & Đóng gói phát hành `v1.0.2`
 - **Chờ:** `MB-2`, `QA-2`
 - **Deadline:** `26/12`
 - **Input:** Phản hồi lỗi tích hợp từ Web/Mobile và cấu hình ký số tự động trên GitHub Actions.
-- **Công việc:** Xử lý các lỗi phát sinh khi Web Vercel và Android gọi API thật; đã phát hành `SmartGuard v1.0.0` và chuẩn bị phát hành `SmartGuard v1.0.1` (kèm giao diện Liquid Water và icon mới) trên GitHub Releases.
-- **Output:** Bản phát hành `v1.0.1` trên GitHub Releases.
+- **Công việc:**
+  - [x] 1. Xử lý các lỗi phát sinh khi Web Vercel và Android gọi API thật; bật Web Push (VAPID) và đồng bộ project Firebase `smartguard-518821`.
+  - [x] 2. Phát hành `SmartGuard v1.0.2` (`versionCode = 4`, tag `v1.0.2`) trên GitHub Releases ngày `27/12/2026`.
+- **Output:** Bản phát hành `v1.0.2` trên GitHub Releases (`https://github.com/aoe1920/antiscam-system/releases/tag/v1.0.2`).
 
 ---
 
@@ -169,5 +173,5 @@
 | ✅ | `23/12` | `FE-3`: Triển khai Web lên Vercel HTTPS | `FE-1`, `FE-2` | Hoàng Khang |
 | ⬜ | `23/12` | `MB-2`: Xuất `SmartGuard-release.apk` & quay clip 2 máy | `MB-1`, `QA-1`/`BE-1` | Trương Bảo Nguyên |
 | ⬜ | `25/12` | `QA-2`: Kiểm thử toàn trình Web + APK & đóng lỗi | `FE-3`, `MB-2`, `QA-1` | Sỉn Thăng Quyền |
-| ⬜ | `26/12` | `BE-2`: Phát hành GitHub Release `v1.0.0` kèm APK | `MB-2`, `QA-2` | Đặng Quang Tiến |
+| ✅ | `26/12` | `BE-2`: Phát hành GitHub Release `v1.0.2` kèm APK | `MB-2`, `QA-2` | Đặng Quang Tiến |
 | ⬜ | `27/12` | `QA-3`: Slide bảo vệ & Video Demo 1080p | `QA-1`, `QA-2`, `MB-2` | Sỉn Thăng Quyền |
