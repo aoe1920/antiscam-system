@@ -46,8 +46,13 @@ describe("checkInput", () => {
     expect(checkInput("bank", "12345a789")).toMatchObject({ ok: false });
   });
 
-  it("chuỗi QR phải theo chuẩn EMVCo", () => {
-    expect(checkInput("qr", "https://img.vietqr.io/x.png")).toMatchObject({ ok: false });
+  it("chế độ QR chấp nhận mọi loại mã QR (VietQR, link, chữ, mã chưa hỗ trợ) và chỉ từ chối chuỗi trống", () => {
+    expect(checkInput("qr", "https://img.vietqr.io/image/970422-190000000123-compact.png")).toEqual({
+      ok: true,
+      value: "https://img.vietqr.io/image/970422-190000000123-compact.png",
+    });
+    expect(checkInput("qr", "https://example.com")).toEqual({ ok: true, value: "https://example.com" });
+    expect(checkInput("qr", "WIFI:T:WPA;S:Test;;")).toEqual({ ok: true, value: "WIFI:T:WPA;S:Test;;" });
     expect(checkInput("qr", "000201 010212")).toEqual({ ok: true, value: "000201010212" });
   });
 

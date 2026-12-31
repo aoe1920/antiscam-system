@@ -50,6 +50,32 @@ describe("vị trí của cảnh báo và tố cáo", () => {
   });
 });
 
+describe("smartGuardApi.verifyImage", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    clearSession();
+  });
+
+  it("gửi multipart FormData tới /verify/image kèm content, user_id và channel khi có", async () => {
+    const post = vi.spyOn(apiClient, "post").mockResolvedValue({ data: { data: { unreadable: false } } });
+    const file = new File(["img"], "chup.png", { type: "image/png" });
+    await smartGuardApi.verifyImage(file);
+    const [url1, form1, opts1] = post.mock.calls[0] as [string, FormData, { timeout: number }];
+    expect(url1).toBe("/verify/image");
+    expect(form1.get("image")).toBe(file);
+    expect(form1.has("content")).toBe(false);
+    expect(form1.has("user_id")).toBe(false);
+    expect(form1.get("channel")).toBe("WEB");
+    expect(opts1.timeout).toBeGreaterThanOrEqual(60_000);
+
+    saveSession({ token: "t", user: { user_id: "u-1", full_name: "A", phone: "0900000009", role: "user" }, expiresAt: Date.now() + 60_000 });
+    await smartGuardApi.verifyImage(file, "  Nội dung đã sửa  ");
+    const form2 = post.mock.calls[1][1] as FormData;
+    expect(form2.get("content")).toBe("Nội dung đã sửa");
+    expect(form2.get("user_id")).toBe("0900000009");
+  });
+});
+
 describe("smartGuardApi.decodeQrImage", () => {
   afterEach(() => {
     vi.restoreAllMocks();
