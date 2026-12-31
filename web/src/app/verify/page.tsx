@@ -20,7 +20,7 @@ import { apiErrorMessage } from "@/lib/apiError";
 import { formatPhoneAsTyped } from "@/lib/phone";
 import { asLink, toLinkVerdict, withLinkVerdict } from "@/lib/linkCheck";
 import { classifyQr } from "@/lib/qrClassify";
-import { RISK } from "@/lib/risk";
+import { GROUP_INVITE_RISK, RISK } from "@/lib/risk";
 import { useSession } from "@/lib/useSession";
 import { MODES, POST_MAX, checkInput, parseMode, type VerifyMode } from "@/lib/verifyInput";
 import { fromImageVerification, fromVerification, fromVietQR, type ResultView } from "@/lib/verifyResult";
@@ -234,7 +234,19 @@ function VerifyScreen() {
             };
           }
           if (classified.kind === "group_invite") {
-            view = { ...view, qrWarning: classified.warning ?? null };
+            const softened = view.risk.level === "SAFE";
+            view = {
+              ...view,
+              ...(softened
+                ? {
+                    risk: GROUP_INVITE_RISK,
+                    score: null,
+                    isWhitelisted: false,
+                    message: classified.warning ?? view.message,
+                  }
+                : null),
+              qrWarning: classified.warning ?? null,
+            };
           }
         } else {
           const [postRes, cfg] = await Promise.all([smartGuardApi.verifyPost({ content: classified.value }), cfgPromise]);

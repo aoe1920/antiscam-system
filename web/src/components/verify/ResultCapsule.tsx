@@ -26,7 +26,9 @@ export default function ResultCapsule({ view, onOpenDetail, thresholds }: Props)
     ? "chưa đọc được"
     : unverified
       ? "chưa có ghi nhận"
-      : "trên 100 điểm";
+      : score === null
+        ? "cần thận trọng"
+        : "trên 100 điểm";
   const defaultTitle = view.isImageCheck ? "Ảnh đã gửi" : "Nội dung đã dán";
 
   return (

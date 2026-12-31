@@ -305,6 +305,33 @@ describe("Trang Kiểm tra: gửi ảnh không cần chữ (5.1) và QR ba loạ
     expect(openSpy).not.toHaveBeenCalled();
   });
 
+  it("5.2-2: lời mời nhóm thuộc tên miền chính thức (zalo.me/g/...) không hiện thẻ xanh 100 An toàn", async () => {
+    const openSpy = vi.spyOn(window, "open").mockImplementation(() => null);
+    h.search.current = new URLSearchParams("type=qr");
+    h.api.verifyUrl.mockResolvedValue({
+      normalized_url: "https://zalo.me/g/demo_group_123",
+      credit_score: 100,
+      risk_level: "SAFE",
+      is_malicious: false,
+      is_whitelisted: true,
+      threat_type: null,
+      target_brand: null,
+      url_penalty: 0,
+    });
+
+    const user = userEvent.setup();
+    render(<VerifyPage />);
+    await user.type(screen.getByRole("textbox"), "https://zalo.me/g/demo_group_123");
+    await user.click(screen.getByRole("button", { name: "Kiểm tra" }));
+
+    expect(await screen.findByText(/Cảnh báo nhóm lạ:/)).toBeInTheDocument();
+    expect(screen.getByTestId("result-score")).toHaveTextContent("–");
+    expect(screen.getByText("Thận trọng với nhóm lạ · Cần xác minh người mời")).toBeInTheDocument();
+    expect(screen.queryByText(/Đã xác minh chính thức/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/An toàn/)).not.toBeInTheDocument();
+    expect(openSpy).not.toHaveBeenCalled();
+  });
+
   it("5.2-3: mã Wi-Fi, danh thiếp và chuỗi quá 2.000 ký tự hiện thẻ giải thích an toàn và không gọi API", async () => {
     h.search.current = new URLSearchParams("type=qr");
     const user = userEvent.setup();
