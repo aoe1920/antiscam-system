@@ -2,6 +2,7 @@ package vn.edu.hcmus.smartguard.ui.home
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -35,6 +37,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -43,8 +46,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import java.time.LocalDate
 import vn.edu.hcmus.smartguard.data.remote.EntityVerifier
+import vn.edu.hcmus.smartguard.data.remote.HISTORY_MAX
 import vn.edu.hcmus.smartguard.data.remote.LookupOutcome
+import vn.edu.hcmus.smartguard.domain.HistoryDays
 import vn.edu.hcmus.smartguard.domain.HistoryEntry
 import vn.edu.hcmus.smartguard.domain.LookupMode
 import vn.edu.hcmus.smartguard.domain.ReportTarget
@@ -65,8 +71,6 @@ import vn.edu.hcmus.smartguard.ui.water.WaterIcons
 import vn.edu.hcmus.smartguard.ui.water.WaterLink
 import vn.edu.hcmus.smartguard.ui.water.WaterSegmented
 
-private const val HISTORY_SHOWN = 10
-
 data class PermissionActions(
     val callScreening: () -> Unit,
     val hangUp: () -> Unit,
@@ -86,6 +90,7 @@ fun LookupTab(
     onProtection: () -> Unit,
     onSos: () -> Unit,
     onDetail: () -> Unit,
+    onOpenSaved: (HistoryEntry) -> Unit,
     onReport: (ReportTarget) -> Unit,
     onSignIn: () -> Unit,
     historyJump: Int
@@ -172,7 +177,7 @@ fun LookupTab(
         }
     }
     controller.result?.let { ResultView(it, sosEnabled, onSos, onDetail, onReport) }
-    HistoryCard(controller, onSignIn, historyJump)
+    HistoryCard(controller, onSignIn, onOpenSaved, historyJump)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -264,7 +269,7 @@ private fun TacticChips(tactics: List<String>) {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun HistoryCard(controller: HomeController, onSignIn: () -> Unit, jump: Int) {
+private fun HistoryCard(controller: HomeController, onSignIn: () -> Unit, onOpen: (HistoryEntry) -> Unit, jump: Int) {
     val place = remember { BringIntoViewRequester() }
     LaunchedEffect(jump, controller.history) { if (jump > 0) place.bringIntoView() }
     FrostCard("Lịch sử kiểm tra", gap = 10.dp, modifier = Modifier.bringIntoViewRequester(place)) {
@@ -275,21 +280,22 @@ private fun HistoryCard(controller: HomeController, onSignIn: () -> Unit, jump: 
             }
             HistoryState.Loading -> Note("Đang tải…")
             HistoryState.Failed -> {
-                Note("Chưa tải được lịch sử.")
+                Note("Chưa tải được lịch sử. Kiểm tra mạng rồi thử lại.")
                 WaterLink("Thử lại", onClick = controller::retryHistory)
             }
-            is HistoryState.Ready -> HistoryList(state.entries)
+            is HistoryState.Ready -> HistoryList(state.entries, onOpen)
         }
     }
 }
 
 @Composable
-private fun HistoryList(entries: List<HistoryEntry>) {
+private fun HistoryList(entries: List<HistoryEntry>, onOpen: (HistoryEntry) -> Unit) {
     if (entries.isEmpty()) {
         Note("Chưa có lượt kiểm tra nào.")
         return
     }
     var search by rememberSaveable { mutableStateOf("") }
+    var limit by rememberSaveable { mutableIntStateOf(HistoryDays.FIRST_PAGE) }
     WaterField(
         value = search,
         onValueChange = { search = it },
@@ -299,7 +305,7 @@ private fun HistoryList(entries: List<HistoryEntry>) {
         pill = true
     )
     val query = search.trim()
-    val shown = if (query.isEmpty()) entries.take(HISTORY_SHOWN) else entries.filter { it.matches(query) }
+    val shown = if (query.isEmpty()) entries.take(limit) else entries.filter { it.matches(query) }
     if (query.isNotEmpty()) {
         Text(
             if (shown.isEmpty()) "Không có lượt nào khớp “$query”." else "Tìm thấy ${shown.size} lượt khớp “$query”",
@@ -308,31 +314,51 @@ private fun HistoryList(entries: List<HistoryEntry>) {
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
         )
     }
-    Column {
-        shown.forEachIndexed { index, entry ->
-            if (index > 0) HorizontalDivider(color = Water.Hairline)
-            HistoryRow(entry)
+    for (day in HistoryDays.group(shown, LocalDate.now())) {
+        Column {
+            Text(
+                day.label,
+                style = MaterialTheme.typography.titleSmall,
+                color = Water.Ink2,
+                modifier = Modifier.padding(top = 6.dp).semantics { heading() }
+            )
+            day.entries.forEachIndexed { index, entry ->
+                if (index > 0) HorizontalDivider(color = Water.Hairline)
+                HistoryRow(entry, onOpen = { onOpen(entry) })
+            }
         }
+    }
+    if (query.isEmpty() && shown.size < entries.size) {
+        WaterLink("Xem thêm", onClick = { limit += HistoryDays.NEXT_PAGE })
+    } else if (entries.size >= HISTORY_MAX) {
+        Note("Lịch sử giữ $HISTORY_MAX lượt kiểm tra gần nhất.")
     }
 }
 
 @Composable
-private fun HistoryRow(entry: HistoryEntry) {
+private fun HistoryRow(entry: HistoryEntry, onOpen: () -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { stateDescription = entry.risk.label }.padding(vertical = 10.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClickLabel = "Xem lại kết quả", onClick = onOpen)
+            .semantics(mergeDescendants = true) { stateDescription = entry.risk.label }
+            .heightIn(min = 48.dp)
+            .padding(vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         LevelDot(entry.risk.tone)
         Text(entry.type, style = TinyStyle, fontWeight = FontWeight.SemiBold, color = Water.Ink2, modifier = Modifier.width(56.dp))
-        Text(
-            entry.value,
-            style = MaterialTheme.typography.bodyMedium,
-            color = Water.Ink,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
-        )
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                entry.value,
+                style = MaterialTheme.typography.bodyMedium,
+                color = Water.Ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            entry.clock?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = Water.Ink2) }
+        }
         Text(entry.score, style = MaterialTheme.typography.titleSmall, color = Water.Ink)
     }
 }

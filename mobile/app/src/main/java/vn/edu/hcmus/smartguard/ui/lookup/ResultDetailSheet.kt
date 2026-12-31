@@ -48,6 +48,7 @@ private val ReasonStyle = DetailStyle.copy(fontSize = 15.sp, lineHeight = 24.4.s
 fun ResultDetailSheet(
     outcome: LookupOutcome,
     onClose: () -> Unit,
+    savedNote: String? = null,
     graph: @Composable () -> Unit
 ) {
     val detail = outcome.detail
@@ -58,6 +59,7 @@ fun ResultDetailSheet(
         subtitle = outcome.subject.takeIf { it.isNotBlank() },
         gap = 24.dp
     ) {
+        savedNote?.let { Text(it, style = DetailStyle, color = Water.Ink2) }
         if (outcome.reason.isNotBlank() && outcome.reason != ResultReason.TACTICS) {
             Text(outcome.reason, style = ReasonStyle, color = Water.Ink)
         }

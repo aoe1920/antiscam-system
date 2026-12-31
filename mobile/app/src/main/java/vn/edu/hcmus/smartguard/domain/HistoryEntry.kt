@@ -1,14 +1,19 @@
 package vn.edu.hcmus.smartguard.domain
 
 import java.text.Normalizer
+import java.time.LocalDate
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 data class HistoryEntry(
     val type: String,
     val value: String,
     val risk: RiskDisplay,
     val score: String,
-    val time: String?
+    val time: String?,
+    val clock: String? = null,
+    val day: LocalDate? = null,
+    val record: Map<String, Any?> = emptyMap()
 ) {
     fun matches(query: String): Boolean {
         val words = fold(query).split(WHITESPACE).filter { it.isNotEmpty() }
@@ -19,6 +24,7 @@ data class HistoryEntry(
     }
 
     companion object {
+        private val CLOCK = DateTimeFormatter.ofPattern("HH:mm")
         private val WHITESPACE = Regex("\\s+")
         private val DIGITS = Regex("^\\d{3,}$")
         private val MARKS = Regex("\\p{Mn}+")
@@ -42,12 +48,16 @@ data class HistoryEntry(
                 creditScore = (record["credit_score"] as? Number)?.toDouble(),
                 whitelisted = record["is_whitelisted"] as? Boolean
             )
+            val at = ServerTime.parse(record["created_at"] as? String)?.atZone(zone)
             return HistoryEntry(
                 type = TYPES[type] ?: "Khác",
                 value = if (type == "phone_number") PhoneFormat.format(value) else value.ifEmpty { "–" },
                 risk = risk,
                 score = if (risk.tone == RiskTone.UNKNOWN) "Chưa rõ" else "${risk.score}/100",
-                time = ServerTime.parse(record["created_at"] as? String)?.let { ServerTime.short(it, zone) }
+                time = at?.let { ServerTime.short(it.toInstant(), zone) },
+                clock = at?.format(CLOCK),
+                day = at?.toLocalDate(),
+                record = record
             )
         }
 

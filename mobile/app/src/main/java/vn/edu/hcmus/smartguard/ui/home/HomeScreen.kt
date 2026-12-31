@@ -75,8 +75,10 @@ import vn.edu.hcmus.smartguard.data.local.AlertSeenStore
 import vn.edu.hcmus.smartguard.data.local.DayStatsStore
 import vn.edu.hcmus.smartguard.data.local.SessionStore
 import vn.edu.hcmus.smartguard.data.local.ThemeStore
+import vn.edu.hcmus.smartguard.data.remote.SavedLookup
 import vn.edu.hcmus.smartguard.domain.AccountMode
 import vn.edu.hcmus.smartguard.domain.AccountPhone
+import vn.edu.hcmus.smartguard.domain.HistoryEntry
 import vn.edu.hcmus.smartguard.domain.LookupMode
 import vn.edu.hcmus.smartguard.domain.SosStatus
 import vn.edu.hcmus.smartguard.service.FamilySignal
@@ -125,7 +127,7 @@ private val Tabs = listOf(
     WaterTab("Gia đình", WaterIcons.Users)
 )
 
-private enum class HomeSheet { NOTIFY, AREA, ACCOUNT, TODAY, DETAIL, SCAN, SETUP, PROTECTION }
+private enum class HomeSheet { NOTIFY, AREA, ACCOUNT, TODAY, DETAIL, SCAN, SETUP, PROTECTION, SAVED }
 
 private class PermissionAsk(val wanted: List<String>, val couldExplain: Boolean, val settings: Intent, val at: Long = SystemClock.elapsedRealtime())
 
@@ -166,6 +168,7 @@ fun HomeScreen(activity: MainActivity) {
     var asking by remember { mutableStateOf<PermissionAsk?>(null) }
     var areaOn by rememberSaveable { mutableStateOf(true) }
     var historyJump by remember { mutableIntStateOf(0) }
+    var savedEntry by remember { mutableStateOf<HistoryEntry?>(null) }
     val scrollStates = Tabs.map { rememberScrollState() }
     val signInScroll = rememberScrollState()
 
@@ -355,6 +358,10 @@ fun HomeScreen(activity: MainActivity) {
                         onProtection = { act { show(HomeSheet.PROTECTION) } },
                         onSos = { sendSos(aboutLookup = true) },
                         onDetail = { show(HomeSheet.DETAIL) },
+                        onOpenSaved = {
+                            savedEntry = it
+                            show(HomeSheet.SAVED)
+                        },
                         onReport = {
                             reports.prefill(it)
                             open(TAB_REPORT)
@@ -429,6 +436,9 @@ fun HomeScreen(activity: MainActivity) {
             )
             HomeSheet.DETAIL -> controller.result?.let { outcome ->
                 ResultDetailSheet(outcome, close) { outcome.graphKey?.let { EntityGraphView(it) } }
+            }
+            HomeSheet.SAVED -> savedEntry?.let { entry ->
+                ResultDetailSheet(SavedLookup.outcomeOf(entry), close, savedNote = SavedLookup.noteOf(entry)) {}
             }
             HomeSheet.SCAN -> VietQrScannerDialog(
                 onQrDetected = { rawQr ->
