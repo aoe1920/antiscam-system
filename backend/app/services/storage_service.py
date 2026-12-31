@@ -6,6 +6,7 @@ import urllib.parse
 import urllib.request
 import uuid
 from collections import OrderedDict
+from concurrent.futures import ThreadPoolExecutor
 from io import BytesIO
 from typing import Any, List, Optional, Tuple
 
@@ -28,13 +29,24 @@ def _supabase_base_url() -> str:
     return base_url[: -len("/rest/v1")] if base_url.endswith("/rest/v1") else base_url
 
 
+# One photo at a time, always in the same thread: an unpacked photo takes about 100 MB, a thread keeps
+# that memory once it had it, and the server has 512 MB for everything.
+_PHOTOS = ThreadPoolExecutor(max_workers=1, thread_name_prefix="sg-photo")
+
+
 def clean_photo(raw: bytes) -> bytes:
     """Checks the content of the file, and redraws it as a JPEG so nothing but the picture is kept."""
+    return _PHOTOS.submit(_redraw, raw).result()
+
+
+def _redraw(raw: bytes) -> bytes:
+    largest = (PrivateDocumentStore.MAX_SIDE, PrivateDocumentStore.MAX_SIDE)
     try:
         with Image.open(BytesIO(raw), formats=("JPEG", "PNG", "WEBP")) as opened:
             if opened.width * opened.height > PrivateDocumentStore.MAX_PIXELS:
                 raise UnusablePhoto("too many pixels")
-            opened.load()
+            opened.draft(None, largest)
+            opened.thumbnail(largest)
             upright = ImageOps.exif_transpose(opened)
             if upright.mode not in ("RGB", "L"):
                 upright = upright.convert("RGBA")
@@ -45,7 +57,6 @@ def clean_photo(raw: bytes) -> bytes:
         raise
     except Exception as exc:
         raise UnusablePhoto("not a readable JPEG, PNG or WebP") from exc
-    upright.thumbnail((PrivateDocumentStore.MAX_SIDE, PrivateDocumentStore.MAX_SIDE))
     plain = Image.new(upright.mode, upright.size)
     plain.paste(upright)
     out = BytesIO()

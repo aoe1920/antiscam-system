@@ -391,6 +391,12 @@ def get_lookup_history(
     authorization: Optional[str] = Depends(optional_active_caller),
 ):
     owner = _history_owner(user_id, authorization)
+    if (q.strip() or cursor) and not authorization:
+        # App v1.0.2 reads the latest page without a token; searching and paging never did.
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"code": "HISTORY_AUTH_REQUIRED", "message": "Vui lòng đăng nhập để tìm trong lịch sử kiểm chứng"},
+        )
     if q.strip() or cursor:
         try:
             records, next_cursor = history_search.search(owner, limit, q, cursor)

@@ -8,6 +8,7 @@ from backend.app.api.v1.endpoints.reports import normalize_and_validate_report_e
 from backend.app.core.pg_store import SupabasePgStore
 from backend.app.services.nlp_service import NLPService
 from backend.app.services.report_entities import ReportEntity, as_items, entities_of
+from backend.app.services.short_link_service import ShortLinkService
 from backend.app.services.url_service import UrlService
 from backend.app.services.verification_service import VerificationService
 
@@ -33,6 +34,11 @@ def is_official(entity_type: str, entity_value: str) -> bool:
     return False
 
 
+def is_shared_link_host(entity_type: str, entity_value: str) -> bool:
+    """bit.ly and the like: flagging the host would flag every link that anyone shortened with it."""
+    return entity_type == "domain" and SupabasePgStore._domain_host(entity_value) in ShortLinkService.HOSTS
+
+
 def suggested_entities(report: Dict[str, Any]) -> List[Dict[str, str]]:
     """What else the description names. Nothing here counts until an administrator confirms it."""
     found = NLPService.extract_vietnamese_entities(report.get("description") or "")
@@ -51,7 +57,7 @@ def suggested_entities(report: Dict[str, Any]) -> List[Dict[str, str]]:
         except HTTPException:
             continue
         same_as_main = entity[1] in (main, SupabasePgStore._domain_host(main))
-        if not same_as_main and entity not in suggested and not is_official(*entity):
+        if not same_as_main and entity not in suggested and not is_official(*entity) and not is_shared_link_host(*entity):
             suggested.append(entity)
     return as_items(suggested[: MAX_CONFIRMED_ENTITIES - 1])
 
@@ -63,6 +69,8 @@ def confirmed_related_entities(
     main = (report["entity_type"], report["entity_value"])
     if is_official(*main):
         raise _official(main[1])
+    if is_shared_link_host(*main):
+        raise _shared(main[1])
     if requested is None:
         return entities_of(report)[1:]
 
@@ -75,6 +83,8 @@ def confirmed_related_entities(
             raise _official(item.entity_value)
         else:
             entity = _normalize(item.entity_type, item.entity_value)
+            if is_shared_link_host(*entity):
+                raise _shared(entity[1])
         if entity not in entities:
             entities.append(entity)
     if main_key not in entities:
@@ -98,5 +108,15 @@ def _official(value: str) -> HTTPException:
         detail={
             "code": "OFFICIAL_ENTITY",
             "message": f"{value.strip()[:100]} thuộc danh bạ chính thức nên không thể xác nhận là đối tượng lừa đảo.",
+        },
+    )
+
+
+def _shared(value: str) -> HTTPException:
+    return HTTPException(
+        status_code=400,
+        detail={
+            "code": "SHARED_DOMAIN",
+            "message": f"{value.strip()[:100]} là dịch vụ rút gọn link nhiều người dùng chung nên không thể gắn nhãn lừa đảo. Hãy tố cáo trang mà link đó dẫn tới.",
         },
     )

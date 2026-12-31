@@ -4,7 +4,7 @@ from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
-from backend.app.api.v1.endpoints.admin import require_admin_role
+from backend.app.api.v1.endpoints.admin import remember_admin
 from backend.app.core.domain_store import DomainStore
 from backend.app.core.pg_store import SupabasePgStore
 from backend.app.services.domain_liveness_service import DomainLivenessService
@@ -14,7 +14,7 @@ from backend.app.services.short_link_service import ShortLinkService
 from backend.app.services.threat_feed_service import ThreatFeedSyncService
 from backend.app.services.url_service import UrlService
 
-router = APIRouter(prefix="/admin", tags=["Administration"], dependencies=[Depends(require_admin_role)])
+router = APIRouter(prefix="/admin", tags=["Administration"], dependencies=[Depends(remember_admin)])
 
 DOMAIN_RE = re.compile(r"(?=.{4,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})")
 SHARED_ENDING_RE = re.compile(r"(?:com|net|org|gov|edu|ac|co|info|biz|name|pro|health|int|io|id)\.[a-z]{2}")

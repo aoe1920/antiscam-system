@@ -275,6 +275,7 @@ Trọng số và ngưỡng đang dùng để chấm điểm. Không cần đăng
 
 - Phản hồi có thêm `next_cursor` cạnh `data`: `null` khi đã hết. Mục mới thêm trong lúc đang xem không làm trang sau bị trùng hay sót.
 - Gọi không có `q` và `cursor` thì `data` như trước.
+- `q` và `cursor` cần Bearer token của chủ lịch sử, kể cả khi `HISTORY_REQUIRE_AUTH` tắt; thiếu token trả `401 HISTORY_AUTH_REQUIRED`.
 - Nội dung tin nhắn, bài đăng và lời thoại chỉ lưu 120 ký tự đầu, dãy từ 8 chữ số trở lên chỉ còn 3 số cuối (`***678`), trừ số tiền và ngày tháng.
 
 #### `GET /verify/offline-list`
@@ -536,6 +537,7 @@ Mời lại cùng một người trong vòng một giờ thì lời mời vẫn 
 - Danh sách phải có đối tượng chính, thiếu thì trả `400 MAIN_ENTITY_REQUIRED`. Không gửi `confirmed_entities` thì chỉ đối tượng chính bị báo; nếu tố cáo từng được duyệt với danh sách khác thì giữ danh sách đó. Gửi danh sách mới thì thay danh sách cũ.
 - Mọi đối tượng đã xác nhận đều tra ra `CRITICAL`, kể cả khi Neo4j ngắt. `data` trả thêm `confirmed_entities`.
 - Số trong danh bạ chính thức và tên miền chính thức không được gợi ý, và không xác nhận được: `400 OFFICIAL_ENTITY`.
+- Dịch vụ rút gọn link dùng chung (`bit.ly`, `tinyurl.com`...) không được gợi ý và không xác nhận được: `400 SHARED_DOMAIN`. Gắn nhãn cả tên miền sẽ làm mọi link rút gọn bị báo nguy hiểm.
 - Chấp nhận khiếu nại gỡ tố cáo đó. Mỗi đối tượng của tố cáo chỉ hết bị báo khi không còn tố cáo đã duyệt nào khác nêu nó.
 - Cơ sở dữ liệu chưa chạy `backend/init-db/03-report-entities.sql` thì duyệt một đối tượng vẫn như cũ, còn duyệt nhiều đối tượng trả `503 RELATED_ENTITIES_NOT_READY` và không đổi gì.
 - Người tố cáo được lưu dạng mã HMAC-SHA256 với khóa của máy chủ, không trả ra ở bất kỳ API nào.

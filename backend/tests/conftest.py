@@ -17,6 +17,14 @@ def fresh_invite_limits():
     INVITE_NOTICES.clear()
 
 
+@pytest.fixture(autouse=True)
+def forget_scam_images():
+    """A plain test picture approved in one test must not make a plain picture in another one a scam."""
+    before = list(OutboxSyncService.APPROVED_PHASHES)
+    yield
+    OutboxSyncService.APPROVED_PHASHES[:] = before
+
+
 @pytest.fixture(autouse=True, scope="session")
 def seed_isolated_test_fixtures():
     USER_STORE["0912345678"] = {
