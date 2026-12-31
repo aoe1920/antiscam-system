@@ -20,6 +20,7 @@ export type GraphState =
   | { state: "ready"; nodes: GraphNodeItem[]; edges: GraphEdgeItem[] };
 
 const money = (n: number) => new Intl.NumberFormat("vi-VN").format(n) + " đ";
+const percent = (n: number) => new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 }).format(n) + "%";
 
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -46,6 +47,41 @@ export default function ResultDetail({
   return (
     <div className="grid gap-6">
       {view.message && <p className="text-[15px] leading-relaxed text-[var(--ink2)]">{view.message}</p>}
+
+      {view.qrWarning && (
+        <Block title="Cảnh báo lời mời nhóm">
+          <p className="text-sm leading-relaxed text-[var(--ink2)]">{view.qrWarning}</p>
+        </Block>
+      )}
+
+      {view.qrReason && (
+        <Block title="Lưu ý về mã QR">
+          <p className="text-sm leading-relaxed text-[var(--ink2)]">{view.qrReason}</p>
+        </Block>
+      )}
+
+      {view.imageMatch?.isDuplicate && (
+        <Block title="Ảnh trùng kho lừa đảo">
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+            <dt className="text-[var(--ink3)]">Độ giống</dt>
+            <dd>{percent(view.imageMatch.similarityPercent)}</dd>
+            {view.imageMatch.matchedReportId && (
+              <>
+                <dt className="text-[var(--ink3)]">Mã hồ sơ trùng</dt>
+                <dd className="break-all">{view.imageMatch.matchedReportId}</dd>
+              </>
+            )}
+          </dl>
+        </Block>
+      )}
+
+      {view.ocrText && (
+        <Block title="Chữ đọc từ ảnh">
+          <p className="rounded-2xl bg-white/10 p-3 text-sm leading-relaxed whitespace-pre-line break-words text-[var(--ink2)]">
+            {view.ocrText}
+          </p>
+        </Block>
+      )}
 
       {view.phoneMeta && (
         <Block title="Nhận diện đầu số & vùng">

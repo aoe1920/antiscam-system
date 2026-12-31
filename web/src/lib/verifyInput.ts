@@ -4,7 +4,7 @@ export const MODES: { id: VerifyMode; label: string; hint: string }[] = [
   { id: "post", label: "Nội dung", hint: "Dán tin nhắn, bài đăng thuê trọ, tuyển dụng hoặc đường dẫn" },
   { id: "phone", label: "SĐT", hint: "Số điện thoại cần kiểm tra, ví dụ 0987 654 321" },
   { id: "bank", label: "STK", hint: "Số tài khoản ngân hàng người kia đưa cho bạn" },
-  { id: "qr", label: "QR", hint: "Dán chuỗi VietQR hoặc tải ảnh mã QR lên" },
+  { id: "qr", label: "QR", hint: "Dán mã QR (VietQR, đường dẫn hoặc nội dung) hoặc tải ảnh mã QR lên" },
 ];
 
 export const POST_MAX = 5000;
@@ -29,7 +29,7 @@ export function checkInput(mode: VerifyMode, raw: string): Checked {
       post: "Hãy dán nội dung cần kiểm tra.",
       phone: "Hãy nhập số điện thoại.",
       bank: "Hãy nhập số tài khoản.",
-      qr: "Hãy dán chuỗi VietQR hoặc chọn ảnh mã QR.",
+      qr: "Hãy dán nội dung mã QR hoặc chọn ảnh mã QR.",
     };
     return { ok: false, error: empty[mode] };
   }
@@ -50,9 +50,9 @@ export function checkInput(mode: VerifyMode, raw: string): Checked {
       return { ok: true, value: v };
     }
     case "qr": {
-      const v = text.replace(/\s+/g, "");
-      if (!v.startsWith("000201")) return { ok: false, error: "Chuỗi này không phải mã VietQR (phải bắt đầu bằng 000201)." };
-      return { ok: true, value: v };
+      const compact = text.replace(/\s+/g, "");
+      if (compact.startsWith("000201")) return { ok: true, value: compact };
+      return { ok: true, value: text };
     }
   }
 }

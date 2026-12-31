@@ -57,6 +57,15 @@ export const UNVERIFIED_RISK: RiskInfo = {
   glow: "rgba(130,175,220,.45)",
 };
 
+export const UNREADABLE_RISK: RiskInfo = {
+  level: "CAUTION",
+  label: "Chưa đọc được ảnh",
+  range: "Cần tự kiểm tra",
+  color: "#9ec5e8",
+  drop: ["#647c9c", "#3b506e", "#1e2d42"],
+  glow: "rgba(130,175,220,.45)",
+};
+
 export const VERIFIED_SAFE_RISK: RiskInfo = {
   ...RISK.SAFE,
   range: "Đã xác minh chính thức",
@@ -79,7 +88,7 @@ export function rangeText(risk: RiskInfo, score: number | null, thresholds?: Sco
   const t = thresholds ?? DEFAULT_SCORING_CONFIG.thresholds;
   const raised = score !== null && RISK_ORDER.indexOf(risk.level) > RISK_ORDER.indexOf(levelFromScore(score, t));
   if (raised) return "Nâng mức do có dấu hiệu lừa đảo";
-  if (risk === UNVERIFIED_RISK || risk === VERIFIED_SAFE_RISK) return risk.range;
+  if (risk === UNVERIFIED_RISK || risk === VERIFIED_SAFE_RISK || risk === UNREADABLE_RISK) return risk.range;
   return thresholds ? rangeForLevel(risk.level, t) : risk.range;
 }
 

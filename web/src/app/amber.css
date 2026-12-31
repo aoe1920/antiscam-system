@@ -239,11 +239,40 @@ html[data-theme="dark"] {
 [data-theme="dark"] .trk-status[data-tone="wait"] { color: #ffd596; }
 [data-theme="dark"] .trk-status[data-tone="no"] { color: #ffafaf; }
 [data-theme="dark"] .trk-list + .trk-form { border-color: #f5d2be2e; }
-[data-theme="dark"] :is(.vf-field, .vf-search, .vf-paste, .vf-file, .vf-search-clear, .rp-opt,
+[data-theme="dark"] :is(.vf-field, .vf-search, .vf-paste, .vf-file, .vf-file-clear, .vf-search-clear, .rp-opt,
   .rp-back, .rp-summary, .rp-steps li, .chip, .ov-mapbtn, .ad-scroll) {
   background: #0b0c206e;
   border-color: #f5d2be52;
   color: #fff9f4;
+}
+[data-theme="dark"] .vf-ocr-note {
+  color: #ffe9c6;
+  background: rgba(255, 218, 162, 0.14);
+  border-color: rgba(255, 218, 162, 0.42);
+}
+[data-theme="dark"] .vf-qr-warn {
+  color: #fff1d5;
+  background: rgba(149, 101, 56, 0.46);
+  border-color: rgba(255, 213, 150, 0.65);
+}
+[data-theme="dark"] .vf-dup-box {
+  color: #ffe3e3;
+  background: rgba(194, 51, 63, 0.28);
+  border-color: rgba(255, 175, 175, 0.58);
+}
+[data-theme="dark"] .vf-unsupported-title {
+  color: #fff9f4;
+}
+[data-theme="dark"] .vf-unsupported-body {
+  color: #efe8f6;
+}
+[data-theme="dark"] .text-size-toggle[aria-pressed="true"] {
+  color: #251929;
+  background: linear-gradient(155deg, #ffeac0, #edb778);
+  border-color: #ffdaa2;
+}
+[data-theme="dark"] .text-size-toggle:focus-visible {
+  outline-color: #ffdda8;
 }
 [data-theme="dark"] :is(.vf-field, .vf-search input)::placeholder { color: #bab4c6; }
 [data-theme="dark"] :is(.vf-field:focus, .vf-search:focus-within, .rp-opt[data-on], .rp-steps li[data-state="now"]) {

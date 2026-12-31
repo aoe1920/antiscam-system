@@ -61,6 +61,31 @@ export interface VerificationResponseData {
   graph_note?: string | null;
 }
 
+export interface ImageMatchInfo {
+  is_duplicate: boolean;
+  similarity_percent: number;
+  min_hamming_distance: number;
+  matched_report_id: string | null;
+  phash: string | null;
+}
+
+export interface ImageQrInfo {
+  raw_payload: string;
+  qr_kind: string;
+  group_invite_platform: string | null;
+  group_invite_warning: string | null;
+  reason: string | null;
+}
+
+export interface ImageVerificationResponseData extends VerificationResponseData {
+  ocr_text: string;
+  edited_content: string | null;
+  unreadable: boolean;
+  image_match: ImageMatchInfo;
+  qr: ImageQrInfo | null;
+  verification: Record<string, unknown> | null;
+}
+
 export interface GraphNodeItem {
   id: string;
   label: string;
@@ -198,6 +223,16 @@ export const smartGuardApi = {
     form.append("image", file);
     const res = await apiClient.post("/verify/image-phash", form);
     return res.data.data;
+  },
+  verifyImage: async (file: File, content?: string) => {
+    const form = new FormData();
+    form.append("image", file);
+    if (content && content.trim()) form.append("content", content.trim());
+    const user_id = currentUserKey();
+    if (user_id) form.append("user_id", user_id);
+    form.append("channel", "WEB");
+    const res = await apiClient.post("/verify/image", form, { timeout: SLOW_TIMEOUT });
+    return res.data.data as ImageVerificationResponseData;
   },
   fetchEntityGraph: async (entityValue: string, maxDepth = 3) => {
     const res = await apiClient.get("/graph/entity-tree", {

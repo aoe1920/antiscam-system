@@ -1,6 +1,7 @@
-import type { PenaltyBreakdown, VerificationResponseData } from "./api";
+import type { ImageVerificationResponseData, PenaltyBreakdown, VerificationResponseData } from "./api";
 import { describePhone, formatPhone, type PhoneMeta } from "./phone";
-import { riskOf, verifiedRiskOf, type RiskInfo } from "./risk";
+import { classifyQr, groupInviteWarning, type GroupInvitePlatform } from "./qrClassify";
+import { RISK, UNREADABLE_RISK, riskOf, verifiedRiskOf, type RiskInfo } from "./risk";
 import { DEFAULT_SCORING_CONFIG, type ScoringConfig, type ScoringWeights } from "./scoringConfig";
 
 export const TACTICS: Record<string, string> = {
@@ -85,6 +86,14 @@ export interface QrInfo {
   purpose: string | null;
 }
 
+export interface ImageMatchView {
+  isDuplicate: boolean;
+  similarityPercent: number;
+  minHammingDistance: number | null;
+  matchedReportId: string | null;
+  phash: string | null;
+}
+
 export interface ResultView {
   risk: RiskInfo;
   score: number | null;
@@ -99,6 +108,12 @@ export interface ResultView {
   entities: { label: string; values: string[] }[];
   phoneMeta: PhoneMeta | null;
   qr: QrInfo | null;
+  qrWarning?: string | null;
+  qrReason?: string | null;
+  imageMatch?: ImageMatchView | null;
+  ocrText?: string | null;
+  unreadable?: boolean;
+  isImageCheck?: boolean;
 
   graphKey: string | null;
   graphPath?: GraphPathData | null;
@@ -284,5 +299,106 @@ export function fromVietQR(d: Record<string, unknown>, config?: ScoringConfig): 
     graphDepth: check ? (num(check.graph_depth) ?? 0) : 0,
     sos: check?.trigger_sos === true,
     reportHref: reportLink("bank_account", account),
+  };
+}
+
+function parseImageMatch(raw: unknown): ImageMatchView | null {
+  if (!raw || typeof raw !== "object") return null;
+  const m = raw as Record<string, unknown>;
+  if (m.is_duplicate !== true) return null;
+  const similarity = num(m.similarity_percent) ?? 0;
+  return {
+    isDuplicate: true,
+    similarityPercent: Math.min(100, Math.max(0, similarity)),
+    minHammingDistance: num(m.min_hamming_distance),
+    matchedReportId: str(m.matched_report_id),
+    phash: str(m.phash),
+  };
+}
+
+const UNREADABLE_IMAGE_MESSAGE =
+  "Chưa đọc được chữ hay mã QR trong ảnh này và ảnh cũng chưa trùng kho lừa đảo. Không thể kết luận là an toàn, hãy chụp lại rõ nét hơn hoặc tự nhập nội dung.";
+
+export function fromImageVerification(d: ImageVerificationResponseData, config?: ScoringConfig): ResultView {
+  const imageMatch = parseImageMatch(d.image_match);
+  const ocrText = str(d.ocr_text);
+  const qrRaw = d.qr;
+  const qrPayload = str(qrRaw?.raw_payload);
+  let qrWarning: string | null = str(qrRaw?.group_invite_warning);
+  if (!qrWarning && qrRaw?.qr_kind === "group_invite") {
+    const plat = qrRaw.group_invite_platform;
+    if (plat === "zalo" || plat === "telegram" || plat === "messenger") {
+      qrWarning = groupInviteWarning(plat as GroupInvitePlatform);
+    } else if (qrPayload) {
+      qrWarning = classifyQr(qrPayload).warning ?? null;
+    }
+  }
+  const qrReason = qrRaw?.qr_kind === "unsupported" ? str(qrRaw.reason) : null;
+
+  let qrInfo: QrInfo | null = null;
+  if (qrRaw?.qr_kind === "vietqr" && d.verification && typeof d.verification === "object") {
+    const v = d.verification;
+    const account = str(v.account_number);
+    const bankName = str(v.bank_name);
+    if (account || bankName) {
+      qrInfo = {
+        bankName,
+        account,
+        amount: num(v.amount),
+        purpose: str(v.purpose),
+      };
+    }
+  }
+
+  const unreadable = d.unreadable === true && !imageMatch?.isDuplicate;
+  if (unreadable) {
+    return {
+      risk: UNREADABLE_RISK,
+      score: null,
+      isWhitelisted: false,
+      subject: "Ảnh chưa đọc được",
+      message: str(d.message) ?? UNREADABLE_IMAGE_MESSAGE,
+      tactics: [],
+      penalties: null,
+      scoreExplanation: null,
+      whatIf: [],
+      entities: [],
+      phoneMeta: null,
+      qr: null,
+      qrWarning,
+      qrReason,
+      imageMatch: null,
+      ocrText,
+      unreadable: true,
+      isImageCheck: true,
+      graphKey: null,
+      graphPath: null,
+      graphNote: null,
+      graphDepth: 0,
+      sos: false,
+      reportHref: null,
+    };
+  }
+
+  const base = fromVerification(d, config);
+  const risk =
+    imageMatch?.isDuplicate && base.risk.level === "SAFE" && !base.isWhitelisted ? RISK.HIGH_RISK : base.risk;
+  const entities = [...base.entities];
+  if (qrInfo?.account && !entities.some((e) => e.label === "Số tài khoản" && e.values.includes(qrInfo!.account!))) {
+    entities.push({ label: "Số tài khoản", values: [qrInfo.account] });
+  }
+  return {
+    ...base,
+    risk,
+    entities,
+    qr: qrInfo ?? base.qr,
+    qrWarning,
+    qrReason,
+    imageMatch,
+    ocrText,
+    unreadable: false,
+    isImageCheck: true,
+    graphKey: base.graphKey ?? qrInfo?.account ?? null,
+    reportHref: base.reportHref ?? reportLink("bank_account", qrInfo?.account ?? null),
   };
 }
