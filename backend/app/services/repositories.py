@@ -2,12 +2,17 @@ import re
 import threading
 import uuid
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence
 
+from backend.app.core.account_status import USER_STORE
+from backend.app.core.audit import current_actor, mask_phone, scrub
 from backend.app.core.database import is_neo4j_configured
-from backend.app.core.pg_store import SupabasePgStore
+from backend.app.core.pg_store import StoreUnavailable, SupabasePgStore
 from backend.app.core.runtime_infra import AsyncTaskQueue, HotLookupCache
+from backend.app.services import private_text
+from backend.app.services.bank_account_service import BANKS_CACHE_KEY, check_logo, check_pattern
 from backend.app.services.graph_service import GraphService
+from backend.app.services.report_entities import ReportEntity, entities_of, reporter_hash
 
 
 class AuditRepository:
@@ -22,16 +27,16 @@ class AuditRepository:
         target_id: str,
         old_values: Optional[Dict[str, Any]] = None,
         new_values: Optional[Dict[str, Any]] = None,
-        actor_id: str = "admin",
+        actor_id: Optional[str] = None,
     ) -> Dict[str, Any]:
         entry = {
             "id": str(uuid.uuid4()),
-            "actor_id": actor_id,
+            "actor_id": actor_id or current_actor(),
             "action": action,
             "target_table": target_table,
             "target_id": target_id,
-            "old_values": old_values or {},
-            "new_values": new_values or {},
+            "old_values": scrub(old_values or {}),
+            "new_values": scrub(new_values or {}),
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
         cls.LOGS.insert(0, entry)
@@ -40,10 +45,21 @@ class AuditRepository:
 
     @classmethod
     def list_logs(cls, limit: int = 50) -> List[Dict[str, Any]]:
-        pg_logs = SupabasePgStore.list_audit_logs(limit=limit)
-        if pg_logs:
-            return pg_logs
-        return cls.LOGS[: max(1, min(limit, 200))]
+        rows = SupabasePgStore.list_audit_logs(limit=limit)
+        if not rows:
+            people = {user.get("user_id"): user for user in list(USER_STORE.values())}
+            rows = [
+                {
+                    **entry,
+                    "actor_name": people.get(entry["actor_id"], {}).get("full_name"),
+                    "actor_phone": people.get(entry["actor_id"], {}).get("phone"),
+                }
+                for entry in cls.LOGS[: max(1, min(limit, 200))]
+            ]
+        for row in rows:
+            phone = row.pop("actor_phone", None)
+            row["actor_phone_masked"] = mask_phone(phone) if phone else None
+        return rows
 
 
 class ConfigRepository:
@@ -73,7 +89,7 @@ class ConfigRepository:
         return dict(cls.CONFIGS)
 
     @classmethod
-    def update_configs(cls, updates: Dict[str, Any], actor_id: str = "admin") -> Dict[str, Any]:
+    def update_configs(cls, updates: Dict[str, Any], actor_id: Optional[str] = None) -> Dict[str, Any]:
         current = cls.get_all()
         candidate = dict(current)
         candidate.update(updates)
@@ -131,6 +147,7 @@ def normalize_user_key(raw: Optional[str]) -> Optional[str]:
 class LookupRepository:
 
     HISTORY: List[Dict[str, Any]] = []
+    MESSAGE_TYPES = {"text", "content_text", "post_content", "voice_note", "audio_call"}
 
     @classmethod
     def save(
@@ -150,7 +167,7 @@ class LookupRepository:
             "user_id": normalize_user_key(user_id),
             "channel": channel,
             "entity_type": entity_type,
-            "entity_value": entity_value,
+            "entity_value": private_text.shorten(entity_value) if entity_type in cls.MESSAGE_TYPES else entity_value,
             "credit_score": credit_score,
             "risk_level": risk_level,
             "penalty_breakdown": penalty_breakdown,
@@ -229,11 +246,12 @@ class BankRepository:
         return banks
 
     @classmethod
-    def upsert_bank(cls, payload: Dict[str, Any], actor_id: str = "admin") -> Dict[str, Any]:
-        regex = payload.get("account_no_regex", r"^[0-9]{6,19}$")
-        re.compile(regex)
+    def upsert_bank(cls, payload: Dict[str, Any], actor_id: Optional[str] = None) -> Dict[str, Any]:
+        regex = check_pattern(payload.get("account_no_regex", r"^[0-9]{6,19}$"))
+        logo = payload.get("logo_url")
+        logo = check_logo(logo) if logo is not None else None
         bank_bin = str(payload["bin"]).strip()
-        old_val = dict(cls.BANKS[bank_bin]) if bank_bin in cls.BANKS else None
+        old_val = next((dict(b) for b in cls.list_banks(include_inactive=True) if b["bin"] == bank_bin), None)
         record = {
             "bin": bank_bin,
             "code": payload["code"].strip().upper(),
@@ -242,10 +260,12 @@ class BankRepository:
             "account_no_regex": regex,
             "is_napas_supported": bool(payload.get("is_napas_supported", True)),
             "is_active": bool(payload.get("is_active", True)),
+            "logo_url": logo,
         }
         SupabasePgStore.upsert_bank(record)
+        record["logo_url"] = ((old_val or {}).get("logo_url") if logo is None else logo) or None
         cls.BANKS[bank_bin] = record
-        HotLookupCache.invalidate(f"bank_bin:{bank_bin}")
+        HotLookupCache.invalidate(f"bank_bin:{bank_bin}", BANKS_CACHE_KEY)
         AuditRepository.record(
             action="UPSERT_BANK",
             target_table="banks",
@@ -262,6 +282,32 @@ class OutboxSyncService:
     BATCH_SIZE = 100
     APPROVED_PHASHES: List[str] = []
     OUTBOX_QUEUE: Dict[str, Dict[str, Any]] = {}
+    GRAPH_TARGETS = {
+        "phone_number": ("PhoneNumber", "TARGETS_PHONE"),
+        "bank_account": ("BankAccount", "TARGETS_ACCOUNT"),
+        "domain": ("Domain", "TARGETS_DOMAIN"),
+        "social_profile": ("SocialProfile", "TARGETS_PROFILE"),
+    }
+    CYPHER_DROP_UNCONFIRMED = f"""
+        UNWIND $rows AS row
+        MATCH (r:ScamReport {{report_id: row.report_id}})-[old:{GraphService.TARGET_RELATIONS}]->(e)
+        WHERE NOT e.value IN row.named
+        DELETE old
+        WITH DISTINCT e
+        WHERE NOT EXISTS {{ MATCH (:ScamReport {{status: 'APPROVED'}})--(e) }}
+        SET e.risk_level = 'SAFE'
+    """
+    CYPHER_CLEAR_REPORT = f"""
+        MATCH (r:ScamReport {{report_id: $report_id}})
+        SET r.status = 'DISPUTED_CLEARED'
+        WITH r
+        OPTIONAL MATCH (r)-[:{GraphService.TARGET_RELATIONS}]->(e)
+        WHERE NOT EXISTS {{
+            MATCH (other:ScamReport {{status: 'APPROVED'}})--(e)
+            WHERE other.report_id <> $report_id
+        }}
+        SET e.risk_level = 'SAFE'
+    """
     # Held for a whole decision, database calls included: two opposite decisions running at once
     # would leave a number cleared in one store and still flagged in another.
     DECISION_LOCK = threading.RLock()
@@ -280,26 +326,67 @@ class OutboxSyncService:
         )
 
     @classmethod
+    def _reports_naming(cls, entity: ReportEntity) -> List[Dict[str, Any]]:
+        return [
+            item["payload"]
+            for item in cls.OUTBOX_QUEUE.values()
+            if item["type"] == "REPORT_APPROVAL"
+            and item["payload"].get("status") == "APPROVED"
+            and entity in entities_of(item["payload"])
+        ]
+
+    @classmethod
+    def _flag_in_memory(cls, entity: ReportEntity, report: Optional[Dict[str, Any]]) -> None:
+        """Flags the entity because of this report, or clears it when no approved report is left."""
+        from backend.app.core.report_entity_store import ReportEntityStore
+        entity_type, value = entity
+        if report is None:
+            GraphService.OFFLINE_REGISTRY.pop(value, None)
+            return
+        label, relation = cls.GRAPH_TARGETS.get(entity_type, ("BankAccount", "TARGETS_ACCOUNT"))
+        seen_here = {report["report_id"], *(other["report_id"] for other in cls._reports_naming(entity))}
+        GraphService.OFFLINE_REGISTRY[value] = {
+            "depth": 1,
+            "penalty": 100.0,
+            "reason": report.get("description") or f"Báo cáo đã duyệt #{report['report_id']}",
+            "path": GraphService.build_path(
+                [{"type": label, "value": value}, {"type": "ScamReport", "incident_type": report.get("incident_type")}],
+                [relation],
+            ),
+            "report_count": max(len(seen_here), ReportEntityStore.count_approved(value) or 0),
+        }
+
+    @staticmethod
+    def _forget_lookups(entities: List[ReportEntity]) -> None:
+        keys = [f"{prefix}:{value}" for _, value in entities for prefix in ("pg_blacklist", "domain")]
+        HotLookupCache.invalidate(*keys, "approved_phashes")
+        # Entities further along a path change with the ones named here.
+        HotLookupCache.invalidate_prefix("graph_risk:")
+
+    @classmethod
     def _push_approved_reports(cls, reports: List[Dict[str, Any]], neo4j_driver: Optional[Any]) -> str:
         if neo4j_driver is None:
             return "FAILED" if is_neo4j_configured() else "SYNCED"
-        label_map = {
-            "phone_number": ("PhoneNumber", "TARGETS_PHONE"),
-            "bank_account": ("BankAccount", "TARGETS_ACCOUNT"),
-            "domain": ("Domain", "TARGETS_DOMAIN"),
-            "social_profile": ("SocialProfile", "TARGETS_PROFILE"),
-        }
         groups: Dict[Any, List[Dict[str, Any]]] = {}
         for report in reports:
-            target = label_map.get(report["entity_type"], ("BankAccount", "TARGETS_ACCOUNT"))
-            groups.setdefault(target, []).append(
-                {
-                    "report_id": report["report_id"],
-                    "title": (report.get("description") or "")[:120],
-                    "incident_type": report.get("incident_type", "SCAM"),
-                    "val": report["entity_value"],
-                }
-            )
+            image, reporter = report.get("evidence_phash"), reporter_hash(report)
+            for entity_type, value in entities_of(report):
+                target = cls.GRAPH_TARGETS.get(entity_type, ("BankAccount", "TARGETS_ACCOUNT"))
+                groups.setdefault(target, []).append(
+                    {
+                        "report_id": report["report_id"],
+                        "title": (report.get("description") or "")[:120],
+                        "incident_type": report.get("incident_type", "SCAM"),
+                        "val": value,
+                        "images": [image] if image else [],
+                        "reporters": [reporter] if reporter else [],
+                    }
+                )
+        confirmed = [
+            {"report_id": report["report_id"], "named": [value for _, value in entities_of(report)]}
+            for report in reports
+            if "related_entities" in report
+        ]
         try:
             from backend.app.core.config import settings
             db_kwargs = {"database": settings.NEO4J_DATABASE} if settings.NEO4J_DATABASE else {}
@@ -312,8 +399,12 @@ class OutboxSyncService:
                     MERGE (e:{label} {{value: row.val}})
                     SET e.risk_level = 'CRITICAL'
                     MERGE (r)-[:{rel}]->(e)
+                    FOREACH (phash IN row.images | MERGE (i:ImageHash {{value: phash}}) MERGE (r)-[:CONTAINS_IMAGE]->(i))
+                    FOREACH (key IN row.reporters | MERGE (p:Reporter {{key: key}}) MERGE (p)-[:SUBMITTED]->(r))
                     """
                     session.run(cypher, rows=rows).consume()
+                if confirmed:
+                    session.run(cls.CYPHER_DROP_UNCONFIRMED, rows=confirmed).consume()
         except Exception:
             return "FAILED"
         return "SYNCED"
@@ -324,86 +415,59 @@ class OutboxSyncService:
         report: Dict[str, Any],
         neo4j_driver: Optional[Any] = None,
         simulate_failure: bool = False,
+        dropped: Sequence[ReportEntity] = (),
     ) -> str:
-        entity_val = report["entity_value"]
-        GraphService.OFFLINE_REGISTRY[entity_val] = {
-            "depth": 1,
-            "penalty": 100.0,
-            "reason": report.get("description") or f"Báo cáo đã duyệt #{report['report_id']}",
-        }
+        entities = entities_of(report)
+        for entity in entities:
+            cls._flag_in_memory(entity, report)
         phash = report.get("evidence_phash")
         if phash and phash not in cls.APPROVED_PHASHES:
             cls.APPROVED_PHASHES.append(phash)
 
         sync_status = "FAILED" if simulate_failure else cls._push_approved_reports([report], neo4j_driver)
         cls._record_sync("REPORT_APPROVAL", [report], sync_status)
-        HotLookupCache.invalidate(
-            f"graph_risk:{entity_val}",
-            f"pg_blacklist:{entity_val}",
-            f"domain:{entity_val}",
-            "approved_phashes",
-        )
+        for entity in dropped:
+            cls._flag_in_memory(entity, next(iter(cls._reports_naming(entity)), None))
+        cls._forget_lookups([*entities, *dropped])
         return sync_status
 
     @classmethod
     def sync_accepted_dispute(cls, report: Dict[str, Any], neo4j_driver: Optional[Any] = None) -> str:
-        entity_val = report["entity_value"]
         sync_status = "SYNCED"
         if neo4j_driver is not None:
             try:
                 from backend.app.core.config import settings
                 db_kwargs = {"database": settings.NEO4J_DATABASE} if settings.NEO4J_DATABASE else {}
                 with neo4j_driver.session(**db_kwargs) as session:
-                    session.run(
-                        """
-                        MATCH (r:ScamReport {report_id: $report_id})
-                        SET r.status = 'DISPUTED_CLEARED'
-                        WITH r
-                        OPTIONAL MATCH (r)--(e)
-                        WHERE e IS NOT NULL
-                          AND NOT EXISTS {
-                              MATCH (other:ScamReport {status: 'APPROVED'})--(e)
-                              WHERE other.report_id <> $report_id
-                          }
-                        SET e.risk_level = 'SAFE'
-                        """,
-                        report_id=report["report_id"],
-                    ).consume()
+                    session.run(cls.CYPHER_CLEAR_REPORT, report_id=report["report_id"]).consume()
             except Exception:
                 sync_status = "FAILED"
         elif is_neo4j_configured():
             sync_status = "FAILED"
 
         cls.OUTBOX_QUEUE.pop(report["report_id"], None)
-        remaining = next(
-            (
-                item["payload"]
-                for item in cls.OUTBOX_QUEUE.values()
-                if item["type"] == "REPORT_APPROVAL"
-                and item["payload"]["entity_value"] == entity_val
-                and item["payload"].get("status") == "APPROVED"
-            ),
-            None,
-        )
-        if remaining is None:
-            GraphService.OFFLINE_REGISTRY.pop(entity_val, None)
-        else:
-            GraphService.OFFLINE_REGISTRY[entity_val] = {
-                "depth": 1,
-                "penalty": 100.0,
-                "reason": remaining.get("description") or f"Báo cáo đã duyệt #{remaining['report_id']}",
-            }
+        entities = entities_of(report)
+        for entity in entities:
+            cls._flag_in_memory(entity, next(iter(cls._reports_naming(entity)), None))
         phash = report.get("evidence_phash")
-        if phash and phash in cls.APPROVED_PHASHES:
-            cls.APPROVED_PHASHES.remove(phash)
-        HotLookupCache.invalidate(
-            f"graph_risk:{entity_val}",
-            f"pg_blacklist:{entity_val}",
-            f"domain:{entity_val}",
-            "approved_phashes",
+        still_used = any(
+            item["type"] == "REPORT_APPROVAL" and item["payload"].get("evidence_phash") == phash
+            for item in cls.OUTBOX_QUEUE.values()
         )
+        if phash in cls.APPROVED_PHASHES and not still_used:
+            cls.APPROVED_PHASHES.remove(phash)
+        cls._forget_lookups(entities)
         cls._record_sync("DISPUTE_ACCEPTED", [report], sync_status)
         return sync_status
+
+    @staticmethod
+    def _with_related_entities(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """Nothing while the related entities cannot be read: syncing half a report would mark it as done."""
+        from backend.app.core.report_entity_store import ReportEntityStore
+        try:
+            return ReportEntityStore.attach(rows)
+        except StoreUnavailable:
+            return []
 
     @classmethod
     def retry_failed(cls, neo4j_driver: Optional[Any] = None, force_all: bool = False) -> Dict[str, Any]:
@@ -416,7 +480,7 @@ class OutboxSyncService:
             ("REPORT_APPROVAL", SupabasePgStore.list_unsynced_approved_reports(include_synced=force_all)),
             ("DISPUTE_ACCEPTED", SupabasePgStore.list_unsynced_accepted_disputes(include_synced=force_all)),
         ):
-            for row in rows:
+            for row in cls._with_related_entities(rows):
                 known = cls.OUTBOX_QUEUE.get(row["report_id"])
                 if known is None or known["sync_status"] == "SYNCED":
                     pending[row["report_id"]] = {"type": kind, "payload": row}

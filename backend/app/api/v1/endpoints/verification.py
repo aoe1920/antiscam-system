@@ -15,10 +15,11 @@ from backend.app.schemas.verification import (
     VerifyEntityRequest,
     VerifyPostRequest,
 )
+from backend.app.services import history_search
 from backend.app.services.audio_service import AudioService
+from backend.app.services.bank_account_service import logo_of
 from backend.app.services.graph_service import GraphService
 from backend.app.services.repositories import ConfigRepository, LookupRepository, OutboxSyncService, normalize_user_key
-from backend.app.services.scoring_service import ScoringService
 from backend.app.services.url_service import UrlService
 from backend.app.services.verification_service import VerificationService
 from backend.app.services.vision_service import VisionService
@@ -130,13 +131,19 @@ def verify_vietqr(
     account_risk = None
     if data.account_number:
         verify_res = service.verify_single_entity(
-            VerifyEntityRequest(entity_type=EntityType.BANK_ACCOUNT, entity_value=data.account_number)
+            VerifyEntityRequest(entity_type=EntityType.BANK_ACCOUNT, entity_value=data.account_number),
+            scenario_kind="vietqr",
         )
         account_risk = {
             "credit_score": verify_res.credit_score,
             "risk_level": verify_res.risk_level.value,
             "trigger_sos": verify_res.trigger_sos,
             "is_whitelisted": verify_res.is_whitelisted,
+            "what_if_scenarios": verify_res.what_if_scenarios,
+            "score_explanation": verify_res.score_explanation,
+            "graph_depth": verify_res.graph_depth,
+            "graph_path": verify_res.graph_path,
+            "graph_note": verify_res.graph_note,
         }
         history_owner = _history_write_owner(payload.user_id, authorization)
         if history_owner:
@@ -157,6 +164,7 @@ def verify_vietqr(
         "data": {
             "bank_bin": data.bank_bin,
             "bank_name": bank_name,
+            "bank_logo_url": logo_of(data.bank_bin),
             "account_number": data.account_number,
             "amount": data.amount,
             "purpose": data.purpose,
@@ -204,6 +212,7 @@ def verify_qr_image(image: UploadFile = File(...)):
         if qr_data.is_valid
         else None
     )
+    response_data["bank_logo_url"] = logo_of(qr_data.bank_bin)
     return {
         "success": True,
         "data": response_data,
@@ -215,27 +224,26 @@ def verify_qr_image(image: UploadFile = File(...)):
 def verify_url(
     payload: UrlInspectRequest,
     authorization: Optional[str] = Header(None),
+    service: VerificationService = Depends(get_verification_service),
 ):
     try:
-        result = UrlService.inspect_url(
-            payload.url,
-            simulate_external_failure=payload.simulate_external_failure,
-        )
+        result = service.verify_link(payload.url, simulate_external_failure=payload.simulate_external_failure)
     except ValueError as exc:
         raise HTTPException(
             status_code=400,
             detail={"code": "INVALID_URL", "message": str(exc)},
         )
-    result["is_whitelisted"] = not result["is_malicious"] and UrlService.is_whitelisted_domain(result["domain"])
+    site = result.get("destination_domain") or result["domain"]
+    result["is_whitelisted"] = not result["is_malicious"] and UrlService.is_whitelisted_domain(site)
     history_owner = _history_write_owner(payload.user_id, authorization)
     if history_owner:
-        score, level = ScoringService.score_url(result["url_penalty"], result["is_malicious"])
         LookupRepository.save(
             entity_type="domain",
             entity_value=result["normalized_url"],
-            credit_score=score,
-            risk_level=level.value,
+            credit_score=result["credit_score"],
+            risk_level=result["risk_level"],
             penalty_breakdown={"url_penalty": result["url_penalty"]},
+            what_if_scenarios=result["what_if_scenarios"],
             channel=payload.channel,
             user_id=history_owner,
             is_whitelisted=result["is_whitelisted"],
@@ -315,7 +323,7 @@ def verify_post(
     res = service.verify_post(payload)
     LookupRepository.save(
         entity_type="text",
-        entity_value=payload.content[:120],
+        entity_value=payload.content,
         credit_score=res.credit_score,
         risk_level=res.risk_level.value,
         penalty_breakdown=res.penalties.model_dump(),
@@ -374,16 +382,30 @@ def _history_owner(user_id: Optional[str], authorization: Optional[str]) -> str:
     return requested
 
 
-@router.get("/history", summary="Tra cứu lịch sử các lần kiểm chứng (FR-2.8, TC-21)")
+@router.get("/history", summary="Tra cứu lịch sử các lần kiểm chứng, có tìm theo từ khóa và phân trang (FR-2.8, TC-21)")
 def get_lookup_history(
     user_id: Optional[str] = Query(None),
     limit: int = Query(20, ge=1, le=100),
+    q: str = Query("", max_length=100),
+    cursor: Optional[str] = Query(None, max_length=100),
     authorization: Optional[str] = Depends(optional_active_caller),
 ):
-    records = LookupRepository.list_history(user_id=_history_owner(user_id, authorization), limit=limit)
+    owner = _history_owner(user_id, authorization)
+    if q.strip() or cursor:
+        try:
+            records, next_cursor = history_search.search(owner, limit, q, cursor)
+        except ValueError:
+            raise HTTPException(
+                status_code=400,
+                detail={"code": "INVALID_CURSOR", "message": "Vị trí trang không hợp lệ, vui lòng tải lại lịch sử"},
+            )
+    else:
+        records = LookupRepository.list_history(user_id=owner, limit=limit)
+        next_cursor = history_search.cursor_after(records[-1]) if len(records) >= limit else None
     return {
         "success": True,
         "data": records,
+        "next_cursor": next_cursor,
         "message": "Lấy lịch sử kiểm chứng thành công",
     }
 
@@ -539,7 +561,7 @@ def _analyze_audio(
     ver = analysis["verification"]
     LookupRepository.save(
         entity_type="audio_call" if is_realtime_call else "voice_note",
-        entity_value=(analysis["transcript"] or filename or "audio_upload")[:120],
+        entity_value=analysis["transcript"] or filename or "audio_upload",
         credit_score=float(ver["credit_score"]),
         risk_level=str(ver["risk_level"]),
         penalty_breakdown=ver["penalties"],

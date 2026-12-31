@@ -7,6 +7,7 @@ from backend.app.api.v1.endpoints import reports as reports_endpoint
 from backend.app.core.config import settings
 from backend.app.core.security import create_access_token
 from backend.app.main import app
+from backend.tests.photos import id_photos
 
 client = TestClient(app)
 
@@ -290,13 +291,14 @@ def test_public_report_dispute_reputation_and_nearby_alerts_without_auth():
 
     dsp_res = client.post(
         "/api/v1/disputes/submit",
-        json={
+        data={
             "report_id": report_id,
             "applicant_name": "Chu So Huu Kiem Thu",
             "applicant_phone": "0933100241",
             "citizen_id": "079200012345",
             "reason": "Khieu nai cong khai khong can dang nhap",
         },
+        files=id_photos(),
     )
     assert dsp_res.status_code == 201
 

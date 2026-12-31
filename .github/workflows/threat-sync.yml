@@ -28,3 +28,8 @@ jobs:
           else
             python -m backend.app.services.threat_feed_service --limit 50 --dry-run
           fi
+      - name: Check which reported domains still answer
+        if: vars.DOMAIN_CHECK_ENABLED == 'true'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python -m backend.app.services.domain_liveness_service --limit 100

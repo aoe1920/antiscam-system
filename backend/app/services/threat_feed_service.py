@@ -11,6 +11,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 from backend.app.core.database import get_neo4j_driver
 from backend.app.core.pg_store import SupabasePgStore
 from backend.app.core.runtime_infra import PgConnectionPool
+from backend.app.services.short_link_service import ShortLinkService
 from backend.app.services.url_service import UrlService
 
 
@@ -68,7 +69,9 @@ class ThreatFeedSyncService:
             pass
         if UrlService.is_whitelisted_domain(asc_host):
             return None
-        if any(asc_host == h or asc_host.endswith(f".{h}") for h in cls.CDN_AND_HOSTING_SKIP):
+        if asc_host in ShortLinkService.HOSTS or any(
+            asc_host == h or asc_host.endswith(f".{h}") for h in cls.CDN_AND_HOSTING_SKIP
+        ):
             return None
         return asc_host, full_url[:2000]
 

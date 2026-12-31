@@ -1,5 +1,6 @@
 import re
 import threading
+import time
 import uuid
 from collections import OrderedDict
 from contextlib import contextmanager
@@ -9,6 +10,14 @@ from typing import Any, Callable, Dict, Iterator, List, Optional, Set, Tuple
 from backend.app.core.config import settings
 from backend.app.core.pg_store import SupabasePgStore
 from backend.app.core.runtime_infra import PgConnectionPool
+from backend.app.services.family_code_service import (
+    CODE_TTL_SEC,
+    ExpiredCode,
+    InvalidCode,
+    check_code,
+    code_hash,
+    new_code_with_qr,
+)
 
 try:
     import psycopg
@@ -18,6 +27,7 @@ except ImportError:
     dict_row = None
 
 FAMILY_MAX_MEMBERS = 20
+INVITES_PER_HOUR = 20
 _PLACEHOLDER_NAME = re.compile(r"^SmartGuard \d{4}$")
 
 
@@ -132,12 +142,38 @@ class _MemoryTx:
         group = set(others)
         self.s.mutes = {(p, t) for p, t in self.s.mutes if not ((p == phone and t in group) or (t == phone and p in group))}
 
+    def set_history_grant(self, owner: str, viewer: str, allowed: bool) -> None:
+        if allowed:
+            self.s.history_grants.add((owner, viewer))
+        else:
+            self.s.history_grants.discard((owner, viewer))
+
+    def history_grants_of(self, phone: str) -> Set[Tuple[str, str]]:
+        return {pair for pair in self.s.history_grants if phone in pair}
+
+    def clear_history_grants(self, phone: str) -> None:
+        self.s.history_grants = {pair for pair in self.s.history_grants if phone not in pair}
+
+    def save_code(self, hashed: str, phone: str, expires_at: int) -> None:
+        now = time.time()
+        self.s.codes = {k: c for k, c in self.s.codes.items() if c["expires_at"] > now}
+        self.s.codes[hashed] = {"phone": phone, "expires_at": expires_at, "used": False}
+
+    def code_owner(self, hashed: str) -> Optional[str]:
+        code = self.s.codes.get(hashed)
+        return code["phone"] if code and not code["used"] else None
+
+    def use_code(self, hashed: str) -> None:
+        self.s.codes[hashed]["used"] = True
+
 
 class MemoryFamilyStore:
     def __init__(self, name_of: Callable[[str], Optional[str]]):
         self.families: Dict[str, Dict[str, Any]] = {}
         self.members: Dict[Tuple[str, str], Dict[str, Any]] = {}
         self.mutes: Set[Tuple[str, str]] = set()
+        self.history_grants: Set[Tuple[str, str]] = set()
+        self.codes: Dict[str, Dict[str, Any]] = {}
         self.name_of = name_of
         self._lock = threading.RLock()
 
@@ -321,6 +357,80 @@ class _PgTx:
             (phone, others, phone, others),
         )
 
+    def set_history_grant(self, owner: str, viewer: str, allowed: bool) -> None:
+        if allowed:
+            self.cur.execute(
+                """
+                INSERT INTO family_history_grants (user_id, viewer_id)
+                SELECT a.id, b.id FROM users a, users b WHERE a.phone = %s AND b.phone = %s
+                ON CONFLICT DO NOTHING;
+                """,
+                (owner, viewer),
+            )
+        else:
+            self.cur.execute(
+                """
+                DELETE FROM family_history_grants
+                WHERE user_id = (SELECT id FROM users WHERE phone = %s) AND viewer_id = (SELECT id FROM users WHERE phone = %s);
+                """,
+                (owner, viewer),
+            )
+
+    @contextmanager
+    def _if_table_exists(self) -> Iterator[None]:
+        """Nothing was ever shared on a database that has not run 06-family.sql."""
+        try:
+            with self.cur.connection.transaction():
+                yield
+        except psycopg.errors.UndefinedTable:
+            pass
+
+    def history_grants_of(self, phone: str) -> Set[Tuple[str, str]]:
+        rows: List[Dict[str, Any]] = []
+        with self._if_table_exists():
+            rows = self._all(
+                """
+                SELECT a.phone, b.phone AS viewer_phone
+                FROM family_history_grants g
+                JOIN users a ON a.id = g.user_id
+                JOIN users b ON b.id = g.viewer_id
+                WHERE a.phone = %s OR b.phone = %s;
+                """,
+                (phone, phone),
+            )
+        return {(r["phone"], r["viewer_phone"]) for r in rows}
+
+    def clear_history_grants(self, phone: str) -> None:
+        with self._if_table_exists():
+            self.cur.execute(
+                """
+                DELETE FROM family_history_grants g USING users u
+                WHERE u.phone = %s AND u.id IN (g.user_id, g.viewer_id);
+                """,
+                (phone,),
+            )
+
+    def save_code(self, hashed: str, phone: str, expires_at: int) -> None:
+        uid = self._uid(phone)
+        self.cur.execute("DELETE FROM family_invite_codes WHERE user_id = %s::uuid AND expires_at <= CURRENT_TIMESTAMP;", (uid,))
+        self.cur.execute(
+            "INSERT INTO family_invite_codes (code_hash, user_id, expires_at) VALUES (%s, %s::uuid, to_timestamp(%s));",
+            (hashed, uid, expires_at),
+        )
+
+    def code_owner(self, hashed: str) -> Optional[str]:
+        row = self._one(
+            """
+            SELECT u.phone FROM family_invite_codes c JOIN users u ON u.id = c.user_id
+            WHERE c.code_hash = %s AND c.used_at IS NULL FOR UPDATE OF c;
+            """,
+            (hashed,),
+        )
+        return row["phone"] if row else None
+
+    def use_code(self, hashed: str) -> None:
+        self.cur.execute("UPDATE family_invite_codes SET used_at = CURRENT_TIMESTAMP WHERE code_hash = %s;", (hashed,))
+
 
 class PgFamilyStore:
     def __init__(self, dsn: str):
@@ -335,6 +445,8 @@ class PgFamilyStore:
                         yield _PgTx(cur)
         except FamilyError:
             raise
+        except (psycopg.errors.UndefinedTable, psycopg.errors.UndefinedColumn):
+            raise FamilyError(503, "FAMILY_FEATURE_NOT_READY", "Máy chủ chưa mở chức năng này, hãy thử lại sau")
         except psycopg.errors.UniqueViolation:
             raise FamilyError(409, "FAMILY_CONFLICT", "Thành viên này vừa thay đổi gia đình, hãy tải lại rồi thử lần nữa")
         except psycopg.Error:
@@ -349,6 +461,7 @@ class FamilyService:
         self._lock = threading.Lock()
         self._contacts: "OrderedDict[str, Contact]" = OrderedDict()
         self._edits = 0
+        self.recent_invites: Dict[str, List[float]] = {}
 
     def store(self) -> Any:
         dsn = SupabasePgStore.dsn()
@@ -389,6 +502,7 @@ class FamilyService:
                 return {"phone": me, "family": None, "invites": invites}
             owner = t.family_owner(fid)
             mutes = t.mutes_in(fid)
+            shared = t.history_grants_of(me)
             rows = t.members_of(fid)
             self._note_contacts(t, rows, mutes)
             members = [
@@ -399,6 +513,8 @@ class FamilyService:
                     "is_owner": m["phone"] == owner,
                     "is_me": m["phone"] == me,
                     "muted": (me, m["phone"]) in mutes,
+                    "can_view_my_history": (me, m["phone"]) in shared,
+                    "shares_history_with_me": (m["phone"], me) in shared,
                     "joined_at": m.get("joined_at"),
                     "invited_at": m.get("created_at"),
                 }
@@ -410,28 +526,97 @@ class FamilyService:
                 "invites": invites,
             }
 
-    def invite(self, me: str, target: str) -> Dict[str, Any]:
+    @staticmethod
+    def _add_invite(t: Any, me: str, target: str) -> Dict[str, Any]:
         if me == target:
             raise FamilyError(400, "CANNOT_INVITE_SELF", "Không thể tự mời chính mình")
+        fid = t.active_family_of(me)
+        if fid and t.family_owner(fid) != me:
+            raise FamilyError(403, "FAMILY_OWNER_ONLY", "Chỉ người tạo gia đình mới mời được thành viên mới")
+        if fid:
+            status = t.member_status(fid, target)
+            if status == "active":
+                raise FamilyError(409, "ALREADY_MEMBER", "Người này đã ở trong gia đình")
+            if status == "pending":
+                raise FamilyError(409, "ALREADY_INVITED", "Đã gửi lời mời cho người này, đang chờ đồng ý")
+            if t.count_members(fid) >= FAMILY_MAX_MEMBERS:
+                raise FamilyError(409, "FAMILY_FULL", f"Gia đình đã đủ {FAMILY_MAX_MEMBERS} người")
+        if t.active_family_of(target):
+            raise FamilyError(409, "IN_OTHER_FAMILY", "Người này đang ở một gia đình khác, cần rời gia đình đó trước")
+        created = fid is None
+        if created:
+            fid = t.create_family(me)
+        t.add_pending(fid, target, me)
+        return {"family_id": fid, "created": created, "member_phone": target}
+
+    @contextmanager
+    def _counted_invite(self, me: str) -> Iterator[None]:
+        """An hourly limit for each sender. An invitation that fails does not count."""
+        with self._lock:
+            now = time.monotonic()
+            recent = [sent for sent in self.recent_invites.get(me, []) if now - sent < 3600]
+            if len(recent) >= INVITES_PER_HOUR:
+                raise FamilyError(429, "TOO_MANY_INVITES", "Bạn đã gửi quá nhiều lời mời, hãy thử lại sau một giờ")
+            self.recent_invites[me] = recent + [now]
+        try:
+            yield
+        except BaseException:
+            with self._lock:
+                self.recent_invites[me].remove(now)
+            raise
+
+    def invite(self, me: str, target: str) -> Dict[str, Any]:
+        with self._counted_invite(me), self.store().tx() as t:
+            return self._add_invite(t, me, target)
+
+    def my_code(self, me: str) -> Dict[str, Any]:
+        code, expires_at, rows = new_code_with_qr()
+        with self.store().tx() as t:
+            t.save_code(code_hash(code), me, expires_at)
+        return {
+            "code": code,
+            "qr": rows,
+            "expires_in_sec": CODE_TTL_SEC,
+            "expires_at": datetime.fromtimestamp(expires_at, timezone.utc).isoformat(),
+        }
+
+    def invite_by_code(self, me: str, raw_code: str) -> Dict[str, Any]:
+        try:
+            hashed = code_hash(check_code(raw_code))
+        except InvalidCode:
+            raise FamilyError(400, "INVITE_CODE_INVALID", "Đây không phải mã mời gia đình của SmartGuard")
+        except ExpiredCode:
+            raise FamilyError(410, "INVITE_CODE_EXPIRED", "Mã đã hết hạn, hãy nhờ người thân tạo mã mới")
+        with self._counted_invite(me), self.store().tx() as t:
+            target = t.code_owner(hashed)
+            if target is None:
+                raise FamilyError(409, "INVITE_CODE_USED", "Mã này không dùng được nữa, hãy nhờ người thân tạo mã mới")
+            if target == me:
+                raise FamilyError(400, "CANNOT_INVITE_SELF", "Đây là mã của chính bạn, hãy đưa cho người thân quét")
+            result = self._add_invite(t, me, target)
+            t.use_code(hashed)
+            return result
+
+    def name_of(self, phone: str) -> Optional[str]:
+        known = self.memory.name_of(phone) or (SupabasePgStore.get_user_by_phone(phone) or {}).get("full_name")
+        return _clean_name(known)
+
+    def share_history(self, me: str, viewer: str, allowed: bool) -> Dict[str, Any]:
+        if me == viewer:
+            raise FamilyError(400, "CANNOT_SHARE_WITH_SELF", "Bạn luôn xem được lịch sử của chính mình")
         with self.store().tx() as t:
             fid = t.active_family_of(me)
-            if fid and t.family_owner(fid) != me:
-                raise FamilyError(403, "FAMILY_OWNER_ONLY", "Chỉ người tạo gia đình mới mời được thành viên mới")
-            if fid:
-                status = t.member_status(fid, target)
-                if status == "active":
-                    raise FamilyError(409, "ALREADY_MEMBER", "Người này đã ở trong gia đình")
-                if status == "pending":
-                    raise FamilyError(409, "ALREADY_INVITED", "Đã gửi lời mời cho người này, đang chờ đồng ý")
-                if t.count_members(fid) >= FAMILY_MAX_MEMBERS:
-                    raise FamilyError(409, "FAMILY_FULL", f"Gia đình đã đủ {FAMILY_MAX_MEMBERS} người")
-            if t.active_family_of(target):
-                raise FamilyError(409, "IN_OTHER_FAMILY", "Người này đang ở một gia đình khác, cần rời gia đình đó trước")
-            created = fid is None
-            if created:
-                fid = t.create_family(me)
-            t.add_pending(fid, target, me)
-            return {"family_id": fid, "created": created, "member_phone": target}
+            if not fid or t.member_status(fid, viewer) != "active":
+                raise FamilyError(404, "MEMBER_NOT_FOUND", "Người này không ở trong gia đình")
+            t.set_history_grant(me, viewer, allowed)
+            return {"member_phone": viewer, "can_view_my_history": allowed}
+
+    def require_shared_history(self, viewer: str, owner: str) -> Dict[str, Any]:
+        with self.store().tx() as t:
+            fid = t.active_family_of(viewer)
+            if fid and t.member_status(fid, owner) == "active" and (owner, viewer) in t.history_grants_of(viewer):
+                return {}
+        raise FamilyError(403, "HISTORY_NOT_SHARED", "Người này chưa cho bạn xem lịch sử cảnh báo")
 
     def respond(self, me: str, fid: str, accept: bool) -> Dict[str, Any]:
         try:
@@ -460,6 +645,7 @@ class FamilyService:
             others = [m["phone"] for m in members if m["phone"] != me]
             t.contacts[me] = None
             t.clear_mutes_between(me, others)
+            t.clear_history_grants(me)
             new_owner = None
             if t.family_owner(fid) == me:
                 heirs = [m["phone"] for m in members if m["phone"] != me and m["status"] == "active"]
@@ -486,6 +672,7 @@ class FamilyService:
                 raise FamilyError(404, "MEMBER_NOT_FOUND", "Người này không ở trong gia đình")
             if status == "active":
                 t.clear_mutes_between(target, [m["phone"] for m in t.members_of(fid) if m["phone"] != target])
+                t.clear_history_grants(target)
             t.delete_member(fid, target)
             if status == "active":
                 t.contacts[target] = None

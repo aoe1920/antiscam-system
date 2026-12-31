@@ -21,6 +21,7 @@ from backend.app.main import app
 from backend.app.services import repositories
 from backend.app.services.graph_service import GraphService
 from backend.app.services.repositories import AuditRepository, OutboxSyncService
+from backend.tests.photos import id_photos
 
 client = TestClient(app)
 
@@ -212,13 +213,14 @@ def _approve(report_id, **extra):
 def _accept_dispute(report_id):
     res = client.post(
         "/api/v1/disputes/submit",
-        json={
+        data={
             "report_id": report_id,
             "applicant_name": "Người Khiếu Nại",
             "applicant_phone": "0900000399",
             "citizen_id": "079200012345",
             "reason": "Đây là số của tôi, đề nghị gỡ cảnh báo",
         },
+        files=id_photos(),
     )
     assert res.status_code == 201
     dispute_id = res.json()["data"]["dispute_id"]

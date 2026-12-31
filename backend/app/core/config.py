@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     POSTGRES_DB: str = "antiscam_db"
     SUPABASE_URL: str = ""
     SUPABASE_SERVICE_KEY: str = ""
+    SUPABASE_KYC_BUCKET: str = "dispute-documents"
+    KYC_RETENTION_DAYS: int = 30
 
     @property
     def SQLALCHEMY_DATABASE_URI(self) -> str:

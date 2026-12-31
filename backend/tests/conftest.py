@@ -1,12 +1,20 @@
 import pytest
 
 from backend.app.api.v1.endpoints.auth import USER_STORE
+from backend.app.api.v1.endpoints.family import INVITE_NOTICES
 from backend.app.api.v1.endpoints.graph import SUBGRAPH_CACHE
 from backend.app.api.v1.endpoints.reports import REPORT_STORE
 from backend.app.api.v1.endpoints.sos import REGIONAL_ALERTS
 from backend.app.core.security import hash_password
+from backend.app.services.family_service import family_service
 from backend.app.services.graph_service import GraphService
 from backend.app.services.repositories import OutboxSyncService
+
+
+@pytest.fixture(autouse=True)
+def fresh_invite_limits():
+    family_service.recent_invites.clear()
+    INVITE_NOTICES.clear()
 
 
 @pytest.fixture(autouse=True, scope="session")

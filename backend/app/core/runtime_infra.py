@@ -509,7 +509,7 @@ class RateLimitGuard:
             p.startswith(prefix)
             for prefix in (
                 "/api/v1/reports/submit",
-                "/api/v1/disputes/submit",
+                "/api/v1/disputes/",
                 "/api/v1/sos/",
                 "/api/v1/verify/receipt",
                 "/api/v1/verify/audio",

@@ -10,6 +10,7 @@ from backend.app.core import pg_store
 from backend.app.core.pg_store import SupabasePgStore
 from backend.app.main import app
 from backend.app.services.graph_service import GraphService
+from backend.tests.photos import id_photos, photo
 
 client = TestClient(app)
 
@@ -38,17 +39,17 @@ def _approved_report(entity_type, value, description="Lừa chuyển khoản đ�
     return report_id
 
 
-def _dispute(report_id, phone="0900000301", headers=None, **extra):
+def _dispute(report_id, phone="0900000301", headers=None, **files):
     res = client.post(
         "/api/v1/disputes/submit",
-        json={
+        data={
             "report_id": report_id,
             "applicant_name": "Người Khiếu Nại",
             "applicant_phone": phone,
             "citizen_id": "079200012345",
             "reason": "Đây là số của tôi, đề nghị gỡ cảnh báo",
-            **extra,
         },
+        files=id_photos(**files),
         headers=headers or {},
     )
     assert res.status_code == 201
@@ -80,7 +81,7 @@ def _waits_for_admin(dispute):
 
 
 @pytest.mark.parametrize("spam_flagged", [False, True])
-def test_a_bank_link_does_not_clear_an_account_without_an_admin(spam_flagged):
+def test_a_bank_letter_does_not_clear_an_account_without_an_admin(spam_flagged):
     account = "190000000011" if spam_flagged else "190000000012"
     report_id = _approved_report("bank_account", account)
     next(r for r in REPORT_STORE if r["report_id"] == report_id)["spam_flagged"] = spam_flagged
@@ -88,7 +89,7 @@ def test_a_bank_link_does_not_clear_an_account_without_an_admin(spam_flagged):
     dispute = _dispute(
         report_id,
         headers=_login("0900000301"),
-        bank_confirmation_url="https://example.com/xac-nhan.pdf",
+        bank_confirmation=("xac-nhan.jpg", photo(), "image/jpeg"),
     )
 
     assert _waits_for_admin(dispute)
@@ -119,7 +120,7 @@ def test_profiles_and_unofficial_sites_wait_for_an_admin(entity_type, value):
     dispute = _dispute(
         report_id,
         headers=_login("0900000301"),
-        bank_confirmation_url="https://example.com/xac-nhan.pdf",
+        bank_confirmation=("xac-nhan.jpg", photo(), "image/jpeg"),
     )
 
     assert _waits_for_admin(dispute)
@@ -167,6 +168,7 @@ class _FakeDatabase:
 
     def execute(self, sql, params=()):
         text = " ".join(sql.split())
+        self.rows = []
         if text.startswith("UPDATE disputes"):
             self.rows = [(params[-1],)]
         elif text.startswith("UPDATE scam_reports"):
