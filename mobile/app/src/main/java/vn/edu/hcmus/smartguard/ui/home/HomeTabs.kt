@@ -3,14 +3,17 @@ package vn.edu.hcmus.smartguard.ui.home
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
@@ -20,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -79,6 +83,7 @@ fun LookupTab(
     sosEnabled: Boolean,
     onLookup: () -> Unit,
     onScanQr: () -> Unit,
+    onProtection: () -> Unit,
     onSos: () -> Unit,
     onDetail: () -> Unit,
     onReport: (ReportTarget) -> Unit,
@@ -130,8 +135,19 @@ fun LookupTab(
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (mode == LookupMode.QR) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (mode == LookupMode.TEXT) {
+                val protection by controller.protection.collectAsState()
+                Box(modifier = Modifier.weight(1f)) {
+                    WaterLink(
+                        "Mức cảnh báo: ${protection.label}",
+                        onClick = onProtection,
+                        enabled = !controller.loading,
+                        small = true,
+                        modifier = Modifier.heightIn(min = 48.dp).wrapContentHeight(Alignment.CenterVertically)
+                    )
+                }
+            } else if (mode == LookupMode.QR) {
                 WaterButton(
                     "Quét mã",
                     onClick = onScanQr,

@@ -5,7 +5,8 @@ data class VerifyEntityPayload(
     val value: String,
     val channel: String = "ANDROID",
     val user_id: String? = null,
-    val content_text: String? = null
+    val content_text: String? = null,
+    val protection_mode: String? = null
 )
 
 data class UrlInspectPayload(

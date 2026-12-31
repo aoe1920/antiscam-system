@@ -18,6 +18,7 @@ import retrofit2.HttpException
 import retrofit2.Response
 import vn.edu.hcmus.smartguard.data.device.PickedImage
 import vn.edu.hcmus.smartguard.domain.LookupRequest
+import vn.edu.hcmus.smartguard.domain.ProtectionMode
 import vn.edu.hcmus.smartguard.domain.ReportTarget
 import vn.edu.hcmus.smartguard.domain.RiskTone
 import vn.edu.hcmus.smartguard.ui.lookup.thumbnailSampleSize
@@ -121,6 +122,16 @@ class PostLookupTest {
         assertEquals(80, outcome.detail.penalties[3].score)
         assertEquals(listOf("Bước 1: Đòi chuyển cọc giữ phòng"), outcome.detail.whatIf)
         assertEquals("Thuê bao di động Viettel", outcome.detail.phoneMeta?.kind)
+    }
+
+    @Test
+    fun lookupPostSendsTheChosenProtectionMode() = runBlocking {
+        val posts = FakePostApi(onPost = { _, _ -> ApiEnvelope(true, postDto(), null) })
+        val service = LookupService(FakeEntityApi(), posts)
+        service.lookupPost("tin tuyen dung", sampleImage, null)
+        assertEquals("STRICT", posts.lastPayload?.protection_mode)
+        service.lookupPost("tin tuyen dung", sampleImage, null, ProtectionMode.RELAXED)
+        assertEquals("RELAXED", posts.lastPayload?.protection_mode)
     }
 
     @Test

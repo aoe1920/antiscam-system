@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
@@ -63,7 +62,6 @@ import vn.edu.hcmus.smartguard.domain.ReportDraft
 import vn.edu.hcmus.smartguard.domain.ReportField
 import vn.edu.hcmus.smartguard.domain.ReportForm
 import vn.edu.hcmus.smartguard.domain.ReportTargetType
-import vn.edu.hcmus.smartguard.ui.theme.TinyStyle
 import vn.edu.hcmus.smartguard.ui.theme.Water
 import vn.edu.hcmus.smartguard.ui.water.CardHeading
 import vn.edu.hcmus.smartguard.ui.water.FrostCard
@@ -71,6 +69,7 @@ import vn.edu.hcmus.smartguard.ui.water.WaterButton
 import vn.edu.hcmus.smartguard.ui.water.WaterButtonKind
 import vn.edu.hcmus.smartguard.ui.water.WaterFormField
 import vn.edu.hcmus.smartguard.ui.water.WaterIcons
+import vn.edu.hcmus.smartguard.ui.water.WaterOptionRow
 import vn.edu.hcmus.smartguard.ui.water.WaterPickButton
 import vn.edu.hcmus.smartguard.ui.water.WaterSegmented
 import vn.edu.hcmus.smartguard.ui.water.primaryFill
@@ -261,8 +260,9 @@ private fun IncidentStep(
         Text("Loại lừa đảo", style = MaterialTheme.typography.labelMedium, color = Water.Ink)
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             IncidentType.entries.forEach { incident ->
-                IncidentOptionRow(
-                    incident = incident,
+                WaterOptionRow(
+                    label = incident.label,
+                    detail = incident.hint,
                     selected = draft.incident == incident,
                     enabled = enabled,
                     onSelect = { onSelectIncident(incident) }
@@ -300,55 +300,6 @@ private fun IncidentStep(
             style = MaterialTheme.typography.labelSmall,
             color = Water.Ink2
         )
-    }
-}
-
-@Composable
-private fun IncidentOptionRow(
-    incident: IncidentType,
-    selected: Boolean,
-    enabled: Boolean,
-    onSelect: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(OptionShape)
-            .background(if (selected) Water.Now.rowOn else Water.Now.row)
-            .border(
-                width = if (selected) 1.5.dp else 1.dp,
-                color = if (selected) Water.Now.rowOnEdge else Water.Now.rowEdge,
-                shape = OptionShape
-            )
-            .selectable(
-                selected = selected,
-                enabled = enabled,
-                role = Role.RadioButton,
-                onClick = onSelect
-            )
-            .padding(horizontal = 15.dp, vertical = 13.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        RadioMark(selected)
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(incident.label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Water.Ink)
-            Text(incident.hint, style = TinyStyle, color = Water.Ink2)
-        }
-    }
-}
-
-@Composable
-private fun RadioMark(selected: Boolean) {
-    val edge = if (selected) Water.Link else Water.Ink2
-    Box(
-        modifier = Modifier
-            .padding(top = 4.dp)
-            .size(13.dp)
-            .background(if (Water.Dark) Color.Transparent else Color.White, CircleShape)
-            .border(1.dp, edge, CircleShape),
-        contentAlignment = Alignment.Center
-    ) {
-        if (selected) Box(Modifier.size(7.dp).background(edge, CircleShape))
     }
 }
 

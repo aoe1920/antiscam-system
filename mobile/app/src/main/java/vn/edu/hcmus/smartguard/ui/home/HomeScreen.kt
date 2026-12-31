@@ -91,6 +91,7 @@ import vn.edu.hcmus.smartguard.ui.area.AreaSheet
 import vn.edu.hcmus.smartguard.ui.family.FamilyController
 import vn.edu.hcmus.smartguard.ui.family.FamilyTab
 import vn.edu.hcmus.smartguard.ui.graph.EntityGraphView
+import vn.edu.hcmus.smartguard.ui.lookup.ProtectionModeSheet
 import vn.edu.hcmus.smartguard.ui.lookup.ResultDetailSheet
 import vn.edu.hcmus.smartguard.ui.notify.NotifyBell
 import vn.edu.hcmus.smartguard.ui.notify.NotifyPanel
@@ -124,7 +125,7 @@ private val Tabs = listOf(
     WaterTab("Gia đình", WaterIcons.Users)
 )
 
-private enum class HomeSheet { NOTIFY, AREA, ACCOUNT, TODAY, DETAIL, SCAN, SETUP }
+private enum class HomeSheet { NOTIFY, AREA, ACCOUNT, TODAY, DETAIL, SCAN, SETUP, PROTECTION }
 
 private class PermissionAsk(val wanted: List<String>, val couldExplain: Boolean, val settings: Intent, val at: Long = SystemClock.elapsedRealtime())
 
@@ -351,6 +352,7 @@ fun HomeScreen(activity: MainActivity) {
                         sosEnabled = !sos.sending,
                         onLookup = { act(controller::lookup) },
                         onScanQr = { act { show(HomeSheet.SCAN) } },
+                        onProtection = { act { show(HomeSheet.PROTECTION) } },
                         onSos = { sendSos(aboutLookup = true) },
                         onDetail = { show(HomeSheet.DETAIL) },
                         onReport = {
@@ -420,6 +422,11 @@ fun HomeScreen(activity: MainActivity) {
             HomeSheet.ACCOUNT -> AccountPanel(permissions, permissionActions, close)
             HomeSheet.TODAY -> TodaySheet(today, onThisPhone.dayKey, controller.countOnThisPhone, close)
             HomeSheet.SETUP -> PermissionSetupSheet(permissions, permissionActions, close)
+            HomeSheet.PROTECTION -> ProtectionModeSheet(
+                selected = controller.protection.collectAsState().value,
+                onSelect = controller::chooseProtection,
+                onClose = close
+            )
             HomeSheet.DETAIL -> controller.result?.let { outcome ->
                 ResultDetailSheet(outcome, close) { outcome.graphKey?.let { EntityGraphView(it) } }
             }

@@ -8,6 +8,7 @@ import vn.edu.hcmus.smartguard.data.device.PickedImage
 import vn.edu.hcmus.smartguard.domain.LookupRequest
 import vn.edu.hcmus.smartguard.domain.PhoneFormat
 import vn.edu.hcmus.smartguard.domain.PlainLanguage
+import vn.edu.hcmus.smartguard.domain.ProtectionMode
 import vn.edu.hcmus.smartguard.domain.ReportTarget
 import vn.edu.hcmus.smartguard.domain.ResultDetail
 import vn.edu.hcmus.smartguard.domain.ResultReason
@@ -35,8 +36,12 @@ class LookupService(
     private val posts: PostApi = PostApi.default
 ) {
 
-    suspend fun lookup(request: LookupRequest.Entity, userId: String?): LookupOutcome {
-        val raw = EntityVerifier.verify(request.type, request.value, userId, api)
+    suspend fun lookup(
+        request: LookupRequest.Entity,
+        userId: String?,
+        protection: ProtectionMode = ProtectionMode.STRICT
+    ): LookupOutcome {
+        val raw = EntityVerifier.verify(request.type, request.value, userId, api, protection)
         val verdict = if (raw.entity_value == POST_INTERNAL_VALUE) {
             raw.copy(entity_value = request.value.trim())
         } else {
@@ -45,7 +50,12 @@ class LookupService(
         return outcomeFrom(request.type, verdict)
     }
 
-    suspend fun lookupPost(content: String, image: PickedImage, userId: String?): LookupOutcome {
+    suspend fun lookupPost(
+        content: String,
+        image: PickedImage,
+        userId: String?,
+        protection: ProtectionMode = ProtectionMode.STRICT
+    ): LookupOutcome {
         val text = content.trim()
         val phash = runSuspendCatching {
             posts.verifyImagePhash(image.part("image")).data?.calculated_phash?.trim()?.takeIf { it.isNotEmpty() }
@@ -54,7 +64,7 @@ class LookupService(
         val notice = if (phash == null) IMAGE_READ_NOTICE else null
         val cleanUserId = userId?.trim()?.takeIf { it.isNotEmpty() }
         val remote = runSuspendCatching {
-            posts.verifyPost(VerifyPostPayload(content = text, image_hashes = hashes), userId = cleanUserId).data
+            posts.verifyPost(VerifyPostPayload(text, hashes, protection.wire), userId = cleanUserId).data
         }.getOrNull()?.completedPost(text)
         val verdict = remote ?: EntityVerifier.offline(EntityVerifier.TYPE_TEXT, text)
         return outcomeFrom(EntityVerifier.TYPE_TEXT, verdict, notice)

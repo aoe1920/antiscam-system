@@ -6,6 +6,7 @@ import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.Part
 import retrofit2.http.Query
+import vn.edu.hcmus.smartguard.domain.ProtectionMode
 
 data class PenaltyBreakdownDto(
     val graph_penalty: Double? = null,
@@ -27,7 +28,8 @@ data class ImagePhashDto(
 
 data class VerifyPostPayload(
     val content: String,
-    val image_hashes: List<String> = emptyList()
+    val image_hashes: List<String> = emptyList(),
+    val protection_mode: String = ProtectionMode.STRICT.wire
 )
 
 interface PostApi {

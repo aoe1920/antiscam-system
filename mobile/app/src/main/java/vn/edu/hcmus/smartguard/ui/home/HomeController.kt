@@ -15,6 +15,7 @@ import vn.edu.hcmus.smartguard.data.device.DeviceRegistrar
 import vn.edu.hcmus.smartguard.data.device.LocationHelper
 import vn.edu.hcmus.smartguard.data.device.PickedImage
 import vn.edu.hcmus.smartguard.data.local.DayStatsStore
+import vn.edu.hcmus.smartguard.data.local.ProtectionStore
 import vn.edu.hcmus.smartguard.data.local.SessionStore
 import vn.edu.hcmus.smartguard.data.local.UserPrefs
 import vn.edu.hcmus.smartguard.data.remote.LookupOutcome
@@ -26,6 +27,7 @@ import vn.edu.hcmus.smartguard.domain.LookupInput
 import vn.edu.hcmus.smartguard.domain.LookupMode
 import vn.edu.hcmus.smartguard.domain.LookupRequest
 import vn.edu.hcmus.smartguard.domain.PhoneValidator
+import vn.edu.hcmus.smartguard.domain.ProtectionMode
 import vn.edu.hcmus.smartguard.domain.SosSender
 import vn.edu.hcmus.smartguard.domain.SosStatus
 import vn.edu.hcmus.smartguard.util.runSuspendCatching
@@ -58,6 +60,7 @@ class HomeController(private val context: Context, private val scope: CoroutineS
     var postImage by mutableStateOf<PickedImage?>(null)
         private set
 
+    val protection: StateFlow<ProtectionMode> = ProtectionStore.mode
     val query: String get() = drafts[mode].orEmpty()
     private val sosEntity: String get() = result?.entity ?: query.trim()
     val sos: StateFlow<SosStatus> = sosSender.status
@@ -80,6 +83,12 @@ class HomeController(private val context: Context, private val scope: CoroutineS
         mode = next
         inputError = null
         result = null
+    }
+
+    fun chooseProtection(next: ProtectionMode) {
+        if (next == protection.value) return
+        ProtectionStore.choose(next)
+        if (mode == LookupMode.TEXT) result = null
     }
 
     fun attachImage(image: PickedImage) {
@@ -116,7 +125,10 @@ class HomeController(private val context: Context, private val scope: CoroutineS
             is LookupRequest.Entity -> {
                 val me = UserPrefs.getUserPhone(context)
                 val image = postImage.takeIf { mode == LookupMode.TEXT }
-                showResult { if (image == null) lookups.lookup(request, me) else lookups.lookupPost(query, image, me) }
+                val level = protection.value
+                showResult {
+                    if (image == null) lookups.lookup(request, me, level) else lookups.lookupPost(query, image, me, level)
+                }
             }
             is LookupRequest.VietQr -> showResult { lookups.lookup(request, UserPrefs.getUserPhone(context)) }
         }

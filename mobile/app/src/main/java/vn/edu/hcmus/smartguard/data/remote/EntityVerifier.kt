@@ -4,6 +4,7 @@ import vn.edu.hcmus.smartguard.data.local.LocalOfflineBlacklist
 import vn.edu.hcmus.smartguard.domain.AccountNumber
 import vn.edu.hcmus.smartguard.domain.PhoneValidator
 import vn.edu.hcmus.smartguard.domain.PlainLanguage
+import vn.edu.hcmus.smartguard.domain.ProtectionMode
 import vn.edu.hcmus.smartguard.domain.RiskPolicy
 import vn.edu.hcmus.smartguard.util.runSuspendCatching
 
@@ -19,7 +20,8 @@ object EntityVerifier {
         entityType: String,
         rawValue: String,
         userId: String? = null,
-        api: SmartGuardApiService = SmartGuardNetwork.api
+        api: SmartGuardApiService = SmartGuardNetwork.api,
+        protection: ProtectionMode = ProtectionMode.STRICT
     ): VerificationDto {
         val value = when (entityType) {
             TYPE_PHONE -> PhoneValidator.normalize(rawValue)
@@ -33,7 +35,13 @@ object EntityVerifier {
                     ?.takeIf { it.is_malicious != null || it.url_penalty != null }
                     ?.let { fromUrlResult(value, it) }
                 TYPE_TEXT -> api.verifyEntity(
-                    VerifyEntityPayload(entity_type = TYPE_TEXT, value = value, user_id = userId, content_text = value)
+                    VerifyEntityPayload(
+                        entity_type = TYPE_TEXT,
+                        value = value,
+                        user_id = userId,
+                        content_text = value,
+                        protection_mode = protection.wire
+                    )
                 ).data
                 else -> api.verifyEntity(
                     VerifyEntityPayload(entity_type = entityType, value = value, user_id = userId)
