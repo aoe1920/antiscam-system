@@ -62,9 +62,18 @@ class VerificationService:
         risk = self.graph_service.trace(host)
         return risk if risk.depth else self.graph_service.trace(f"www.{host}")
 
-    def verify_link(self, raw_url: str, simulate_external_failure: bool = False) -> Dict[str, Any]:
+    def verify_link(
+        self,
+        raw_url: str,
+        simulate_external_failure: bool = False,
+        open_seconds: Optional[float] = None,
+    ) -> Dict[str, Any]:
         from backend.app.services.url_service import UrlService
-        result = UrlService.inspect_url(raw_url, simulate_external_failure=simulate_external_failure)
+        result = UrlService.inspect_url(
+            raw_url,
+            simulate_external_failure=simulate_external_failure,
+            open_seconds=open_seconds,
+        )
         official = UrlService.is_whitelisted_domain(result["domain"])
         risk = GraphRisk() if official else self._trace_domain(result["domain"])
         evidence = score_explanation.link_evidence(result)

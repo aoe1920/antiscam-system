@@ -530,7 +530,11 @@ class UrlService:
             return result
 
         seen: Optional[Dict[str, Any]] = None
-        destination = ShortLinkService.destination(link, open_seconds)
+        destination = (
+            None
+            if open_seconds is not None and open_seconds <= 0
+            else ShortLinkService.destination(link, open_seconds)
+        )
         if destination:
             try:
                 seen = cls._inspect_address(destination, adapter, simulate_external_failure)

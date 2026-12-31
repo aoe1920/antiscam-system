@@ -124,7 +124,9 @@ Các API dưới đây trả `503` với mã `DATABASE_UNAVAILABLE` thay vì bá
 | `POST` | `/verify/entity` | Nhánh xử lý nhanh kiểm tra số điện thoại, số tài khoản hoặc kèm văn bản |
 | `POST` | `/verify/post` | Nhánh phân tích sâu kết hợp trích xuất thực thể, VietQR, URL, pHash, NLP và đồ thị |
 | `POST` | `/verify/vietqr` | Giải mã chuỗi EMVCo Napas247 và đánh giá rủi ro tài khoản thụ hưởng |
-| `POST` | `/verify/qr-image` | Giải mã trực tiếp tệp ảnh QR tải lên qua `multipart/form-data` |
+| `POST` | `/verify/qr` | Phân loại chuỗi QR (`vietqr`, `group_invite`, `link`, `text`, `unsupported`) và điều phối kiểm tra tương ứng, không tự mở link |
+| `POST` | `/verify/qr-image` | Giải mã trực tiếp tệp ảnh QR tải lên qua `multipart/form-data`, kèm phân loại `qr_kind` |
+| `POST` | `/verify/image` | Kiểm tra ảnh không cần kèm chữ qua OCR cục bộ, giải mã QR/VietQR và so khớp kho ảnh lừa đảo `pHash` |
 | `POST` | `/verify/url` | Chuẩn hóa đường dẫn, phát hiện IDN homograph, typosquatting Levenshtein và tên miền giả thương hiệu, cơ quan nhà nước (`gov.vn`, `gov-vn` nằm sai chỗ), điện lực EVN, đối chiếu `malicious_domains` và Google Safe Browsing API v4 |
 | `POST` | `/verify/image-phash` | Tính mã băm tri giác 64-bit và so khớp khoảng cách Hamming với kho ảnh vi phạm |
 | `POST` | `/verify/receipt` | Kiểm tra dấu hiệu bất thường ảnh biên lai chuyển khoản qua ELA, metadata, pHash, VietQR và cảnh báo kiểm tra số dư |
@@ -597,6 +599,17 @@ Kết quả chỉ để tham khảo, không đổi trạng thái tố cáo. Cầ
 - `logo_url` của ngân hàng chỉ nhận `https://`; bỏ trường này thì giữ logo cũ, chuỗi rỗng thì xóa.
 - `account_no_regex` bắt đầu bằng `^`, kết thúc bằng `$`, chỉ gồm chữ, số, `[0-9]`, `\d` và số lần lặp, ví dụ `^[0-9]{8,16}$` hoặc `^(?:[0-9]{10}|[0-9]{13})$`. Mẫu khác trả `400 INVALID_BANK_CONFIG`.
 - `POST /verify/post` có thêm trường tùy chọn `recognized_banks` (`account`, `bank_name`, `logo_url`) cho số tài khoản viết gần tên một ngân hàng đang hoạt động. `POST /verify/vietqr` và `/verify/qr-image` có thêm `bank_logo_url`.
+
+**Phân loại mã QR (`POST /verify/qr` và trường mới tùy chọn ở `POST /verify/qr-image`):**
+- `POST /verify/qr` nhận JSON `{"qr_payload": "...", "user_id": null, "channel": "API"}` và trả `data` gồm `qr_kind`, `group_invite_platform`, `group_invite_warning`, `kind_message`, `raw_payload`, `vietqr`, `url_verification`, `text_verification`.
+- `qr_kind` có 5 giá trị: `vietqr` (EMVCo Napas hoặc URL `img.vietqr.io`/`vietqr.io`), `group_invite` (`zalo.me/g/`, `t.me/+`, `t.me/joinchat/`, `telegram.me/+`, `telegram.me/joinchat/`, `m.me/j/`), `link` (`http(s)://` hoặc tên miền trần có TLD chữ >= 2 ký tự), `unsupported` (chuỗi > 2000 ký tự hoặc bắt đầu bằng `WIFI:`, `BEGIN:VCARD`, `BEGIN:VEVENT`, `SMSTO:`, `SMS:`, `MATMSG:`, `MAILTO:`, `TEL:`, `GEO:`), và `text` (phần còn lại).
+- `POST /verify/qr-image` giữ nguyên mọi trường cũ và bổ sung `qr_kind`, `group_invite_platform`, `group_invite_warning`, `kind_message`. Máy chủ không tự động mở bất kỳ đường dẫn nào trong mã QR (kể cả link rút gọn).
+
+**Kiểm tra ảnh không cần kèm chữ (`POST /verify/image`):**
+- Nhận `multipart/form-data`: `image` (bắt buộc, PNG/JPEG/WEBP/BMP/GIF tối đa 5 MB), các trường form tùy chọn `content` (chữ người dùng sửa lại từ kết quả OCR để kiểm lại), `protection_mode` (`STRICT` mặc định hoặc `RELAXED`), `user_id`, `channel` (`WEB`).
+- Trả các trường cấp cao (`entity_type`, `entity_value`, `credit_score`, `risk_level`, `trigger_sos`, `graph_depth`, `message`, `detected_patterns`, `detected_tactics`, `extracted_entities`, `what_if_scenarios`, `penalties`, `score_explanation`, `graph_path`, `graph_note`, `is_whitelisted`) kèm `ocr_text`, `edited_content`, `unreadable`, `image_match` (`is_duplicate`, `similarity_percent`, `min_hamming_distance`, `matched_report_id`, `phash`), `qr`, `verification`.
+- Nếu ảnh không đọc được chữ, không có mã QR và không trùng kho ảnh lừa đảo: trả HTTP `200` với `unreadable: true`, `risk_level: "UNVERIFIED"`, `credit_score: 50.0`, `trigger_sos: false` (không kết luận là an toàn).
+- Nếu `image_match.is_duplicate` là `true`: luôn nâng `risk_level: "CRITICAL"`, `trigger_sos: true`, hạ `credit_score <= min(score, 100 - image_penalty)` (tối đa `24.9` khi `image_penalty >= 75`) và nêu rõ độ giống trong `detected_patterns`/`message`.
 
 **Đồng bộ Neo4j khi mất kết nối:** Nếu máy chủ có cấu hình `NEO4J_URI` nhưng không nối được, duyệt báo cáo và chấp nhận khiếu nại vẫn được lưu, `sync_status` trả `FAILED` và cảnh báo vẫn đổi theo dữ liệu PostgreSQL. Yêu cầu đầu tiên sau 30 giây sẽ thử nối lại, không cần khởi động lại máy chủ.
 
