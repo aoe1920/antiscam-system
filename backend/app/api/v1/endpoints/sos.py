@@ -1,4 +1,5 @@
 import asyncio
+import logging
 import math
 import os
 import re
@@ -32,8 +33,10 @@ SOS_COOLDOWN_SEC = 10.0
 SOS_LOOKUP_WAIT_SEC = 3.0
 SOS_LOOKUP_GIVE_UP_SEC = 10.0
 # SOS has its own threads so that requests stuck on the database cannot hold it back.
+logger = logging.getLogger(__name__)
 _SOS_WORKERS = ThreadPoolExecutor(max_workers=32, thread_name_prefix="sg-sos")
 _SOS_LOOKUPS = ThreadPoolExecutor(max_workers=32, thread_name_prefix="sg-sos-lookup")
+_SOS_CHANNELS = ThreadPoolExecutor(max_workers=16, thread_name_prefix="sg-sos-ch")
 
 # Sent by the app and the website on their own when a result is dangerous.
 AUTO_SOS_INCIDENT_TYPES = (
@@ -248,8 +251,10 @@ def _not_yet_alerted(found: Dict[str, Any], alerted: Dict[str, Any]) -> Dict[str
 
 
 def _send_sos(alert: Dict[str, Any], targets: Dict[str, Any]) -> List[Dict[str, Any]]:
+    started = time.perf_counter()
     uid, entity, sender_name = alert["user_phone"], alert["suspicious_entity"], targets["sender_name"]
-    deliveries = FcmAdapter.dispatch_sos(
+    fcm_future = _SOS_CHANNELS.submit(
+        FcmAdapter.dispatch_sos,
         alert_id=alert["alert_id"],
         guardians=targets["guardians"],
         payload={
@@ -262,7 +267,8 @@ def _send_sos(alert: Dict[str, Any], targets: Dict[str, Any]) -> List[Dict[str, 
         },
         known_devices=targets["devices"],
     )
-    return deliveries + WebPushService.send(
+    web_future = _SOS_CHANNELS.submit(
+        WebPushService.send,
         targets["phones"],
         {
             "type": "SOS",
@@ -276,6 +282,16 @@ def _send_sos(alert: Dict[str, Any], targets: Dict[str, Any]) -> List[Dict[str, 
         },
         known_subscriptions=targets["subscriptions"],
     )
+    deliveries = fcm_future.result() + web_future.result()
+    sos_dispatch_ms = (time.perf_counter() - started) * 1000.0
+    logger.info(
+        "sos_dispatch alert_id=%s delivery_count=%d sent_count=%d sos_dispatch_ms=%.2f",
+        alert["alert_id"],
+        len(deliveries),
+        sum(1 for d in deliveries if d.get("delivery_status") == "SENT"),
+        sos_dispatch_ms,
+    )
+    return deliveries
 
 
 def _save_sos(alert: Dict[str, Any]) -> None:

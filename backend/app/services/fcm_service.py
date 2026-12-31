@@ -1,13 +1,19 @@
 import json
+import logging
 import os
 import threading
+import time
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Set
+from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
 from backend.app.core.pg_store import StoreUnavailable, SupabasePgStore
 from backend.app.core.runtime_infra import AsyncTaskQueue
+
+logger = logging.getLogger(__name__)
+_FCM_DISPATCH_POOL = ThreadPoolExecutor(max_workers=16, thread_name_prefix="sg-fcm")
 
 try:
     import firebase_admin
@@ -184,6 +190,43 @@ class FcmAdapter:
         return sent
 
     @classmethod
+    def _send_one_sos(
+        cls,
+        fb_app: Any,
+        alert_id: str,
+        g_phone: str,
+        token: str,
+        data_payload: Dict[str, str],
+        now_iso: str,
+    ) -> Dict[str, Any]:
+        try:
+            msg = messaging.Message(
+                token=token,
+                data=data_payload,
+                android=messaging.AndroidConfig(priority="high"),
+            )
+            msg_id = messaging.send(msg, app=fb_app)
+            return {
+                "alert_id": alert_id,
+                "guardian_phone": g_phone,
+                "fcm_message_id": msg_id,
+                "delivery_status": "SENT",
+                "delivered_at": now_iso,
+                "note": "Đã đẩy cảnh báo khẩn cấp qua Firebase Cloud Messaging HTTP v1",
+            }
+        except Exception as exc:
+            if isinstance(exc, getattr(messaging, "UnregisteredError", ())):
+                AsyncTaskQueue.fire_and_forget(cls._drop_dead_device, g_phone, token)
+            return {
+                "alert_id": alert_id,
+                "guardian_phone": g_phone,
+                "fcm_message_id": None,
+                "delivery_status": "FAILED",
+                "delivered_at": None,
+                "note": f"FCM HTTP v1 send error: {exc}",
+            }
+
+    @classmethod
     def dispatch_sos(
         cls,
         alert_id: str,
@@ -191,9 +234,11 @@ class FcmAdapter:
         payload: Dict[str, Any],
         known_devices: Optional[Dict[str, List[Dict[str, Any]]]] = None,
     ) -> List[Dict[str, Any]]:
+        started = time.perf_counter()
         deliveries: List[Dict[str, Any]] = []
+        send_jobs: List[Tuple[str, str, Dict[str, str]]] = []
         now_iso = datetime.now(timezone.utc).isoformat()
-        fb_app = None if os.getenv("PYTEST_CURRENT_TEST") else cls.get_firebase_app()
+        fb_app = cls._firebase()
 
         for guardian in guardians:
             if not guardian.get("is_confirmed", False):
@@ -251,42 +296,13 @@ class FcmAdapter:
                         }
                     )
                 elif fb_app is not None and messaging is not None:
-                    try:
-                        data_payload = {"type": "SOS", **{k: str(v) for k, v in payload.items() if v is not None}}
-                        data_payload.setdefault(
-                            "message",
-                            f"Người thân ({payload.get('user_id')}) tiếp xúc thực thể nguy hiểm: {payload.get('suspicious_entity')}",
-                        )
-                        data_payload.setdefault("title", "CẢNH BÁO SOS KHẨN CẤP — SMARTGUARD")
-                        msg = messaging.Message(
-                            token=token,
-                            data=data_payload,
-                            android=messaging.AndroidConfig(priority="high"),
-                        )
-                        msg_id = messaging.send(msg, app=fb_app)
-                        deliveries.append(
-                            {
-                                "alert_id": alert_id,
-                                "guardian_phone": g_phone,
-                                "fcm_message_id": msg_id,
-                                "delivery_status": "SENT",
-                                "delivered_at": now_iso,
-                                "note": "Đã đẩy cảnh báo khẩn cấp qua Firebase Cloud Messaging HTTP v1",
-                            }
-                        )
-                    except Exception as exc:
-                        if isinstance(exc, getattr(messaging, "UnregisteredError", ())):
-                            AsyncTaskQueue.fire_and_forget(cls._drop_dead_device, g_phone, token)
-                        deliveries.append(
-                            {
-                                "alert_id": alert_id,
-                                "guardian_phone": g_phone,
-                                "fcm_message_id": None,
-                                "delivery_status": "FAILED",
-                                "delivered_at": None,
-                                "note": f"FCM HTTP v1 send error: {exc}",
-                            }
-                        )
+                    data_payload = {"type": "SOS", **{k: str(v) for k, v in payload.items() if v is not None}}
+                    data_payload.setdefault(
+                        "message",
+                        f"Người thân ({payload.get('user_id')}) tiếp xúc thực thể nguy hiểm: {payload.get('suspicious_entity')}",
+                    )
+                    data_payload.setdefault("title", "CẢNH BÁO SOS KHẨN CẤP — SMARTGUARD")
+                    send_jobs.append((g_phone, token, data_payload))
                 else:
                     deliveries.append(
                         {
@@ -298,4 +314,24 @@ class FcmAdapter:
                             "note": "Dịch vụ FCM chưa được cấu hình để gửi cảnh báo",
                         }
                     )
+
+        if send_jobs:
+            futures = [
+                _FCM_DISPATCH_POOL.submit(cls._send_one_sos, fb_app, alert_id, g_phone, token, data_payload, now_iso)
+                for g_phone, token, data_payload in send_jobs
+            ]
+            for fut in futures:
+                deliveries.append(fut.result())
+
+        dispatch_ms = (time.perf_counter() - started) * 1000.0
+        sent_count = sum(1 for d in deliveries if d["delivery_status"] == "SENT")
+        failed_count = sum(1 for d in deliveries if d["delivery_status"] == "FAILED")
+        logger.info(
+            "fcm_sos_dispatch alert_id=%s targets_count=%d sent_count=%d failed_count=%d dispatch_ms=%.2f",
+            alert_id,
+            len(deliveries),
+            sent_count,
+            failed_count,
+            dispatch_ms,
+        )
         return deliveries
