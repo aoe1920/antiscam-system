@@ -218,13 +218,7 @@ private fun ResultView(
             }
         }
         if (danger) {
-            WaterButton(
-                "Gửi SOS cho người thân",
-                onClick = onSos,
-                kind = WaterButtonKind.Danger,
-                enabled = sosEnabled,
-                modifier = Modifier.fillMaxWidth()
-            )
+            SosButton("Gửi SOS cho người thân", enabled = sosEnabled, onSos = onSos)
         }
     }
 }

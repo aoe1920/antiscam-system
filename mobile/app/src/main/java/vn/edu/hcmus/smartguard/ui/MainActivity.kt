@@ -16,11 +16,10 @@ import androidx.compose.runtime.getValue
 import vn.edu.hcmus.smartguard.R
 import vn.edu.hcmus.smartguard.alert.AlertSource
 import vn.edu.hcmus.smartguard.alert.RedAlertOverlayManager
-import vn.edu.hcmus.smartguard.alert.SosMessage
+import vn.edu.hcmus.smartguard.alert.SosPush
 import vn.edu.hcmus.smartguard.data.device.DeviceRegistrar
 import vn.edu.hcmus.smartguard.data.local.ThemeStore
 import vn.edu.hcmus.smartguard.data.remote.SmartGuardNetwork
-import vn.edu.hcmus.smartguard.domain.RedAlert
 import vn.edu.hcmus.smartguard.ui.home.HomeScreen
 import vn.edu.hcmus.smartguard.ui.theme.SmartGuardTheme
 
@@ -64,12 +63,11 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleAlertIntent(intent: Intent?) {
-        val entity = intent?.getStringExtra(EXTRA_ENTITY) ?: return
-        val score = intent.getStringExtra(EXTRA_SCORE)?.toDoubleOrNull() ?: 0.0
-        val reason = SosMessage.forGuardian(intent.getStringExtra(EXTRA_USER_ID), intent.getStringExtra(EXTRA_SENDER_NAME))
-        intent.removeExtra(EXTRA_ENTITY)
-
-        RedAlertOverlayManager.show(this, AlertSource.FAMILY, RedAlert(entity, score, reason), fromUserTap = true)
+        if (intent == null) return
+        val data = ALERT_KEYS.mapNotNull { key -> intent.getStringExtra(key)?.let { key to it } }.toMap()
+        val push = SosPush.parse(data, intent.getLongExtra(EXTRA_SENT_TIME, 0L)) ?: return
+        ALERT_KEYS.forEach(intent::removeExtra)
+        RedAlertOverlayManager.show(this, AlertSource.FAMILY, push.alert, fromUserTap = true, actions = push.actions)
     }
 
     fun requestCallScreeningRole() {
@@ -82,9 +80,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private companion object {
-        const val EXTRA_ENTITY = "suspicious_entity"
-        const val EXTRA_SCORE = "credit_score"
-        const val EXTRA_USER_ID = "user_id"
-        const val EXTRA_SENDER_NAME = "sender_name"
+        const val EXTRA_SENT_TIME = "sent_time"
+        val ALERT_KEYS = listOf("type", "suspicious_entity", "credit_score", "user_id", "sender_name", "lat", "lng")
     }
 }

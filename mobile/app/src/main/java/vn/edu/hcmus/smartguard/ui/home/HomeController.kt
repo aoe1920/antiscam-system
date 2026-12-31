@@ -104,7 +104,8 @@ class HomeController(private val context: Context, private val scope: CoroutineS
 
     fun clearSosResult() = sosSender.clearResult()
 
-    fun sendSos() = sosSender.send(UserPrefs.getUserPhone(context), sosEntity, LocationHelper.lastKnown(context))
+    fun sendSos(aboutLookup: Boolean) =
+        sosSender.send(UserPrefs.getUserPhone(context), if (aboutLookup) sosEntity else "", LocationHelper.lastKnown(context))
 
     fun lookup() {
         when (val request = LookupInput.resolve(mode, query)) {

@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.PixelFormat
+import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -19,6 +20,8 @@ import android.view.WindowManager
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import vn.edu.hcmus.smartguard.R
+import vn.edu.hcmus.smartguard.domain.AreaAlert
+import vn.edu.hcmus.smartguard.domain.LatLng
 import vn.edu.hcmus.smartguard.domain.RedAlert
 import vn.edu.hcmus.smartguard.ui.MainActivity
 
@@ -33,18 +36,24 @@ object RedAlertOverlayManager {
     private var currentOverlayView: View? = null
     private var autoDismissTask: Runnable? = null
 
-    fun show(context: Context, source: AlertSource, alert: RedAlert, fromUserTap: Boolean = false) {
+    fun show(
+        context: Context,
+        source: AlertSource,
+        alert: RedAlert,
+        fromUserTap: Boolean = false,
+        actions: SosAlertActions = SosAlertActions()
+    ) {
         val app = context.applicationContext
         if (!fromUserTap) {
             AlertSound.play(app)
-            showHighPriorityNotification(app, source, alert)
+            showHighPriorityNotification(app, source, alert, actions)
         }
 
         if (!Settings.canDrawOverlays(app)) {
             return
         }
 
-        mainHandler.post { showOverlay(app, source, alert) }
+        mainHandler.post { showOverlay(app, source, alert, actions) }
     }
 
     fun dismiss(context: Context) {
@@ -52,7 +61,7 @@ object RedAlertOverlayManager {
         mainHandler.post { removeOverlay(app) }
     }
 
-    private fun showOverlay(context: Context, source: AlertSource, alert: RedAlert) {
+    private fun showOverlay(context: Context, source: AlertSource, alert: RedAlert, actions: SosAlertActions) {
         removeOverlay(context)
         val wm = context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager ?: return
         val screen = context.resources.displayMetrics
@@ -69,7 +78,19 @@ object RedAlertOverlayManager {
             y = screen.heightPixels * OVERLAY_TOP_PERCENT / 100
         }
 
-        val card = AlertCard.create(context, source, alert) { removeOverlay(context) }
+        fun openAndClose(intent: Intent) {
+            if (runCatching { context.startActivity(intent) }.isSuccess) removeOverlay(context)
+        }
+        val buttons = listOfNotNull(
+            actions.callPhone?.let { phone ->
+                AlertButton(context.getString(R.string.alert_overlay_call_family), main = true) { openAndClose(dial(phone)) }
+            },
+            actions.location?.let { place ->
+                AlertButton(context.getString(R.string.alert_overlay_view_location), main = false) { openAndClose(map(place)) }
+            }
+        )
+
+        val card = AlertCard.create(context, source, alert, buttons) { removeOverlay(context) }
         val added = runCatching { wm.addView(card, params) }.isSuccess
         if (added) {
             AlertCard.appear(card)
@@ -91,6 +112,12 @@ object RedAlertOverlayManager {
         currentOverlayView = null
     }
 
+    private fun dial(phone: String): Intent =
+        Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+    private fun map(place: LatLng): Intent =
+        Intent(Intent.ACTION_VIEW, Uri.parse(AreaAlert.googleMapsUrl(place))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
     fun ensureChannel(context: Context) {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
         val channel = NotificationChannel(
@@ -101,7 +128,7 @@ object RedAlertOverlayManager {
         manager.createNotificationChannel(channel)
     }
 
-    private fun showHighPriorityNotification(context: Context, source: AlertSource, alert: RedAlert) {
+    private fun showHighPriorityNotification(context: Context, source: AlertSource, alert: RedAlert, actions: SosAlertActions) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED
@@ -110,23 +137,33 @@ object RedAlertOverlayManager {
         }
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
         ensureChannel(context)
-        val openApp = PendingIntent.getActivity(
+        val notificationId = "${alert.entity}|${actions.callPhone.orEmpty()}".hashCode()
+        fun pending(requestCode: Int, intent: Intent): PendingIntent = PendingIntent.getActivity(
             context,
-            0,
-            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            requestCode,
+            intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val openApp = pending(
+            notificationId,
+            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         )
         val details = source.notice(alert)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(source.icon)
-            .setContentTitle(source.title)
+            .setContentTitle(source.titleOf(alert))
             .setContentText(details)
             .setStyle(NotificationCompat.BigTextStyle().bigText(details))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setContentIntent(openApp)
             .setAutoCancel(true)
-            .build()
-        manager.notify(source.name, alert.entity.hashCode(), notification)
+        actions.callPhone?.let {
+            notification.addAction(0, context.getString(R.string.alert_notification_action_call), pending(notificationId xor 1, dial(it)))
+        }
+        actions.location?.let {
+            notification.addAction(0, context.getString(R.string.alert_notification_action_location), pending(notificationId xor 2, map(it)))
+        }
+        manager.notify(source.name, notificationId, notification.build())
     }
 }

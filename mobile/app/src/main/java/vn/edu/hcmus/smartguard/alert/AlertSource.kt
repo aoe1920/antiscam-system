@@ -11,6 +11,8 @@ enum class AlertSource(val title: String, @DrawableRes val icon: Int, val tone: 
     EMAIL("Email nguy hiểm", R.drawable.ic_alert_email, AlertTone.ORANGE),
     FAMILY("Cảnh báo từ người thân", R.drawable.ic_alert_family, AlertTone.RED);
 
+    fun titleOf(alert: RedAlert): String = if (this == FAMILY && alert.entity == null) NEEDS_HELP else title
+
     fun advice(entityType: String): String = when (this) {
         CALL -> "Hãy từ chối cuộc gọi"
         FAMILY -> "Hãy gọi hỏi thăm ngay"
@@ -23,5 +25,9 @@ enum class AlertSource(val title: String, @DrawableRes val icon: Int, val tone: 
     }
 
     fun notice(alert: RedAlert): String =
-        if (this == FAMILY) "${alert.reason} ${AlertText.subject(alert)}" else AlertText.details(alert)
+        if (this == FAMILY) listOfNotNull(alert.reason, AlertText.subject(alert)).joinToString(" ") else AlertText.details(alert)
+
+    private companion object {
+        const val NEEDS_HELP = "Người thân cần bạn hỗ trợ"
+    }
 }

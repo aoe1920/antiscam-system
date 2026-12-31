@@ -13,6 +13,11 @@ class AlertTextTest {
     }
 
     @Test
+    fun anSosWithoutAnEntityHasNoScoreInTheNotice() {
+        assertEquals("Mẹ vừa bấm SOS.", AlertText.details(RedAlert(null, 10.0, "Mẹ vừa bấm SOS.")))
+    }
+
+    @Test
     fun aLongLinkIsCutSoTheCloseButtonStaysOnScreen() {
         assertEquals("a".repeat(80), AlertText.entity(" " + "a".repeat(80)))
         assertEquals("a".repeat(79) + "…", AlertText.entity("a".repeat(2_000)))

@@ -4,5 +4,9 @@
     <string name="alert_score_label">Điểm tín nhiệm</string>
     <string name="alert_score_description">Điểm tín nhiệm %1$s trên 100</string>
     <string name="alert_overlay_close">Đóng cảnh báo</string>
+    <string name="alert_overlay_call_family">Gọi ngay cho người thân</string>
+    <string name="alert_overlay_view_location">Xem vị trí gần nhất</string>
+    <string name="alert_notification_action_call">Gọi</string>
+    <string name="alert_notification_action_location">Xem vị trí</string>
     <string name="alert_channel_name">Cảnh báo khẩn cấp SmartGuard</string>
 </resources>

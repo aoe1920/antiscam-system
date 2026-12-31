@@ -36,6 +36,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -228,9 +229,9 @@ fun HomeScreen(activity: MainActivity) {
         scrollStates[TAB_REPORT].scrollTo(0)
     }
 
-    val sendSos: () -> Unit = {
+    fun sendSos(aboutLookup: Boolean) {
         focusManager.clearFocus()
-        controller.sendSos()
+        controller.sendSos(aboutLookup)
     }
 
     DisposableEffect(lifecycleOwner) {
@@ -323,6 +324,8 @@ fun HomeScreen(activity: MainActivity) {
                         areaOn = areaOn,
                         onArea = { areaOn = it },
                         stage = page - if (sky > 0.dp) 300.dp else 230.dp,
+                        sosEnabled = !sos.sending,
+                        onSos = { sendSos(aboutLookup = false) },
                         actions = OverviewActions(
                             openToday = { show(HomeSheet.TODAY) },
                             openMap = { show(HomeSheet.AREA) },
@@ -347,7 +350,7 @@ fun HomeScreen(activity: MainActivity) {
                         sosEnabled = !sos.sending,
                         onLookup = { act(controller::lookup) },
                         onScanQr = { act { show(HomeSheet.SCAN) } },
-                        onSos = sendSos,
+                        onSos = { sendSos(aboutLookup = true) },
                         onDetail = { show(HomeSheet.DETAIL) },
                         onReport = {
                             reports.prefill(it)
@@ -441,7 +444,8 @@ private fun TabContent(
 ) {
     val density = LocalDensity.current
     val dock = with(density) { dockHeight.toDp() }
-    val hiddenBehindTabs = with(density) { ((tabBarHeight + TabBarGap.roundToPx()) / 2).coerceAtMost(dockHeight).toDp() }
+    val hiddenPx = with(density) { ((tabBarHeight + TabBarGap.roundToPx()) / 2).coerceAtMost(dockHeight) }
+    val hiddenBehindTabs = with(density) { hiddenPx.toDp() }
     BoxWithConstraints(modifier = Modifier.fillMaxSize().padding(bottom = hiddenBehindTabs)) {
         val room = maxHeight
         Column(
@@ -452,7 +456,9 @@ private fun TabContent(
                 .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = dock - hiddenBehindTabs + 16.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(18.dp)) { content() }
+            CompositionLocalProvider(LocalDockCover provides dockHeight - hiddenPx) {
+                Column(verticalArrangement = Arrangement.spacedBy(18.dp)) { content() }
+            }
             Box(Modifier.padding(top = 40.dp)) { foot() }
         }
     }

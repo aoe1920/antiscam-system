@@ -6,12 +6,16 @@ import android.content.Context
 import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
+import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import vn.edu.hcmus.smartguard.R
 import vn.edu.hcmus.smartguard.domain.RedAlert
 import vn.edu.hcmus.smartguard.domain.RiskDisplay
+
+class AlertButton(val label: String, val main: Boolean, val onClick: () -> Unit)
 
 object AlertCard {
     private const val SHORT_LABEL = 16
@@ -19,26 +23,47 @@ object AlertCard {
     private const val APPEAR_MS = 240L
 
     @SuppressLint("InflateParams")
-    fun create(context: Context, source: AlertSource, alert: RedAlert, onClose: () -> Unit): View {
-        val root = LayoutInflater.from(context).inflate(R.layout.alert_card, null)
+    fun create(
+        context: Context,
+        source: AlertSource,
+        alert: RedAlert,
+        buttons: List<AlertButton>,
+        onClose: () -> Unit
+    ): View {
+        val inflater = LayoutInflater.from(context)
+        val root = inflater.inflate(R.layout.alert_card, null)
         root.findViewById<View>(R.id.alert_card).background = cardBackground(context, source.tone)
         root.findViewById<ImageView>(R.id.alert_icon).apply {
             background = haloBackground(context, source.tone)
             setImageResource(source.icon)
         }
         root.findViewById<TextView>(R.id.alert_source).apply {
-            text = source.title
+            text = source.titleOf(alert)
             setTextColor(source.tone.eyebrow)
         }
         root.findViewById<TextView>(R.id.alert_advice).text = source.advice(alert.entityType)
+        val label = alert.label
         root.findViewById<TextView>(R.id.alert_entity).apply {
-            text = alert.label
-            if (alert.label.length > SHORT_LABEL) setTextSize(TypedValue.COMPLEX_UNIT_SP, LONG_LABEL_SP)
+            text = label
+            visibility = if (label == null) View.GONE else View.VISIBLE
+            if (label != null && label.length > SHORT_LABEL) setTextSize(TypedValue.COMPLEX_UNIT_SP, LONG_LABEL_SP)
         }
         root.findViewById<TextView>(R.id.alert_reason).text = alert.reason
         root.findViewById<ScoreRing>(R.id.alert_ring).score = alert.creditScore
-        root.findViewById<View>(R.id.alert_score).contentDescription =
-            context.getString(R.string.alert_score_description, RiskDisplay.formatScore(alert.creditScore))
+        root.findViewById<View>(R.id.alert_score).apply {
+            visibility = if (label == null) View.GONE else View.VISIBLE
+            contentDescription = context.getString(R.string.alert_score_description, RiskDisplay.formatScore(alert.creditScore))
+        }
+        val row = root.findViewById<ViewGroup>(R.id.alert_buttons)
+        for (button in buttons) {
+            val layout = if (button.main) R.layout.alert_button_main else R.layout.alert_button_side
+            row.addView(
+                (inflater.inflate(layout, row, false) as Button).apply {
+                    text = button.label
+                    setOnClickListener { button.onClick() }
+                }
+            )
+        }
         root.findViewById<View>(R.id.alert_close).setOnClickListener { onClose() }
         return root
     }

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Button xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="8dp"
+    android:background="@drawable/bg_alert_button_side"
+    android:fontFamily="@font/plus_jakarta_sans_semibold"
+    android:minHeight="52dp"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="10dp"
+    android:stateListAnimator="@null"
+    android:textAllCaps="false"
+    android:textColor="#FFFFFF"
+    android:textSize="18sp" />
