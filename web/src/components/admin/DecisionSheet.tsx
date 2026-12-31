@@ -19,13 +19,15 @@ interface Props<D extends string> {
 
   readOnly: boolean;
   warning?: string;
+  noteLabel?: string;
+  noteMissing?: string;
   choices: [Choice<D>, Choice<D>];
   onDecide: (decision: D, note: string) => Promise<void>;
   onClose: () => void;
   children: ReactNode;
 }
 
-export default function DecisionSheet<D extends string>({ open, title, subtitle, readOnly, warning, choices, onDecide, onClose, children }: Props<D>) {
+export default function DecisionSheet<D extends string>({ open, title, subtitle, readOnly, warning, noteLabel, noteMissing, choices, onDecide, onClose, children }: Props<D>) {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState<D | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -39,6 +41,11 @@ export default function DecisionSheet<D extends string>({ open, title, subtitle,
   }, [open, title]);
 
   const decide = async (d: D) => {
+    if (noteMissing && !note.trim()) {
+      setError(noteMissing);
+      document.getElementById("ad-note")?.focus();
+      return;
+    }
     setBusy(d);
     setError(null);
     try {
@@ -57,7 +64,7 @@ export default function DecisionSheet<D extends string>({ open, title, subtitle,
           <>
             <div className="grid gap-2">
               <label htmlFor="ad-note" className="text-sm text-[var(--ink3)]">
-                Ghi chú cho quyết định (không bắt buộc)
+                {noteLabel ?? "Ghi chú cho quyết định (không bắt buộc)"}
               </label>
               <textarea
                 id="ad-note"

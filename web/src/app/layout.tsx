@@ -53,6 +53,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 Chính sách bảo mật
               </Link>
               <span aria-hidden="true">&middot;</span>
+              <Link href="/extension" className="site-foot-link">
+                Tiện ích trình duyệt
+              </Link>
+              <span aria-hidden="true">&middot;</span>
               <a
                 href="https://github.com/aoe1920/antiscam-system"
                 target="_blank"

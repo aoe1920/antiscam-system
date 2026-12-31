@@ -291,7 +291,7 @@ describe("Trang Kiểm tra", () => {
 
   it("mở chi tiết thấy điểm trừ theo nguồn và đồ thị", async () => {
     h.search.current = new URLSearchParams("type=phone");
-    api.verifyEntity.mockResolvedValue(resp({ what_if_scenarios: ["Bị yêu cầu chuyển thêm phí"] }));
+    api.verifyEntity.mockResolvedValue(resp({ risk_level: "HIGH_RISK", credit_score: 40, what_if_scenarios: ["Bị yêu cầu chuyển thêm phí"] }));
     api.fetchEntityGraph.mockResolvedValue({ nodes: [{ id: "a" }, { id: "b" }], edges: [] });
     const user = userEvent.setup();
     render(<VerifyPage />);

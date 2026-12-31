@@ -10,6 +10,7 @@ import DisputesTable from "@/components/admin/DisputesTable";
 import ScoringForm from "@/components/admin/ScoringForm";
 import AuditTable from "@/components/admin/AuditTable";
 import BanksPanel from "@/components/admin/BanksPanel";
+import DomainsPanel from "@/components/admin/DomainsPanel";
 import UsersPanel from "@/components/admin/UsersPanel";
 import { smartGuardApi } from "@/lib/api";
 import { apiErrorMessage } from "@/lib/apiError";
@@ -18,8 +19,8 @@ import { toBanks, type BankRow } from "@/lib/banks";
 import { useSession } from "@/lib/useSession";
 import { isPendingDispute, isPendingReport, outboxNotice, rowsOf, type AuditRow, type DisputeRow, type ReportRow } from "@/lib/admin";
 
-type Tab = "reports" | "disputes" | "scoring" | "banks" | "users" | "audit";
-const TAB_IDS: Tab[] = ["reports", "disputes", "scoring", "banks", "users", "audit"];
+type Tab = "reports" | "disputes" | "scoring" | "banks" | "domains" | "users" | "audit";
+const TAB_IDS: Tab[] = ["reports", "disputes", "scoring", "banks", "domains", "users", "audit"];
 
 type Load<T> = { state: "loading" } | { state: "error" } | { state: "ready"; data: T };
 
@@ -79,8 +80,8 @@ function AdminScreen() {
     setNotice({ text: message });
     loadAudit();
   };
-  const patchDispute = (id: string, status: string, message: string) => {
-    setDisputes((r) => (r.state === "ready" ? { state: "ready", data: r.data.map((x) => (x.dispute_id === id ? { ...x, status } : x)) } : r));
+  const patchDispute = (id: string, status: string, message: string, note: string) => {
+    setDisputes((r) => (r.state === "ready" ? { state: "ready", data: r.data.map((x) => (x.dispute_id === id ? { ...x, status, resolution_note: note } : x)) } : r));
     setNotice({ text: message });
 
     smartGuardApi.admin
@@ -122,6 +123,7 @@ function AdminScreen() {
     { id: "disputes", label: `Khiếu nại${count(pendingDisputes)}` },
     { id: "scoring", label: "Trọng số" },
     { id: "banks", label: "Ngân hàng" },
+    { id: "domains", label: "Tên miền" },
     { id: "users", label: "Tài khoản" },
     { id: "audit", label: "Nhật ký" },
   ];
@@ -191,6 +193,14 @@ function AdminScreen() {
         ))}
       {tab === "banks" &&
         (banks.state === "ready" ? <BanksPanel rows={banks.data} onSaved={patchBank} /> : banks.state === "error" ? failed("danh mục ngân hàng") : loading)}
+      {tab === "domains" && (
+        <DomainsPanel
+          onDone={(message, bad) => {
+            setNotice({ text: message, bad });
+            if (!bad) loadAudit();
+          }}
+        />
+      )}
       {tab === "users" && (
         <UsersPanel
           onDone={(message) => {

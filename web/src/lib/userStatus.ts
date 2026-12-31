@@ -1,5 +1,4 @@
 import type { Errors } from "./reportForm";
-import { normalizePhone } from "./verifyInput";
 
 export type UserStatus = "active" | "suspended" | "banned";
 
@@ -15,7 +14,6 @@ export const REASON_MIN = 5;
 export const MAX_SUSPEND_DAYS = 365;
 
 export interface UserStatusDraft {
-  phone: string;
   status: UserStatus;
 
   until: string;
@@ -23,10 +21,10 @@ export interface UserStatusDraft {
   confirmBan: boolean;
 }
 
-export type UserStatusField = "phone" | "until" | "reason" | "confirmBan";
-export const USER_STATUS_FIELDS: UserStatusField[] = ["phone", "until", "reason", "confirmBan"];
+export type UserStatusField = "until" | "reason" | "confirmBan";
+export const USER_STATUS_FIELDS: UserStatusField[] = ["until", "reason", "confirmBan"];
 
-export const emptyUserStatus = (): UserStatusDraft => ({ phone: "", status: "suspended", until: "", reason: "", confirmBan: false });
+export const emptyUserStatus = (status: UserStatus = "suspended"): UserStatusDraft => ({ status, until: "", reason: "", confirmBan: false });
 
 export function parseLocal(v: string): Date | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(v.trim());
@@ -38,12 +36,8 @@ export function parseLocal(v: string): Date | null {
   return t;
 }
 
-export function validateUserStatus(d: UserStatusDraft, now: Date, selfPhone?: string): Errors<UserStatusField> {
+export function validateUserStatus(d: UserStatusDraft, now: Date): Errors<UserStatusField> {
   const e: Errors<UserStatusField> = {};
-  const phone = normalizePhone(d.phone.trim());
-  if (!/^0\d{9,10}$/.test(phone)) e.phone = "Số điện thoại phải có 10 hoặc 11 chữ số.";
-  else if (d.status !== "active" && selfPhone && phone === normalizePhone(selfPhone)) e.phone = "Không thể tự khóa tài khoản đang đăng nhập.";
-
   if (d.status === "suspended") {
     const t = parseLocal(d.until);
     if (!t) e.until = "Chọn thời điểm hết hạn khóa.";
@@ -57,12 +51,9 @@ export function validateUserStatus(d: UserStatusDraft, now: Date, selfPhone?: st
   return e;
 }
 
-export function toUserStatusPayload(d: UserStatusDraft): { phone: string; body: { status: UserStatus; suspended_until: string | null; reason: string } } {
+export function toUserStatusPayload(d: UserStatusDraft): { status: UserStatus; suspended_until: string | null; reason: string } {
   const until = d.status === "suspended" ? parseLocal(d.until) : null;
-  return {
-    phone: normalizePhone(d.phone.trim()),
-    body: { status: d.status, suspended_until: until ? until.toISOString() : null, reason: d.reason.trim() },
-  };
+  return { status: d.status, suspended_until: until ? until.toISOString() : null, reason: d.reason.trim() };
 }
 
 export function minLocal(now: Date): string {

@@ -6,7 +6,7 @@ import { Bell } from "lucide-react";
 import PushToggle from "./PushToggle";
 import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import { smartGuardApi } from "@/lib/api";
-import { formatDistance, toAreaAlerts, type AreaAlert } from "@/lib/area";
+import { toAreaAlerts, type AreaAlert } from "@/lib/area";
 import { toFamilyAlerts, type FamilyAlert } from "@/lib/family";
 import { countUnread, markSeen, readSeen } from "@/lib/notifySeen";
 import { formatPhone } from "@/lib/phone";
@@ -19,6 +19,7 @@ type Load<T> = { state: "idle" } | { state: "loading" } | { state: "error" } | {
 
 export const FAMILY_POLL_MS = 60_000;
 const FAMILY_SHOWN = 5;
+const AREA_SHOWN = 5;
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const when = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
@@ -96,7 +97,7 @@ export default function NotifyBell() {
   }, []);
   useDismiss(open, close, wrap, btn);
 
-  const areaItems = area.state === "ready" ? area.items : [];
+  const areaItems = area.state === "ready" ? area.items.slice(0, AREA_SHOWN) : [];
   const familyItems = family.state === "ready" ? family.items.slice(0, FAMILY_SHOWN) : [];
 
   return (
@@ -174,7 +175,7 @@ export default function NotifyBell() {
 
           <section className="nt-sec" aria-labelledby={`${panelId}-area`}>
             <h3 id={`${panelId}-area`} className="nt-h">
-              Quanh bạn (3 km)
+              Cảnh báo khu vực mới
             </h3>
             {area.state === "loading" && <p className="bell-muted">Đang tải…</p>}
             {area.state === "error" && (
@@ -185,14 +186,13 @@ export default function NotifyBell() {
                 </button>
               </p>
             )}
-            {area.state === "ready" && areaItems.length === 0 && <p className="bell-muted">Chưa có cảnh báo nào quanh khu vực.</p>}
+            {area.state === "ready" && areaItems.length === 0 && <p className="bell-muted">Chưa có cảnh báo nào ở các khu vực.</p>}
             {areaItems.length > 0 && (
-              <ul className="bell-list" aria-label="Cảnh báo quanh bạn">
+              <ul className="bell-list" aria-label="Cảnh báo khu vực mới">
                 {areaItems.map((a) => (
                   <li key={a.id}>
                     <span className="bell-dot" style={{ background: riskOf(a.level).color }} aria-hidden="true" />
                     <span className="bell-text">{a.title}</span>
-                    <span className="bell-dist">{formatDistance(a.distance_meters)}</span>
                   </li>
                 ))}
               </ul>

@@ -4,7 +4,6 @@ import { MAX_SUSPEND_DAYS, emptyUserStatus, minLocal, parseLocal, toUserStatusPa
 const NOW = new Date(2026, 11, 19, 10, 30);
 const draft = (p: Partial<UserStatusDraft> = {}): UserStatusDraft => ({
   ...emptyUserStatus(),
-  phone: "0912345678",
   until: "2026-12-26T18:00",
   reason: "Gửi tin nhắn lừa đảo hàng loạt",
   ...p,
@@ -49,28 +48,20 @@ describe("validateUserStatus", () => {
   it("khóa vĩnh viễn phải xác nhận", () => {
     expect(Object.keys(validateUserStatus(draft({ status: "banned" }), NOW))).toEqual(["confirmBan"]);
   });
-
-  it("không cho tự khóa chính mình, kể cả khi nhập dạng +84; mở khóa chính mình thì được", () => {
-    expect(validateUserStatus(draft({ phone: "+84 912 345 678" }), NOW, "0912345678").phone).toMatch(/tự khóa/);
-    expect(validateUserStatus(draft({ status: "active" }), NOW, "0912345678")).toEqual({});
-  });
-
-  it("số điện thoại sai", () => {
-    expect(Object.keys(validateUserStatus(draft({ phone: "12345" }), NOW))).toEqual(["phone"]);
-  });
 });
 
 describe("toUserStatusPayload", () => {
-  it("chuẩn hóa số, đổi hạn sang ISO, cắt khoảng trắng lý do", () => {
-    expect(toUserStatusPayload(draft({ phone: "+84 912 345 678", reason: "  spam  " }))).toEqual({
-      phone: "0912345678",
-      body: { status: "suspended", suspended_until: new Date(2026, 11, 26, 18, 0).toISOString(), reason: "spam" },
+  it("đổi hạn sang ISO, cắt khoảng trắng lý do", () => {
+    expect(toUserStatusPayload(draft({ reason: "  spam  " }))).toEqual({
+      status: "suspended",
+      suspended_until: new Date(2026, 11, 26, 18, 0).toISOString(),
+      reason: "spam",
     });
   });
 
   it("không phải khóa tạm thì không gửi hạn", () => {
-    expect(toUserStatusPayload(draft({ status: "banned" })).body.suspended_until).toBeNull();
-    expect(toUserStatusPayload(draft({ status: "active" })).body.suspended_until).toBeNull();
+    expect(toUserStatusPayload(draft({ status: "banned" })).suspended_until).toBeNull();
+    expect(toUserStatusPayload(draft({ status: "active" })).suspended_until).toBeNull();
   });
 });
 

@@ -3,9 +3,13 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
+import HistoryAccess from "@/components/family/HistoryAccess";
 import MemberList from "@/components/family/MemberList";
 import InviteForm from "@/components/family/InviteForm";
+import MyCode from "@/components/family/MyCode";
+import SharedHistory from "@/components/family/SharedHistory";
 import MoreMenu, { type MoreMenuHandle } from "@/components/ui/MoreMenu";
+import Segmented from "@/components/ui/Segmented";
 import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import { smartGuardApi } from "@/lib/api";
 import { apiErrorMessage } from "@/lib/apiError";
@@ -36,6 +40,7 @@ export default function FamilyPage() {
   const [notice, setNotice] = useState<{ text: string; error?: boolean } | null>(null);
   const [panel, setPanel] = useState<"invite" | "leave" | null>(null);
   const [sent, setSent] = useState<string | null>(null);
+  const [start, setStart] = useState<"invite" | "code">("invite");
   const menu = useRef<MoreMenuHandle>(null);
   const sentHead = useRef<HTMLHeadingElement>(null);
   const closePanel = () => {
@@ -138,6 +143,21 @@ export default function FamilyPage() {
     return null;
   };
 
+  const inviteByCode = async (code: string): Promise<string | null> => {
+    setNotice(null);
+    let phone: string;
+    try {
+      phone = (await smartGuardApi.family.inviteByCode(me, code)).member_phone;
+    } catch (err) {
+      return apiErrorMessage(err, "Chưa mời được bằng mã này.");
+    }
+    setSent(phone);
+    await refresh();
+    return null;
+  };
+  const relatives = family?.members.filter((m) => !m.isMe && m.status === "active") ?? [];
+  const sharing = relatives.filter((m) => m.sharesWithMe);
+
   const inviterOf = (i: FamilyInvite) => (i.ownerName ? i.ownerName : formatPhone(i.ownerPhone));
 
   return (
@@ -232,7 +252,7 @@ export default function FamilyPage() {
               <h2 id="fm-invite-card-title" className="rp-head">
                 Mời thêm người thân
               </h2>
-              {family && <InviteForm myPhone={me} family={family} onInvite={invite} onCancel={closePanel} labelledBy="fm-invite-card-title" />}
+              {family && <InviteForm myPhone={me} family={family} onInvite={invite} onCode={inviteByCode} onCancel={closePanel} labelledBy="fm-invite-card-title" />}
             </>
           )}
         </section>
@@ -262,7 +282,7 @@ export default function FamilyPage() {
           <p className="vf-muted">
             {family
               ? "Khi một người gặp đối tượng lừa đảo nguy hiểm, tất cả thành viên còn lại đều nhận được cảnh báo."
-              : "Bạn chưa có gia đình. Mời người thân bằng số điện thoại để tạo gia đình; khi một người gặp đối tượng nguy hiểm, cả nhà đều được báo."}
+              : "Bạn chưa có gia đình. Hãy mời người thân, hoặc đưa mã của bạn để người thân mời. Khi một người gặp đối tượng nguy hiểm, cả nhà đều được báo."}
           </p>
           {family && panel === "leave" && (
             <div className="fm-leave" role="group" aria-label="Xác nhận rời gia đình">
@@ -284,7 +304,19 @@ export default function FamilyPage() {
               </button>
             </div>
           )}
-          {!family && !sent && <InviteForm myPhone={me} family={null} onInvite={invite} />}
+          {!family && !sent && (
+            <Segmented
+              options={[
+                { id: "invite", label: "Mời người thân" },
+                { id: "code", label: "Mã của tôi" },
+              ]}
+              value={start}
+              onChange={setStart}
+              label="Cách vào gia đình"
+            />
+          )}
+          {!family && !sent && start === "invite" && <InviteForm myPhone={me} family={null} onInvite={invite} onCode={inviteByCode} />}
+          {!family && !sent && start === "code" && <MyCode phone={me} />}
           {family && (
             <MemberList
               members={family.members}
@@ -307,6 +339,20 @@ export default function FamilyPage() {
           )}
         </section>
       )}
+
+      {relatives.length > 0 && (
+        <HistoryAccess
+          members={relatives}
+          onShare={(m, allowed) =>
+            act(
+              () => smartGuardApi.family.shareHistory(me, m.phone, allowed),
+              allowed ? `${display(m)} đã xem được lịch sử cảnh báo của bạn.` : `${display(m)} không còn xem được lịch sử cảnh báo của bạn.`,
+              "Chưa đổi được quyền xem lịch sử.",
+            )
+          }
+        />
+      )}
+      {sharing.length > 0 && <SharedHistory myPhone={me} members={sharing} />}
 
       {view && family && (
         <section className="rp-card frost" aria-labelledby="fm-alerts">

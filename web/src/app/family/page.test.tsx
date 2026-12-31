@@ -3,16 +3,29 @@ import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 const h = vi.hoisted(() => ({
-  family: { get: vi.fn(), invite: vi.fn(), respond: vi.fn(), leave: vi.fn(), remove: vi.fn(), mute: vi.fn(), alerts: vi.fn() },
+  family: {
+    get: vi.fn(),
+    invite: vi.fn(),
+    respond: vi.fn(),
+    leave: vi.fn(),
+    remove: vi.fn(),
+    mute: vi.fn(),
+    alerts: vi.fn(),
+    myCode: vi.fn(),
+    inviteByCode: vi.fn(),
+    shareHistory: vi.fn(),
+    history: vi.fn(),
+  },
+  decodeQrImage: vi.fn(),
 }));
-vi.mock("@/lib/api", () => ({ smartGuardApi: { family: h.family } }));
+vi.mock("@/lib/api", () => ({ smartGuardApi: { family: h.family, decodeQrImage: h.decodeQrImage } }));
 
 import FamilyPage from "./page";
 import { clearSession, saveSession } from "@/lib/auth";
 
 const ME = "0912345678";
-const signIn = (phone = ME) =>
-  saveSession({ token: "t", user: { user_id: "u-1", full_name: "A", phone, role: "user" }, expiresAt: Date.now() + 60_000 });
+const signIn = (phone = ME, lastsMs = 60_000) =>
+  saveSession({ token: "t", user: { user_id: "u-1", full_name: "A", phone, role: "user" }, expiresAt: Date.now() + lastsMs });
 const member = (phone: string, over: Record<string, unknown> = {}) => ({
   phone,
   full_name: null,
@@ -55,7 +68,7 @@ describe("Trang Gia đình", () => {
     signIn();
     h.family.get.mockResolvedValue(OWNED());
     h.family.alerts.mockResolvedValue({ alerts: [] });
-    for (const k of ["invite", "respond", "leave", "remove", "mute"] as const) h.family[k].mockResolvedValue({});
+    for (const k of ["invite", "respond", "leave", "remove", "mute", "shareHistory"] as const) h.family[k].mockResolvedValue({});
   });
   afterEach(() => {
     clearSession();
@@ -89,7 +102,7 @@ describe("Trang Gia đình", () => {
     expect(screen.queryByText(/App SmartGuard trên điện thoại/)).toBeNull();
     expect(screen.queryByRole("region", { name: "Lời mời vào gia đình" })).toBeNull();
     expect(screen.queryByText(/biểu tượng chuông/)).toBeNull();
-    expect(screen.queryByRole("switch")).toBeNull();
+    expect(screen.queryByRole("switch", { name: /thông báo/i })).toBeNull();
     expect(screen.getByText("Chưa có cảnh báo nào từ người thân.")).toBeInTheDocument();
   });
 
@@ -472,6 +485,114 @@ describe("Trang Gia đình", () => {
     await list();
     await act(async () => late(view(null)));
     expect(await list()).toBeInTheDocument();
+  });
+
+  describe("mã của tôi", () => {
+    beforeEach(() => {
+      h.family.get.mockResolvedValue(view(null));
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("hiện mã, đếm ngược, hết hạn thì ẩn mã và cho tạo mã mới", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      signIn(ME, 3_600_000);
+      h.family.myCode.mockResolvedValue({ code: "SGF1.x", qr: ["10", "01"], expires_in_sec: 600 });
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      render(<FamilyPage />);
+      await user.click(await screen.findByRole("radio", { name: "Mã của tôi" }));
+      expect(h.family.myCode).not.toHaveBeenCalled();
+      expect(screen.queryByLabelText("Số điện thoại người thân")).toBeNull();
+      await user.click(screen.getByRole("button", { name: "Hiện mã của tôi" }));
+      expect(h.family.myCode).toHaveBeenCalledWith(ME);
+      const picture = await screen.findByRole("img", { name: "Mã QR của tôi" });
+      expect(picture).toHaveAttribute("viewBox", "0 0 10 10");
+      expect(picture.querySelector("path")).toHaveAttribute("d", "M0 0h1v1h-1zM1 1h1v1h-1z");
+      expect(screen.getByText(/Dùng được một lần/)).toHaveTextContent(/còn (10:00|9:5\d)/);
+      act(() => void vi.advanceTimersByTime(600_000));
+      expect(screen.queryByRole("img", { name: "Mã QR của tôi" })).toBeNull();
+      expect(screen.getByText("Mã đã hết hạn. Hãy tạo mã mới.")).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Tạo mã mới" }));
+      expect(await screen.findByRole("img", { name: "Mã QR của tôi" })).toBeInTheDocument();
+      expect(h.family.myCode).toHaveBeenCalledTimes(2);
+    });
+
+    it("máy chủ chưa mở chức năng thì báo đúng lời máy chủ", async () => {
+      h.family.myCode.mockRejectedValue(httpError(503, { message: "Máy chủ chưa mở chức năng này, hãy thử lại sau" }));
+      const user = userEvent.setup();
+      render(<FamilyPage />);
+      await user.click(await screen.findByRole("radio", { name: "Mã của tôi" }));
+      await user.click(screen.getByRole("button", { name: "Hiện mã của tôi" }));
+      expect(await screen.findByRole("alert")).toHaveTextContent("Máy chủ chưa mở chức năng này");
+    });
+
+    it("đọc mã từ ảnh rồi gửi lời mời; mã hết hạn thì báo tại chỗ", async () => {
+      h.decodeQrImage.mockResolvedValue("SGF1.ma-cua-lan");
+      h.family.inviteByCode.mockRejectedValueOnce(httpError(410, { message: "Mã đã hết hạn, hãy nhờ người thân tạo mã mới" }));
+      const user = userEvent.setup();
+      render(<FamilyPage />);
+      const picture = new File(["x"], "ma.png", { type: "image/png" });
+      await user.upload(await screen.findByLabelText("Chọn ảnh chụp mã"), picture);
+      expect(await screen.findByRole("alert")).toHaveTextContent("Mã đã hết hạn");
+      h.family.inviteByCode.mockResolvedValue({ member_phone: "0987654321" });
+      await user.upload(screen.getByLabelText("Chọn ảnh chụp mã"), picture);
+      expect(await screen.findByRole("heading", { name: "Đã gửi lời mời" })).toBeInTheDocument();
+      expect(h.family.inviteByCode).toHaveBeenLastCalledWith(ME, "SGF1.ma-cua-lan");
+      expect(screen.getByRole("status")).toHaveTextContent("0987 654 321");
+    });
+  });
+
+  describe("lịch sử cảnh báo", () => {
+    it("mặc định không ai xem được; bật cho một người thì gọi API và hiện tên người đó", async () => {
+      const user = userEvent.setup();
+      render(<FamilyPage />);
+      const card = await screen.findByRole("region", { name: "Ai xem được lịch sử cảnh báo của tôi" });
+      expect(within(card).getByText("Hiện không ai xem được.")).toBeInTheDocument();
+      const switches = within(card).getAllByRole("switch");
+      expect(switches).toHaveLength(1);
+      expect(switches[0]).toHaveAttribute("aria-checked", "false");
+      h.family.get.mockResolvedValue(
+        view([member(ME, { is_owner: true }), member("0987654321", { full_name: "Trần Thị Lan", can_view_my_history: true })]),
+      );
+      await user.click(switches[0]);
+      expect(h.family.shareHistory).toHaveBeenCalledWith(ME, "0987654321", true);
+      expect(await within(card).findByText("Đang xem được: Trần Thị Lan")).toBeInTheDocument();
+      await user.click(within(card).getByRole("switch", { name: /Trần Thị Lan/ }));
+      expect(h.family.shareHistory).toHaveBeenLastCalledWith(ME, "0987654321", false);
+    });
+
+    it("chỉ người đã cho phép mới có nút xem; bảng chỉ có loại, mức và giờ", async () => {
+      h.family.get.mockResolvedValue(
+        view([
+          member(ME, { is_owner: true }),
+          member("0987654321", { full_name: "Trần Thị Lan", shares_history_with_me: true }),
+          member("0922000222"),
+        ]),
+      );
+      h.family.history.mockResolvedValue({
+        member_phone: "0987654321",
+        items: [{ entity_type: "text", label: "Tin nhắn, bài đăng", risk_level: "CRITICAL", created_at: "2026-12-26T00:30:00Z" }],
+      });
+      const user = userEvent.setup();
+      render(<FamilyPage />);
+      const card = await screen.findByRole("region", { name: "Người thân cho tôi xem lịch sử" });
+      expect(within(card).getAllByRole("button")).toHaveLength(1);
+      await user.click(within(card).getByRole("button", { name: "Xem lịch sử cảnh báo của Trần Thị Lan" }));
+      expect(h.family.history).toHaveBeenCalledWith(ME, "0987654321");
+      const sheet = screen.getByRole("dialog", { name: "Cảnh báo của Trần Thị Lan" });
+      const row = await within(sheet).findByRole("listitem");
+      expect(row).toHaveTextContent(/^Tin nhắn, bài đăngNguy hiểm\d\d:30 ngày 26\/12\/2026$/);
+    });
+
+    it("quyền vừa bị tắt thì bảng báo lỗi, không hiện dữ liệu cũ", async () => {
+      h.family.get.mockResolvedValue(view([member(ME), member("0987654321", { shares_history_with_me: true })]));
+      h.family.history.mockRejectedValue(httpError(403, { message: "Người này chưa cho bạn xem lịch sử cảnh báo" }));
+      const user = userEvent.setup();
+      render(<FamilyPage />);
+      await user.click(await screen.findByRole("button", { name: /Xem lịch sử cảnh báo của/ }));
+      expect(await screen.findByRole("alert")).toHaveTextContent("Người này chưa cho bạn xem");
+    });
   });
 
   it("đăng xuất giữa chừng thì quay về màn mời đăng nhập", async () => {

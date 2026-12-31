@@ -10,6 +10,10 @@ export interface FamilyMember {
   isMe: boolean;
   muted: boolean;
   joinedAt: string | null;
+  /** This person can see my dangerous results. Only I can change it. */
+  seesMine: boolean;
+  /** I can see the dangerous results of this person. */
+  sharesWithMe: boolean;
 }
 
 export interface Family {
@@ -31,6 +35,12 @@ export interface FamilyInvite {
 export interface FamilyView {
   family: Family | null;
   invites: FamilyInvite[];
+}
+
+export interface SharedResult {
+  label: string;
+  level: string | null;
+  at: Date | null;
 }
 
 export interface FamilyAlert {
@@ -63,6 +73,8 @@ function toMember(v: unknown): FamilyMember | null {
     isMe: r.is_me === true,
     muted: r.muted === true,
     joinedAt: text(r.joined_at),
+    seesMine: r.can_view_my_history === true,
+    sharesWithMe: r.shares_history_with_me === true,
   };
 }
 
@@ -115,6 +127,18 @@ export function toFamilyAlerts(raw: unknown): FamilyAlert[] {
     });
   });
   return out;
+}
+
+export function toSharedResults(raw: unknown): SharedResult[] {
+  const list = obj(raw)?.items;
+  if (!Array.isArray(list)) return [];
+  return list.flatMap((v) => {
+    const r = obj(v);
+    const label = text(r?.label);
+    if (!r || !label) return [];
+    const at = typeof r.created_at === "string" ? new Date(r.created_at) : null;
+    return [{ label, level: text(r.risk_level), at: at && !Number.isNaN(at.getTime()) ? at : null }];
+  });
 }
 
 export function validateInvite(draft: string, myPhone: string, family: Family | null): string | null {

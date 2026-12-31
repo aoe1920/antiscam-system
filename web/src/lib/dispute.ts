@@ -1,38 +1,65 @@
-export type DocKey = (typeof DOC_FIELDS)[number][0];
+import { formatDeadline } from "./reportForm";
 
-export interface DisputeDoc {
-  key: DocKey;
+const PAPER_LABEL = {
+  front: "CCCD mặt trước",
+  back: "CCCD mặt sau",
+  bank: "Xác nhận ngân hàng",
+} as const;
+
+export type PaperKind = keyof typeof PAPER_LABEL;
+
+export interface Paper {
+  kind: PaperKind;
   label: string;
-  url: string;
 }
 
-const DOC_FIELDS = [
-  ["citizen_id_front_url", "CCCD mặt trước"],
-  ["citizen_id_back_url", "CCCD mặt sau"],
-  ["bank_confirmation_url", "Xác nhận ngân hàng"],
-] as const;
+const PAPER_KINDS = Object.keys(PAPER_LABEL) as PaperKind[];
 
-const PLACEHOLDER_HOST = "storage.smartguard.vn";
-
-export function realDocUrl(value: unknown): string | null {
-  if (typeof value !== "string") return null;
-  let u: URL;
-  try {
-    u = new URL(value.trim());
-  } catch {
-    return null;
-  }
-  if (u.protocol !== "https:" || u.hostname === PLACEHOLDER_HOST) return null;
-  return u.href;
+export function papersOf(documents: unknown): Paper[] {
+  const sent = Array.isArray(documents) ? documents : [];
+  return PAPER_KINDS.filter((kind) => sent.includes(kind)).map((kind) => ({ kind, label: PAPER_LABEL[kind] }));
 }
 
-export function disputeDocs(row: Partial<Record<DocKey, unknown>>): DisputeDoc[] {
-  const out: DisputeDoc[] = [];
-  for (const [key, label] of DOC_FIELDS) {
-    const url = realDocUrl(row[key]);
-    if (url) out.push({ key, label, url });
-  }
-  return out;
+export function paperLinks(documents: unknown): (Paper & { url: string })[] {
+  const rows = Array.isArray(documents) ? (documents as ({ kind?: unknown; url?: unknown } | null)[]) : [];
+  return PAPER_KINDS.flatMap((kind) => {
+    const url = rows.find((r) => r?.kind === kind)?.url;
+    return typeof url === "string" && /^https?:\/\//.test(url) ? [{ kind, label: PAPER_LABEL[kind], url }] : [];
+  });
+}
+
+export interface TrackedDispute {
+  id: string;
+  tone: "wait" | "ok" | "no";
+  status: string;
+  sentAt: string;
+  deadline: string;
+  overdue: boolean;
+  answeredAt: string;
+  note: string;
+}
+
+const APPLICANT_STATUS: Record<string, { tone: TrackedDispute["tone"]; status: string }> = {
+  PROCESSING: { tone: "wait", status: "Đang xử lý" },
+  ACCEPTED: { tone: "ok", status: "Đã chấp nhận, nhãn cảnh báo được gỡ" },
+  REJECTED: { tone: "no", status: "Không chấp nhận, nhãn cảnh báo giữ nguyên" },
+};
+
+export function toTracked(raw: unknown): TrackedDispute | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  const known = APPLICANT_STATUS[String(r.status)];
+  if (typeof r.dispute_id !== "string" || !known) return null;
+  const at = (v: unknown) => (typeof v === "string" ? formatDeadline(v) : "");
+  return {
+    id: r.dispute_id,
+    ...known,
+    sentAt: at(r.created_at),
+    deadline: at(r.deadline_at),
+    overdue: r.is_overdue === true,
+    answeredAt: at(r.resolved_at),
+    note: typeof r.resolution_note === "string" ? r.resolution_note.trim() : "",
+  };
 }
 
 const TIER_LABEL: Record<string, string> = {
@@ -42,10 +69,10 @@ const TIER_LABEL: Record<string, string> = {
 };
 
 const KYC_OK = "KYC_ID_IMAGES_ATTACHED";
-const KYC_FAKE = "KYC_ID_IMAGES_PLACEHOLDER";
+const KYC_MISSING = "KYC_ID_IMAGES_MISSING";
 
 const CHECK_LABEL: Record<string, string> = {
-  [KYC_FAKE]: "Chưa có ảnh CCCD thật, mới có link mặc định",
+  [KYC_MISSING]: "Thiếu ảnh CCCD hai mặt",
   VALID_12_DIGIT_CCCD: "Số CCCD đủ 12 chữ số",
   CCCD_NOT_12_DIGITS: "Số CCCD không đủ 12 chữ số",
   KYC_ID_IMAGES_ATTACHED: "Có ảnh CCCD hai mặt",
@@ -69,14 +96,14 @@ export interface VerificationView {
   approvedReports: number | null;
 }
 
-export function verificationOf(raw: unknown, idImagesReal = true): VerificationView | null {
+export function verificationOf(raw: unknown, hasIdPhotos = true): VerificationView | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Record<string, unknown>;
   let passed = strings(r.checks_passed);
   let failed = strings(r.checks_failed);
-  if (!idImagesReal && passed.includes(KYC_OK)) {
+  if (!hasIdPhotos && passed.includes(KYC_OK)) {
     passed = passed.filter((c) => c !== KYC_OK);
-    failed = [...failed, KYC_FAKE];
+    failed = [...failed, KYC_MISSING];
   }
   const tierCode = typeof r.verification_tier === "string" ? r.verification_tier : "";
   if (!tierCode && passed.length === 0 && failed.length === 0) return null;

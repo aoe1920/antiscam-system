@@ -40,6 +40,7 @@ describe("deadlineText", () => {
     expect(deadlineText("2026-12-12T13:30:00Z", now)).toEqual({ text: "Còn 5 giờ", overdue: false, urgent: true });
     expect(deadlineText("2026-12-12T08:20:00Z", now)?.text).toBe("Còn dưới 1 giờ");
     expect(deadlineText("2026-12-12T04:00:00Z", now)).toEqual({ text: "Quá hạn 4 giờ", overdue: true, urgent: false });
+    expect(deadlineText("2026-12-11T02:00:00Z", now)?.text).toBe("Quá hạn 30 giờ");
     expect(deadlineText(undefined, now)).toBeNull();
   });
 });

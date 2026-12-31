@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Field from "@/components/ui/Field";
+import ScanCode from "./ScanCode";
 import { normalizePhone } from "@/lib/verifyInput";
 import { validateInvite, type Family } from "@/lib/family";
 
@@ -9,11 +10,12 @@ interface Props {
   myPhone: string;
   family: Family | null;
   onInvite: (phone: string) => Promise<string | null>;
+  onCode: (code: string) => Promise<string | null>;
   onCancel?: () => void;
   labelledBy?: string;
 }
 
-export default function InviteForm({ myPhone, family, onInvite, onCancel, labelledBy }: Props) {
+export default function InviteForm({ myPhone, family, onInvite, onCode, onCancel, labelledBy }: Props) {
   const [phone, setPhone] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -75,6 +77,7 @@ export default function InviteForm({ myPhone, family, onInvite, onCancel, labell
           </button>
         )}
       </div>
+      <ScanCode onCode={onCode} />
     </form>
   );
 }

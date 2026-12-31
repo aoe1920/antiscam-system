@@ -2,7 +2,11 @@
 
 import dynamic from "next/dynamic";
 import type { GraphEdgeItem, GraphNodeItem } from "@/lib/api";
-import { PENALTY_ROWS, type ResultView } from "@/lib/verifyResult";
+import type { ScoringConfig } from "@/lib/scoringConfig";
+import type { ResultView } from "@/lib/verifyResult";
+import GraphPathView from "./GraphPathView";
+import ScoreExplanation from "./ScoreExplanation";
+import WhatIfSteps from "./WhatIfSteps";
 
 const EntityGraphCanvas = dynamic(() => import("@/components/EntityGraphCanvas").then((m) => m.EntityGraphCanvas), {
   ssr: false,
@@ -20,13 +24,25 @@ const money = (n: number) => new Intl.NumberFormat("vi-VN").format(n) + " đ";
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="grid gap-2.5">
-      <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink3)]">{title}</h3>
+      <h3 className="text-sm font-semibold text-[var(--ink)]">{title}</h3>
       {children}
     </section>
   );
 }
 
-export default function ResultDetail({ view, graph }: { view: ResultView; graph: GraphState }) {
+export default function ResultDetail({
+  view,
+  graph,
+  scoringConfig,
+}: {
+  view: ResultView;
+  graph: GraphState;
+  scoringConfig?: ScoringConfig;
+}) {
+  const hasBreakdown = (view.scoreExplanation ?? null) !== null || view.penalties !== null;
+  const hasGraphSection = (view.graphPath ?? null) !== null || (view.graphNote ?? null) !== null || graph.state !== "none";
+  const showWhatIf = view.risk.level !== "SAFE" && view.whatIf.length > 0;
+
   return (
     <div className="grid gap-6">
       {view.message && <p className="text-[15px] leading-relaxed text-[var(--ink2)]">{view.message}</p>}
@@ -68,27 +84,14 @@ export default function ResultDetail({ view, graph }: { view: ResultView; graph:
         </Block>
       )}
 
-      {view.penalties && (
-        <Block title="Điểm trừ theo từng nguồn">
-          <ul className="grid gap-3">
-            {PENALTY_ROWS.map((row) => {
-              const v = Number(view.penalties?.[row.key]) || 0;
-              const pct = Math.min(100, Math.max(0, v));
-              return (
-                <li key={row.key} className="grid gap-1.5">
-                  <div className="flex justify-between text-sm">
-                    <span>
-                      {row.label} <span className="text-[var(--ink3)]">· trọng số {row.weight.toLocaleString("vi-VN")}</span>
-                    </span>
-                    <b>{Math.round(pct)}</b>
-                  </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
-                    <div className="h-full rounded-full" style={{ width: `${pct}%`, background: view.risk.color }} />
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+      {hasBreakdown && (
+        <Block title="Cách tính điểm">
+          <ScoreExplanation
+            explanation={view.scoreExplanation ?? null}
+            penalties={view.penalties}
+            config={scoringConfig}
+            accentColor={view.risk.color}
+          />
         </Block>
       )}
 
@@ -102,13 +105,9 @@ export default function ResultDetail({ view, graph }: { view: ResultView; graph:
         </Block>
       )}
 
-      {view.whatIf.length > 0 && (
+      {showWhatIf && (
         <Block title="Nếu bạn làm theo, chuyện có thể diễn ra">
-          <ol className="grid list-decimal gap-1.5 pl-5 text-sm text-[var(--ink2)]">
-            {view.whatIf.map((s, i) => (
-              <li key={i}>{s}</li>
-            ))}
-          </ol>
+          <WhatIfSteps steps={view.whatIf} riskLevel={view.risk.level} />
         </Block>
       )}
 
@@ -125,11 +124,17 @@ export default function ResultDetail({ view, graph }: { view: ResultView; graph:
         </Block>
       )}
 
-      {graph.state !== "none" && (
+      {hasGraphSection && (
         <Block title="Liên kết với thực thể khác">
+          <GraphPathView path={view.graphPath ?? null} note={view.graphNote ?? null} />
           {graph.state === "loading" && <p className="text-sm text-[var(--ink3)]">Đang tải đồ thị…</p>}
-          {graph.state === "error" && <p className="text-sm text-[var(--ink3)]">Chưa tải được đồ thị liên kết.</p>}
-          {graph.state === "ready" && <EntityGraphCanvas nodes={graph.nodes} edges={graph.edges} />}
+          {graph.state === "error" && !view.graphNote && (
+            <p className="text-sm text-[var(--ink3)]">Hiện chưa xem được các mối liên kết với tố cáo khác.</p>
+          )}
+          {graph.state === "ready" &&
+            (graph.nodes.length >= 2 || (!view.graphPath && !view.graphNote)) && (
+              <EntityGraphCanvas nodes={graph.nodes} edges={graph.edges} />
+            )}
         </Block>
       )}
     </div>

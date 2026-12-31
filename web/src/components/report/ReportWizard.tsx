@@ -3,11 +3,13 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, CircleCheck } from "lucide-react";
+import LocationPicker from "@/components/area/LocationPicker";
 import Field from "@/components/ui/Field";
 import Segmented from "@/components/ui/Segmented";
 import { smartGuardApi } from "@/lib/api";
 import { apiErrorMessage } from "@/lib/apiError";
 import { formatPhone, formatPhoneAsTyped } from "@/lib/phone";
+import { describePlace } from "@/lib/places";
 import {
   DESC_MAX,
   INCIDENTS,
@@ -121,6 +123,7 @@ export default function ReportWizard({ initialType, initialValue }: Props) {
         incident_type: draft.incident as string,
         description: draft.description.trim(),
         evidence: draft.evidence as File,
+        ...(draft.place && { place: draft.place }),
       });
       setDone({ id: res.report_id });
     } catch (err) {
@@ -240,6 +243,13 @@ export default function ReportWizard({ initialType, initialValue }: Props) {
               />
             )}
           </Field>
+          <fieldset className="rp-place" aria-describedby="rp-place-hint">
+            <legend className="rp-place-title">Nơi xảy ra (không bắt buộc)</legend>
+            <p id="rp-place-hint" className="vf-muted">
+              Nếu tố cáo được duyệt, người ở gần đó sẽ nhận được cảnh báo. Họ chỉ thấy khu vực gần đúng.
+            </p>
+            <LocationPicker value={draft.place} onChange={(at) => set("place", at)} />
+          </fieldset>
         </>
       )}
 
@@ -273,6 +283,8 @@ export default function ReportWizard({ initialType, initialValue }: Props) {
             </dd>
             <dt>Loại</dt>
             <dd>{incident?.label ?? "—"}</dd>
+            <dt>Nơi xảy ra</dt>
+            <dd>{draft.place ? describePlace(draft.place) : "Không ghi"}</dd>
           </dl>
 
           <label className="rp-agree">

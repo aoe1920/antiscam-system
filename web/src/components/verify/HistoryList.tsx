@@ -6,8 +6,11 @@ import { Search, X } from "lucide-react";
 import { formatPhone } from "@/lib/phone";
 import { formatScore, verifiedRiskOf } from "@/lib/risk";
 import { matchesQuery } from "@/lib/historySearch";
+import { HISTORY_PAGE, type HistorySearch } from "@/lib/historyApi";
+import { useHistorySearch } from "@/hooks/useHistorySearch";
 
 export const HISTORY_SHOWN = 10;
+const HISTORY_STEP = 20;
 
 export type HistoryState = { state: "loading" } | { state: "error" } | { state: "ready"; items: unknown[]; local?: boolean };
 
@@ -52,15 +55,30 @@ function toRows(items: unknown[]): Row[] {
   return out;
 }
 
+function mergeRows(loaded: Row[], found: Row[]): Row[] {
+  const known = new Set(loaded.map((r) => r.id));
+  const older = found.filter((r) => !known.has(r.id) && known.add(r.id));
+  if (older.length === 0) return loaded;
+  return [...loaded, ...older].sort((a, b) => (b.at?.getTime() ?? 0) - (a.at?.getTime() ?? 0));
+}
+
 const pad = (n: number) => String(n).padStart(2, "0");
 const when = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
 
-export default function HistoryList({ history, onRetry }: { history: HistoryState; onRetry: () => void }) {
+interface Props {
+  history: HistoryState;
+  onRetry: () => void;
+  onSearch?: HistorySearch;
+}
+
+export default function HistoryList({ history, onRetry, onSearch }: Props) {
   const [query, setQuery] = useState("");
+  const [limit, setLimit] = useState(HISTORY_SHOWN);
   const searchId = useId();
   const rows = history.state === "ready" ? toRows(history.items) : [];
   const q = query.trim();
-  const view = rows.map((r) => {
+  const remote = useHistorySearch(onSearch, q);
+  const view = mergeRows(rows, toRows(remote.items)).map((r) => {
     const risk = verifiedRiskOf(r.level, r.score ?? undefined, r.whitelisted);
     const displayVal = r.type === "phone_number" ? formatPhone(r.value) : r.value;
     const typeLabel = TYPE_LABEL[r.type] ?? (r.type || "Khác");
@@ -68,7 +86,22 @@ export default function HistoryList({ history, onRetry }: { history: HistoryStat
     const scoreText = unverified || r.score === null ? "Chưa rõ" : `${formatScore(r.score)}/100`;
     return { r, risk, displayVal, typeLabel, scoreText, label: unverified ? "Chưa rõ" : risk.label };
   });
-  const shown = q ? view.filter((v) => matchesQuery([v.r.value, v.displayVal, v.typeLabel, v.label], q)) : view.slice(0, HISTORY_SHOWN);
+  const fromServer = new Set(toRows(remote.items).map((r) => r.id));
+  const shown = q
+    ? view.filter((v) => fromServer.has(v.r.id) || matchesQuery([v.r.value, v.displayVal, v.typeLabel, v.label], q))
+    : view.slice(0, limit);
+  const searching = remote.status === "loading";
+  const olderOnServer = Boolean(onSearch) && (remote.hasNext ?? (!q && rows.length >= HISTORY_PAGE));
+  const hasMore = olderOnServer || (!q && view.length > limit);
+  const showMore = () => {
+    if (!q) setLimit(limit + HISTORY_STEP);
+    if (olderOnServer && (q || view.length < limit + HISTORY_STEP)) remote.more();
+  };
+  const summary = () => {
+    if (searching && remote.hasNext === null) return `Đang tìm “${q}”…`;
+    if (shown.length === 0) return `Không có lượt nào khớp “${q}”.`;
+    return hasMore ? `Đang hiện ${shown.length} lượt gần nhất khớp “${q}”` : `Tìm thấy ${shown.length} lượt khớp “${q}”`;
+  };
 
   return (
     <section id="history" className="vf-hist frost" aria-labelledby="vf-hist-title">
@@ -121,7 +154,7 @@ export default function HistoryList({ history, onRetry }: { history: HistoryStat
       {history.state === "ready" && rows.length === 0 && <p className="vf-muted">Chưa có lượt kiểm tra nào.</p>}
       {q && (
         <p className="vf-hist-count" role="status">
-          {shown.length > 0 ? `Tìm thấy ${shown.length} lượt khớp “${q}”` : `Không có lượt nào khớp “${q}”.`}
+          {summary()}
         </p>
       )}
       {shown.length > 0 && (
@@ -144,6 +177,21 @@ export default function HistoryList({ history, onRetry }: { history: HistoryStat
             </li>
           ))}
         </ul>
+      )}
+      {remote.status === "error" ? (
+        <p className="vf-muted" role="alert">
+          Chưa xem được các lượt cũ hơn.{" "}
+          <button type="button" className="vf-link" onClick={remote.more}>
+            Thử lại
+          </button>
+        </p>
+      ) : (
+        rows.length > 0 &&
+        hasMore && (
+          <button type="button" className="vf-more" onClick={showMore} disabled={searching}>
+            {searching ? "Đang tải…" : "Xem thêm lượt cũ hơn"}
+          </button>
+        )
       )}
     </section>
   );

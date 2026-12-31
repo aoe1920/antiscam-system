@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkEvidence, emptyReport, formatDeadline, normalizeTarget, validateDispute, validateReportStep, type ReportDraft } from "./reportForm";
+import { checkEvidence, checkPhoto, emptyReport, formatDeadline, normalizeTarget, validateDispute, validateReportStep, type ReportDraft } from "./reportForm";
 
 const img = (size = 1000, type = "image/png") => {
   const f = new File(["x"], "bienlai.png", { type });
@@ -72,7 +72,30 @@ describe("validateReportStep", () => {
 });
 
 describe("validateDispute", () => {
-  const ok = { reportId: "rep_demo_001", name: "Nguyễn Văn A", phone: "0987 654 321", citizenId: "0790 9900 1234", reason: "Đây là tiền cọc hợp pháp" };
+  const ok = {
+    reportId: "rep_demo_001",
+    name: "Nguyễn Văn A",
+    phone: "0987 654 321",
+    citizenId: "0790 9900 1234",
+    reason: "Đây là tiền cọc hợp pháp",
+    front: img(),
+    back: img(2000, "image/webp"),
+    bank: null,
+  };
+
+  it("thiếu ảnh CCCD thì nói rõ thiếu mặt nào, giấy ngân hàng không bắt buộc", () => {
+    expect(validateDispute({ ...ok, front: null })).toEqual({ front: "Còn thiếu ảnh mặt trước CCCD." });
+    expect(validateDispute({ ...ok, back: null })).toEqual({ back: "Còn thiếu ảnh mặt sau CCCD." });
+    expect(Object.keys(validateDispute({ ...ok, front: null, back: null }))).toEqual(["front", "back"]);
+  });
+
+  it("ảnh sai loại, trống hoặc quá 5 MB thì báo đúng ô", () => {
+    expect(checkPhoto(img(1000, "image/heic"))).toMatch(/JPG, PNG hoặc WebP/);
+    expect(checkPhoto(img(0))).toMatch(/trống/);
+    expect(checkPhoto(img(5 * 1024 * 1024 + 1))).toMatch(/5 MB/);
+    expect(checkPhoto(img(5 * 1024 * 1024, "image/jpeg"))).toBeUndefined();
+    expect(Object.keys(validateDispute({ ...ok, bank: img(1000, "application/pdf") }))).toEqual(["bank"]);
+  });
 
   it("hồ sơ hợp lệ thì không lỗi", () => {
     expect(validateDispute(ok)).toEqual({});

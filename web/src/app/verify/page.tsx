@@ -1,6 +1,7 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import ModeTabs from "@/components/verify/ModeTabs";
@@ -14,12 +15,14 @@ import DetailSheet from "@/components/overview/DetailSheet";
 import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import { HISTORY_MAX, currentUserKey, smartGuardApi } from "@/lib/api";
 import { alertFamily } from "@/lib/familyAlert";
+import { searchHistory, type HistorySearch } from "@/lib/historyApi";
 import { apiErrorMessage } from "@/lib/apiError";
 import { formatPhoneAsTyped } from "@/lib/phone";
 import { asLink, toLinkVerdict, withLinkVerdict } from "@/lib/linkCheck";
 import { useSession } from "@/lib/useSession";
 import { MODES, POST_MAX, checkInput, parseMode, type VerifyMode } from "@/lib/verifyInput";
 import { fromVerification, fromVietQR, type ResultView } from "@/lib/verifyResult";
+import { DEFAULT_SCORING_CONFIG, type ScoringConfig } from "@/lib/scoringConfig";
 
 const PLACEHOLDER: Record<VerifyMode, string> = {
   post: "Ví dụ: Cho thuê phòng Q10 giá rẻ, chuyển cọc giữ phòng ngay vào STK…",
@@ -43,6 +46,7 @@ function VerifyScreen() {
   const [note, setNote] = useState<string | null>(null);
   const [result, setResult] = useState<ResultView | null>(null);
   const [graph, setGraph] = useState<GraphState>({ state: "none" });
+  const [scoringConfig, setScoringConfig] = useState<ScoringConfig>(DEFAULT_SCORING_CONFIG);
   const [sheet, setSheet] = useState(false);
   const [history, setHistory] = useState<HistoryState>({ state: "loading" });
 
@@ -57,6 +61,9 @@ function VerifyScreen() {
 
   const session = useSession();
   const owner = session ? session.user.user_id : null;
+
+  // A new function for each account, so what was found for the previous one is dropped.
+  const onSearch = useMemo<HistorySearch | undefined>(() => (owner ? (query, cursor) => searchHistory(query, cursor) : undefined), [owner]);
 
   const loadHistory = useCallback(() => {
     const id = ++historyReq.current;
@@ -73,6 +80,20 @@ function VerifyScreen() {
         if (id === historyReq.current) setHistory((shown) => (shown.state === "ready" ? shown : { state: "error" }));
       });
   }, [owner]);
+
+  const loadScoringConfig = useCallback((): Promise<ScoringConfig> => {
+    const fn = smartGuardApi.fetchScoringConfig;
+    return typeof fn === "function" ? fn().catch(() => DEFAULT_SCORING_CONFIG) : Promise.resolve(DEFAULT_SCORING_CONFIG);
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    if (typeof smartGuardApi.fetchScoringConfig !== "function") return;
+    smartGuardApi.fetchScoringConfig().then((cfg) => {
+      if (alive) setScoringConfig(cfg);
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
 
   useEffect(() => {
     setHistory({ state: "loading" });
@@ -143,6 +164,7 @@ function VerifyScreen() {
 
     setBusy(true);
     try {
+      const cfgPromise = loadScoringConfig();
       let view: ResultView;
       if (mode === "qr") {
         if (useQrImage) {
@@ -155,7 +177,10 @@ function VerifyScreen() {
           failWith(useQrImage ? "Ảnh này không chứa mã VietQR." : checked.error);
           return;
         }
-        view = fromVietQR(await smartGuardApi.verifyVietQR(checked.value));
+        const [qrRes, cfg] = await Promise.all([smartGuardApi.verifyVietQR(checked.value), cfgPromise]);
+        if (id !== req.current) return;
+        setScoringConfig(cfg);
+        view = fromVietQR(qrRes, cfg);
       } else if (mode === "post") {
         const hashes: string[] = [];
         if (file) {
@@ -167,15 +192,26 @@ function VerifyScreen() {
           }
         }
         const link = asLink(raw);
-        const [post, url] = await Promise.allSettled([
-          smartGuardApi.verifyPost({ content: link ?? raw.trim(), image_hashes: hashes }),
-          link ? smartGuardApi.verifyUrl(link) : null,
+        const [post, url, cfg] = await Promise.all([
+          smartGuardApi.verifyPost({ content: link ?? raw.trim(), image_hashes: hashes }).then(
+            (value) => ({ status: "fulfilled" as const, value }),
+            (reason) => ({ status: "rejected" as const, reason }),
+          ),
+          link
+            ? smartGuardApi.verifyUrl(link).then(
+                (value) => ({ status: "fulfilled" as const, value }),
+                (reason) => ({ status: "rejected" as const, reason }),
+              )
+            : Promise.resolve(null),
+          cfgPromise,
         ]);
-        const verdict = link && url.status === "fulfilled" ? toLinkVerdict(link, url.value) : null;
+        if (id !== req.current) return;
+        setScoringConfig(cfg);
+        const verdict = link && url && url.status === "fulfilled" ? toLinkVerdict(link, url.value, cfg.thresholds) : null;
         if (post.status === "rejected" && !verdict) throw post.reason;
-        const postView = post.status === "fulfilled" ? fromVerification(post.value) : null;
+        const postView = post.status === "fulfilled" ? fromVerification(post.value, cfg) : null;
         if (link && verdict) {
-          view = withLinkVerdict(link, verdict, postView);
+          view = withLinkVerdict(link, verdict, postView, cfg.thresholds);
           if (!postView && !verdict.malicious && id === req.current) setNote("Chưa kiểm tra được phần nội dung nên kết quả có thể chưa đủ. Thử lại sau ít phút.");
         } else {
           view = link ? { ...postView!, subject: link } : postView!;
@@ -184,7 +220,13 @@ function VerifyScreen() {
       } else {
         const checked = checkInput(mode, raw);
         if (!checked.ok) return;
-        view = fromVerification(await smartGuardApi.verifyEntity(mode === "phone" ? "phone_number" : "bank_account", checked.value));
+        const [entityRes, cfg] = await Promise.all([
+          smartGuardApi.verifyEntity(mode === "phone" ? "phone_number" : "bank_account", checked.value),
+          cfgPromise,
+        ]);
+        if (id !== req.current) return;
+        setScoringConfig(cfg);
+        view = fromVerification(entityRes, cfg);
       }
       if (id !== req.current) return;
       setResult(view);
@@ -287,13 +329,21 @@ function VerifyScreen() {
         )}
       </form>
 
-      {result && <ResultCapsule view={result} onOpenDetail={() => setSheet(true)} />}
+      {result && <ResultCapsule view={result} onOpenDetail={() => setSheet(true)} thresholds={scoringConfig.thresholds} />}
 
-      <HistoryList history={history} onRetry={loadHistory} />
+      <HistoryList history={history} onRetry={loadHistory} onSearch={onSearch} />
+
+      <p className="vf-muted vf-ext hidden sm:block">
+        Dùng máy tính? Cài{" "}
+        <Link href="/extension" className="vf-link">
+          tiện ích SmartGuard
+        </Link>{" "}
+        để được cảnh báo ngay khi mở trang lừa đảo.
+      </p>
 
       {result && (
         <DetailSheet open={sheet} onClose={() => setSheet(false)} title={result.risk.label} subtitle={result.subject || undefined}>
-          <ResultDetail view={result} graph={graph} />
+          <ResultDetail view={result} graph={graph} scoringConfig={scoringConfig} />
         </DetailSheet>
       )}
     </div>

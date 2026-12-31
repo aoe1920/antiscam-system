@@ -10,6 +10,7 @@ import {
   BANK_FIELDS,
   draftOf,
   filterBanks,
+  safeLogoUrl,
   testAccount,
   toBankPayload,
   toBanks,
@@ -27,7 +28,14 @@ interface Props {
 
 type Editing = { mode: "new" } | { mode: "edit"; bin: string } | null;
 
-const savedRow = (data: unknown, sent: BankRow): BankRow => toBanks([data])[0] ?? sent;
+const savedRow = (data: unknown, sent: BankRow): BankRow => toBanks([data])[0] ?? { ...sent, logo_url: safeLogoUrl(sent.logo_url) };
+
+function BankMark({ url, className = "bk-logo", alt = "" }: { url: string | null; className?: string; alt?: string }) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const safe = safeLogoUrl(url);
+  if (!safe || failedUrl === safe) return null;
+  return <img src={safe} alt={alt} width={28} height={28} className={className} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailedUrl(safe)} />;
+}
 
 export default function BanksPanel({ rows, onSaved }: Props) {
   const [query, setQuery] = useState("");
@@ -82,7 +90,7 @@ export default function BanksPanel({ rows, onSaved }: Props) {
                 <th scope="col">Ngân hàng</th>
                 <th scope="col">BIN</th>
                 <th scope="col">Mã</th>
-                <th scope="col">Số tài khoản</th>
+                <th scope="col">Mẫu số tài khoản</th>
                 <th scope="col">Nhận diện</th>
               </tr>
             </thead>
@@ -90,11 +98,16 @@ export default function BanksPanel({ rows, onSaved }: Props) {
               {shown.map((b) => (
                 <tr key={b.bin}>
                   <th scope="row">
-                    <button type="button" className="ad-rowbtn ad-name" onClick={() => setEditing({ mode: "edit", bin: b.bin })}>
-                      {b.short_name || b.bin}
-                      <span className="sr-only">, sửa</span>
-                    </button>
-                    <span className="ad-sub">{b.name}</span>
+                    <div className="bk-cell">
+                      <BankMark url={b.logo_url} />
+                      <div>
+                        <button type="button" className="ad-rowbtn ad-name" onClick={() => setEditing({ mode: "edit", bin: b.bin })}>
+                          {b.short_name || b.bin}
+                          <span className="sr-only">, sửa</span>
+                        </button>
+                        <span className="ad-sub">{b.name}</span>
+                      </div>
+                    </div>
                   </th>
                   <td className="ad-num">{b.bin}</td>
                   <td>{b.code}</td>
@@ -157,6 +170,7 @@ function BankForm({ initial, editingBin, existingBins, onDone }: FormProps) {
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const [sample, setSample] = useState("");
+  const [brokenPreview, setBrokenPreview] = useState<string | null>(null);
 
   const set = <K extends keyof BankDraft>(k: K, v: BankDraft[K]) => {
     setD((x) => ({ ...x, [k]: v }));
@@ -191,6 +205,7 @@ function BankForm({ initial, editingBin, existingBins, onDone }: FormProps) {
     </Field>
   );
 
+  const previewLogo = safeLogoUrl(d.logoUrl);
   const match = sample.trim() ? testAccount(d.regex, sample) : null;
 
   return (
@@ -201,7 +216,38 @@ function BankForm({ initial, editingBin, existingBins, onDone }: FormProps) {
         {text("shortName", "Tên ngắn", { autoComplete: "off" })}
       </div>
       {text("name", "Tên đầy đủ", { autoComplete: "off" })}
-      {text("regex", "Biểu thức nhận diện số tài khoản", { autoComplete: "off", spellCheck: false }, "Ví dụ ^[0-9]{9,15}$ cho số tài khoản 9 đến 15 chữ số.")}
+      {text(
+        "logoUrl",
+        "Đường dẫn logo (không bắt buộc)",
+        { type: "url", autoComplete: "off", spellCheck: false, placeholder: "https://..." },
+        "Chỉ nhận đường dẫn bắt đầu bằng https://. Để trống để xóa logo và chỉ hiện tên ngân hàng.",
+      )}
+      {previewLogo && (
+        <div className="bk-preview-row">
+          {brokenPreview === previewLogo ? (
+            <p className="vf-muted">Chưa tải được ảnh từ đường dẫn này. Ngân hàng vẫn sẽ hiện bằng tên.</p>
+          ) : (
+            <>
+              <img
+                src={previewLogo}
+                alt="Xem trước logo ngân hàng"
+                width={36}
+                height={36}
+                className="bk-preview"
+                referrerPolicy="no-referrer"
+                onError={() => setBrokenPreview(previewLogo)}
+              />
+              <span className="vf-muted">Xem trước logo</span>
+            </>
+          )}
+        </div>
+      )}
+      {text(
+        "regex",
+        "Biểu thức nhận diện số tài khoản",
+        { autoComplete: "off", spellCheck: false },
+        "Bắt đầu bằng ^, kết thúc bằng $. Ví dụ ^[0-9]{9,15}$ cho số gồm 9 đến 15 chữ số.",
+      )}
       <Field id="bk-sample" label="Thử với một số tài khoản (không lưu)">
         {(a) => <input {...a} className="vf-field" inputMode="numeric" value={sample} onChange={(e) => setSample(e.target.value)} autoComplete="off" />}
       </Field>

@@ -1,14 +1,17 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import Field from "@/components/ui/Field";
+import PhotoField from "./PhotoField";
 import { smartGuardApi } from "@/lib/api";
 import { apiErrorMessage } from "@/lib/apiError";
 import { normalizePhone } from "@/lib/verifyInput";
-import { formatDeadline, validateDispute, type DisputeDraft, type DisputeField, type Errors } from "@/lib/reportForm";
+import { checkPhoto, formatDeadline, validateDispute, type DisputeDraft, type DisputeField, type Errors, type PhotoField as Photo } from "@/lib/reportForm";
 
-const EMPTY: DisputeDraft = { reportId: "", name: "", phone: "", citizenId: "", reason: "" };
-const ORDER: DisputeField[] = ["reportId", "name", "phone", "citizenId", "reason"];
+const EMPTY: DisputeDraft = { reportId: "", name: "", phone: "", citizenId: "", reason: "", front: null, back: null, bank: null };
+const ORDER: DisputeField[] = ["reportId", "name", "phone", "citizenId", "front", "back", "bank", "reason"];
+type TextField = Exclude<DisputeField, Photo>;
 
 export default function DisputeForm() {
   const [d, setD] = useState<DisputeDraft>(EMPTY);
@@ -17,17 +20,22 @@ export default function DisputeForm() {
   const [failure, setFailure] = useState<string | null>(null);
   const [done, setDone] = useState<{ id: string; deadline: string } | null>(null);
 
-  const set = (k: DisputeField, v: string) => {
+  const set = (k: TextField, v: string) => {
     setD((x) => ({ ...x, [k]: v }));
     if (errors[k]) setErrors((e) => ({ ...e, [k]: undefined }));
+  };
+  const setPhoto = (k: Photo, file: File | null) => {
+    setD((x) => ({ ...x, [k]: file }));
+    setErrors((e) => ({ ...e, [k]: file ? checkPhoto(file) : undefined }));
   };
 
   const submit = async (ev: FormEvent) => {
     ev.preventDefault();
     if (busy) return;
+    const { front, back, bank } = d;
     const e = validateDispute(d);
     const first = ORDER.find((k) => e[k]);
-    if (first) {
+    if (first || !front || !back) {
       setErrors(e);
       document.getElementById(`dp-${first}`)?.focus();
       return;
@@ -42,6 +50,9 @@ export default function DisputeForm() {
         applicant_phone: normalizePhone(d.phone.trim()),
         citizen_id: d.citizenId.replace(/\s/g, ""),
         reason: d.reason.trim(),
+        front,
+        back,
+        bank,
       });
       setDone({ id: res.dispute_id, deadline: formatDeadline(res.deadline_at) });
       setD(EMPTY);
@@ -59,6 +70,10 @@ export default function DisputeForm() {
         <p className="vf-muted">
           Mã khiếu nại <b className="rp-code">{done.id}</b>.{done.deadline && <> Hạn xử lý trước {done.deadline}.</>}
         </p>
+        <p className="vf-muted">Hãy chụp hoặc ghi lại mã này. Bạn cần mã và số điện thoại vừa nhập để xem kết quả.</p>
+        <Link href="/report?tab=track" className="vf-link" scroll={false}>
+          Xem kết quả khiếu nại
+        </Link>
         <button type="button" className="rp-back" onClick={() => setDone(null)}>
           Gửi khiếu nại khác
         </button>
@@ -66,7 +81,7 @@ export default function DisputeForm() {
     );
   }
 
-  const text = (k: DisputeField, label: string, extra: Record<string, unknown> = {}, hint?: string) => (
+  const text = (k: TextField, label: string, extra: Record<string, unknown> = {}, hint?: string) => (
     <Field id={`dp-${k}`} label={label} error={errors[k]} hint={hint}>
       {(a) => <input {...a} {...extra} className="vf-field" value={d[k]} onChange={(e) => set(k, e.target.value)} />}
     </Field>
@@ -85,8 +100,22 @@ export default function DisputeForm() {
         "citizenId",
         "Số CCCD",
         { inputMode: "numeric", autoComplete: "off", maxLength: 15 },
-        "Hệ thống chỉ lưu mã băm SHA-256 của số CCCD, không lưu số gốc.",
+        "Hệ thống không lưu số này, chỉ giữ một mã rút gọn để đối chiếu.",
       )}
+      <div className="rp-grid">
+        <PhotoField id="dp-front" label="Ảnh CCCD mặt trước" file={d.front} error={errors.front} onChange={(f) => setPhoto("front", f)} />
+        <PhotoField id="dp-back" label="Ảnh CCCD mặt sau" file={d.back} error={errors.back} onChange={(f) => setPhoto("back", f)} />
+      </div>
+      <PhotoField
+        id="dp-bank"
+        label="Giấy xác nhận chủ tài khoản của ngân hàng (nếu có)"
+        file={d.bank}
+        error={errors.bank}
+        onChange={(f) => setPhoto("bank", f)}
+      />
+      <p className="vf-muted">
+        Mỗi ảnh là JPG, PNG hoặc WebP, tối đa 5 MB. Chỉ quản trị viên xét hồ sơ xem được ảnh. Ảnh được xóa 30 ngày sau khi có kết quả.
+      </p>
       <Field id="dp-reason" label="Lý do khiếu nại" error={errors.reason}>
         {(a) => (
           <textarea

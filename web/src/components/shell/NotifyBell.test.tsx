@@ -33,10 +33,10 @@ describe("NotifyBell", () => {
     h.family.alerts.mockReset();
   });
 
-  it("chỉ tải khi mở lần đầu, hiện khoảng cách, mở lại không tải lại", async () => {
+  it("chỉ tải khi mở lần đầu, không ghi khoảng cách vì không biết vị trí, mở lại không tải lại", async () => {
     h.fetchNearbyAlerts.mockResolvedValue([
-      { id: "a", title: "Lừa cọc Q.5", distance_meters: 420.4, risk_level: "CRITICAL" },
-      { id: "b", title: "CTV giả Linh Trung", distance_meters: 2350, risk_level: "HIGH_RISK" },
+      { id: "a", title: "Lừa cọc Q.5", distance_meters: null, risk_level: "CRITICAL" },
+      { id: "b", title: "CTV giả Linh Trung", distance_meters: null, risk_level: "HIGH_RISK" },
       { id: 3, title: "hỏng" },
     ]);
     const user = userEvent.setup();
@@ -47,8 +47,8 @@ describe("NotifyBell", () => {
     expect(bell).toHaveAttribute("aria-expanded", "true");
     const items = await screen.findAllByRole("listitem");
     expect(items).toHaveLength(2);
-    expect(items[0]).toHaveTextContent("420 m");
-    expect(items[1]).toHaveTextContent("2,4 km");
+    expect(items.map((i) => i.textContent)).toEqual(["Lừa cọc Q.5", "CTV giả Linh Trung"]);
+    expect(screen.queryByText(/Quanh bạn/)).toBeNull();
     await user.click(bell);
     await user.click(bell);
     expect(h.fetchNearbyAlerts).toHaveBeenCalledTimes(1);

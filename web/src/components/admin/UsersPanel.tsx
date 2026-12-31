@@ -1,147 +1,203 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState } from "react";
+import DetailSheet from "@/components/overview/DetailSheet";
 import Field from "@/components/ui/Field";
-import Segmented from "@/components/ui/Segmented";
+import StatusTag from "./StatusTag";
+import UserStatusForm from "./UserStatusForm";
+import { shortTime } from "@/lib/admin";
 import { smartGuardApi } from "@/lib/api";
 import { apiErrorMessage } from "@/lib/apiError";
-import type { Errors } from "@/lib/reportForm";
-import { useSession } from "@/lib/useSession";
-import {
-  REASON_MAX,
-  USER_STATUS,
-  USER_STATUS_FIELDS,
-  emptyUserStatus,
-  minLocal,
-  toUserStatusPayload,
-  validateUserStatus,
-  type UserStatus,
-  type UserStatusDraft,
-  type UserStatusField,
-} from "@/lib/userStatus";
+import { ACCOUNT_STATUS, ROLE_LABEL, USERS_PER_PAGE, toUserPage, untilText, type UserPage, type UserRow } from "@/lib/users";
+import { USER_STATUS, type UserStatus } from "@/lib/userStatus";
 
-interface Done {
-  phone: string;
-  status: UserStatus;
-  until: string | null;
+const TYPING_PAUSE = 300;
+
+interface Search {
+  text: string;
+  status: string;
+  page: number;
 }
 
-const untilText = (iso: string | null) => {
-  if (!iso) return "";
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? "" : ` đến ${d.toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" })}`;
-};
-
 export default function UsersPanel({ onDone }: { onDone: (message: string) => void }) {
-  const session = useSession();
-  const [d, setD] = useState<UserStatusDraft>(emptyUserStatus);
-  const [errors, setErrors] = useState<Errors<UserStatusField>>({});
-  const [busy, setBusy] = useState(false);
+  const [query, setQuery] = useState("");
+  const [search, setSearch] = useState<Search>({ text: "", status: "", page: 1 });
+  const [attempt, setAttempt] = useState(0);
+  const [data, setData] = useState<UserPage | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
-  const [recent, setRecent] = useState<Done[]>([]);
-  const [now] = useState(() => new Date());
+  const [loading, setLoading] = useState(true);
+  const [phones, setPhones] = useState<Record<string, string>>({});
+  const [phoneError, setPhoneError] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
 
-  const set = <K extends keyof UserStatusDraft>(k: K, v: UserStatusDraft[K]) => {
-    setD((x) => ({ ...x, [k]: v }));
-    if (k in errors) setErrors((e) => ({ ...e, [k]: undefined }));
-  };
+  useEffect(() => {
+    const text = query.trim();
+    const t = setTimeout(() => setSearch((s) => (s.text === text ? s : { ...s, text, page: 1 })), TYPING_PAUSE);
+    return () => clearTimeout(t);
+  }, [query]);
 
-  const submit = async (ev: FormEvent) => {
-    ev.preventDefault();
-    if (busy) return;
-    const e = validateUserStatus(d, new Date(), session?.user.phone);
-    const first = USER_STATUS_FIELDS.find((k) => e[k]);
-    if (first) {
-      setErrors(e);
-      document.getElementById(`us-${first}`)?.focus();
-      return;
-    }
-    setErrors({});
-    setFailure(null);
-    setBusy(true);
-    const { phone, body } = toUserStatusPayload(d);
+  useEffect(() => {
+    let live = true;
+    setLoading(true);
+    smartGuardApi.admin
+      .users(search.text, search.status, search.page, USERS_PER_PAGE)
+      .then((d) => {
+        if (!live) return;
+        setData(toUserPage(d));
+        setFailure(null);
+      })
+      .catch((err) => {
+        if (live) setFailure(apiErrorMessage(err, "Chưa tải được danh sách tài khoản."));
+      })
+      .finally(() => {
+        if (live) setLoading(false);
+      });
+    return () => {
+      live = false;
+    };
+  }, [search, attempt]);
+
+  const open = data?.items.find((u) => u.user_id === openId) ?? null;
+  const close = useCallback(() => setOpenId(null), []);
+
+  const showPhone = async (u: UserRow) => {
+    setPhoneError(null);
     try {
-      const res = await smartGuardApi.admin.setUserStatus(phone, body);
-      const status = (USER_STATUS.find((s) => s.id === res.status)?.id ?? body.status) as UserStatus;
-      const until = res.suspended_until ?? body.suspended_until;
-      setRecent((r) => [{ phone, status, until }, ...r.filter((x) => x.phone !== phone)].slice(0, 5));
-      onDone(`${phone}: ${USER_STATUS.find((s) => s.id === status)?.done}${status === "suspended" ? untilText(until) : ""}.`);
-      setD({ ...emptyUserStatus(), status: d.status });
+      const { phone } = await smartGuardApi.admin.userPhone(u.user_id);
+      setPhones((p) => ({ ...p, [u.user_id]: phone }));
     } catch (err) {
-      setFailure(apiErrorMessage(err, "Chưa đổi được trạng thái tài khoản."));
-    } finally {
-      setBusy(false);
+      setPhoneError(apiErrorMessage(err, "Chưa xem được số điện thoại."));
     }
   };
 
-  const action = USER_STATUS.find((s) => s.id === d.status)!;
+  const changed = (u: UserRow, status: UserStatus, until: string | null) => {
+    setData((d) => d && { ...d, items: d.items.map((x) => (x.user_id === u.user_id ? { ...x, status, suspended_until: until } : x)) });
+    close();
+    const done = USER_STATUS.find((s) => s.id === status)?.done;
+    onDone(`${u.full_name || u.phone_masked}: ${done}${status === "suspended" ? ` ${untilText(until)}` : ""}.`);
+  };
 
   return (
-    <section className="ad-panel" aria-labelledby="ad-users-title">
+    <section className="ad-panel" aria-labelledby="ad-users-title" aria-busy={loading}>
       <h2 id="ad-users-title" className="ad-title">
-        Khóa và mở khóa tài khoản
+        Tài khoản người dùng
       </h2>
-      <form className="ad-sheetform" onSubmit={submit} noValidate aria-busy={busy}>
-        <Field id="us-phone" label="Số điện thoại tài khoản" error={errors.phone}>
-          {(a) => <input {...a} className="vf-field" inputMode="tel" autoComplete="off" value={d.phone} onChange={(e) => set("phone", e.target.value)} />}
+      <div className="rp-grid">
+        <Field id="us-q" label="Tìm tài khoản" hint="Theo tên hoặc số điện thoại.">
+          {(a) => <input {...a} type="search" className="vf-field" autoComplete="off" value={query} onChange={(e) => setQuery(e.target.value)} />}
         </Field>
-        <Segmented options={USER_STATUS} value={d.status} onChange={(v) => set("status", v)} label="Thao tác" disabled={busy} />
-        {d.status === "suspended" && (
-          <Field id="us-until" label="Khóa đến" error={errors.until} hint="Theo giờ trên máy này. Hạn được ghi vào hồ sơ và nhật ký; đến hạn hãy mở khóa lại cho tài khoản.">
-            {(a) => <input {...a} type="datetime-local" className="vf-field" min={minLocal(now)} value={d.until} onChange={(e) => set("until", e.target.value)} />}
-          </Field>
-        )}
-        <Field id="us-reason" label={d.status === "active" ? "Ghi chú (không bắt buộc)" : "Lý do khóa"} error={errors.reason} hint={`Ghi vào nhật ký kiểm toán. Tối đa ${REASON_MAX} ký tự.`}>
-          {(a) => <textarea {...a} className="vf-field" rows={3} maxLength={REASON_MAX} value={d.reason} onChange={(e) => set("reason", e.target.value)} />}
+        <Field id="us-filter" label="Trạng thái">
+          {(a) => (
+            <select {...a} className="vf-field" value={search.status} onChange={(e) => setSearch((s) => ({ ...s, status: e.target.value, page: 1 }))}>
+              <option value="">Tất cả</option>
+              {Object.entries(ACCOUNT_STATUS).map(([id, s]) => (
+                <option key={id} value={id}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+          )}
         </Field>
-        {d.status === "banned" && (
-          <div className="fld">
-            <label className="rp-agree">
-              <input
-                id="us-confirmBan"
-                type="checkbox"
-                checked={d.confirmBan}
-                aria-invalid={errors.confirmBan ? true : undefined}
-                aria-describedby={errors.confirmBan ? "us-confirmBan-err" : undefined}
-                onChange={(e) => set("confirmBan", e.target.checked)}
-              />
-              Tôi hiểu tài khoản này sẽ không đăng nhập được nữa cho tới khi được mở khóa.
-            </label>
-            {errors.confirmBan && (
-              <p id="us-confirmBan-err" className="vf-err">
-                {errors.confirmBan}
-              </p>
-            )}
-          </div>
-        )}
-        {failure && (
-          <p className="vf-err" role="alert">
-            {failure}
-          </p>
-        )}
-        <div className="vf-actions">
-          <button type="submit" className="vf-go" disabled={busy}>
-            {busy ? "Đang lưu…" : action.label}
-          </button>
-        </div>
-      </form>
+      </div>
+      {phoneError && (
+        <p className="vf-err" role="alert">
+          {phoneError}
+        </p>
+      )}
 
-      {recent.length > 0 && (
-        <div>
-          <h3 className="vf-label">Vừa thao tác trong phiên này</h3>
-          <ul className="ad-recent">
-            {recent.map((r) => (
-              <li key={r.phone}>
-                <span className="ad-num">{r.phone}</span>
-                <span>
-                  {USER_STATUS.find((s) => s.id === r.status)?.done}
-                  {r.status === "suspended" ? untilText(r.until) : ""}
-                </span>
-              </li>
-            ))}
-          </ul>
+      {failure ? (
+        <p className="vf-err" role="alert">
+          {failure}{" "}
+          <button type="button" className="vf-link" onClick={() => setAttempt((n) => n + 1)}>
+            Thử lại
+          </button>
+        </p>
+      ) : !data ? (
+        <p className="ad-empty">Đang tải…</p>
+      ) : data.items.length === 0 ? (
+        <p className="ad-empty">Không có tài khoản nào khớp.</p>
+      ) : (
+        <div className="ad-scroll" role="region" aria-label="Bảng tài khoản, cuộn ngang được" tabIndex={0}>
+          <table className="ad-table">
+            <thead>
+              <tr>
+                <th scope="col">Tài khoản</th>
+                <th scope="col">Số điện thoại</th>
+                <th scope="col">Trạng thái</th>
+                <th scope="col">Tạo lúc</th>
+                <th scope="col">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.items.map((u) => {
+                const name = u.full_name || u.phone_masked;
+                return (
+                  <tr key={u.user_id}>
+                    <th scope="row">
+                      {name}
+                      <span className="ad-sub">{ROLE_LABEL[u.role] ?? u.role}</span>
+                    </th>
+                    <td className="ad-num">
+                      {phones[u.user_id] ?? (
+                        <>
+                          {u.phone_masked}{" "}
+                          <button type="button" className="ad-rowbtn ad-name" onClick={() => void showPhone(u)}>
+                            Xem số
+                            <span className="sr-only"> của {name}</span>
+                          </button>
+                        </>
+                      )}
+                    </td>
+                    <td>
+                      <StatusTag {...ACCOUNT_STATUS[u.status]} />
+                      {u.status === "suspended" && u.suspended_until && <span className="ad-sub">{untilText(u.suspended_until)}</span>}
+                    </td>
+                    <td className="ad-num">{shortTime(u.created_at ?? undefined)}</td>
+                    <td>
+                      {u.is_me ? (
+                        <span className="ad-sub">Tài khoản của bạn</span>
+                      ) : (
+                        <button type="button" className="ad-rowbtn ad-name" onClick={() => setOpenId(u.user_id)}>
+                          {u.status === "active" ? "Khóa" : "Mở khóa"}
+                          <span className="sr-only"> {name}</span>
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       )}
+
+      {data && !failure && (
+        <div className="ad-pages">
+          <p className="vf-muted" role="status">
+            {data.total} tài khoản, trang {search.page}/{data.pages}
+          </p>
+          <button type="button" className="vf-paste" disabled={search.page <= 1 || loading} onClick={() => setSearch((s) => ({ ...s, page: s.page - 1 }))}>
+            Trang trước
+          </button>
+          <button
+            type="button"
+            className="vf-paste"
+            disabled={search.page >= data.pages || loading}
+            onClick={() => setSearch((s) => ({ ...s, page: s.page + 1 }))}
+          >
+            Trang sau
+          </button>
+        </div>
+      )}
+
+      <DetailSheet
+        open={open !== null}
+        title={open?.full_name || open?.phone_masked || ""}
+        subtitle={open ? `${open.phone_masked}, ${ACCOUNT_STATUS[open.status].label.toLowerCase()}` : undefined}
+        onClose={close}
+      >
+        {open && <UserStatusForm key={open.user_id} user={open} onDone={(status, until) => changed(open, status, until)} />}
+      </DetailSheet>
     </section>
   );
 }

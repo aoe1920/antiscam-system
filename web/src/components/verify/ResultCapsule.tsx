@@ -3,14 +3,16 @@
 import Link from "next/link";
 import { OctagonAlert } from "lucide-react";
 import { formatScore, rangeText } from "@/lib/risk";
+import type { ScoringThresholds } from "@/lib/scoringConfig";
 import type { ResultView } from "@/lib/verifyResult";
 
 interface Props {
   view: ResultView;
   onOpenDetail: () => void;
+  thresholds?: ScoringThresholds;
 }
 
-export default function ResultCapsule({ view, onOpenDetail }: Props) {
+export default function ResultCapsule({ view, onOpenDetail, thresholds }: Props) {
   const { risk, score, isWhitelisted, phoneMeta } = view;
   const [hi, mid, low] = risk.drop;
   const danger = risk.level === "CRITICAL" || risk.level === "HIGH_RISK" || view.sos;
@@ -55,9 +57,10 @@ export default function ResultCapsule({ view, onOpenDetail }: Props) {
               {phoneMeta.kind} · {phoneMeta.origin}
             </p>
           )}
+          {view.linkNote && <p className="vf-phone-meta">{view.linkNote}</p>}
           <p className="vf-level" data-level={risk.level}>
             <span className="vf-dot" style={{ background: low }} aria-hidden="true" />
-            {risk.label} · {rangeText(risk, score)}
+            {risk.label} · {rangeText(risk, score, thresholds)}
           </p>
           {view.tactics.length > 0 && (
             <ul className="vf-tactics" aria-label="Dấu hiệu thao túng">

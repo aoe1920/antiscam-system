@@ -93,6 +93,13 @@ jobs:
           npm test
           npm run build
 
+      - name: Keep the browser extension for the release
+        uses: actions/upload-artifact@v4
+        with:
+          name: smartguard-extension
+          path: web/public/downloads/smartguard-extension.zip
+          if-no-files-found: error
+
   release-android:
     needs: [meta, verify]
     if: needs.meta.outputs.should_release == 'true'
@@ -193,6 +200,18 @@ jobs:
         working-directory: ${{ runner.temp }}
         run: rm -f smartguard-release.jks
 
+      - name: Get the browser extension
+        uses: actions/download-artifact@v4
+        with:
+          name: smartguard-extension
+          path: ${{ runner.temp }}
+
+      - name: Name the browser extension after the release
+        working-directory: ${{ runner.temp }}
+        env:
+          TAG: ${{ needs.meta.outputs.tag }}
+        run: mv smartguard-extension.zip "SmartGuard-extension-${TAG}.zip"
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
@@ -202,4 +221,6 @@ jobs:
           prerelease: ${{ steps.build_apk.outputs.is_prerelease == 'true' }}
           make_latest: ${{ steps.build_apk.outputs.is_prerelease == 'false' && 'true' || 'false' }}
           generate_release_notes: false
-          files: ${{ steps.build_apk.outputs.apk_path }}
+          files: |
+            ${{ steps.build_apk.outputs.apk_path }}
+            ${{ runner.temp }}/SmartGuard-extension-${{ needs.meta.outputs.tag }}.zip

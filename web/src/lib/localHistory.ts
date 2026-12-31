@@ -1,3 +1,4 @@
+import { hideNumbers } from "@/lib/privateText";
 import type { VerifyMode } from "@/lib/verifyInput";
 import type { ResultView } from "@/lib/verifyResult";
 
@@ -46,7 +47,8 @@ export function readLocalHistory(): LocalEntry[] {
 
 export function entryFromResult(mode: VerifyMode, input: string, view: ResultView): Omit<LocalEntry, "id" | "created_at"> {
   const raw = mode === "qr" ? view.qr?.account ?? input : input;
-  const value = mode === "phone" || mode === "bank" ? raw.replace(/[\s.\-]/g, "") : raw.replace(/\s+/g, " ").trim();
+  const text = raw.replace(/\s+/g, " ").trim();
+  const value = mode === "phone" || mode === "bank" ? raw.replace(/[\s.\-]/g, "") : mode === "post" ? hideNumbers(text) : text;
   return {
     entity_type: TYPE_OF[mode],
     entity_value: value.length > VALUE_MAX ? `${value.slice(0, VALUE_MAX - 1)}…` : value,

@@ -1,0 +1,87 @@
+.ext-page {
+  gap: 24px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #29364d;
+}
+.ext-page p {
+  margin: 0;
+  max-width: 65ch;
+}
+.ext-page section {
+  display: grid;
+  gap: 12px;
+}
+.ext-page .vf-muted {
+  font-size: 14px;
+}
+.ext-title {
+  margin: 0;
+  font-family: var(--font-disp), serif;
+  font-size: 34px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: #1d2536;
+}
+.ext-page .rp-head {
+  color: #1d2536;
+}
+.ext-guide {
+  display: grid;
+  gap: 16px;
+}
+.ext-guide .seg {
+  width: 100%;
+}
+.ext-steps {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+  list-style: none;
+  counter-reset: buoc;
+}
+.ext-steps li {
+  position: relative;
+  padding-left: 44px;
+  counter-increment: buoc;
+}
+.ext-steps li::before {
+  content: counter(buoc);
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #f2f6ff;
+  background: #1d3573;
+}
+.ext-code {
+  overflow-wrap: anywhere;
+}
+.ext-back {
+  justify-self: start;
+}
+[data-theme="dark"] .ext-page {
+  color: #f1eaf5;
+}
+[data-theme="dark"] :is(.ext-title, .ext-page .rp-head) {
+  color: #fff9f4;
+}
+[data-theme="dark"] .ext-steps li::before {
+  color: #251929;
+  background: #efb574;
+}
+@media (max-width: 540px) {
+  .ext-title {
+    font-size: 28px;
+  }
+}

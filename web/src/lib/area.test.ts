@@ -1,5 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { formatDistance, locate, tidyAlertTitle, toAreaAlerts } from "./area";
+import { alertsAround, formatDistance, locate, metersBetween, tidyAlertTitle, toAreaAlerts } from "./area";
+
+describe("alertsAround", () => {
+  it("chỉ giữ cảnh báo trong 3 km, gần lên trước, bỏ mục không có tọa độ", () => {
+    const all = toAreaAlerts([
+      { id: "xa", title: "t", lat: 10.8, lng: 106.68 },
+      { id: "gan", title: "t", lat: 10.77, lng: 106.68 },
+      { id: "sat", title: "t", lat: 10.761, lng: 106.68 },
+      { id: "trong", title: "t" },
+    ]);
+    const near = alertsAround(all, { lat: 10.76, lng: 106.68 });
+    expect(near.map((a) => [a.id, Math.round(a.distance_meters)])).toEqual([
+      ["sat", 111],
+      ["gan", 1112],
+    ]);
+  });
+
+  it("đo đúng khoảng cách Hà Nội và TP. Hồ Chí Minh", () => {
+    expect(metersBetween({ lat: 21.0285, lng: 105.8542 }, { lat: 10.7769, lng: 106.7009 }) / 1000).toBeCloseTo(1143, -1);
+  });
+});
 
 describe("toAreaAlerts", () => {
   it("giữ mục hợp lệ, bỏ mục thiếu id hoặc tiêu đề", () => {

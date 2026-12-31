@@ -74,6 +74,47 @@ describe("toLinkVerdict", () => {
   });
 });
 
+describe("link rút gọn", () => {
+  const SHORT = "https://bit.ly/abc";
+  const short = (over: Record<string, unknown> = {}) =>
+    toLinkVerdict(SHORT, url({ normalized_url: SHORT, is_short_link: true, destination_domain: null, destination_url: null, ...over }))!;
+  const scam = { destination_domain: "vietcombank-xacthuc.top", destination_url: "https://vietcombank-xacthuc.top/vao", is_malicious: true, url_penalty: 95, target_brand: "VIETCOMBANK" };
+
+  it("dẫn tới trang lừa đảo thì Nguy hiểm và nói rõ tên trang đích", () => {
+    const v = withLinkVerdict(SHORT, short(scam), null);
+    expect(v.risk.level).toBe("CRITICAL");
+    expect(v.linkNote).toBe("Dẫn tới vietcombank-xacthuc.top");
+    expect(v.message).toBe("Link rút gọn này dẫn tới vietcombank-xacthuc.top. Giả mạo trang chính thức của VIETCOMBANK.");
+    expect(v.entities).toContainEqual({ label: "Trang đích", values: ["https://vietcombank-xacthuc.top/vao"] });
+  });
+
+  it("dẫn tới trang chính thức thì An toàn, vẫn cho biết trang đích", () => {
+    const v = withLinkVerdict(SHORT, short({ destination_domain: "vietcombank.com.vn", destination_url: "https://vietcombank.com.vn/", is_whitelisted: true }), null);
+    expect(v.risk.label).toBe("An toàn");
+    expect(v.linkNote).toBe("Dẫn tới vietcombank.com.vn");
+  });
+
+  it("chưa xem được trang đích thì Thận trọng, không bao giờ An toàn", () => {
+    const v = withLinkVerdict(SHORT, short({ url_penalty: 40 }), post({ is_whitelisted: true }));
+    expect(v.risk.level).toBe("CAUTION");
+    expect(v.linkNote).toBe("Chưa xem được trang đích");
+    expect(v.message).toContain("Chưa xem được trang mà link rút gọn này dẫn tới");
+  });
+
+  it("bài đăng nặng hơn thì vẫn giữ trang đích", () => {
+    const v = withLinkVerdict(SHORT, short({ destination_domain: "abc.vn" }), post({ credit_score: 15, risk_level: "CRITICAL" }));
+    expect(v.risk.level).toBe("CRITICAL");
+    expect(v.linkNote).toBe("Dẫn tới abc.vn");
+    expect(v.entities).toContainEqual({ label: "Trang đích", values: ["abc.vn"] });
+  });
+
+  it("link thường không có dòng trang đích", () => {
+    const v = withLinkVerdict(LINK, verdictOf(), null);
+    expect(v.linkNote).toBeUndefined();
+    expect(v.entities).toHaveLength(1);
+  });
+});
+
 describe("withLinkVerdict", () => {
   it("link độc hại thắng điểm bài đăng: Nguy hiểm, cần báo gia đình, không kèm bảng trừ điểm của bài đăng", () => {
     const v = withLinkVerdict(LINK, verdictOf({ is_malicious: true, url_penalty: 95, target_brand: "VIETCOMBANK" }), post({ credit_score: 76.2, risk_level: "CAUTION" }));
