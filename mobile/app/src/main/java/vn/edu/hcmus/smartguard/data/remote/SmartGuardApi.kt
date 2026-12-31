@@ -4,7 +4,9 @@ import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
+import okhttp3.Response
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -45,12 +47,25 @@ interface SmartGuardApiService {
 }
 
 const val HISTORY_MAX = 100
+const val HEADER_APP_VERSION = "X-App-Version"
+
+class AppVersionInterceptor(
+    private val versionName: String = BuildConfig.VERSION_NAME
+) : Interceptor {
+    override fun intercept(chain: Interceptor.Chain): Response =
+        chain.proceed(
+            chain.request().newBuilder()
+                .header(HEADER_APP_VERSION, versionName)
+                .build()
+        )
+}
 
 object SmartGuardNetwork {
     private fun buildClient(connectMs: Long, readMs: Long): OkHttpClient {
         val builder = OkHttpClient.Builder()
             .connectTimeout(connectMs, TimeUnit.MILLISECONDS)
             .readTimeout(readMs, TimeUnit.MILLISECONDS)
+            .addInterceptor(AppVersionInterceptor())
         if (BuildConfig.DEBUG) {
             builder.addInterceptor(
                 HttpLoggingInterceptor().apply { level = HttpLoggingInterceptor.Level.BASIC }

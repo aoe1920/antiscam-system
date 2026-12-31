@@ -78,7 +78,9 @@ data class PermissionActions(
     val overlay: () -> Unit,
     val notifications: () -> Unit,
     val locationAndContacts: () -> Unit,
-    val allRuntime: () -> Unit
+    val allRuntime: () -> Unit,
+    val autostart: () -> Unit = {},
+    val battery: () -> Unit = {}
 )
 
 @Composable

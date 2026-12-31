@@ -1,6 +1,7 @@
 package vn.edu.hcmus.smartguard.service.notification
 
 import android.app.Notification
+import android.content.ComponentName
 import android.os.Bundle
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
@@ -56,6 +57,10 @@ class SmartGuardNotificationListenerService : NotificationListenerService() {
     companion object {
         private const val GMAIL = "com.google.android.gm"
 
+        @Volatile
+        var connected: Boolean = false
+            private set
+
         val MONITORED_PACKAGES = setOf(
 
             "com.google.android.apps.messaging",
@@ -100,7 +105,19 @@ class SmartGuardNotificationListenerService : NotificationListenerService() {
         scope.launch { guard.handle(sourceOf(pkg), text, notification.`when`) }
     }
 
+    override fun onListenerConnected() {
+        super.onListenerConnected()
+        connected = true
+    }
+
+    override fun onListenerDisconnected() {
+        connected = false
+        super.onListenerDisconnected()
+        runCatching { requestRebind(ComponentName(this, SmartGuardNotificationListenerService::class.java)) }
+    }
+
     override fun onDestroy() {
+        connected = false
         scope.cancel()
         super.onDestroy()
     }

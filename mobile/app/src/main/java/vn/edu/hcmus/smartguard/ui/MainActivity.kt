@@ -30,6 +30,7 @@ import vn.edu.hcmus.smartguard.data.local.ThemeStore
 import vn.edu.hcmus.smartguard.data.remote.ScoringConfigStore
 import vn.edu.hcmus.smartguard.data.remote.SmartGuardNetwork
 import vn.edu.hcmus.smartguard.service.fcm.RegularNotifier
+import vn.edu.hcmus.smartguard.service.notification.ListenerRebinder
 import vn.edu.hcmus.smartguard.ui.home.HomeScreen
 import vn.edu.hcmus.smartguard.ui.theme.SmartGuardTheme
 
@@ -75,6 +76,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
 
         SessionStore.refreshIfDue()
+        ListenerRebinder.ensureBound(this)
         OfflineListSync.syncIfDue(lifecycleScope)
         lifecycleScope.launch(Dispatchers.IO) { ScoringConfigStore.refresh() }
         SmartGuardNetwork.warmUp()

@@ -71,6 +71,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
 import vn.edu.hcmus.smartguard.R
+import vn.edu.hcmus.smartguard.data.device.BackgroundProtectionIntents
 import vn.edu.hcmus.smartguard.data.local.AlertSeenStore
 import vn.edu.hcmus.smartguard.data.local.AreaAlertStore
 import vn.edu.hcmus.smartguard.data.local.DayStatsStore
@@ -314,7 +315,9 @@ fun HomeScreen(
         locationAndContacts = { askFor(PermissionChecker.missingLocationAndContacts(context), appSettings) },
         allRuntime = {
             askFor(PermissionChecker.missingNotifications(context) + PermissionChecker.missingLocationAndContacts(context), appSettings)
-        }
+        },
+        autostart = { BackgroundProtectionIntents.openAutostart(context) },
+        battery = { BackgroundProtectionIntents.openBattery(context) }
     )
 
     WaterBackground {
@@ -508,7 +511,7 @@ private fun TabContent(
                 .fillMaxSize()
                 .verticalScroll(scroll)
                 .heightIn(min = room)
-                .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = dock - hiddenBehindTabs + 16.dp),
+                .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = dock - hiddenBehindTabs + 24.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             CompositionLocalProvider(LocalDockCover provides dockHeight - hiddenPx) {
