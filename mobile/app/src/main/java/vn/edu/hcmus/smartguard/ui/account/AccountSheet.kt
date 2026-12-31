@@ -3,7 +3,10 @@ package vn.edu.hcmus.smartguard.ui.account
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -15,12 +18,20 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import vn.edu.hcmus.smartguard.data.device.DeviceRegistrar
+import vn.edu.hcmus.smartguard.data.local.TextScaleStore
+import vn.edu.hcmus.smartguard.ui.water.WaterButtonKind
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -60,6 +71,7 @@ private const val ADMIN_WEB_ONLY_NOTE = "Trang quản trị chỉ có trên bả
 @Composable
 fun SignInCard(controller: AccountController, onDone: () -> Unit) {
     val session by SessionStore.session.collectAsState()
+    val expiredNotice by SessionStore.expiredNotice.collectAsState()
     val signedIn = session?.isExpired() == false
     val focusManager = LocalFocusManager.current
 
@@ -74,6 +86,11 @@ fun SignInCard(controller: AccountController, onDone: () -> Unit) {
 
     FrostCard(title = null, gap = 16.dp) {
         CardHeading(if (controller.mode == AccountMode.REGISTER) "Tạo tài khoản SmartGuard" else "Đăng nhập SmartGuard")
+        expiredNotice?.let { notice ->
+            Box(modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
+                DangerNote(notice)
+            }
+        }
         AuthFormContent(controller)
     }
 }
@@ -82,30 +99,74 @@ fun SignInCard(controller: AccountController, onDone: () -> Unit) {
 fun AccountPanel(permissions: PermissionState, permissionActions: PermissionActions, onClose: () -> Unit) {
     val session = SessionStore.session.collectAsState().value ?: return
     val user = session.user
+    val context = LocalContext.current
+    val largeText by TextScaleStore.largeText.collectAsState()
+    var confirmLogout by remember { mutableStateOf(false) }
+
     WaterPanel(label = "Tài khoản", onClose = onClose, edge = 16.dp, gap = 8.dp) {
         Text(user.displayName, style = MaterialTheme.typography.titleSmall, color = Water.Ink, modifier = Modifier.semantics { heading() })
         Note("${user.identifier} · ${user.role.label}")
         if (session.isAdmin) Note(ADMIN_WEB_ONLY_NOTE)
         HorizontalDivider(color = Water.Hairline, modifier = Modifier.padding(vertical = 6.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text("Cỡ chữ lớn (≥ 18sp)", style = MaterialTheme.typography.titleSmall, color = Water.Ink)
+                Note("Tăng kích thước chữ nội dung cho dễ đọc.")
+            }
+            Switch(checked = largeText, onCheckedChange = TextScaleStore::choose)
+        }
+        HorizontalDivider(color = Water.Hairline, modifier = Modifier.padding(vertical = 6.dp))
         ProtectionLayers(permissions, permissionActions)
-        Text(
-            "Đăng xuất",
-            style = MaterialTheme.typography.titleSmall,
-            color = Water.Ink,
-            modifier = Modifier
-                .padding(top = 6.dp)
-                .fillMaxWidth()
-                .clip(ActionShape)
-                .background(Water.Now.row)
-                .border(1.dp, Water.Now.rowEdge, ActionShape)
-                .clickable(role = Role.Button) {
-                    onClose()
-                    SessionStore.clear()
+        if (confirmLogout) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(ActionShape)
+                    .background(Water.Now.row)
+                    .border(1.dp, Water.Danger, ActionShape)
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                DangerNote("Sau khi đăng xuất, máy này sẽ không nhận cảnh báo SOS của người thân nữa.")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    WaterButton(
+                        text = "Xác nhận đăng xuất",
+                        onClick = {
+                            confirmLogout = false
+                            onClose()
+                            DeviceRegistrar.unregisterOnLogout(context)
+                        },
+                        kind = WaterButtonKind.Soft,
+                        compact = true
+                    )
+                    WaterButton(
+                        text = "Huỷ",
+                        onClick = { confirmLogout = false },
+                        compact = true
+                    )
                 }
-                .heightIn(min = 44.dp)
-                .wrapContentHeight(Alignment.CenterVertically)
-                .padding(horizontal = 14.dp)
-        )
+            }
+        } else {
+            Text(
+                "Đăng xuất",
+                style = MaterialTheme.typography.titleSmall,
+                color = Water.Ink,
+                modifier = Modifier
+                    .padding(top = 6.dp)
+                    .fillMaxWidth()
+                    .clip(ActionShape)
+                    .background(Water.Now.row)
+                    .border(1.dp, Water.Now.rowEdge, ActionShape)
+                    .clickable(role = Role.Button) { confirmLogout = true }
+                    .heightIn(min = 44.dp)
+                    .wrapContentHeight(Alignment.CenterVertically)
+                    .padding(horizontal = 14.dp)
+            )
+        }
     }
 }
 

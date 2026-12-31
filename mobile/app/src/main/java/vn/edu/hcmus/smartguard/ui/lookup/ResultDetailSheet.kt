@@ -31,9 +31,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import vn.edu.hcmus.smartguard.data.remote.LookupOutcome
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import vn.edu.hcmus.smartguard.domain.GraphPathView
 import vn.edu.hcmus.smartguard.domain.PenaltyRow
 import vn.edu.hcmus.smartguard.domain.PhoneMeta
 import vn.edu.hcmus.smartguard.domain.ResultReason
+import vn.edu.hcmus.smartguard.domain.ScoreExplanation
 import vn.edu.hcmus.smartguard.ui.home.bar
 import vn.edu.hcmus.smartguard.ui.theme.DetailStyle
 import vn.edu.hcmus.smartguard.ui.theme.TinyStyle
@@ -78,13 +82,31 @@ fun ResultDetailSheet(
             }
         }
 
-        if (detail.penalties.isNotEmpty()) {
+        detail.explanation?.let { explanation ->
+            DetailSection("Giải thích điểm (${explanation.finalScoreText}/100)") {
+                ScoreExplanationBlock(explanation, barColor)
+            }
+        }
+
+        if (detail.explanation == null && detail.penalties.isNotEmpty()) {
             DetailSection("Điểm trừ theo từng nguồn") {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     detail.penalties.forEach { row ->
                         PenaltyBarRow(row, barColor)
                     }
                 }
+            }
+        }
+
+        detail.graphPath?.let { path ->
+            DetailSection("Đường đi liên kết (${path.steps} bước)") {
+                GraphPathBlock(path)
+            }
+        }
+
+        detail.graphNote?.let { note ->
+            DetailSection("Lưu ý về đồ thị liên kết") {
+                Text(note, style = DetailStyle, color = Water.Ink2)
             }
         }
 
@@ -179,6 +201,108 @@ private fun KeyValueRow(label: String, value: String) {
     ) {
         Text(label, style = DetailStyle, color = Water.Ink2, modifier = Modifier.width(109.dp))
         Text(value, style = DetailStyle, color = Water.Ink, modifier = Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun ScoreExplanationBlock(explanation: ScoreExplanation, barColor: Color) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(
+            "Điểm gốc: ${explanation.baseScoreText}",
+            style = MaterialTheme.typography.labelMedium,
+            color = Water.Ink2
+        )
+        explanation.components.forEach { comp ->
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Water.Now.row)
+                    .border(1.dp, Water.Now.rowEdge, RoundedCornerShape(12.dp))
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "${comp.label} (×${comp.weightText})",
+                        style = DetailStyle,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Water.Ink,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text(
+                        "-${comp.deductionText}",
+                        style = DetailStyle,
+                        fontWeight = FontWeight.Bold,
+                        color = if (comp.deduction > 0.0) barColor else Water.Ink2
+                    )
+                }
+                Text(
+                    "Điểm phạt: ${comp.penaltyText}/100",
+                    style = AdvisoryStyle,
+                    color = Water.Ink2
+                )
+                comp.evidence.forEach { ev ->
+                    Text("• $ev", style = AdvisoryStyle, color = Water.Ink)
+                }
+            }
+        }
+        explanation.adjustments.forEach { adj ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Water.Now.row)
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(adj.label, style = AdvisoryStyle, color = Water.Ink, modifier = Modifier.weight(1f))
+                if (adj.deduction > 0.0) {
+                    Text("-${adj.deductionText}", style = DetailStyle, fontWeight = FontWeight.Bold, color = barColor)
+                }
+            }
+        }
+        Text(
+            "Điểm cuối cùng: ${explanation.finalScoreText}/100",
+            style = DetailStyle,
+            fontWeight = FontWeight.Bold,
+            color = Water.Ink
+        )
+    }
+}
+
+@Composable
+private fun GraphPathBlock(path: GraphPathView) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        path.chain.forEach { step ->
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Water.Now.row)
+                    .border(1.dp, Water.Now.rowEdge, RoundedCornerShape(12.dp))
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(step.nodeType, style = AdvisoryStyle, fontWeight = FontWeight.SemiBold, color = Water.Ink2)
+                Text(step.nodeLabel, style = DetailStyle, fontWeight = FontWeight.Medium, color = Water.Ink)
+                step.incidentLabel?.let {
+                    Text(it, style = AdvisoryStyle, color = Water.Danger)
+                }
+            }
+            step.edgeLabelToNext?.let { edge ->
+                Text(
+                    "↓ $edge",
+                    style = AdvisoryStyle,
+                    color = Water.Ink2,
+                    modifier = Modifier.padding(start = 10.dp)
+                )
+            }
+        }
     }
 }
 

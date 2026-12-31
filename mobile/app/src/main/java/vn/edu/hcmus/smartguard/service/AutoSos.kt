@@ -28,7 +28,10 @@ object AutoSos {
             lat = location?.first,
             lng = location?.second
         )
-        SmartGuardNetwork.ownerSosApi.call(ownerPhone) { it.triggerSos(payload) }
+        val response = SmartGuardNetwork.ownerSosApi.call(ownerPhone) { it.triggerSos(payload) }
+        val ok = response["success"]
+        if (ok is Boolean && !ok) return false
+        if (ok is String && ok.equals("false", ignoreCase = true)) return false
         return true
     }
 }

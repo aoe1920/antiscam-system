@@ -13,6 +13,7 @@ import vn.edu.hcmus.smartguard.alert.RedAlertOverlayManager
 import vn.edu.hcmus.smartguard.data.device.CallLine
 import vn.edu.hcmus.smartguard.data.device.ContactsHelper
 import vn.edu.hcmus.smartguard.data.local.DayStatsStore
+import vn.edu.hcmus.smartguard.data.local.SessionStore
 import vn.edu.hcmus.smartguard.data.local.UserPrefs
 import vn.edu.hcmus.smartguard.data.local.LocalOfflineBlacklist
 import vn.edu.hcmus.smartguard.data.remote.EntityVerifier
@@ -32,7 +33,15 @@ class SmartGuardCallScreeningService : CallScreeningService() {
         return IncomingCallGuard(
             sosScope = AutoSos.scope,
             isInContacts = { ContactsHelper.isInContacts(app, it) },
-            lookup = { EntityVerifier.verify(EntityVerifier.TYPE_PHONE, it, UserPrefs.getUserPhone(app), SmartGuardNetwork.fastApi) },
+            lookup = {
+                EntityVerifier.verify(
+                    EntityVerifier.TYPE_PHONE,
+                    it,
+                    UserPrefs.getUserPhone(app),
+                    SmartGuardNetwork.fastApi,
+                    ownerApi = SmartGuardNetwork.ownerFastVerifyApi
+                )
+            },
             offline = LocalOfflineBlacklist::checkOffline,
             showAlert = { number, verdict ->
                 val alert = RedAlert(number, verdict.credit_score, AlertReason.of(verdict), EntityVerifier.TYPE_PHONE)
@@ -56,6 +65,7 @@ class SmartGuardCallScreeningService : CallScreeningService() {
         }
 
         val rawNumber = callDetails.handle?.schemeSpecificPart.orEmpty()
+        SessionStore.refreshIfDue()
         scope.launch { guardFor(turn).handle(rawNumber) { respondToCall(callDetails, allowCall) } }
     }
 

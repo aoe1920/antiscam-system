@@ -31,6 +31,9 @@ interface SmartGuardApiService {
     @POST("sos/register-device")
     suspend fun registerDevice(@Body body: RegisterDevicePayload): Map<String, Any>
 
+    @POST("sos/unregister-device")
+    suspend fun unregisterDevice(@Body body: UnregisterDevicePayload): Map<String, Any>
+
     @GET("/keepalive")
     suspend fun keepAlive(): Map<String, Any>
 
@@ -90,11 +93,32 @@ object SmartGuardNetwork {
 
     fun <T> accountService(type: Class<T>): T = accountRetrofit.create(type)
 
+    private fun buildSignedVerifyClient(connectMs: Long, readMs: Long): OkHttpClient =
+        buildClient(connectMs, readMs).newBuilder().addInterceptor { chain ->
+            val token = accountToken()
+            val request = if (token == null) {
+                chain.request()
+            } else {
+                chain.request().newBuilder().header("Authorization", "Bearer $token").build()
+            }
+            chain.proceed(request)
+        }.build()
+
     val api: SmartGuardApiService by lazy { buildApi(buildClient(10_000, 30_000)) }
 
     val sosApi: SmartGuardApiService by lazy { buildApi(buildClient(10_000, 90_000)) }
 
     private val signedApi: SmartGuardApiService by lazy { accountService(SmartGuardApiService::class.java) }
+
+    private val signedVerifyRetrofit by lazy { retrofit(buildSignedVerifyClient(10_000, 30_000)) }
+
+    private val signedVerifyApi: SmartGuardApiService by lazy { signedVerifyRetrofit.create(SmartGuardApiService::class.java) }
+
+    private val signedFastVerifyApi: SmartGuardApiService by lazy {
+        buildApi(buildSignedVerifyClient(1_500, 2_000))
+    }
+
+    val signedPostApi: PostApi by lazy { signedVerifyRetrofit.create(PostApi::class.java) }
 
     @Volatile
     var accountPhone: () -> String? = { null }
@@ -102,6 +126,10 @@ object SmartGuardNetwork {
     val ownerApi: OwnerApi by lazy { OwnerApi(api, signedApi) { accountPhone() } }
 
     val ownerSosApi: OwnerApi by lazy { OwnerApi(sosApi, signedApi) { accountPhone() } }
+
+    val ownerVerifyApi: OwnerApi by lazy { OwnerApi(api, signedVerifyApi) { accountPhone() } }
+
+    val ownerFastVerifyApi: OwnerApi by lazy { OwnerApi(fastApi, signedFastVerifyApi) { accountPhone() } }
 
     val fastApi: SmartGuardApiService by lazy { buildApi(buildClient(1_500, 2_000)) }
 

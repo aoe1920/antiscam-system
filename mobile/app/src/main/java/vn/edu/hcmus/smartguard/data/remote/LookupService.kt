@@ -7,6 +7,7 @@ import retrofit2.HttpException
 import vn.edu.hcmus.smartguard.data.device.PickedImage
 import vn.edu.hcmus.smartguard.domain.LookupRequest
 import vn.edu.hcmus.smartguard.domain.PhoneFormat
+import vn.edu.hcmus.smartguard.domain.PhoneValidator
 import vn.edu.hcmus.smartguard.domain.PlainLanguage
 import vn.edu.hcmus.smartguard.domain.ProtectionMode
 import vn.edu.hcmus.smartguard.domain.ReportTarget
@@ -33,15 +34,23 @@ data class LookupOutcome(
 
 class LookupService(
     private val api: SmartGuardApiService = SmartGuardNetwork.api,
-    private val posts: PostApi = PostApi.default
+    private val posts: PostApi = PostApi.default,
+    private val ownerVerifyApi: OwnerApi? = if (api === SmartGuardNetwork.api) SmartGuardNetwork.ownerVerifyApi else null,
+    private val signedPosts: PostApi? = if (posts === PostApi.default) SmartGuardNetwork.signedPostApi else null,
+    private val signedInPhone: () -> String? = { SmartGuardNetwork.accountPhone() }
 ) {
+
+    private fun ownsPhone(userId: String?): Boolean {
+        val clean = userId?.trim()?.takeIf { it.isNotEmpty() } ?: return false
+        return signedInPhone()?.let { it == PhoneValidator.normalize(clean) } == true
+    }
 
     suspend fun lookup(
         request: LookupRequest.Entity,
         userId: String?,
         protection: ProtectionMode = ProtectionMode.STRICT
     ): LookupOutcome {
-        val raw = EntityVerifier.verify(request.type, request.value, userId, api, protection)
+        val raw = EntityVerifier.verify(request.type, request.value, userId, api, protection, ownerApi = ownerVerifyApi)
         val verdict = if (raw.entity_value == POST_INTERNAL_VALUE) {
             raw.copy(entity_value = request.value.trim())
         } else {
@@ -63,15 +72,41 @@ class LookupService(
         val hashes = if (phash != null) listOf(phash) else emptyList()
         val notice = if (phash == null) IMAGE_READ_NOTICE else null
         val cleanUserId = userId?.trim()?.takeIf { it.isNotEmpty() }
+        val payload = VerifyPostPayload(text, hashes, protection.wire)
         val remote = runSuspendCatching {
-            posts.verifyPost(VerifyPostPayload(text, hashes, protection.wire), userId = cleanUserId).data
+            callPost(payload, cleanUserId)
         }.getOrNull()?.completedPost(text)
         val verdict = remote ?: EntityVerifier.offline(EntityVerifier.TYPE_TEXT, text)
         return outcomeFrom(EntityVerifier.TYPE_TEXT, verdict, notice)
     }
 
+    private suspend fun callPost(payload: VerifyPostPayload, userId: String?): VerificationDto? {
+        val authPosts = signedPosts
+        if (authPosts == null || !ownsPhone(userId)) {
+            return posts.verifyPost(payload, userId = userId).data
+        }
+        return runSuspendCatching {
+            authPosts.verifyPost(payload, userId = userId).data
+        }.getOrElse { err ->
+            if (err is HttpException && err.code() in REFUSED_CODES) {
+                posts.verifyPost(payload, userId = userId).data
+            } else {
+                throw err
+            }
+        }
+    }
+
     suspend fun lookup(request: LookupRequest.VietQr, userId: String? = null): LookupOutcome {
-        val answer = runSuspendCatching { api.verifyVietQr(VietQrPayload(qr_payload = request.payload, user_id = userId)).data }
+        val cleanUserId = userId?.trim()?.takeIf { it.isNotEmpty() }
+        val payload = VietQrPayload(qr_payload = request.payload, user_id = cleanUserId)
+        val answer = runSuspendCatching {
+            val owner = ownerVerifyApi
+            if (cleanUserId != null && owner != null) {
+                owner.call(cleanUserId) { it.verifyVietQr(payload).data }
+            } else {
+                api.verifyVietQr(payload).data
+            }
+        }
         val data = answer.getOrNull()
         if (data == null) {
             val rejected = (answer.exceptionOrNull() as? HttpException)?.code() in REJECTED_CODES
@@ -99,12 +134,33 @@ class LookupService(
         val dangerous = !unverified && RiskPolicy.isDangerous(check.risk_level, check.credit_score, check.trigger_sos)
         val graphKey = if (unverified) null else account
         val reportTarget = if (unverified || risk.tone == RiskTone.SAFE) null else ReportTarget(EntityVerifier.TYPE_BANK, account)
+        val detail = if (unverified) {
+            ResultDetail()
+        } else {
+            ResultDetail.from(
+                VerificationDto(
+                    entity_type = EntityVerifier.TYPE_BANK,
+                    entity_value = account,
+                    credit_score = check.credit_score,
+                    risk_level = check.risk_level,
+                    trigger_sos = check.trigger_sos,
+                    graph_depth = check.graph_depth ?: 0,
+                    message = reason,
+                    is_whitelisted = check.is_whitelisted,
+                    what_if_scenarios = check.what_if_scenarios,
+                    score_explanation = check.score_explanation,
+                    graph_path = check.graph_path,
+                    graph_note = check.graph_note
+                )
+            )
+        }
         return LookupOutcome(
             subject = account,
             risk = risk,
             reason = reason,
             facts = facts,
             dangerous = dangerous,
+            detail = detail,
             graphKey = graphKey,
             reportTarget = reportTarget
         )
@@ -171,6 +227,7 @@ class LookupService(
         private const val QR_WITHOUT_ACCOUNT =
             "Mã QR không có số tài khoản nhận tiền nên chưa kiểm tra được. Hỏi lại người gửi trước khi chuyển khoản."
         private val REJECTED_CODES = setOf(400, 422)
+        private val REFUSED_CODES = setOf(401, 403)
 
         fun formatMoney(amount: Double): String =
             DecimalFormat("#,##0", DecimalFormatSymbols(Locale.US).apply { groupingSeparator = '.' }).format(amount) + " đ"

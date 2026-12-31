@@ -32,7 +32,11 @@ class AlertAlarmTest {
     private var clock = 1_000L
     private val tasks = mutableListOf<Pair<Long, () -> Unit>>()
     private val phone = Phone()
-    private val alarm = AlertAlarm(phone, now = { clock }) { delayMs, task -> tasks += clock + delayMs to task }
+    private val alarm = AlertAlarm(
+        output = phone,
+        now = { clock },
+        later = { delayMs, task -> tasks += clock + delayMs to task }
+    )
 
     private fun pass(ms: Long) {
         val until = clock + ms

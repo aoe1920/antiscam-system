@@ -10,12 +10,15 @@ interface AlarmOutput {
 class AlertAlarm(
     private val output: AlarmOutput,
     private val now: () -> Long,
-    private val later: (Long, () -> Unit) -> Unit
+    private val later: (Long, () -> Unit) -> Unit,
+    private val onStopped: () -> Unit = {}
 ) {
     private var round = 0
+    private var active = false
 
     fun start(repeat: Boolean) {
-        stop()
+        stop(notify = false)
+        active = true
         val mine = round
         val quiet = output.talking
         val keepGoing = repeat && !quiet
@@ -28,9 +31,14 @@ class AlertAlarm(
         }
     }
 
-    fun stop() {
+    fun stop() = stop(notify = true)
+
+    private fun stop(notify: Boolean) {
+        val wasActive = active
+        active = false
         round += 1
         output.silence()
+        if (notify && wasActive) onStopped()
     }
 
     private fun beat(mine: Int, endsAt: Long, count: Int) {

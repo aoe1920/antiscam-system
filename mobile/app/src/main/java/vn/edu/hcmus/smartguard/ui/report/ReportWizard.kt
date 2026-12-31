@@ -56,6 +56,10 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import vn.edu.hcmus.smartguard.domain.LatLng
+import vn.edu.hcmus.smartguard.domain.VietnamPlaces
 import vn.edu.hcmus.smartguard.data.device.PickedImage
 import vn.edu.hcmus.smartguard.domain.IncidentType
 import vn.edu.hcmus.smartguard.domain.ReportDraft
@@ -110,9 +114,11 @@ fun ReportWizard(controller: ReportController) {
                 draft = draft,
                 incidentError = errors[ReportField.INCIDENT],
                 descriptionError = errors[ReportField.DESCRIPTION],
+                locationLabel = controller.reportLocationLabel,
                 enabled = !busy,
                 onSelectIncident = controller::selectIncident,
-                onChangeDescription = controller::setDescription
+                onChangeDescription = controller::setDescription,
+                onSelectLocation = controller::setReportLocation
             )
             else -> EvidenceStep(
                 draft = draft,
@@ -242,14 +248,17 @@ private fun TargetStep(
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun IncidentStep(
     draft: ReportDraft,
     incidentError: String?,
     descriptionError: String?,
+    locationLabel: String?,
     enabled: Boolean,
     onSelectIncident: (IncidentType) -> Unit,
-    onChangeDescription: (String) -> Unit
+    onChangeDescription: (String) -> Unit,
+    onSelectLocation: (LatLng?, String?) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -300,6 +309,33 @@ private fun IncidentStep(
             style = MaterialTheme.typography.labelSmall,
             color = Water.Ink2
         )
+    }
+
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Nơi xảy ra (không bắt buộc)", style = MaterialTheme.typography.labelMedium, color = Water.Ink)
+        Text(
+            locationLabel?.let { "Đã chọn: $it" } ?: "Chưa chọn. Ứng dụng không tự lấy GPS khi bạn chưa bấm chọn.",
+            style = MaterialTheme.typography.labelSmall,
+            color = Water.Ink2
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            VietnamPlaces.COMMON.forEach { place ->
+                val selected = locationLabel == place.label
+                WaterPickButton(
+                    if (selected) "✓ ${place.label}" else place.label,
+                    onClick = {
+                        if (selected) onSelectLocation(null, null) else onSelectLocation(place.coords, place.label)
+                    },
+                    enabled = enabled
+                )
+            }
+            if (locationLabel != null) {
+                WaterPickButton("Bỏ vị trí", onClick = { onSelectLocation(null, null) }, enabled = enabled)
+            }
+        }
     }
 }
 

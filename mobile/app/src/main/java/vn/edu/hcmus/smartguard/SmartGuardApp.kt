@@ -3,9 +3,11 @@ package vn.edu.hcmus.smartguard
 import android.app.Application
 import com.google.gson.Gson
 import vn.edu.hcmus.smartguard.alert.RedAlertOverlayManager
+import vn.edu.hcmus.smartguard.data.local.AreaAlertStore
 import vn.edu.hcmus.smartguard.data.local.LocalOfflineBlacklist
 import vn.edu.hcmus.smartguard.data.local.ProtectionStore
 import vn.edu.hcmus.smartguard.data.local.SessionStore
+import vn.edu.hcmus.smartguard.data.local.TextScaleStore
 import vn.edu.hcmus.smartguard.data.local.ThemeStore
 
 class SmartGuardApp : Application() {
@@ -14,11 +16,16 @@ class SmartGuardApp : Application() {
         RedAlertOverlayManager.ensureChannel(this)
         SessionStore.install(this)
         ThemeStore.install(this)
+        TextScaleStore.install(this)
         ProtectionStore.install(this)
-        runCatching {
-            assets.open("offline_blacklist.json").bufferedReader().use { reader ->
-                val list = Gson().fromJson(reader, Array<String>::class.java)
-                LocalOfflineBlacklist.setNumbers(list?.toList().orEmpty())
+        AreaAlertStore.load(this)
+        LocalOfflineBlacklist.install(this)
+        if (LocalOfflineBlacklist.currentUpdatedAtMs() == 0L) {
+            runCatching {
+                assets.open("offline_blacklist.json").bufferedReader().use { reader ->
+                    val list = Gson().fromJson(reader, Array<String>::class.java)
+                    LocalOfflineBlacklist.setNumbers(list?.toList().orEmpty())
+                }
             }
         }
     }

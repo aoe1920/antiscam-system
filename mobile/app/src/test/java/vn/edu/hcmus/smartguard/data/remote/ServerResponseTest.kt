@@ -20,6 +20,7 @@ class ServerResponseTest {
         override suspend fun verifyVietQr(body: VietQrPayload): ApiEnvelope<VietQrDataDto> = read()
         override suspend fun triggerSos(body: SosTriggerPayload): Map<String, Any> = error("unused")
         override suspend fun registerDevice(body: RegisterDevicePayload): Map<String, Any> = error("unused")
+        override suspend fun unregisterDevice(body: UnregisterDevicePayload): Map<String, Any> = error("unused")
         override suspend fun getHistory(userId: String?, limit: Int): ApiEnvelope<List<Map<String, Any>>> = error("unused")
         override suspend fun keepAlive(): Map<String, Any> = error("unused")
     }

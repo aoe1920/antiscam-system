@@ -11,6 +11,8 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SHORT_SERVICE" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
@@ -65,6 +67,11 @@
         <receiver
             android:name=".alert.AlarmOffReceiver"
             android:exported="false" />
+
+        <service
+            android:name=".alert.AlertRingService"
+            android:exported="false"
+            android:foregroundServiceType="shortService" />
 
         <service
             android:name=".service.fcm.SmartGuardFcmService"

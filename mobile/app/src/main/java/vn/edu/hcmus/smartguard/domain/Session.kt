@@ -44,12 +44,23 @@ data class SessionUser(
 data class Session(
     val token: String,
     val user: SessionUser,
-    val expiresAt: Long
+    val expiresAt: Long,
+    val issuedAt: Long = 0L,
+    val lastRefreshAttemptAt: Long = 0L,
+    val refreshBlockedUntil: Long = 0L
 ) {
     val isAdmin: Boolean
         get() = user.role == UserRole.ADMIN
 
     fun isExpired(now: Long = System.currentTimeMillis()): Boolean = expiresAt <= now
+
+    fun needsRefresh(now: Long = System.currentTimeMillis()): Boolean {
+        if (isAdmin || isExpired(now)) return false
+        if (now < refreshBlockedUntil) return false
+        if (lastRefreshAttemptAt > 0L && now - lastRefreshAttemptAt < REFRESH_INTERVAL_MS) return false
+        if (issuedAt > 0L && now - issuedAt < REFRESH_INTERVAL_MS) return false
+        return true
+    }
 
     fun toJson(): String {
         val userObject = JsonObject().apply {
@@ -63,6 +74,9 @@ data class Session(
             addProperty("token", token)
             add("user", userObject)
             addProperty("expiresAt", expiresAt)
+            if (issuedAt > 0L) addProperty("issuedAt", issuedAt)
+            if (lastRefreshAttemptAt > 0L) addProperty("lastRefreshAttemptAt", lastRefreshAttemptAt)
+            if (refreshBlockedUntil > 0L) addProperty("refreshBlockedUntil", refreshBlockedUntil)
         }
         return root.toString()
     }
@@ -71,6 +85,8 @@ data class Session(
         "Session(userId=${user.userId}, role=${user.role.wire}, expiresAt=$expiresAt)"
 
     companion object {
+        const val REFRESH_INTERVAL_MS = 24 * 60 * 60 * 1000L
+        const val EXPIRED_NOTICE = "Đăng nhập lại để người thân nhận được SOS"
         private val MIN_LONG = BigDecimal.valueOf(Long.MIN_VALUE)
         private val MAX_LONG = BigDecimal.valueOf(Long.MAX_VALUE)
 
@@ -83,7 +99,26 @@ data class Session(
             if (expiresAt <= now) return null
             val userObject = root.get("user")?.takeIf { it.isJsonObject }?.asJsonObject ?: return null
             val user = parseUser(userObject) ?: return null
-            return Session(token = token, user = user, expiresAt = expiresAt)
+            val issuedAt = root.finiteLong("issuedAt") ?: 0L
+            val lastRefreshAttemptAt = root.finiteLong("lastRefreshAttemptAt") ?: 0L
+            val refreshBlockedUntil = root.finiteLong("refreshBlockedUntil") ?: 0L
+            return Session(
+                token = token,
+                user = user,
+                expiresAt = expiresAt,
+                issuedAt = issuedAt,
+                lastRefreshAttemptAt = lastRefreshAttemptAt,
+                refreshBlockedUntil = refreshBlockedUntil
+            )
+        }
+
+        fun looksExpired(raw: String?, now: Long = System.currentTimeMillis()): Boolean {
+            if (raw.isNullOrBlank()) return false
+            val root = runCatching { JsonParser.parseString(raw) }.getOrNull()
+                ?.takeIf { it.isJsonObject }?.asJsonObject ?: return false
+            val token = root.nonBlankString("token") ?: return false
+            val expiresAt = root.finiteLong("expiresAt") ?: return false
+            return token.isNotEmpty() && expiresAt <= now
         }
 
         fun fromLogin(data: LoginDataDto?, now: Long = System.currentTimeMillis()): Session? {
@@ -104,7 +139,8 @@ data class Session(
             return Session(
                 token = token,
                 user = SessionUser(userId = userId, fullName = fullName, phone = phone, email = email, role = role),
-                expiresAt = expiresAt
+                expiresAt = expiresAt,
+                issuedAt = now
             )
         }
 
@@ -172,11 +208,19 @@ class SessionKeeper(
     private val lock = Any()
     private val _session = MutableStateFlow<Session?>(null)
     val session: StateFlow<Session?> = _session.asStateFlow()
+    private val _expiredNotice = MutableStateFlow<String?>(null)
+    val expiredNotice: StateFlow<String?> = _expiredNotice.asStateFlow()
 
     fun load(): Session? = synchronized(lock) {
         val raw = storage.read()
-        val parsed = Session.parse(raw, now())
-        if (raw != null && parsed == null) storage.remove()
+        val time = now()
+        val parsed = Session.parse(raw, time)
+        if (raw != null && parsed == null) {
+            storage.remove()
+            if (Session.looksExpired(raw, time)) _expiredNotice.value = Session.EXPIRED_NOTICE
+        } else if (parsed != null) {
+            _expiredNotice.value = null
+        }
         _session.value = parsed
         parsed
     }
@@ -184,32 +228,64 @@ class SessionKeeper(
     fun save(session: Session) = synchronized(lock) {
         if (session.isExpired(now())) {
             _session.value = null
+            _expiredNotice.value = Session.EXPIRED_NOTICE
             storage.remove()
             return
         }
         storage.write(session.toJson())
         _session.value = session
+        _expiredNotice.value = null
     }
 
     fun clear() = synchronized(lock) {
         _session.value = null
+        _expiredNotice.value = null
         storage.remove()
+    }
+
+    fun dismissExpiredNotice() = synchronized(lock) {
+        _expiredNotice.value = null
+    }
+
+    fun markExpiredNotice() = synchronized(lock) {
+        _expiredNotice.value = Session.EXPIRED_NOTICE
     }
 
     fun currentToken(): String? = synchronized(lock) {
         val current = _session.value ?: return null
         if (current.isExpired(now())) {
             _session.value = null
+            _expiredNotice.value = Session.EXPIRED_NOTICE
             storage.remove()
             return null
         }
         current.token
     }
 
+    fun needsRefresh(): Boolean = synchronized(lock) {
+        val current = _session.value ?: return false
+        val time = now()
+        if (current.isExpired(time)) {
+            _session.value = null
+            _expiredNotice.value = Session.EXPIRED_NOTICE
+            storage.remove()
+            return false
+        }
+        return current.needsRefresh(time)
+    }
+
+    fun blockRefresh(until: Long) = synchronized(lock) {
+        val current = _session.value ?: return
+        val updated = current.copy(refreshBlockedUntil = until, lastRefreshAttemptAt = now())
+        storage.write(updated.toJson())
+        _session.value = updated
+    }
+
     fun onTokenRejected(rejectedToken: String) = synchronized(lock) {
         val current = _session.value ?: return
         if (current.token == rejectedToken) {
             _session.value = null
+            _expiredNotice.value = Session.EXPIRED_NOTICE
             storage.remove()
         }
     }
@@ -218,6 +294,7 @@ class SessionKeeper(
         val current = _session.value ?: return
         if (current.isExpired(now())) {
             _session.value = null
+            _expiredNotice.value = Session.EXPIRED_NOTICE
             storage.remove()
         }
     }

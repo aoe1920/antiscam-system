@@ -51,12 +51,25 @@ object RedAlertOverlayManager {
         hangUp: HangUp? = null
     ) {
         val app = context.applicationContext
+        val canDraw = Settings.canDrawOverlays(app)
         if (!fromUserTap) {
-            mainHandler.post { alarmOf(app).start(repeat = source.keepsRinging) }
-            showHighPriorityNotification(app, source, alert, actions)
+            val handledByService = AlertRingPolicy.shouldUseForegroundService(
+                canDrawOverlays = canDraw,
+                keepsRinging = source.keepsRinging,
+                fromUserTap = false
+            ) && AlertRingService.start(app, source, alert, actions)
+            if (handledByService) {
+                mainHandler.post { alarm?.stop() }
+            } else {
+                AlertRingService.stop(app)
+                mainHandler.post { alarmOf(app).start(repeat = source.keepsRinging) }
+            }
+            if (!handledByService) {
+                showHighPriorityNotification(app, source, alert, actions)
+            }
         }
 
-        if (!Settings.canDrawOverlays(app)) {
+        if (!canDraw) {
             return
         }
 
@@ -65,19 +78,24 @@ object RedAlertOverlayManager {
 
     fun dismiss(context: Context) {
         val app = context.applicationContext
+        AlertRingService.stop(app)
         mainHandler.post { closeCard(app) }
     }
 
-    fun stopAlarm() {
+    fun stopAlarm(context: Context? = null) {
+        if (context != null) AlertRingService.stop(context.applicationContext)
         mainHandler.post { alarm?.stop() }
     }
 
     private fun alarmOf(app: Context): AlertAlarm =
-        alarm ?: AlertAlarm(PhoneAlarm(app), now = SystemClock::elapsedRealtime) { delayMs, task ->
-            mainHandler.postDelayed(task, delayMs)
-        }.also { alarm = it }
+        alarm ?: AlertAlarm(
+            output = PhoneAlarm(app),
+            now = SystemClock::elapsedRealtime,
+            later = { delayMs, task -> mainHandler.postDelayed(task, delayMs) }
+        ).also { alarm = it }
 
     private fun closeCard(context: Context) {
+        AlertRingService.stop(context)
         alarm?.stop()
         removeOverlay(context)
     }

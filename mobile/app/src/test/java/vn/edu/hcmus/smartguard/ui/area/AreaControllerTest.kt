@@ -33,7 +33,7 @@ import vn.edu.hcmus.smartguard.domain.LatLng
 import vn.edu.hcmus.smartguard.domain.LocateError
 
 class AreaControllerTest {
-    private data class QueryCall(val lat: Double, val lng: Double, val radiusKm: Int)
+    private data class QueryCall(val lat: Double?, val lng: Double?, val radiusKm: Int)
 
     private class FakeAreaApi(
         private val handler: suspend (QueryCall) -> ApiEnvelope<List<AreaAlertDto?>>
@@ -41,8 +41,8 @@ class AreaControllerTest {
         val calls = mutableListOf<QueryCall>()
 
         override suspend fun nearbyAlerts(
-            lat: Double,
-            lng: Double,
+            lat: Double?,
+            lng: Double?,
             radiusKm: Int
         ): ApiEnvelope<List<AreaAlertDto?>> {
             val call = QueryCall(lat, lng, radiusKm)
@@ -115,7 +115,7 @@ class AreaControllerTest {
 
         controller.refresh()
 
-        assertEquals(listOf(QueryCall(10.763, 106.682, 3)), api.calls)
+        assertEquals(listOf(QueryCall(null, null, 3)), api.calls)
         assertEquals(AreaAlert.DEFAULT_CENTER, controller.center)
         assertEquals(2, shownAlerts(controller))
         val ready = controller.load as AreaLoad.Ready
@@ -188,14 +188,14 @@ class AreaControllerTest {
         assertEquals(nextCenter, controller.center)
         assertTrue(controller.usingCurrentLocation)
         assertEquals(
-            listOf(QueryCall(10.763, 106.682, 3), QueryCall(10.812, 106.712, 3)),
+            listOf(QueryCall(null, null, 3), QueryCall(null, null, 3)),
             api.calls
         )
 
-        second.complete(ApiEnvelope(true, listOf(dto("new", "Cảnh báo mới")), null))
+        second.complete(ApiEnvelope(true, listOf(dto("new", "Cảnh báo mới", lat = 10.812, lng = 106.712)), null))
         assertEquals(listOf("new"), (controller.load as AreaLoad.Ready).alerts.map { it.id })
 
-        first.complete(ApiEnvelope(true, listOf(dto("old", "Cảnh báo cũ")), null))
+        first.complete(ApiEnvelope(true, listOf(dto("old", "Cảnh báo cũ", lat = 10.812, lng = 106.712)), null))
         assertEquals(listOf("new"), (controller.load as AreaLoad.Ready).alerts.map { it.id })
         assertEquals(1, shownAlerts(controller))
     }
@@ -215,7 +215,7 @@ class AreaControllerTest {
 
         controller.refresh()
         controller.useCenter(LatLng(10.8, 106.7))
-        second.complete(ApiEnvelope(true, listOf(dto("ok", "Mới")), null))
+        second.complete(ApiEnvelope(true, listOf(dto("ok", "Mới", lat = 10.8, lng = 106.7)), null))
         first.completeExceptionally(IOException("offline"))
 
         assertEquals(listOf("ok"), (controller.load as AreaLoad.Ready).alerts.map { it.id })
@@ -281,7 +281,7 @@ class AreaControllerTest {
         assertNull(controller.locateError)
         assertTrue(controller.usingCurrentLocation)
         assertEquals(exact, controller.center)
-        assertEquals(listOf(QueryCall(10.778, 106.7, 3)), api.calls)
+        assertEquals(listOf(QueryCall(null, null, 3)), api.calls)
     }
 
     @Test
@@ -317,7 +317,7 @@ class AreaControllerTest {
         permitted.onSheetOpened()
         assertTrue(permitted.usingCurrentLocation)
         assertEquals(LatLng(10.781234, 106.695432), permitted.center)
-        assertEquals(listOf(QueryCall(10.781, 106.695, 3)), api.calls)
+        assertEquals(listOf(QueryCall(null, null, 3)), api.calls)
 
         val fallbackApi = FakeAreaApi { ApiEnvelope(true, listOf(dto("2", "Mặc định")), null) }
         val failedLocator = FakeLocationSource(granted = true) {
@@ -328,7 +328,7 @@ class AreaControllerTest {
         assertFalse(fallback.usingCurrentLocation)
         assertNull(fallback.locateError)
         assertEquals(AreaAlert.DEFAULT_CENTER, fallback.center)
-        assertEquals(listOf(QueryCall(10.763, 106.682, 3)), fallbackApi.calls)
+        assertEquals(listOf(QueryCall(null, null, 3)), fallbackApi.calls)
 
         val deniedApi = FakeAreaApi { ApiEnvelope(true, emptyList(), null) }
         val deniedLocator = FakeLocationSource(granted = false) {

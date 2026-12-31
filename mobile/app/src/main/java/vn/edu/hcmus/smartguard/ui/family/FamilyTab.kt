@@ -75,7 +75,14 @@ private val AlertShape = RoundedCornerShape(18.dp)
 private val SentGlow = CornerBrush(0.35f, 0.30f, 0f to Color(0xFF4FD69A), 0.75f to Color(0xFF1D8A5E), 1f to Color(0xFF1D8A5E))
 
 @Composable
-fun FamilyTab(family: FamilyController, savedPhone: String, onEditPhone: (String) -> Unit, onSavePhone: () -> Unit, onSignIn: () -> Unit) {
+fun FamilyTab(
+    family: FamilyController,
+    savedPhone: String,
+    onEditPhone: (String) -> Unit,
+    onSavePhone: () -> Unit,
+    onSignIn: () -> Unit,
+    onScanInviteQr: () -> Unit = {}
+) {
     if (family.phone == null) {
         SignInCard(usedOldLinks = savedPhone.isNotBlank(), onSignIn = onSignIn)
         OwnNumberCard(savedPhone, onEditPhone, onSavePhone)
@@ -107,9 +114,93 @@ fun FamilyTab(family: FamilyController, savedPhone: String, onEditPhone: (String
                     InviteForm(family, onCancel = family::closePanel)
                 }
             }
+            FamilyQrCard(family, canInvite = group == null || group.isOwner, onScanInviteQr = onScanInviteQr)
             FamilyCard(family, group)
+            family.historyOwner?.let { owner ->
+                SharedHistoryCard(owner, family)
+            }
             if (family.oldLinkNotes.isNotEmpty()) OldLinksCard(family.oldLinkNotes)
             if (group != null) AlertsCard(family.alerts)
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FamilyQrCard(family: FamilyController, canInvite: Boolean, onScanInviteQr: () -> Unit) {
+    val code = family.myCode
+    FrostCard(title = null, gap = 12.dp) {
+        CardHeading("Mã QR của tôi")
+        Note("Mã hết hạn sau 10 phút, dùng một lần và không chứa số điện thoại của bạn. Người quét mã gửi lời mời và bạn vẫn phải bấm đồng ý.")
+        if (code != null && !code.qr.isNullOrEmpty()) {
+            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                QrMatrixView(code.qr)
+            }
+            Note("Hiệu lực khoảng ${((code.expires_in_sec ?: 600) / 60).coerceAtLeast(1)} phút. Đưa người thân quét mã này.")
+        }
+        family.myCodeError?.let { ErrorText(it) }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            WaterButton(
+                text = when {
+                    family.myCodeBusy -> "Đang tạo…"
+                    code != null -> "Tạo mã mới"
+                    else -> "Hiện mã QR của tôi"
+                },
+                onClick = family::generateMyCode,
+                enabled = !family.myCodeBusy,
+                kind = WaterButtonKind.Soft,
+                compact = true
+            )
+            if (canInvite) {
+                WaterButton(
+                    text = "Quét mã mời",
+                    onClick = onScanInviteQr,
+                    enabled = !family.busy,
+                    compact = true
+                )
+            }
+            if (code != null) {
+                SmallButton("Ẩn mã", onClick = family::clearMyCode)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SharedHistoryCard(owner: vn.edu.hcmus.smartguard.domain.FamilyMember, family: FamilyController) {
+    FrostCard(title = null, gap = 10.dp) {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            CardHeading("Cảnh báo nguy hiểm của ${owner.title}")
+            Box(modifier = Modifier.weight(1f))
+            SmallButton("Đóng", onClick = family::closeSharedHistory)
+        }
+        Note("Chỉ hiển thị các lượt cảnh báo Nguy hiểm (loại, mức và thời gian), không hiển thị nội dung tin nhắn riêng.")
+        when {
+            family.sharedHistoryBusy -> Note("Đang tải…")
+            family.sharedHistoryError != null -> ErrorText(family.sharedHistoryError.orEmpty())
+            family.sharedHistory.isEmpty() -> Note("Chưa có cảnh báo nguy hiểm nào được ghi nhận.")
+            else -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                family.sharedHistory.forEach { item ->
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(AlertShape)
+                            .background(Water.Now.row)
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            "${item.label ?: item.entity_type ?: "Cảnh báo"} · ${item.risk_level ?: "CRITICAL"}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Water.Danger
+                        )
+                        ServerTime.parse(item.created_at)?.let {
+                            Text(ServerTime.short(it), style = TinyStyle, color = Water.Ink2)
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -415,6 +506,9 @@ private fun MemberRow(member: FamilyMember, iAmOwner: Boolean, family: FamilyCon
                     else -> Water.Good
                 }
             )
+            if (member.active && !member.isMe && member.canViewMyHistory) {
+                Text("Đang xem được cảnh báo nguy hiểm của bạn", style = TinyStyle, color = Water.Link)
+            }
         }
         if (!member.isMe) {
             MoreMenu(
@@ -427,6 +521,17 @@ private fun MemberRow(member: FamilyMember, iAmOwner: Boolean, family: FamilyCon
                                 family.mute(member, !member.muted)
                             }
                         )
+                        add(
+                            MoreItem(
+                                if (member.canViewMyHistory) "Tắt quyền xem lịch sử" else "Cho xem lịch sử cảnh báo",
+                                enabled = !family.busy
+                            ) {
+                                family.setHistoryAccess(member, !member.canViewMyHistory)
+                            }
+                        )
+                        if (member.sharesHistoryWithMe) {
+                            add(MoreItem("Xem cảnh báo nguy hiểm") { family.openSharedHistory(member) })
+                        }
                     }
                     if (iAmOwner) add(MoreItem(member.removeLabel, danger = true) { family.ask(member) })
                 }

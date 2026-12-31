@@ -28,8 +28,9 @@ import retrofit2.Response
 import vn.edu.hcmus.smartguard.data.device.PickedImage
 import vn.edu.hcmus.smartguard.data.remote.ApiError
 import vn.edu.hcmus.smartguard.data.remote.ApiEnvelope
+import vn.edu.hcmus.smartguard.data.remote.DisputeStatusDto
 import vn.edu.hcmus.smartguard.data.remote.DisputeSubmitDto
-import vn.edu.hcmus.smartguard.data.remote.DisputeSubmitPayload
+import vn.edu.hcmus.smartguard.data.remote.DisputeTrackPayload
 import vn.edu.hcmus.smartguard.data.remote.ReportApi
 import vn.edu.hcmus.smartguard.data.remote.ReportSubmitDto
 import vn.edu.hcmus.smartguard.domain.DisputeDraft
@@ -49,9 +50,20 @@ class ReportControllerTest {
         val evidenceHeader: String?
     )
 
+    private data class RecordedDisputeCall(
+        val reportId: String,
+        val applicantName: String,
+        val applicantPhone: String,
+        val citizenId: String,
+        val reason: String,
+        val frontHeader: String?,
+        val backHeader: String?,
+        val bankHeader: String?
+    )
+
     private class FakeReportApi : ReportApi {
         val reportCalls = mutableListOf<RecordedReportCall>()
-        val disputeCalls = mutableListOf<DisputeSubmitPayload>()
+        val disputeCalls = mutableListOf<RecordedDisputeCall>()
         var reportAnswer: CompletableDeferred<ApiEnvelope<ReportSubmitDto>> = CompletableDeferred()
         var disputeAnswer: CompletableDeferred<ApiEnvelope<DisputeSubmitDto>> = CompletableDeferred()
 
@@ -60,7 +72,9 @@ class ReportControllerTest {
             entityValue: RequestBody,
             incidentType: RequestBody,
             description: RequestBody,
-            evidenceImage: MultipartBody.Part
+            evidenceImage: MultipartBody.Part,
+            lat: RequestBody?,
+            lng: RequestBody?
         ): ApiEnvelope<ReportSubmitDto> {
             reportCalls += RecordedReportCall(
                 entityType = entityType.readUtf8(),
@@ -73,10 +87,34 @@ class ReportControllerTest {
             return reportAnswer.await()
         }
 
-        override suspend fun submitDispute(body: DisputeSubmitPayload): ApiEnvelope<DisputeSubmitDto> {
-            disputeCalls += body
+        override suspend fun submitDispute(
+            reportId: RequestBody,
+            applicantName: RequestBody,
+            applicantPhone: RequestBody,
+            citizenId: RequestBody,
+            reason: RequestBody,
+            citizenIdFront: MultipartBody.Part,
+            citizenIdBack: MultipartBody.Part,
+            bankConfirmation: MultipartBody.Part?
+        ): ApiEnvelope<DisputeSubmitDto> {
+            disputeCalls += RecordedDisputeCall(
+                reportId = reportId.readUtf8(),
+                applicantName = applicantName.readUtf8(),
+                applicantPhone = applicantPhone.readUtf8(),
+                citizenId = citizenId.readUtf8(),
+                reason = reason.readUtf8(),
+                frontHeader = citizenIdFront.headers?.get("Content-Disposition"),
+                backHeader = citizenIdBack.headers?.get("Content-Disposition"),
+                bankHeader = bankConfirmation?.headers?.get("Content-Disposition")
+            )
             return disputeAnswer.await()
         }
+
+        override suspend fun myDisputes(): ApiEnvelope<List<DisputeStatusDto>> =
+            ApiEnvelope(true, emptyList(), null)
+
+        override suspend fun trackDispute(body: DisputeTrackPayload): ApiEnvelope<DisputeStatusDto> =
+            ApiEnvelope(true, DisputeStatusDto(dispute_id = body.dispute_id, status = "PROCESSING"), null)
 
         private fun RequestBody.readUtf8(): String {
             val buffer = Buffer()
@@ -111,6 +149,8 @@ class ReportControllerTest {
         target.setDisputePhone("+84 987 654 321")
         target.setDisputeCitizenId("0790 9900 1234")
         target.setDisputeReason("Đây là giao dịch hoàn toàn hợp pháp có biên lai đối chiếu")
+        target.setDisputeFront(sampleImage)
+        target.setDisputeBack(sampleImage)
     }
 
     private fun httpError(code: Int, body: String): HttpException =
@@ -305,7 +345,7 @@ class ReportControllerTest {
         controller.selectSection(ReportSection.DISPUTE)
         controller.submitDispute()
         assertEquals(0, api.disputeCalls.size)
-        assertEquals(DisputeField.entries.toSet(), controller.disputeErrors.keys)
+        assertEquals(DisputeField.entries.toSet() - DisputeField.BANK_CONFIRMATION, controller.disputeErrors.keys)
 
         controller.setDisputeReportId("rep_keep_001")
         controller.selectSection(ReportSection.REPORT)

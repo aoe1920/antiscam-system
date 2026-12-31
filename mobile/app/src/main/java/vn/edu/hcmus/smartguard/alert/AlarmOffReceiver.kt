@@ -5,5 +5,5 @@ import android.content.Context
 import android.content.Intent
 
 class AlarmOffReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) = RedAlertOverlayManager.stopAlarm()
+    override fun onReceive(context: Context, intent: Intent) = RedAlertOverlayManager.stopAlarm(context)
 }

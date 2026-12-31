@@ -21,7 +21,8 @@ object EntityVerifier {
         rawValue: String,
         userId: String? = null,
         api: SmartGuardApiService = SmartGuardNetwork.api,
-        protection: ProtectionMode = ProtectionMode.STRICT
+        protection: ProtectionMode = ProtectionMode.STRICT,
+        ownerApi: OwnerApi? = null
     ): VerificationDto {
         val value = when (entityType) {
             TYPE_PHONE -> PhoneValidator.normalize(rawValue)
@@ -29,23 +30,29 @@ object EntityVerifier {
             TYPE_DOMAIN -> rawValue.trim().replace(SCHEME) { it.value.lowercase() }
             else -> rawValue.trim()
         }
+        val cleanUserId = userId?.trim()?.takeIf { it.isNotEmpty() }
+        suspend fun runCall(service: SmartGuardApiService): VerificationDto? = when (entityType) {
+            TYPE_DOMAIN -> service.verifyUrl(UrlInspectPayload(url = value, user_id = cleanUserId)).data
+                ?.takeIf { it.is_malicious != null || it.url_penalty != null }
+                ?.let { fromUrlResult(value, it) }
+            TYPE_TEXT -> service.verifyEntity(
+                VerifyEntityPayload(
+                    entity_type = TYPE_TEXT,
+                    value = value,
+                    user_id = cleanUserId,
+                    content_text = value,
+                    protection_mode = protection.wire
+                )
+            ).data
+            else -> service.verifyEntity(
+                VerifyEntityPayload(entity_type = entityType, value = value, user_id = cleanUserId)
+            ).data
+        }
         val remote = runSuspendCatching {
-            when (entityType) {
-                TYPE_DOMAIN -> api.verifyUrl(UrlInspectPayload(url = value, user_id = userId)).data
-                    ?.takeIf { it.is_malicious != null || it.url_penalty != null }
-                    ?.let { fromUrlResult(value, it) }
-                TYPE_TEXT -> api.verifyEntity(
-                    VerifyEntityPayload(
-                        entity_type = TYPE_TEXT,
-                        value = value,
-                        user_id = userId,
-                        content_text = value,
-                        protection_mode = protection.wire
-                    )
-                ).data
-                else -> api.verifyEntity(
-                    VerifyEntityPayload(entity_type = entityType, value = value, user_id = userId)
-                ).data
+            if (cleanUserId != null && ownerApi != null) {
+                ownerApi.call(cleanUserId, ::runCall)
+            } else {
+                runCall(api)
             }
         }.getOrNull()?.completed(entityType, value)
         return remote ?: offline(entityType, value)
@@ -66,8 +73,8 @@ object EntityVerifier {
     private fun String?.orDefault(default: String): String = if (isNullOrBlank()) default else this
 
     fun offline(entityType: String, value: String): VerificationDto =
-        if (entityType == TYPE_PHONE) {
-            LocalOfflineBlacklist.checkOffline(value)
+        if (entityType == TYPE_PHONE || entityType == TYPE_BANK) {
+            LocalOfflineBlacklist.checkOffline(entityType, value)
         } else {
             VerificationDto(
                 entity_type = entityType,
@@ -83,17 +90,30 @@ object EntityVerifier {
     fun fromUrlResult(value: String, result: UrlInspectDto): VerificationDto {
         val penalty = (result.url_penalty ?: 0.0).coerceIn(0.0, 100.0)
         val malicious = result.is_malicious == true
-        val score = if (malicious) minOf(100.0 - penalty, MAX_CRITICAL_SCORE) else 100.0 - penalty
-        val level = if (malicious) "CRITICAL" else RiskPolicy.levelForScore(score)
+        val fallbackScore = if (malicious) minOf(100.0 - penalty, MAX_CRITICAL_SCORE) else 100.0 - penalty
+        val score = result.credit_score?.takeIf { it.isFinite() } ?: fallbackScore
+        val level = result.risk_level?.takeIf { it in RiskPolicy.LEVELS }
+            ?: if (malicious) "CRITICAL" else RiskPolicy.levelForScore(score)
+        val shortLinkNote = when {
+            result.is_short_link == true && !result.destination_domain.isNullOrBlank() ->
+                " (trang đích: ${result.destination_domain})"
+            result.is_short_link == true && result.is_partial_result == true ->
+                " (chưa xem được trang đích)"
+            else -> ""
+        }
         return VerificationDto(
             entity_type = TYPE_DOMAIN,
             entity_value = result.normalized_url ?: value,
             credit_score = score,
             risk_level = level,
             trigger_sos = level == "CRITICAL",
-            graph_depth = 0,
-            message = PlainLanguage.describeThreat(result.threat_type, result.target_brand, malicious),
-            is_whitelisted = result.is_whitelisted
+            graph_depth = result.graph_depth ?: 0,
+            message = PlainLanguage.describeThreat(result.threat_type, result.target_brand, malicious) + shortLinkNote,
+            is_whitelisted = result.is_whitelisted,
+            what_if_scenarios = result.what_if_scenarios,
+            score_explanation = result.score_explanation,
+            graph_path = result.graph_path,
+            graph_note = result.graph_note
         )
     }
 }

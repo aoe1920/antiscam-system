@@ -23,7 +23,10 @@ data class ExtractedEntitiesDto(
 )
 
 data class ImagePhashDto(
-    val calculated_phash: String? = null
+    val calculated_phash: String? = null,
+    val is_duplicate_scam_image: Boolean? = null,
+    val min_hamming_distance: Int? = null,
+    val penalty_score: Double? = null
 )
 
 data class VerifyPostPayload(

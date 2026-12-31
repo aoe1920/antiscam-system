@@ -72,6 +72,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
 import vn.edu.hcmus.smartguard.R
 import vn.edu.hcmus.smartguard.data.local.AlertSeenStore
+import vn.edu.hcmus.smartguard.data.local.AreaAlertStore
 import vn.edu.hcmus.smartguard.data.local.DayStatsStore
 import vn.edu.hcmus.smartguard.data.local.SessionStore
 import vn.edu.hcmus.smartguard.data.local.ThemeStore
@@ -82,6 +83,7 @@ import vn.edu.hcmus.smartguard.domain.HistoryEntry
 import vn.edu.hcmus.smartguard.domain.LookupMode
 import vn.edu.hcmus.smartguard.domain.SosStatus
 import vn.edu.hcmus.smartguard.service.FamilySignal
+import vn.edu.hcmus.smartguard.service.fcm.RegularNotifier
 import vn.edu.hcmus.smartguard.ui.MainActivity
 import vn.edu.hcmus.smartguard.ui.account.AccountButton
 import vn.edu.hcmus.smartguard.ui.account.AccountController
@@ -127,7 +129,7 @@ private val Tabs = listOf(
     WaterTab("Gia đình", WaterIcons.Users)
 )
 
-private enum class HomeSheet { NOTIFY, AREA, ACCOUNT, TODAY, DETAIL, SCAN, SETUP, PROTECTION, SAVED }
+private enum class HomeSheet { NOTIFY, AREA, ACCOUNT, TODAY, DETAIL, SCAN, SCAN_FAMILY, SETUP, PROTECTION, SAVED }
 
 private class PermissionAsk(val wanted: List<String>, val couldExplain: Boolean, val settings: Intent, val at: Long = SystemClock.elapsedRealtime())
 
@@ -138,7 +140,12 @@ private const val KEY_SETUP_SEEN = "permissions_setup_seen"
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun HomeScreen(activity: MainActivity) {
+fun HomeScreen(
+    activity: MainActivity,
+    requestedTab: String? = null,
+    requestedAreaAlertId: String? = null,
+    onNavigationHandled: () -> Unit = {}
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -150,6 +157,7 @@ fun HomeScreen(activity: MainActivity) {
     val account = remember { AccountController(scope, onSignedIn = controller::followAccount) }
     val family = remember { FamilyController(scope, AlertSeenStore(context)) }
     val session by SessionStore.session.collectAsState()
+    val expiredNotice by SessionStore.expiredNotice.collectAsState()
     val accountPhone = AccountPhone.of(session)
     val familySignal by FamilySignal.count.collectAsState()
     val sos by controller.sos.collectAsState()
@@ -166,11 +174,26 @@ fun HomeScreen(activity: MainActivity) {
     var signingIn by rememberSaveable { mutableStateOf(false) }
     var permissions by remember { mutableStateOf(PermissionChecker.read(context)) }
     var asking by remember { mutableStateOf<PermissionAsk?>(null) }
-    var areaOn by rememberSaveable { mutableStateOf(true) }
+    val areaOn by AreaAlertStore.enabled.collectAsState()
     var historyJump by remember { mutableIntStateOf(0) }
     var savedEntry by remember { mutableStateOf<HistoryEntry?>(null) }
     val scrollStates = Tabs.map { rememberScrollState() }
     val signInScroll = rememberScrollState()
+
+    LaunchedEffect(requestedTab, requestedAreaAlertId) {
+        if (requestedTab == RegularNotifier.TAB_FAMILY) {
+            signingIn = false
+            sheet = null
+            tab = TAB_FAMILY
+            family.refresh()
+            onNavigationHandled()
+        } else if (!requestedAreaAlertId.isNullOrBlank()) {
+            area.focusAlert(requestedAreaAlertId)
+            area.refresh()
+            sheet = HomeSheet.AREA
+            onNavigationHandled()
+        }
+    }
 
     fun act(action: () -> Unit) {
         focusManager.clearFocus()
@@ -318,6 +341,12 @@ fun HomeScreen(activity: MainActivity) {
                     bell = { NotifyBell(family.unread) { show(HomeSheet.NOTIFY) } },
                     account = { AccountButton(::openAccount) }
                 )
+                if (!signingIn && expiredNotice != null) {
+                    FrostCard(title = null, gap = 8.dp) {
+                        DangerNote(expiredNotice.orEmpty())
+                        vn.edu.hcmus.smartguard.ui.water.WaterButton("Đăng nhập lại", onClick = ::openAccount, compact = true)
+                    }
+                }
                 Spacer(Modifier.height(12.dp + sky))
                 if (signingIn) {
                     SignInCard(account) { signingIn = false }
@@ -327,7 +356,7 @@ fun HomeScreen(activity: MainActivity) {
                         today = today,
                         dayKey = onThisPhone.dayKey,
                         areaOn = areaOn,
-                        onArea = { areaOn = it },
+                        onArea = { AreaAlertStore.setEnabled(context, it) },
                         stage = page - if (sky > 0.dp) 300.dp else 230.dp,
                         sosEnabled = !sos.sending,
                         onSos = { sendSos(aboutLookup = false) },
@@ -375,7 +404,8 @@ fun HomeScreen(activity: MainActivity) {
                         savedPhone = controller.userPhone,
                         onEditPhone = controller::editUserPhone,
                         onSavePhone = { act(controller::saveMyPhone) },
-                        onSignIn = ::openAccount
+                        onSignIn = ::openAccount,
+                        onScanInviteQr = { show(HomeSheet.SCAN_FAMILY) }
                     )
                 }
             }
@@ -444,6 +474,13 @@ fun HomeScreen(activity: MainActivity) {
                 onQrDetected = { rawQr ->
                     close()
                     controller.onQrScanned(rawQr)
+                },
+                onDismiss = close
+            )
+            HomeSheet.SCAN_FAMILY -> VietQrScannerDialog(
+                onQrDetected = { rawQr ->
+                    close()
+                    family.inviteByCode(rawQr)
                 },
                 onDismiss = close
             )

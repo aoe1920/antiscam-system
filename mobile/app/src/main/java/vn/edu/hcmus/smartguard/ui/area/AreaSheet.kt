@@ -47,8 +47,8 @@ import vn.edu.hcmus.smartguard.ui.water.WaterIcons
 import vn.edu.hcmus.smartguard.ui.water.WaterLink
 import vn.edu.hcmus.smartguard.ui.water.WaterSheet
 
-private const val SUBTITLE_CURRENT = "Quanh vị trí hiện tại của bạn"
-private const val SUBTITLE_DEFAULT = "Quanh ĐH Khoa học Tự nhiên, Q.5 (mặc định)"
+private const val SUBTITLE_CURRENT = "Quanh vị trí hiện tại của bạn (3 km)"
+private const val SUBTITLE_NO_LOCATION = "Chưa có vị trí của bạn. Bật vị trí để lọc cảnh báo trong 3 km quanh bạn."
 private val RowShape = RoundedCornerShape(10.dp)
 private val MapHeight = 300.dp
 
@@ -77,7 +77,17 @@ fun AreaSheet(controller: AreaController, onClose: () -> Unit) {
 
     val alerts = (controller.load as? AreaLoad.Ready)?.alerts.orEmpty()
 
-    LaunchedEffect(alerts) {
+    LaunchedEffect(alerts, controller.pendingFocusAlertId) {
+        val targetId = controller.pendingFocusAlertId
+        if (targetId != null) {
+            val match = alerts.firstOrNull { it.id == targetId && it.coords != null }
+            if (match != null) {
+                selectedAlert = match
+                focusSeq += 1
+                controller.clearFocusAlert()
+                return@LaunchedEffect
+            }
+        }
         val current = selectedAlert ?: return@LaunchedEffect
         selectedAlert = alerts.firstOrNull { it.id == current.id && it.coords != null }
     }
@@ -105,7 +115,7 @@ fun AreaSheet(controller: AreaController, onClose: () -> Unit) {
         side = 17.dp,
         tall = 0.86f
     ) {
-        Note(if (controller.usingCurrentLocation) SUBTITLE_CURRENT else SUBTITLE_DEFAULT)
+        Note(if (controller.usingCurrentLocation) SUBTITLE_CURRENT else SUBTITLE_NO_LOCATION)
         WaterButton(
             text = if (controller.locating) "Đang lấy vị trí…" else "Dùng vị trí của tôi",
             onClick = requestLocation,

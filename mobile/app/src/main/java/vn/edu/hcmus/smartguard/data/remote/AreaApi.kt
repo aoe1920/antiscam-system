@@ -16,8 +16,8 @@ data class AreaAlertDto(
 interface AreaApi {
     @GET("alerts/nearby")
     suspend fun nearbyAlerts(
-        @Query("lat") lat: Double,
-        @Query("lng") lng: Double,
+        @Query("lat") lat: Double? = null,
+        @Query("lng") lng: Double? = null,
         @Query("radius_km") radiusKm: Int = 3
     ): ApiEnvelope<List<AreaAlertDto?>>
 }

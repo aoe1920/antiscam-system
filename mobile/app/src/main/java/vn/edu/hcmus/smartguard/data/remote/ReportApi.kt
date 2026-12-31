@@ -5,6 +5,7 @@ import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import retrofit2.http.Body
+import retrofit2.http.GET
 import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.Part
@@ -51,7 +52,24 @@ class DisputeSubmitPayload(
 data class DisputeSubmitDto(
     val dispute_id: String? = null,
     val status: String? = null,
-    val deadline_at: String? = null
+    val deadline_at: String? = null,
+    val is_overdue: Boolean? = null
+)
+
+data class DisputeTrackPayload(
+    val dispute_id: String,
+    val applicant_phone: String
+)
+
+data class DisputeStatusDto(
+    val dispute_id: String? = null,
+    val report_id: String? = null,
+    val status: String? = null,
+    val deadline_at: String? = null,
+    val is_overdue: Boolean? = null,
+    val resolution_note: String? = null,
+    val created_at: String? = null,
+    val resolved_at: String? = null
 )
 
 interface ReportApi {
@@ -62,9 +80,27 @@ interface ReportApi {
         @Part("entity_value") entityValue: RequestBody,
         @Part("incident_type") incidentType: RequestBody,
         @Part("description") description: RequestBody,
-        @Part evidenceImage: MultipartBody.Part
+        @Part evidenceImage: MultipartBody.Part,
+        @Part("lat") lat: RequestBody? = null,
+        @Part("lng") lng: RequestBody? = null
     ): ApiEnvelope<ReportSubmitDto>
 
+    @Multipart
     @POST("disputes/submit")
-    suspend fun submitDispute(@Body body: DisputeSubmitPayload): ApiEnvelope<DisputeSubmitDto>
+    suspend fun submitDispute(
+        @Part("report_id") reportId: RequestBody,
+        @Part("applicant_name") applicantName: RequestBody,
+        @Part("applicant_phone") applicantPhone: RequestBody,
+        @Part("citizen_id") citizenId: RequestBody,
+        @Part("reason") reason: RequestBody,
+        @Part citizenIdFront: MultipartBody.Part,
+        @Part citizenIdBack: MultipartBody.Part,
+        @Part bankConfirmation: MultipartBody.Part? = null
+    ): ApiEnvelope<DisputeSubmitDto>
+
+    @GET("disputes/mine")
+    suspend fun myDisputes(): ApiEnvelope<List<DisputeStatusDto>>
+
+    @POST("disputes/track")
+    suspend fun trackDispute(@Body body: DisputeTrackPayload): ApiEnvelope<DisputeStatusDto>
 }

@@ -15,6 +15,7 @@ import vn.edu.hcmus.smartguard.data.remote.ApiError
 import vn.edu.hcmus.smartguard.data.remote.AreaApi
 import vn.edu.hcmus.smartguard.data.remote.SmartGuardNetwork
 import vn.edu.hcmus.smartguard.domain.AreaAlert
+import vn.edu.hcmus.smartguard.domain.GeoDistance
 import vn.edu.hcmus.smartguard.domain.LatLng
 import vn.edu.hcmus.smartguard.domain.LocateError
 import vn.edu.hcmus.smartguard.util.runSuspendCatching
@@ -42,11 +43,24 @@ class AreaController(
         private set
     var locateError by mutableStateOf<String?>(null)
         private set
+    var pendingFocusAlertId by mutableStateOf<String?>(null)
+        private set
 
     private var requestSeq = 0L
     private var fetchJob: Job? = null
     private var inFlightQuery: LatLng? = null
     private var hasFetched = false
+
+    val needsLocationPrompt: Boolean
+        get() = !usingCurrentLocation && !locator.hasPermission()
+
+    fun focusAlert(alertId: String?) {
+        pendingFocusAlertId = alertId?.trim()?.takeIf { it.isNotEmpty() }
+    }
+
+    fun clearFocusAlert() {
+        pendingFocusAlertId = null
+    }
 
     fun hasLocationPermission(): Boolean = locator.hasPermission()
 
@@ -55,7 +69,7 @@ class AreaController(
     }
 
     fun refresh() {
-        val query = center.roundedForQuery()
+        val query = if (usingCurrentLocation) center.roundedForQuery() else null
         if (fetchJob?.isActive == true && inFlightQuery == query) return
         fetch(query)
     }
@@ -65,7 +79,7 @@ class AreaController(
         center = coords
         usingCurrentLocation = currentLocation
         locateError = null
-        fetch(coords.roundedForQuery())
+        fetch(if (currentLocation) coords.roundedForQuery() else null)
     }
 
     fun onSheetOpened() {
@@ -125,7 +139,7 @@ class AreaController(
         }
     }
 
-    private fun fetch(query: LatLng) {
+    private fun fetch(query: LatLng?) {
         fetchJob?.cancel()
         val seq = ++requestSeq
         inFlightQuery = query
@@ -133,11 +147,21 @@ class AreaController(
         load = AreaLoad.Loading
         fetchJob = scope.launch {
             val result = runSuspendCatching {
-                val envelope = api.nearbyAlerts(query.lat, query.lng, AreaAlert.AREA_RADIUS_KM)
+                // Never send device location to the server; compute distance locally when available.
+                val envelope = api.nearbyAlerts(lat = null, lng = null, radiusKm = AreaAlert.AREA_RADIUS_KM)
                 if (!envelope.success && envelope.data == null) {
                     throw IllegalStateException(FALLBACK_ERROR)
                 }
-                AreaAlert.fromDtos(envelope.data)
+                val raw = AreaAlert.fromDtos(envelope.data)
+                if (query == null) {
+                    raw
+                } else {
+                    raw.map { alert ->
+                        val dist = alert.coords?.let { GeoDistance.meters(query, it) }
+                        if (dist == null) alert else alert.copy(distanceMeters = dist, distanceText = AreaAlert.formatDistance(dist))
+                    }.filter { it.distanceMeters == null || it.distanceMeters <= AreaAlert.AREA_RADIUS_METERS }
+                        .sortedBy { it.distanceMeters ?: Double.MAX_VALUE }
+                }
             }
             if (seq != requestSeq) return@launch
             inFlightQuery = null

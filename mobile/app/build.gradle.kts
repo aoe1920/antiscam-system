@@ -82,6 +82,7 @@ dependencies {
     implementation(libs.firebase.messaging)
 
     implementation(libs.mlkit.barcode)
+    implementation(libs.mlkit.text)
     implementation(libs.camera.core)
     implementation(libs.camera.camera2)
     implementation(libs.camera.lifecycle)

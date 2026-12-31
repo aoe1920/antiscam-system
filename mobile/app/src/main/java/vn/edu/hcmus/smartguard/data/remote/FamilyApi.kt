@@ -12,7 +12,9 @@ data class FamilyMemberDto(
     val status: String? = null,
     val is_owner: Boolean? = null,
     val is_me: Boolean? = null,
-    val muted: Boolean? = null
+    val muted: Boolean? = null,
+    val can_view_my_history: Boolean? = null,
+    val shares_history_with_me: Boolean? = null
 )
 
 data class FamilyDto(
@@ -52,6 +54,34 @@ data class FamilyLeavePayload(val phone: String)
 
 data class FamilyMutePayload(val phone: String, val member_phone: String, val muted: Boolean)
 
+data class FamilyPhonePayload(val phone: String)
+
+data class FamilyCodeDto(
+    val code: String? = null,
+    val qr: List<String>? = null,
+    val expires_in_sec: Int? = null,
+    val expires_at: String? = null
+)
+
+data class FamilyInviteByCodePayload(val phone: String, val code: String)
+
+data class FamilyHistoryAccessPayload(
+    val phone: String,
+    val member_phone: String,
+    val allowed: Boolean
+)
+
+data class FamilySharedHistoryItemDto(
+    val entity_type: String? = null,
+    val label: String? = null,
+    val risk_level: String? = null,
+    val created_at: String? = null
+)
+
+data class FamilySharedHistoryDto(
+    val items: List<FamilySharedHistoryItemDto?>? = null
+)
+
 interface FamilyApi {
     @GET("family")
     suspend fun view(@Query("phone") phone: String): ApiEnvelope<FamilyViewDto>
@@ -61,6 +91,22 @@ interface FamilyApi {
 
     @POST("family/invite")
     suspend fun invite(@Body body: FamilyMemberPayload): ApiEnvelope<JsonElement>
+
+    @POST("family/my-code")
+    suspend fun myCode(@Body body: FamilyPhonePayload): ApiEnvelope<FamilyCodeDto>
+
+    @POST("family/invite-by-code")
+    suspend fun inviteByCode(@Body body: FamilyInviteByCodePayload): ApiEnvelope<JsonElement>
+
+    @POST("family/history-access")
+    suspend fun setHistoryAccess(@Body body: FamilyHistoryAccessPayload): ApiEnvelope<JsonElement>
+
+    @GET("family/history")
+    suspend fun sharedHistory(
+        @Query("phone") phone: String,
+        @Query("member_phone") memberPhone: String,
+        @Query("limit") limit: Int = 20
+    ): ApiEnvelope<FamilySharedHistoryDto>
 
     @POST("family/respond")
     suspend fun respond(@Body body: FamilyRespondPayload): ApiEnvelope<JsonElement>

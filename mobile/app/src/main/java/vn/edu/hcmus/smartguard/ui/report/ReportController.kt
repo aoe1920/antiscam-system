@@ -10,6 +10,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import vn.edu.hcmus.smartguard.data.device.PickedImage
 import vn.edu.hcmus.smartguard.data.remote.ApiError
+import vn.edu.hcmus.smartguard.data.remote.DisputeStatusDto
+import vn.edu.hcmus.smartguard.data.remote.DisputeTrackPayload
 import vn.edu.hcmus.smartguard.data.remote.ReportApi
 import vn.edu.hcmus.smartguard.data.remote.SmartGuardNetwork
 import vn.edu.hcmus.smartguard.data.remote.plainTextPart
@@ -17,6 +19,8 @@ import vn.edu.hcmus.smartguard.domain.DisputeDraft
 import vn.edu.hcmus.smartguard.domain.DisputeField
 import vn.edu.hcmus.smartguard.domain.DisputeForm
 import vn.edu.hcmus.smartguard.domain.IncidentType
+import vn.edu.hcmus.smartguard.domain.LatLng
+import vn.edu.hcmus.smartguard.domain.PhoneValidator
 import vn.edu.hcmus.smartguard.domain.ReportDraft
 import vn.edu.hcmus.smartguard.domain.ReportField
 import vn.edu.hcmus.smartguard.domain.ReportForm
@@ -54,6 +58,10 @@ class ReportController(
         private set
     var reportReceipt by mutableStateOf<ReportReceipt?>(null)
         private set
+    var reportLocation by mutableStateOf<LatLng?>(null)
+        private set
+    var reportLocationLabel by mutableStateOf<String?>(null)
+        private set
 
     var disputeDraft by mutableStateOf(DisputeDraft())
         private set
@@ -64,6 +72,21 @@ class ReportController(
     var disputeFailure by mutableStateOf<String?>(null)
         private set
     var disputeReceipt by mutableStateOf<DisputeReceipt?>(null)
+        private set
+
+    var trackDisputeId by mutableStateOf("")
+        private set
+    var trackPhone by mutableStateOf("")
+        private set
+    var trackBusy by mutableStateOf(false)
+        private set
+    var trackError by mutableStateOf<String?>(null)
+        private set
+    var trackedDispute by mutableStateOf<DisputeStatusDto?>(null)
+        private set
+    var myDisputes by mutableStateOf<List<DisputeStatusDto>>(emptyList())
+        private set
+    var myDisputesError by mutableStateOf<String?>(null)
         private set
 
     private var reportGeneration = 0
@@ -135,6 +158,12 @@ class ReportController(
         reportFailure = null
     }
 
+    fun setReportLocation(coords: LatLng?, label: String?) {
+        if (reportSubmitting) return
+        reportLocation = coords?.takeIf { it.isValid() }
+        reportLocationLabel = if (reportLocation != null) label else null
+    }
+
     fun nextReportStep() {
         if (reportSubmitting || reportStep >= 2) return
         val errors = ReportForm.validateStep(reportStep, reportDraft)
@@ -172,13 +201,16 @@ class ReportController(
         val generation = ++reportGeneration
         scope.launch {
             try {
+                val loc = reportLocation
                 val result = runSuspendCatching {
                     api.submitReport(
                         entityType = plainTextPart(draft.targetType.apiValue),
                         entityValue = plainTextPart(normalizedValue),
                         incidentType = plainTextPart(incident.apiValue),
                         description = plainTextPart(draft.description.trim()),
-                        evidenceImage = evidence.part("evidence_image")
+                        evidenceImage = evidence.part("evidence_image"),
+                        lat = loc?.let { plainTextPart(it.lat.toString()) },
+                        lng = loc?.let { plainTextPart(it.lng.toString()) }
                     )
                 }
                 if (generation != reportGeneration) return@launch
@@ -206,6 +238,8 @@ class ReportController(
         if (reportSubmitting) return
         reportGeneration++
         reportDraft = ReportForm.empty()
+        reportLocation = null
+        reportLocationLabel = null
         reportStep = 0
         reportErrors = emptyMap()
         reportFailure = null
@@ -247,6 +281,85 @@ class ReportController(
         disputeFailure = null
     }
 
+    fun setDisputeFront(image: PickedImage?) {
+        if (disputeSubmitting) return
+        disputeDraft = disputeDraft.copy(frontImage = image)
+        disputeErrors = disputeErrors - DisputeField.CITIZEN_ID_FRONT
+        disputeFailure = null
+    }
+
+    fun setDisputeBack(image: PickedImage?) {
+        if (disputeSubmitting) return
+        disputeDraft = disputeDraft.copy(backImage = image)
+        disputeErrors = disputeErrors - DisputeField.CITIZEN_ID_BACK
+        disputeFailure = null
+    }
+
+    fun setDisputeBank(image: PickedImage?) {
+        if (disputeSubmitting) return
+        disputeDraft = disputeDraft.copy(bankImage = image)
+        disputeErrors = disputeErrors - DisputeField.BANK_CONFIRMATION
+        disputeFailure = null
+    }
+
+    fun setDisputeImageError(field: DisputeField, message: String) {
+        if (disputeSubmitting) return
+        disputeErrors = disputeErrors + (field to message)
+        disputeFailure = null
+    }
+
+    fun editTrackDisputeId(value: String) {
+        trackDisputeId = value
+        trackError = null
+    }
+
+    fun editTrackPhone(value: String) {
+        trackPhone = value
+        trackError = null
+    }
+
+    fun trackDispute() {
+        if (trackBusy) return
+        val id = trackDisputeId.trim()
+        val phone = PhoneValidator.normalize(trackPhone.trim())
+        if (id.isEmpty() || phone.length < 9) {
+            trackError = "Nhập đúng mã khiếu nại và số điện thoại đã gửi."
+            return
+        }
+        trackError = null
+        trackedDispute = null
+        trackBusy = true
+        scope.launch {
+            try {
+                runSuspendCatching { api.trackDispute(DisputeTrackPayload(id, phone)) }
+                    .fold(
+                        onSuccess = { env ->
+                            if (env.success && env.data != null) trackedDispute = env.data
+                            else trackError = env.message ?: "Không tìm thấy hồ sơ khiếu nại khớp."
+                        },
+                        onFailure = { err ->
+                            trackError = ApiError.message(err, "Chưa tra cứu được trạng thái khiếu nại.")
+                        }
+                    )
+            } finally {
+                trackBusy = false
+            }
+        }
+    }
+
+    fun loadMyDisputes() {
+        scope.launch {
+            myDisputesError = null
+            runSuspendCatching { api.myDisputes() }
+                .onSuccess { env ->
+                    if (env.success) myDisputes = env.data.orEmpty()
+                }
+                .onFailure {
+                    myDisputesError = ApiError.message(it, "Chưa tải được danh sách khiếu nại.")
+                }
+        }
+    }
+
     fun submitDispute() {
         if (disputeSubmitting) return
         val errors = DisputeForm.validate(disputeDraft)
@@ -255,13 +368,27 @@ class ReportController(
             return
         }
         val payload = DisputeForm.toPayload(disputeDraft)
+        val front = disputeDraft.frontImage ?: return
+        val back = disputeDraft.backImage ?: return
+        val bank = disputeDraft.bankImage
         disputeErrors = emptyMap()
         disputeFailure = null
         disputeSubmitting = true
         val generation = ++disputeGeneration
         scope.launch {
             try {
-                val result = runSuspendCatching { api.submitDispute(payload) }
+                val result = runSuspendCatching {
+                    api.submitDispute(
+                        reportId = plainTextPart(payload.report_id),
+                        applicantName = plainTextPart(payload.applicant_name),
+                        applicantPhone = plainTextPart(payload.applicant_phone),
+                        citizenId = plainTextPart(payload.citizen_id),
+                        reason = plainTextPart(payload.reason),
+                        citizenIdFront = front.part("citizen_id_front"),
+                        citizenIdBack = back.part("citizen_id_back"),
+                        bankConfirmation = bank?.part("bank_confirmation")
+                    )
+                }
                 if (generation != disputeGeneration) return@launch
                 result.fold(
                     onSuccess = { envelope ->
@@ -269,6 +396,8 @@ class ReportController(
                         if (envelope.success && id != null) {
                             val deadline = DisputeForm.formatDeadline(envelope.data.deadline_at, zone)
                             disputeReceipt = DisputeReceipt(id = id, deadline = deadline)
+                            trackDisputeId = id
+                            trackPhone = payload.applicant_phone
                             disputeDraft = DisputeDraft()
                         } else {
                             disputeFailure = envelope.message?.trim()?.takeIf { it.isNotEmpty() }

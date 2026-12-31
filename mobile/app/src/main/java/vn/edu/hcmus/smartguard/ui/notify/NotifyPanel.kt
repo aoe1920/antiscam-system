@@ -124,6 +124,10 @@ private fun FamilyAlerts(family: FamilyController) {
 
 @Composable
 private fun AreaAlerts(area: AreaController) {
+    if (!area.usingCurrentLocation) {
+        Note("Chưa bật vị trí nên chưa lọc được cảnh báo trong 3 km quanh bạn.")
+        return
+    }
     when (val load = area.load) {
         AreaLoad.Loading -> Note("Đang tải…")
         is AreaLoad.Failed -> {
