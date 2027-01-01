@@ -1,3 +1,4 @@
+import importlib.util
 from io import BytesIO
 from pathlib import Path
 from unittest.mock import patch
@@ -164,6 +165,10 @@ def test_verify_qr_image_keeps_legacy_fields_and_adds_classification():
     assert r_wifi.json()["data"]["qr_kind"] == "unsupported"
 
 
+_HAS_RAPIDOCR = importlib.util.find_spec("rapidocr_onnxruntime") is not None
+
+
+@pytest.mark.skipif(not _HAS_RAPIDOCR, reason="rapidocr-onnxruntime not installed")
 def test_verify_image_screenshot_with_reported_account_and_edit_override(flagged_account):
     img_bytes = _make_text_png(["Thong bao chuyen khoan", f"STK: {flagged_account}", "Vietcombank"])
     res = client.post("/api/v1/verify/image", files={"image": ("msg.png", img_bytes, "image/png")})
@@ -239,6 +244,7 @@ def test_verify_image_rejects_invalid_and_oversized():
     assert r_big.status_code == 413
 
 
+@pytest.mark.skipif(not _HAS_RAPIDOCR, reason="rapidocr-onnxruntime not installed")
 def test_eval_image_ocr_20_meets_90_percent_accuracy():
     from scripts.eval_image_ocr_20 import evaluate_20_images
 
