@@ -6,13 +6,28 @@ export interface BankRow {
   short_name: string;
   name: string;
   account_no_regex: string;
+  logo_url: string | null;
   is_napas_supported: boolean;
   is_active: boolean;
 }
 
 export const DEFAULT_ACCOUNT_REGEX = "^[0-9]{6,19}$";
+export const MAX_LOGO_LENGTH = 500;
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
+
+export function safeLogoUrl(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const value = raw.trim();
+  if (!value || value.length > MAX_LOGO_LENGTH || /[\s"'<>\\]/.test(value)) return null;
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol !== "https:" || !parsed.hostname.includes(".") || parsed.username || parsed.password) return null;
+    return value;
+  } catch {
+    return null;
+  }
+}
 
 export function toBanks(data: unknown): BankRow[] {
   if (!Array.isArray(data)) return [];
@@ -24,6 +39,7 @@ export function toBanks(data: unknown): BankRow[] {
       short_name: str(b.short_name),
       name: str(b.name),
       account_no_regex: str(b.account_no_regex) || DEFAULT_ACCOUNT_REGEX,
+      logo_url: safeLogoUrl(b.logo_url),
       is_napas_supported: b.is_napas_supported !== false,
       is_active: b.is_active !== false,
     }))
@@ -49,18 +65,28 @@ export interface BankDraft {
   code: string;
   shortName: string;
   name: string;
+  logoUrl: string;
   regex: string;
   napas: boolean;
   active: boolean;
 }
 
-export type BankField = "bin" | "code" | "shortName" | "name" | "regex";
-export const BANK_FIELDS: BankField[] = ["bin", "code", "shortName", "name", "regex"];
+export type BankField = "bin" | "code" | "shortName" | "name" | "logoUrl" | "regex";
+export const BANK_FIELDS: BankField[] = ["bin", "code", "shortName", "name", "logoUrl", "regex"];
 
 export const draftOf = (b?: BankRow): BankDraft =>
   b
-    ? { bin: b.bin, code: b.code, shortName: b.short_name, name: b.name, regex: b.account_no_regex, napas: b.is_napas_supported, active: b.is_active }
-    : { bin: "", code: "", shortName: "", name: "", regex: DEFAULT_ACCOUNT_REGEX, napas: true, active: true };
+    ? {
+        bin: b.bin,
+        code: b.code,
+        shortName: b.short_name,
+        name: b.name,
+        logoUrl: b.logo_url ?? "",
+        regex: b.account_no_regex,
+        napas: b.is_napas_supported,
+        active: b.is_active,
+      }
+    : { bin: "", code: "", shortName: "", name: "", logoUrl: "", regex: DEFAULT_ACCOUNT_REGEX, napas: true, active: true };
 
 export function validateBank(d: BankDraft, existingBins: Set<string> | null): Errors<BankField> {
   const e: Errors<BankField> = {};
@@ -72,6 +98,8 @@ export function validateBank(d: BankDraft, existingBins: Set<string> | null): Er
   if (short.length < 2 || short.length > 50) e.shortName = "Tên ngắn từ 2 đến 50 ký tự.";
   const name = d.name.trim();
   if (name.length < 3 || name.length > 200) e.name = "Tên đầy đủ từ 3 đến 200 ký tự.";
+  const logo = d.logoUrl.trim();
+  if (logo && !safeLogoUrl(logo)) e.logoUrl = "Đường dẫn logo phải bắt đầu bằng https:// và không có dấu cách.";
   const rx = d.regex.trim();
   if (!rx.startsWith("^") || !rx.endsWith("$")) e.regex = "Biểu thức phải bắt đầu bằng ^ và kết thúc bằng $ để khớp trọn số tài khoản.";
   else {
@@ -91,6 +119,7 @@ export function toBankPayload(d: BankDraft): BankRow {
     short_name: d.shortName.trim(),
     name: d.name.trim(),
     account_no_regex: d.regex.trim(),
+    logo_url: d.logoUrl.trim(),
     is_napas_supported: d.napas,
     is_active: d.active,
   };

@@ -3,16 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { AREA_RADIUS_KM, formatDistance, type AreaAlert, type LatLng } from "@/lib/area";
+import { AREA_RADIUS_KM, VIETNAM_BOUNDS, formatDistance, type AreaAlert, type LatLng } from "@/lib/area";
 import { riskOf } from "@/lib/risk";
+import { STREET_TILES } from "./tiles";
 
 export const PIN_RED = "#e5484d";
 const USER_BLUE = "#1a73e8";
-
-const STREET_TILES = {
-  url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-};
 
 const SATELLITE_TILES = {
   url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
@@ -22,7 +18,7 @@ const SATELLITE_TILES = {
 type MapType = "street" | "satellite";
 
 interface Props {
-  center: LatLng;
+  center: LatLng | null;
   alerts: AreaAlert[];
   focusAlert?: { id: string; seq: number } | null;
   onLocate?: () => void;
@@ -64,9 +60,10 @@ export default function AreaMap({ center, alerts, focusAlert, onLocate }: Props)
 
   useEffect(() => {
     if (!box.current) return;
+    const at = initialCenter.current;
     const m = L.map(box.current, {
-      center: [initialCenter.current.lat, initialCenter.current.lng],
-      zoom: 14,
+      center: at ? [at.lat, at.lng] : [16, 106.5],
+      zoom: at ? 14 : 5,
       zoomSnap: 0.25,
       zoomDelta: 1,
       wheelPxPerZoomLevel: 60,
@@ -123,28 +120,30 @@ export default function AreaMap({ center, alerts, focusAlert, onLocate }: Props)
     g.clearLayers();
     markersRef.current.clear();
     const radius = AREA_RADIUS_KM * 1000;
-    L.circle([center.lat, center.lng], {
-      radius,
-      color: USER_BLUE,
-      weight: 2,
-      fillColor: USER_BLUE,
-      fillOpacity: 0.08,
-    }).addTo(g);
-    const me = L.circleMarker([center.lat, center.lng], {
-      radius: 8,
-      color: "#fff",
-      weight: 3,
-      fillColor: USER_BLUE,
-      fillOpacity: 1,
-    })
-      .bindTooltip("Vị trí của bạn")
-      .addTo(g);
-    if (typeof me.bindPopup === "function") {
-      const gmMe = `https://www.google.com/maps/search/?api=1&query=${center.lat},${center.lng}`;
-      me.bindPopup(
-        `<div class="gm-pop"><div class="gm-pop-title">Vị trí tâm tìm kiếm</div><div class="gm-pop-meta"><span class="gm-pop-dot" style="background:${USER_BLUE}"></span><span>Bán kính quét ${AREA_RADIUS_KM} km</span></div><a class="gm-pop-link" href="${gmMe}" target="_blank" rel="noopener noreferrer">Mở trên Google Maps &nearr;</a></div>`,
-        { className: "gm-popup", closeButton: true },
-      );
+    if (center) {
+      L.circle([center.lat, center.lng], {
+        radius,
+        color: USER_BLUE,
+        weight: 2,
+        fillColor: USER_BLUE,
+        fillOpacity: 0.08,
+      }).addTo(g);
+      const me = L.circleMarker([center.lat, center.lng], {
+        radius: 8,
+        color: "#fff",
+        weight: 3,
+        fillColor: USER_BLUE,
+        fillOpacity: 1,
+      })
+        .bindTooltip("Vị trí của bạn")
+        .addTo(g);
+      if (typeof me.bindPopup === "function") {
+        const gmMe = `https://www.google.com/maps/search/?api=1&query=${center.lat},${center.lng}`;
+        me.bindPopup(
+          `<div class="gm-pop"><div class="gm-pop-title">Vị trí của bạn</div><div class="gm-pop-meta"><span class="gm-pop-dot" style="background:${USER_BLUE}"></span><span>Bán kính quét ${AREA_RADIUS_KM} km</span></div><a class="gm-pop-link" href="${gmMe}" target="_blank" rel="noopener noreferrer">Mở trên Google Maps &nearr;</a></div>`,
+          { className: "gm-popup", closeButton: true },
+        );
+      }
     }
 
     for (const a of alerts) {
@@ -173,10 +172,11 @@ export default function AreaMap({ center, alerts, focusAlert, onLocate }: Props)
       markersRef.current.set(a.id, pin);
     }
 
-    const centerKey = `${center.lat},${center.lng}`;
+    const centerKey = center ? `${center.lat},${center.lng}` : "all";
     if (fittedCenterRef.current !== centerKey) {
       fittedCenterRef.current = centerKey;
-      m.fitBounds(L.latLng(center.lat, center.lng).toBounds(radius * 2), { padding: [12, 12] });
+      if (center) m.fitBounds(L.latLng(center.lat, center.lng).toBounds(radius * 2), { padding: [12, 12] });
+      else m.fitBounds(VIETNAM_BOUNDS);
     }
   }, [center, alerts]);
 
@@ -217,10 +217,10 @@ export default function AreaMap({ center, alerts, focusAlert, onLocate }: Props)
     onLocate?.();
     const m = map.current;
     if (!m) return;
-    const bounds = L.latLng(center.lat, center.lng).toBounds(AREA_RADIUS_KM * 2000);
+    const bounds = center ? L.latLng(center.lat, center.lng).toBounds(AREA_RADIUS_KM * 2000) : VIETNAM_BOUNDS;
     if (typeof m.flyToBounds === "function") m.flyToBounds(bounds, { padding: [12, 12], duration: 0.5 });
     else m.fitBounds(bounds, { padding: [12, 12] });
-  }, [center.lat, center.lng, onLocate]);
+  }, [center, onLocate]);
 
   const toggleFullscreen = useCallback(async () => {
     const el = wrapRef.current;

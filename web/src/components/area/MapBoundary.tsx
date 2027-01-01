@@ -6,7 +6,12 @@ interface State {
   failed: boolean;
 }
 
-export default class MapBoundary extends Component<{ children: ReactNode }, State> {
+interface Props {
+  children: ReactNode;
+  note?: string;
+}
+
+export default class MapBoundary extends Component<Props, State> {
   state: State = { failed: false };
 
   static getDerivedStateFromError(): State {
@@ -17,7 +22,7 @@ export default class MapBoundary extends Component<{ children: ReactNode }, Stat
     if (this.state.failed) {
       return (
         <p className="area-map area-map-fail" role="status">
-          Không hiển thị được bản đồ. Danh sách cảnh báo bên dưới vẫn đầy đủ.
+          Không hiển thị được bản đồ. {this.props.note ?? "Danh sách cảnh báo bên dưới vẫn đầy đủ."}
         </p>
       );
     }

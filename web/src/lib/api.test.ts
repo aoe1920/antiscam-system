@@ -16,6 +16,66 @@ describe("smartGuardApi.fetchHistory", () => {
   });
 });
 
+describe("vị trí của cảnh báo và tố cáo", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("tải cảnh báo mà không gửi vị trí của người dùng", async () => {
+    const get = vi.spyOn(apiClient, "get").mockResolvedValue({ data: { data: [] } });
+    await smartGuardApi.fetchNearbyAlerts();
+    expect(get.mock.calls).toEqual([["/alerts/nearby"]]);
+  });
+
+  it("tố cáo chỉ có tọa độ khi người gửi đã chọn nơi xảy ra", async () => {
+    const post = vi.spyOn(apiClient, "post").mockResolvedValue({ data: { data: {} } });
+    const report = { entity_type: "domain", entity_value: "a.top", incident_type: "PHISHING", description: "d", evidence: new File(["x"], "a.png") };
+    await smartGuardApi.submitReport(report);
+    await smartGuardApi.submitReport({ ...report, place: { lat: 21.03, lng: 105.85 } });
+    const [without, withPlace] = post.mock.calls.map((c) => c[1] as FormData);
+    expect([without.has("lat"), without.has("lng")]).toEqual([false, false]);
+    expect([withPlace.get("lat"), withPlace.get("lng")]).toEqual(["21.03", "105.85"]);
+  });
+
+  it("duyệt giữ vị trí cũ khi không đổi gì, gửi vị trí mới hoặc yêu cầu bỏ khi có đổi", async () => {
+    const post = vi.spyOn(apiClient, "post").mockResolvedValue({ data: { data: {} } });
+    await smartGuardApi.admin.moderate("r1", "APPROVED", "ok");
+    await smartGuardApi.admin.moderate("r1", "APPROVED", "ok", { lat: 21.03, lng: 105.85 });
+    await smartGuardApi.admin.moderate("r1", "APPROVED", "ok", { remove_location: true });
+    expect(post.mock.calls.map((c) => c[1])).toEqual([
+      { decision: "APPROVED", reviewer_note: "ok" },
+      { decision: "APPROVED", reviewer_note: "ok", lat: 21.03, lng: 105.85 },
+      { decision: "APPROVED", reviewer_note: "ok", remove_location: true },
+    ]);
+  });
+});
+
+describe("smartGuardApi.verifyImage", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    clearSession();
+  });
+
+  it("gửi multipart FormData tới /verify/image kèm content, user_id và channel khi có", async () => {
+    const post = vi.spyOn(apiClient, "post").mockResolvedValue({ data: { data: { unreadable: false } } });
+    const file = new File(["img"], "chup.png", { type: "image/png" });
+    await smartGuardApi.verifyImage(file);
+    const [url1, form1, opts1] = post.mock.calls[0] as [string, FormData, { timeout: number }];
+    expect(url1).toBe("/verify/image");
+    expect(form1.get("image")).toBe(file);
+    expect(form1.has("content")).toBe(false);
+    expect(form1.has("user_id")).toBe(false);
+    expect(form1.get("channel")).toBe("WEB");
+    expect(opts1.timeout).toBeGreaterThanOrEqual(60_000);
+
+    saveSession({ token: "t", user: { user_id: "u-1", full_name: "A", phone: "0900000009", role: "user" }, expiresAt: Date.now() + 60_000 });
+    await smartGuardApi.verifyImage(file, "  Nội dung đã sửa  ");
+    const form2 = post.mock.calls[1][1] as FormData;
+    expect(form2.get("content")).toBe("Nội dung đã sửa");
+    expect(form2.get("user_id")).toBe("0900000009");
+  });
+});
+
 describe("smartGuardApi.decodeQrImage", () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -24,6 +84,33 @@ describe("smartGuardApi.decodeQrImage", () => {
   it("trả chuỗi gốc của mã QR", async () => {
     vi.spyOn(apiClient, "post").mockResolvedValue({ data: { data: { is_valid: true, raw_payload: "000201abc" } } });
     expect(await smartGuardApi.decodeQrImage(new File(["x"], "qr.png"))).toBe("000201abc");
+  });
+});
+
+describe("smartGuardApi.submitDispute", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+  const draft = {
+    report_id: "rep_1",
+    applicant_name: "A",
+    applicant_phone: "0900000001",
+    citizen_id: "079099001234",
+    reason: "Tiền cọc hợp pháp",
+    front: new File(["f"], "truoc.jpg", { type: "image/jpeg" }),
+    back: new File(["b"], "sau.jpg", { type: "image/jpeg" }),
+  };
+
+  it("gửi dạng biểu mẫu có tệp, đủ thời gian cho ảnh lớn", async () => {
+    const post = vi.spyOn(apiClient, "post").mockResolvedValue({ data: { data: { dispute_id: "dsp_1" } } });
+    await smartGuardApi.submitDispute({ ...draft, bank: null });
+    const [url, form, opts] = post.mock.calls[0] as [string, FormData, { timeout: number }];
+    expect(url).toBe("/disputes/submit");
+    expect(Array.from(form.keys())).toEqual(["report_id", "applicant_name", "applicant_phone", "citizen_id", "reason", "citizen_id_front", "citizen_id_back"]);
+    expect((form.get("citizen_id_back") as File).name).toBe("sau.jpg");
+    expect(opts.timeout).toBeGreaterThanOrEqual(60_000);
+    await smartGuardApi.submitDispute({ ...draft, bank: new File(["n"], "nganhang.jpg") });
+    expect((post.mock.calls[1][1] as FormData).has("bank_confirmation")).toBe(true);
   });
 });
 
@@ -85,6 +172,23 @@ describe("gắn user_id khi kiểm chứng", () => {
     await smartGuardApi.verifyPost({ content: "abc" });
     expect(JSON.parse(JSON.stringify(post.mock.calls[0][1]))).not.toHaveProperty("user_id");
     expect(post.mock.calls[1][2]).toBeUndefined();
+  });
+});
+
+describe("smartGuardApi.admin đối chiếu biên lai", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("gọi đúng đường dẫn xem kết quả đã lưu và đọc lại biên lai", async () => {
+    const get = vi.spyOn(apiClient, "get").mockResolvedValue({ data: { data: { checked: true } } });
+    const post = vi.spyOn(apiClient, "post").mockResolvedValue({ data: { data: { checked: true, saved: true } } });
+    await smartGuardApi.admin.receiptCheck("rep/1");
+    await smartGuardApi.admin.runReceiptCheck("rep/1");
+    await smartGuardApi.admin.runReceiptCheck("rep/1", true);
+    expect(get).toHaveBeenCalledWith("/admin/reports/rep%2F1/receipt-check");
+    expect(post.mock.calls[0]).toEqual(["/admin/reports/rep%2F1/receipt-check", null, { params: undefined, timeout: 60_000 }]);
+    expect(post.mock.calls[1]).toEqual(["/admin/reports/rep%2F1/receipt-check", null, { params: { again: true }, timeout: 60_000 }]);
   });
 });
 

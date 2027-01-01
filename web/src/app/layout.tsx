@@ -7,6 +7,7 @@ import Intro from "./Intro";
 import TopBar from "@/components/shell/TopBar";
 import "./globals.css";
 import "./amber.css";
+import { TEXT_SIZE_SCRIPT } from "@/lib/textSize";
 import { THEME_SCRIPT } from "@/lib/theme";
 
 const display = Fraunces({
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="vi" suppressHydrationWarning className={`${display.variable} ${sans.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: TEXT_SIZE_SCRIPT }} />
       </head>
       <body className="min-h-screen flex flex-col">
         <div className="sea" aria-hidden="true" />
@@ -51,6 +53,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <span aria-hidden="true">&middot;</span>
               <Link href="/privacy" className="site-foot-link">
                 Chính sách bảo mật
+              </Link>
+              <span aria-hidden="true">&middot;</span>
+              <Link href="/extension" className="site-foot-link">
+                Tiện ích trình duyệt
               </Link>
               <span aria-hidden="true">&middot;</span>
               <a

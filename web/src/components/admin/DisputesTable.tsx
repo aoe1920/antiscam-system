@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Segmented from "@/components/ui/Segmented";
 import DecisionSheet from "./DecisionSheet";
+import DisputePapers from "./DisputePapers";
 import StatusTag from "./StatusTag";
 import { smartGuardApi } from "@/lib/api";
 import {
@@ -17,7 +18,7 @@ import {
   type DisputeRow,
   type ReportRow,
 } from "@/lib/admin";
-import { disputeDocs, verificationOf } from "@/lib/dispute";
+import { papersOf, verificationOf } from "@/lib/dispute";
 
 const targetOf = (r: ReportRow) => `${TARGET_LABEL[r.entity_type] ?? r.entity_type} ${r.entity_value}`;
 
@@ -27,7 +28,7 @@ interface Props {
   rows: DisputeRow[];
   reports: ReportRow[];
   now: Date;
-  onChanged: (id: string, status: string, message: string) => void;
+  onChanged: (id: string, status: string, message: string, note: string) => void;
 }
 
 export default function DisputesTable({ rows, reports, now, onChanged }: Props) {
@@ -38,9 +39,9 @@ export default function DisputesTable({ rows, reports, now, onChanged }: Props) 
   const open = rows.find((d) => d.dispute_id === openId) ?? null;
   const reportOf = (id: string) => reports.find((r) => r.report_id === id) ?? null;
   const source = open ? reportOf(open.report_id) : null;
-  const docs = open ? disputeDocs(open) : [];
-  const idImagesReal = ["citizen_id_front_url", "citizen_id_back_url"].every((k) => docs.some((d) => d.key === k));
-  const check = open ? verificationOf(open.auto_verification, idImagesReal) : null;
+  const papers = open ? papersOf(open.documents).map((p) => p.kind) : [];
+  const check = open ? verificationOf(open.auto_verification, papers.includes("front") && papers.includes("back")) : null;
+  const late = rows.filter((d) => isPendingDispute(d) && deadlineText(d.deadline_at, now)?.overdue).length;
 
   return (
     <section className="ad-panel" aria-labelledby="ad-disputes-title">
@@ -58,6 +59,8 @@ export default function DisputesTable({ rows, reports, now, onChanged }: Props) 
           label="Lọc khiếu nại"
         />
       </div>
+
+      {late > 0 && <p className="vf-err">{late} hồ sơ đã quá hạn trả lời, đang xếp ở đầu bảng.</p>}
 
       {shown.length === 0 ? (
         <p className="ad-empty">{filter === "pending" ? "Không có khiếu nại nào đang chờ." : "Chưa có khiếu nại nào."}</p>
@@ -113,6 +116,8 @@ export default function DisputesTable({ rows, reports, now, onChanged }: Props) 
         subtitle={open ? `Khiếu nại báo cáo ${open.report_id}` : undefined}
         readOnly={!open || !isPendingDispute(open)}
         warning="Chấp nhận sẽ gỡ nhãn cảnh báo khỏi đối tượng trong báo cáo gốc."
+        noteLabel="Lý do kết luận, người khiếu nại sẽ đọc được"
+        noteMissing="Ghi lý do kết luận để người khiếu nại biết."
         choices={[
           { decision: "ACCEPTED", label: "Chấp nhận, gỡ nhãn", tone: "ok" },
           { decision: "REJECTED", label: "Giữ nguyên nhãn", tone: "no" },
@@ -121,7 +126,7 @@ export default function DisputesTable({ rows, reports, now, onChanged }: Props) 
         onDecide={async (decision, note) => {
           if (!open) return;
           const res = await smartGuardApi.admin.resolve(open.dispute_id, decision, note);
-          onChanged(open.dispute_id, res.status, `${open.dispute_id}: ${statusOf(DISPUTE_STATUS, res.status).label.toLowerCase()}.`);
+          onChanged(open.dispute_id, res.status, `${open.dispute_id}: ${statusOf(DISPUTE_STATUS, res.status).label.toLowerCase()}.`, note);
           setOpenId(null);
         }}
       >
@@ -157,20 +162,14 @@ export default function DisputesTable({ rows, reports, now, onChanged }: Props) 
               <dd className="whitespace-pre-line">{open.reason || "—"}</dd>
               <dt>Giấy tờ</dt>
               <dd>
-                {docs.length > 0 ? (
-                  <ul className="dp-docs" aria-label="Giấy tờ chính chủ">
-                    {docs.map((d) => (
-                      <li key={d.key}>
-                        <a href={d.url} target="_blank" rel="noopener noreferrer" className="underline">
-                          {d.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <span className="dp-muted">Chưa có ảnh giấy tờ, người khiếu nại mới nhập số CCCD.</span>
-                )}
+                <DisputePapers key={open.dispute_id} disputeId={open.dispute_id} documents={open.documents} />
               </dd>
+              {!isPendingDispute(open) && (
+                <>
+                  <dt>Lý do kết luận</dt>
+                  <dd className="whitespace-pre-line">{open.resolution_note || "Không ghi"}</dd>
+                </>
+              )}
             </dl>
             {check && (
               <section className="dp-check" aria-labelledby="dp-check-title">

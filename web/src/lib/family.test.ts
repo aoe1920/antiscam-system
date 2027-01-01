@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FAMILY_MAX, memberTitle, nextOwner, toFamilyAlerts, toFamilyView, validateInvite, type Family } from "./family";
+import { FAMILY_MAX, memberTitle, nextOwner, toFamilyAlerts, toFamilyView, toSharedResults, validateInvite, type Family } from "./family";
 
 const member = (phone: string, over: Record<string, unknown> = {}) => ({
   phone,
@@ -41,7 +41,7 @@ describe("dữ liệu gia đình", () => {
     const f = v.family!;
     expect(f).toMatchObject({ id: "f-1", ownerPhone: "0911000111", isOwner: false });
     expect(f.members.map((m) => m.phone)).toEqual(["0912345678", "0911000111", "0944000444", "0922000222", "0933000333"]);
-    expect(f.members[0]).toEqual({ phone: "0912345678", name: null, status: "active", isOwner: false, isMe: true, muted: false, joinedAt: "2026-12-26T01:00:00Z" });
+    expect(f.members[0]).toEqual({ phone: "0912345678", name: null, status: "active", isOwner: false, isMe: true, muted: false, joinedAt: "2026-12-26T01:00:00Z", seesMine: false, sharesWithMe: false });
     expect(f.members[1]).toMatchObject({ name: "Hoàng Minh", isOwner: true });
     expect(f.members[4]).toMatchObject({ name: "Lan", status: "pending", muted: true });
     expect(toFamilyView(familyOf([member("0911000111", { joined_at: "" })], { owner_phone: 5 })).family).toMatchObject({
@@ -81,15 +81,35 @@ describe("dữ liệu gia đình", () => {
     ]);
   });
 
+  it("đọc quyền xem lịch sử hai chiều, thiếu thì coi là tắt", () => {
+    const members = [
+      { phone: "0987654321", status: "active", can_view_my_history: true },
+      { phone: "0922000222", status: "active", shares_history_with_me: true },
+      { phone: "0933000333", status: "active", can_view_my_history: "true" },
+    ];
+    const f = toFamilyView({ family: { id: "f", members } }).family!;
+    expect(f.members.map((m) => [m.seesMine, m.sharesWithMe])).toEqual([
+      [true, false],
+      [false, true],
+      [false, false],
+    ]);
+  });
+
+  it("kết quả được chia sẻ chỉ giữ loại, mức và giờ", () => {
+    const raw = { items: [{ label: "Số điện thoại", risk_level: "CRITICAL", created_at: "2026-12-26T00:30:00Z", entity_value: "0909" }, { risk_level: "CRITICAL" }, null] };
+    expect(toSharedResults(raw)).toEqual([{ label: "Số điện thoại", level: "CRITICAL", at: new Date("2026-12-26T00:30:00Z") }]);
+    expect(toSharedResults(null)).toEqual([]);
+  });
+
   it("kiểm tra lời mời trước khi gửi", () => {
     const fam: Family = {
       id: "f",
       ownerPhone: "0912345678",
       isOwner: true,
       members: [
-        { phone: "0912345678", name: null, status: "active", isOwner: true, isMe: true, muted: false, joinedAt: null },
-        { phone: "0987654321", name: null, status: "active", isOwner: false, isMe: false, muted: false, joinedAt: null },
-        { phone: "0911000111", name: null, status: "pending", isOwner: false, isMe: false, muted: false, joinedAt: null },
+        { phone: "0912345678", name: null, status: "active", isOwner: true, isMe: true, muted: false, joinedAt: null, seesMine: false, sharesWithMe: false },
+        { phone: "0987654321", name: null, status: "active", isOwner: false, isMe: false, muted: false, joinedAt: null, seesMine: false, sharesWithMe: false },
+        { phone: "0911000111", name: null, status: "pending", isOwner: false, isMe: false, muted: false, joinedAt: null, seesMine: false, sharesWithMe: false },
       ],
     };
     expect(validateInvite("  ", "0912345678", null)).toBe("Hãy nhập số điện thoại của người thân.");

@@ -1,15 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-const h = vi.hoisted(() => ({ resolve: vi.fn() }));
-vi.mock("@/lib/api", () => ({ smartGuardApi: { admin: { resolve: h.resolve } } }));
+const h = vi.hoisted(() => ({ resolve: vi.fn(), disputeDocuments: vi.fn() }));
+vi.mock("@/lib/api", () => ({ smartGuardApi: { admin: h } }));
 
 import DisputesTable from "./DisputesTable";
 import type { DisputeRow, ReportRow } from "@/lib/admin";
 
 const NOW = new Date("2026-12-26T08:00:00Z");
-const SUPA = "https://x.supabase.co/storage/v1/object/public/kyc";
 const report: ReportRow = {
   report_id: "rep_1",
   entity_type: "phone_number",
@@ -59,19 +58,61 @@ describe("DisputesTable", () => {
     expect(within(sheet).queryByText("Bị tố cáo vì")).toBeNull();
   });
 
-  it("chỉ đưa link giấy tờ thật, link mặc định thì báo chưa có ảnh", async () => {
-    const { sheet } = await open([
-      { ...base, citizen_id_front_url: `${SUPA}/front.jpg`, citizen_id_back_url: "https://storage.smartguard.vn/kyc/back.jpg" },
-    ]);
-    const docs = within(sheet).getByRole("list", { name: "Giấy tờ chính chủ" });
-    expect(within(docs).getByRole("link", { name: "CCCD mặt trước" })).toHaveAttribute("href", `${SUPA}/front.jpg`);
-    expect(within(docs).getAllByRole("link")).toHaveLength(1);
+  it("ảnh giấy tờ chỉ mở khi bấm, bằng link tạm, hết giờ thì link biến mất", async () => {
+    h.disputeDocuments.mockResolvedValue({
+      documents: [
+        { kind: "front", url: "https://kho.test/f?token=1" },
+        { kind: "back", url: "https://kho.test/b?token=2" },
+      ],
+      expires_in: 600,
+    });
+    const { user, sheet } = await open([{ ...base, documents: ["front", "back"] }]);
+    expect(within(sheet).getByText("CCCD mặt trước, CCCD mặt sau")).toBeInTheDocument();
+    expect(within(sheet).queryByRole("link")).toBeNull();
+    expect(h.disputeDocuments).not.toHaveBeenCalled();
+    const timers = vi.spyOn(globalThis, "setTimeout");
+    await user.click(within(sheet).getByRole("button", { name: "Mở ảnh giấy tờ" }));
+    expect(h.disputeDocuments).toHaveBeenCalledWith("dsp_1");
+    const docs = await within(sheet).findByRole("list", { name: "Giấy tờ chính chủ" });
+    expect(within(docs).getByRole("link", { name: "CCCD mặt trước" })).toHaveAttribute("href", "https://kho.test/f?token=1");
+    expect(within(sheet).getByText(/Xem được trong 10 phút/)).toBeInTheDocument();
+    const expire = timers.mock.calls.find((c) => c[1] === 600_000)?.[0] as () => void;
+    timers.mockRestore();
+    act(() => expire());
+    expect(within(sheet).queryByRole("link")).toBeNull();
+    expect(within(sheet).getByRole("button", { name: "Mở lại ảnh giấy tờ" })).toBeInTheDocument();
   });
 
-  it("không có giấy tờ thật nào", async () => {
-    const { sheet } = await open([{ ...base, citizen_id_front_url: "https://storage.smartguard.vn/kyc/front.jpg" }]);
-    expect(within(sheet).queryByRole("list", { name: "Giấy tờ chính chủ" })).toBeNull();
-    expect(within(sheet).getByText(/Chưa có ảnh giấy tờ/)).toBeInTheDocument();
+  it("chưa mở được ảnh giấy tờ thì báo lý do", async () => {
+    h.disputeDocuments.mockRejectedValue({ response: { status: 503, data: { detail: { code: "DOCUMENT_UNAVAILABLE", message: "Kho ảnh đang bận" } } } });
+    const { user, sheet } = await open([{ ...base, documents: ["front", "back"] }]);
+    await user.click(within(sheet).getByRole("button", { name: "Mở ảnh giấy tờ" }));
+    expect(await within(sheet).findByRole("alert")).toHaveTextContent("Kho ảnh đang bận");
+  });
+
+  it("hồ sơ không có ảnh giấy tờ thì nói rõ", async () => {
+    const { sheet } = await open([base]);
+    expect(within(sheet).getByText(/không có ảnh giấy tờ/)).toBeInTheDocument();
+    expect(within(sheet).queryByRole("button", { name: "Mở ảnh giấy tờ" })).toBeNull();
+  });
+
+  it("hồ sơ quá hạn lên đầu bảng, có số giờ trễ và tổng số hồ sơ trễ", () => {
+    render(
+      <DisputesTable
+        rows={[
+          { ...base, dispute_id: "dsp_ok" },
+          { ...base, dispute_id: "dsp_xong", status: "REJECTED", deadline_at: "2026-12-01T08:00:00Z" },
+          { ...base, dispute_id: "dsp_tre", deadline_at: "2026-12-25T05:00:00Z" },
+        ]}
+        reports={[report]}
+        now={NOW}
+        onChanged={vi.fn()}
+      />,
+    );
+    const rows = within(screen.getByRole("table")).getAllByRole("row").slice(1);
+    expect(rows[0]).toHaveTextContent("dsp_tre");
+    expect(rows[0]).toHaveTextContent("Quá hạn 27 giờ");
+    expect(screen.getByText(/^1 hồ sơ đã quá hạn/)).toBeInTheDocument();
   });
 
   it("hiện kết quả tự xác minh khi backend có trả", async () => {
@@ -106,21 +147,15 @@ describe("DisputesTable", () => {
     expect(within(box).queryByText(/đối tượng này/)).toBeNull();
   });
 
-  it("link CCCD là link mặc định thì không tính là đã có ảnh", async () => {
+  it("thiếu một mặt CCCD thì không tính là đã có ảnh, đủ hai mặt thì đạt", async () => {
     const av = { verification_tier: "STANDARD_MANUAL_REVIEW", checks_passed: ["VALID_12_DIGIT_CCCD", "KYC_ID_IMAGES_ATTACHED"], checks_failed: [] };
-    const fake = "https://storage.smartguard.vn/kyc/front.jpg";
-    const { sheet } = await open([{ ...base, citizen_id_front_url: `${SUPA}/front.jpg`, citizen_id_back_url: fake, auto_verification: av }]);
+    const { sheet } = await open([{ ...base, documents: ["front"], auto_verification: av }]);
     const box = within(sheet).getByRole("region", { name: "Hệ thống tự xác minh" });
-    expect(within(box).getByRole("list", { name: "Điều kiện chưa đạt" })).toHaveTextContent("Chưa có ảnh CCCD thật");
+    expect(within(box).getByRole("list", { name: "Điều kiện chưa đạt" })).toHaveTextContent("Thiếu ảnh CCCD hai mặt");
     expect(within(box).getByText("Đạt 1/2 điều kiện")).toBeInTheDocument();
-  });
-
-  it("đủ ảnh CCCD hai mặt thật thì giữ là đạt", async () => {
-    const av = { verification_tier: "FAST_TRACK_REVIEW", checks_passed: ["KYC_ID_IMAGES_ATTACHED"], checks_failed: [] };
-    const { sheet } = await open([{ ...base, citizen_id_front_url: `${SUPA}/f.jpg`, citizen_id_back_url: `${SUPA}/b.jpg`, auto_verification: av }]);
-    const box = within(sheet).getByRole("region", { name: "Hệ thống tự xác minh" });
-    expect(within(box).getByRole("list", { name: "Điều kiện đạt" })).toHaveTextContent("Có ảnh CCCD hai mặt");
-    expect(within(box).queryByRole("list", { name: "Điều kiện chưa đạt" })).toBeNull();
+    cleanup();
+    const full = await open([{ ...base, documents: ["front", "back"], auto_verification: av }]);
+    expect(within(full.sheet).getByRole("list", { name: "Điều kiện đạt" })).toHaveTextContent("Có ảnh CCCD hai mặt");
   });
 
   it("không có dữ liệu tự xác minh thì không hiện mục đó", async () => {
@@ -132,7 +167,21 @@ describe("DisputesTable", () => {
     h.resolve.mockResolvedValue({ status: "REJECTED" });
     const { user, onChanged, sheet } = await open([base]);
     await user.click(within(sheet).getByRole("button", { name: "Giữ nguyên nhãn" }));
-    expect(h.resolve).toHaveBeenCalledWith("dsp_1", "REJECTED", "");
-    expect(onChanged).toHaveBeenCalledWith("dsp_1", "REJECTED", "dsp_1: giữ nguyên nhãn.");
+    expect(h.resolve).not.toHaveBeenCalled();
+    expect(within(sheet).getByRole("alert")).toHaveTextContent("Ghi lý do kết luận");
+    const reason = within(sheet).getByLabelText(/người khiếu nại sẽ đọc được/);
+    expect(reason).toHaveFocus();
+    await user.type(reason, "Giấy tờ không khớp");
+    await user.click(within(sheet).getByRole("button", { name: "Giữ nguyên nhãn" }));
+    expect(h.resolve).toHaveBeenCalledWith("dsp_1", "REJECTED", "Giấy tờ không khớp");
+    expect(onChanged).toHaveBeenCalledWith("dsp_1", "REJECTED", "dsp_1: giữ nguyên nhãn.", "Giấy tờ không khớp");
+  });
+
+  it("hồ sơ đã kết luận hiện lại lý do", async () => {
+    const user = userEvent.setup();
+    render(<DisputesTable rows={[{ ...base, status: "REJECTED", resolution_note: "Giấy tờ không khớp" }]} reports={[report]} now={NOW} onChanged={vi.fn()} />);
+    await user.click(screen.getByRole("radio", { name: "Tất cả (1)" }));
+    await user.click(screen.getByRole("button", { name: /dsp_1/ }));
+    expect(within(screen.getByRole("dialog")).getByText("Giấy tờ không khớp")).toBeInTheDocument();
   });
 });

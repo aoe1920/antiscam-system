@@ -93,7 +93,7 @@ const h = vi.hoisted(() => {
 vi.mock("leaflet", () => ({ default: h.L }));
 
 import AreaMap, { PIN_RED } from "./AreaMap";
-import type { AreaAlert } from "@/lib/area";
+import { VIETNAM_BOUNDS, type AreaAlert } from "@/lib/area";
 
 const alert = (id: string, lat: number | null, lng: number | null, d = 500): AreaAlert => ({ id, title: `Cảnh báo ${id}`, lat, lng, distance_meters: d, level: "CRITICAL" });
 const C = { lat: 10.76, lng: 106.68 };
@@ -101,6 +101,13 @@ const C = { lat: 10.76, lng: 106.68 };
 describe("AreaMap", () => {
   beforeEach(() => {
     Object.assign(h.state, { shapes: [], fits: [], flies: [], zooms: [], tileUrls: [], removed: 0, maps: 0, cleared: 0, opts: [] });
+  });
+
+  it("chưa có vị trí thì xem cả nước, chỉ vẽ ghim cảnh báo", () => {
+    render(<AreaMap center={null} alerts={[alert("a", 21.03, 105.85, Number.NaN)]} />);
+    expect(h.state.shapes.filter((s) => s.kind !== "tiles")).toHaveLength(1);
+    expect(h.state.shapes.find((s) => s.kind === "marker")?.tip).toBe("Cảnh báo a");
+    expect(h.state.fits).toEqual([VIETNAM_BOUNDS]);
   });
 
   it("vẽ vòng tròn 3 km đúng tâm, ghim đỏ có popup Google Maps và bật thu phóng con lăn trực tiếp", () => {

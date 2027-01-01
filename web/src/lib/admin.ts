@@ -1,3 +1,10 @@
+import type { LatLng } from "./area";
+
+export interface ReportEntity {
+  entity_type: string;
+  entity_value: string;
+}
+
 export interface ReportRow {
   report_id: string;
   entity_type: string;
@@ -6,7 +13,15 @@ export interface ReportRow {
   description: string;
   status: string;
   evidence_url?: string | null;
+  lat?: number | null;
+  lng?: number | null;
   created_at?: string;
+  suggested_entities?: ReportEntity[];
+  related_entities?: ReportEntity[];
+}
+
+export function reportPlace(r: ReportRow): LatLng | null {
+  return typeof r.lat === "number" && typeof r.lng === "number" ? { lat: r.lat, lng: r.lng } : null;
 }
 
 export interface DisputeRow {
@@ -18,9 +33,8 @@ export interface DisputeRow {
   status: string;
   deadline_at?: string;
   created_at?: string;
-  citizen_id_front_url?: string | null;
-  citizen_id_back_url?: string | null;
-  bank_confirmation_url?: string | null;
+  documents?: string[];
+  resolution_note?: string | null;
   auto_verification?: unknown;
 }
 
@@ -31,6 +45,10 @@ export interface AuditRow {
   target_table: string;
   target_id: string;
   created_at?: string;
+  actor_name?: string | null;
+  actor_phone_masked?: string | null;
+  old_values?: unknown;
+  new_values?: unknown;
 }
 
 type Tone = "wait" | "ok" | "no" | "info";
@@ -73,6 +91,13 @@ export const ACTION_LABEL: Record<string, string> = {
   UPDATE_USER_STATUS: "Đổi trạng thái người dùng",
   UPSERT_BANK: "Cập nhật ngân hàng",
   RETRY_OUTBOX: "Đồng bộ lại đồ thị",
+  AUTO_RESOLVE_DISPUTE: "Tự gỡ nhãn theo khiếu nại",
+  VIEW_DISPUTE_DOCUMENTS: "Mở ảnh giấy tờ",
+  VIEW_USER_PHONE: "Xem số điện thoại",
+  SYNC_THREAT_FEEDS: "Cập nhật danh sách tên miền xấu",
+  ADD_OFFICIAL_DOMAIN: "Thêm trang chính thức",
+  UPDATE_OFFICIAL_DOMAIN: "Sửa trang chính thức",
+  CHECK_MALICIOUS_DOMAINS: "Kiểm tra tên miền lừa đảo",
 };
 
 export interface OutboxRetry {
@@ -120,7 +145,7 @@ export function deadlineText(iso: string | undefined, now: Date): { text: string
   if (t === null) return null;
   const diffH = Math.floor(Math.abs(t - now.getTime()) / 3_600_000);
   const overdue = t < now.getTime();
-  const span = diffH >= 24 ? `${Math.floor(diffH / 24)} ngày${diffH % 24 ? ` ${diffH % 24} giờ` : ""}` : diffH === 0 ? "dưới 1 giờ" : `${diffH} giờ`;
+  const span = diffH >= 24 && !overdue ? `${Math.floor(diffH / 24)} ngày${diffH % 24 ? ` ${diffH % 24} giờ` : ""}` : diffH === 0 ? "dưới 1 giờ" : `${diffH} giờ`;
   return { text: overdue ? `Quá hạn ${span}` : `Còn ${span}`, overdue, urgent: !overdue && t - now.getTime() < 12 * 3_600_000 };
 }
 

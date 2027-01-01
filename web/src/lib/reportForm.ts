@@ -1,3 +1,4 @@
+import type { LatLng } from "./area";
 import { normalizePhone } from "./verifyInput";
 
 export type TargetType = "bank_account" | "phone_number" | "domain" | "social_profile";
@@ -27,6 +28,7 @@ export interface ReportDraft {
   targetValue: string;
   incident: IncidentType | null;
   description: string;
+  place: LatLng | null;
   evidence: File | null;
   agreed: boolean;
 }
@@ -38,6 +40,7 @@ export const emptyReport = (targetType: TargetType = "bank_account", targetValue
   targetValue,
   incident: null,
   description: "",
+  place: null,
   evidence: null,
   agreed: false,
 });
@@ -104,9 +107,22 @@ export interface DisputeDraft {
   phone: string;
   citizenId: string;
   reason: string;
+  front: File | null;
+  back: File | null;
+  bank: File | null;
 }
 
 export type DisputeField = keyof DisputeDraft;
+export type PhotoField = "front" | "back" | "bank";
+
+const PHOTO_TYPES = ["image/png", "image/jpeg", "image/webp"];
+
+export function checkPhoto(file: File): string | undefined {
+  if (!PHOTO_TYPES.includes(file.type)) return "Ảnh phải là JPG, PNG hoặc WebP.";
+  if (file.size === 0) return "Tệp ảnh trống. Hãy chọn ảnh khác.";
+  if (file.size > EVIDENCE_MAX_BYTES) return "Ảnh lớn hơn 5 MB. Hãy chụp lại hoặc chọn ảnh nhỏ hơn.";
+  return undefined;
+}
 
 export const REASON_MIN = 10;
 
@@ -126,6 +142,12 @@ export function validateDispute(d: DisputeDraft): Errors<DisputeField> {
   else if (/\d/.test(name)) e.name = "Họ tên không chứa chữ số.";
   if (!/^0\d{9,10}$/.test(normalizePhone(d.phone.trim()))) e.phone = "Số điện thoại phải có 10 hoặc 11 chữ số.";
   if (!/^\d{12}$/.test(d.citizenId.replace(/\s/g, ""))) e.citizenId = "Số CCCD gồm đúng 12 chữ số.";
+  const front = d.front ? checkPhoto(d.front) : "Còn thiếu ảnh mặt trước CCCD.";
+  if (front) e.front = front;
+  const back = d.back ? checkPhoto(d.back) : "Còn thiếu ảnh mặt sau CCCD.";
+  if (back) e.back = back;
+  const bank = d.bank ? checkPhoto(d.bank) : undefined;
+  if (bank) e.bank = bank;
   if (d.reason.trim().length < REASON_MIN) e.reason = `Giải trình ít nhất ${REASON_MIN} ký tự.`;
   return e;
 }

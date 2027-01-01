@@ -15,8 +15,28 @@ export interface LatLng {
   lng: number;
 }
 
-export const DEFAULT_CENTER: LatLng = { lat: 10.762622, lng: 106.682333 };
 export const AREA_RADIUS_KM = 3;
+export const VIETNAM_BOUNDS: [[number, number], [number, number]] = [
+  [8.3, 102.1],
+  [23.4, 109.6],
+];
+
+const EARTH_RADIUS_M = 6_371_000;
+
+export function metersBetween(a: LatLng, b: LatLng): number {
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const h =
+    Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2;
+  return 2 * EARTH_RADIUS_M * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+/** Measured in the browser, so the position of the person never leaves it. */
+export function alertsAround(alerts: AreaAlert[], center: LatLng): AreaAlert[] {
+  return alerts
+    .flatMap((a) => (a.lat === null || a.lng === null ? [] : [{ ...a, distance_meters: metersBetween(center, { lat: a.lat, lng: a.lng }) }]))
+    .filter((a) => a.distance_meters <= AREA_RADIUS_KM * 1000)
+    .sort((a, b) => a.distance_meters - b.distance_meters);
+}
 
 const coord = (v: unknown, limit: number): number | null =>
   typeof v === "number" && Number.isFinite(v) && Math.abs(v) <= limit ? v : null;
@@ -59,7 +79,7 @@ export type LocateError = "unsupported" | "denied" | "unavailable";
 
 export const LOCATE_MESSAGE: Record<LocateError, string> = {
   unsupported: "Trình duyệt không hỗ trợ lấy vị trí.",
-  denied: "Bạn chưa cho phép truy cập vị trí. Bản đồ đang dùng vị trí mặc định.",
+  denied: "Bạn chưa cho phép truy cập vị trí.",
   unavailable: "Không lấy được vị trí lúc này. Thử lại sau.",
 };
 

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 const h = vi.hoisted(() => ({
@@ -9,18 +9,33 @@ const h = vi.hoisted(() => ({
     configs: vi.fn(),
     auditLogs: vi.fn(),
     moderate: vi.fn(),
+    receiptCheck: vi.fn(),
+    runReceiptCheck: vi.fn(),
     resolve: vi.fn(),
     saveConfigs: vi.fn(),
     retryOutbox: vi.fn(),
     banks: vi.fn(),
     saveBank: vi.fn(),
     setUserStatus: vi.fn(),
+    users: vi.fn(),
+    userPhone: vi.fn(),
   },
   search: { current: new URLSearchParams() },
   replace: vi.fn(),
+  domains: {
+    listOfficialDomains: vi.fn(),
+    addOfficialDomain: vi.fn(),
+    updateOfficialDomain: vi.fn(),
+    listMaliciousDomains: vi.fn(),
+    checkMaliciousDomains: vi.fn(),
+  },
 }));
-const { admin, replace } = h;
+const { admin, replace, domains } = h;
 vi.mock("@/lib/api", () => ({ smartGuardApi: { admin: h.admin } }));
+vi.mock("@/lib/domains", async () => {
+  const actual = await vi.importActual<typeof import("@/lib/domains")>("@/lib/domains");
+  return { ...actual, ...h.domains };
+});
 vi.mock("next/navigation", () => ({
   useSearchParams: () => h.search.current,
   useRouter: () => ({ replace: h.replace }),
@@ -39,6 +54,18 @@ const BANKS = [
   { bin: "970436", code: "VCB", short_name: "Vietcombank", name: "Ngân hàng TMCP Ngoại Thương Việt Nam", account_no_regex: "^[0-9]{10,13}$", is_napas_supported: true, is_active: true },
   { bin: "970415", code: "ICB", short_name: "VietinBank", name: "Ngân hàng TMCP Công Thương Việt Nam", account_no_regex: "^[0-9]{8,16}$", is_napas_supported: true, is_active: false },
 ];
+const person = (id: string, name: string, extra: object = {}) => ({
+  user_id: id,
+  full_name: name,
+  phone_masked: "090****001",
+  role: "user",
+  status: "active",
+  suspended_until: null,
+  created_at: "2026-12-01T03:00:00Z",
+  is_me: false,
+  ...extra,
+});
+const USERS = [person("u-lan", "Trần Lan"), person("u-minh", "Lê Minh", { status: "banned" }), person("a-1", "Quản Trị", { role: "admin", is_me: true })];
 const inHours = (h: number) => new Date(Date.now() + h * 3_600_000).toISOString();
 
 describe("Trang Quản trị", () => {
@@ -50,10 +77,15 @@ describe("Trang Quản trị", () => {
     admin.disputes.mockResolvedValue([]);
     admin.configs.mockResolvedValue({ ...CFG });
     admin.auditLogs.mockResolvedValue([]);
+    admin.receiptCheck.mockResolvedValue({ checked: false, saved: false, result: null, reported_account: null, receipt_account: null, partial: false, checked_at: null });
     admin.banks.mockResolvedValue(BANKS.map((b) => ({ ...b })));
+    admin.users.mockResolvedValue({ items: USERS, total: 45, page: 1, page_size: 20 });
+    domains.listOfficialDomains.mockResolvedValue([{ domain: "vietcombank.com.vn", note: "", is_active: true, built_in: true, updated_at: null }]);
+    domains.listMaliciousDomains.mockResolvedValue({ items: [], total: 0 });
   });
   afterEach(() => {
     Object.values(admin).forEach((f) => f.mockReset());
+    Object.values(domains).forEach((f) => f.mockReset());
     replace.mockReset();
   });
 
@@ -76,7 +108,7 @@ describe("Trang Quản trị", () => {
     await user.click(await screen.findByRole("button", { name: /rep_new/ }));
     const sheet = screen.getByRole("dialog");
     expect(within(sheet).getByText("Bị dụ nạp tiền làm nhiệm vụ")).toBeInTheDocument();
-    expect(within(sheet).getByText(/bán kính 3 km/)).toBeInTheDocument();
+    expect(within(sheet).getByText(/chưa có nơi xảy ra nên không phát cảnh báo khu vực/)).toBeInTheDocument();
     expect(within(sheet).getByRole("region", { name: "Phân tích biên lai" })).toBeInTheDocument();
     await user.type(within(sheet).getByLabelText(/Ghi chú/), "  Biên lai khớp  ");
     await user.click(within(sheet).getByRole("button", { name: "Duyệt, gắn nhãn" }));
@@ -140,8 +172,9 @@ describe("Trang Quản trị", () => {
     expect(within(rows[0]).getByText(/Quá hạn/)).toHaveAttribute("data-state", "over");
     expect(admin.reports).toHaveBeenCalledTimes(1);
     await user.click(within(rows[0]).getByRole("button"));
+    await user.type(screen.getByLabelText(/người khiếu nại sẽ đọc được/), "Đúng chính chủ");
     await user.click(screen.getByRole("button", { name: "Chấp nhận, gỡ nhãn" }));
-    expect(admin.resolve).toHaveBeenCalledWith("dsp_over", "ACCEPTED", "");
+    expect(admin.resolve).toHaveBeenCalledWith("dsp_over", "ACCEPTED", "Đúng chính chủ");
     expect(admin.reports).toHaveBeenCalledTimes(2);
     expect(screen.getByRole("radio", { name: "Khiếu nại (1)" })).toBeInTheDocument();
   });
@@ -220,6 +253,31 @@ describe("Trang Quản trị", () => {
     expect(replace).toHaveBeenCalledWith("/admin?tab=audit", { scroll: false });
   });
 
+  it("nhật ký hiện người làm với số đã che và giá trị trước, sau", async () => {
+    h.search.current = new URLSearchParams("tab=audit");
+    admin.auditLogs.mockResolvedValue([
+      {
+        id: "l-1",
+        actor_id: "a-1",
+        actor_name: "Quản Trị",
+        actor_phone_masked: "090****001",
+        action: "UPDATE_USER_STATUS",
+        target_table: "users",
+        target_id: "u-lan",
+        old_values: { status: "active" },
+        new_values: { status: "banned", reason: "Tái phạm", account: "090****002" },
+        created_at: "2026-12-12T01:00:00Z",
+      },
+    ]);
+    render(<AdminPage />);
+    const line = within(await screen.findByRole("table")).getAllByRole("row")[1];
+    expect(line).toHaveTextContent("Quản Trị090****001");
+    expect(line).toHaveTextContent("Đổi trạng thái người dùng");
+    expect(line).toHaveTextContent("090****002");
+    expect(line).toHaveTextContent("Trạng thái: Đang hoạt động → Khóa vĩnh viễn");
+    expect(line).toHaveTextContent("Lý do: Tái phạm");
+  });
+
   it("chưa đăng nhập thì chặn trang và không gọi API quản trị", () => {
     localStorage.clear();
     render(<AdminPage />);
@@ -268,7 +326,7 @@ describe("Trang Quản trị", () => {
       expect(sw).toHaveAttribute("aria-checked", "false");
       const auditCalls = admin.auditLogs.mock.calls.length;
       await u.click(sw);
-      expect(admin.saveBank).toHaveBeenCalledWith({ ...BANKS[1], is_active: true }, "970415");
+      expect(admin.saveBank).toHaveBeenCalledWith({ ...BANKS[1], logo_url: null, is_active: true }, "970415");
       expect(screen.getByRole("switch", { name: "Nhận diện VietinBank" })).toHaveAttribute("aria-checked", "true");
       expect(screen.getByRole("status")).toHaveTextContent("VietinBank: đã bật nhận diện.");
       expect(admin.auditLogs.mock.calls.length).toBe(auditCalls + 1);
@@ -302,7 +360,7 @@ describe("Trang Quản trị", () => {
       await u.type(within(dialog).getByLabelText("Mã BIN"), "970403");
       await u.click(within(dialog).getByRole("button", { name: "Lưu ngân hàng" }));
       expect(admin.saveBank).toHaveBeenCalledWith(
-        { bin: "970403", code: "STB", short_name: "Sacombank", name: "Ngân hàng TMCP Sài Gòn Thương Tín", account_no_regex: "^[0-9]{6,19}$", is_napas_supported: true, is_active: true },
+        { bin: "970403", code: "STB", short_name: "Sacombank", name: "Ngân hàng TMCP Sài Gòn Thương Tín", account_no_regex: "^[0-9]{6,19}$", logo_url: "", is_napas_supported: true, is_active: true },
         undefined,
       );
       expect(screen.queryByRole("dialog")).toBeNull();
@@ -345,76 +403,127 @@ describe("Trang Quản trị", () => {
       return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
     };
 
-    it("khóa tạm: gửi số đã chuẩn hóa, hạn ISO và lý do; báo kết quả, tải lại nhật ký", async () => {
-      const until = new Date(Date.now() + 3 * 86_400_000);
-      until.setSeconds(0, 0);
-      admin.setUserStatus.mockImplementation(async (phone: string, b: { status: string; suspended_until: string }) => ({ phone, ...b }));
+    const rowOf = async (name: string) => (await screen.findByRole("rowheader", { name: new RegExp(name) })).closest("tr") as HTMLElement;
+    const openSheet = async (u: ReturnType<typeof userEvent.setup>, name: string, button: RegExp) => {
+      await u.click(within(await rowOf(name)).getByRole("button", { name: button }));
+      return screen.getByRole("dialog");
+    };
+
+    it("liệt kê với số điện thoại đã che, tài khoản của mình không có nút khóa", async () => {
+      render(<AdminPage />);
+      expect(within(await rowOf("Trần Lan")).getByText("Đang hoạt động")).toBeInTheDocument();
+      expect(await rowOf("Trần Lan")).toHaveTextContent("090****001");
+      expect(within(await rowOf("Lê Minh")).getByRole("button", { name: /^Mở khóa/ })).toBeInTheDocument();
+      const me = await rowOf("Quản Trị");
+      expect(me).toHaveTextContent("Tài khoản của bạn");
+      expect(within(me).queryByRole("button", { name: /khóa/i })).toBeNull();
+      expect(admin.users).toHaveBeenCalledTimes(1);
+      expect(admin.users).toHaveBeenCalledWith("", "", 1, 20);
+    });
+
+    it("tìm và lọc bắt đầu lại từ trang 1, chuyển trang giữ nguyên điều kiện", async () => {
       const u = userEvent.setup();
       render(<AdminPage />);
-      await u.type(await screen.findByLabelText("Số điện thoại tài khoản"), "+84 911 222 333");
-      fireEvent.change(screen.getByLabelText("Khóa đến"), { target: { value: local(until) } });
-      await u.type(screen.getByLabelText("Lý do khóa"), "Lừa cọc nhiều người");
+      await rowOf("Trần Lan");
+      await u.click(screen.getByRole("button", { name: "Trang sau" }));
+      expect(admin.users).toHaveBeenLastCalledWith("", "", 2, 20);
+      await u.type(screen.getByLabelText("Tìm tài khoản"), " lan ");
+      await waitFor(() => expect(admin.users).toHaveBeenLastCalledWith("lan", "", 1, 20));
+      await u.selectOptions(screen.getByLabelText("Trạng thái"), "Khóa tạm");
+      expect(admin.users).toHaveBeenLastCalledWith("lan", "suspended", 1, 20);
+      expect(screen.getByText("45 tài khoản, trang 1/3")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Trang trước" })).toBeDisabled();
+    });
+
+    it("xem số đầy đủ chỉ khi bấm", async () => {
+      admin.userPhone.mockResolvedValue({ user_id: "u-lan", phone: "0900000001" });
+      const u = userEvent.setup();
+      render(<AdminPage />);
+      const row = await rowOf("Trần Lan");
+      expect(row).not.toHaveTextContent("0900000001");
+      await u.click(within(row).getByRole("button", { name: /^Xem số/ }));
+      expect(admin.userPhone).toHaveBeenCalledWith("u-lan");
+      expect(row).toHaveTextContent("0900000001");
+    });
+
+    it("khóa tạm: gửi hạn và lý do, bảng đổi trạng thái ngay, tải lại nhật ký", async () => {
+      const until = new Date(Date.now() + 3 * 86_400_000);
+      until.setSeconds(0, 0);
+      admin.setUserStatus.mockImplementation(async (_id: string, b: { status: string; suspended_until: string }) => ({ phone: "090****001", ...b }));
+      const u = userEvent.setup();
+      render(<AdminPage />);
+      const sheet = await openSheet(u, "Trần Lan", /^Khóa/);
+      expect(within(sheet).queryByRole("radio", { name: "Mở khóa" })).toBeNull();
+      fireEvent.change(within(sheet).getByLabelText("Khóa đến"), { target: { value: local(until) } });
+      await u.type(within(sheet).getByLabelText("Lý do khóa"), "Lừa cọc nhiều người");
       const auditCalls = admin.auditLogs.mock.calls.length;
-      await u.click(screen.getByRole("button", { name: "Khóa tạm" }));
-      expect(admin.setUserStatus).toHaveBeenCalledWith("0911222333", { status: "suspended", suspended_until: until.toISOString(), reason: "Lừa cọc nhiều người" });
-      expect(screen.getByRole("status")).toHaveTextContent(/0911222333: đã khóa tạm đến/);
-      expect(screen.getByRole("list")).toHaveTextContent("0911222333");
+      await u.click(within(sheet).getByRole("button", { name: "Khóa tạm" }));
+      expect(admin.setUserStatus).toHaveBeenCalledWith("u-lan", { status: "suspended", suspended_until: until.toISOString(), reason: "Lừa cọc nhiều người" });
+      expect(screen.queryByRole("dialog")).toBeNull();
+      const row = await rowOf("Trần Lan");
+      expect(row).toHaveTextContent(/Khóa tạmđến/);
+      expect(within(row).getByRole("button", { name: /^Mở khóa/ })).toBeInTheDocument();
+      expect(screen.getByText(/^Trần Lan: đã khóa tạm đến/)).toBeInTheDocument();
       expect(admin.auditLogs.mock.calls.length).toBe(auditCalls + 1);
-      expect(screen.getByLabelText("Số điện thoại tài khoản")).toHaveValue("");
+      expect(admin.users).toHaveBeenCalledTimes(1);
     });
 
     it("thiếu hạn và lý do thì không gửi, tiêu điểm về ô lỗi đầu tiên", async () => {
       const u = userEvent.setup();
       render(<AdminPage />);
-      await u.type(await screen.findByLabelText("Số điện thoại tài khoản"), "0911222333");
-      await u.click(screen.getByRole("button", { name: "Khóa tạm" }));
+      const sheet = await openSheet(u, "Trần Lan", /^Khóa/);
+      await u.click(within(sheet).getByRole("button", { name: "Khóa tạm" }));
       expect(screen.getByLabelText("Khóa đến")).toHaveFocus();
       expect(screen.getByLabelText("Lý do khóa")).toHaveAttribute("aria-invalid", "true");
       expect(admin.setUserStatus).not.toHaveBeenCalled();
     });
 
-    it("khóa vĩnh viễn phải tick xác nhận; mở khóa không cần lý do", async () => {
-      admin.setUserStatus.mockImplementation(async (phone: string, b: { status: string }) => ({ phone, ...b, suspended_until: null }));
+    it("khóa vĩnh viễn phải tick xác nhận", async () => {
+      admin.setUserStatus.mockImplementation(async (_id: string, b: { status: string }) => ({ ...b, suspended_until: null }));
       const u = userEvent.setup();
       render(<AdminPage />);
-      await u.type(await screen.findByLabelText("Số điện thoại tài khoản"), "0911222333");
-      await u.click(screen.getByRole("radio", { name: "Khóa vĩnh viễn" }));
-      expect(screen.queryByLabelText("Khóa đến")).toBeNull();
-      await u.type(screen.getByLabelText("Lý do khóa"), "Tái phạm nhiều lần");
-      await u.click(screen.getByRole("button", { name: "Khóa vĩnh viễn" }));
+      const sheet = await openSheet(u, "Trần Lan", /^Khóa/);
+      await u.click(within(sheet).getByRole("radio", { name: "Khóa vĩnh viễn" }));
+      expect(within(sheet).queryByLabelText("Khóa đến")).toBeNull();
+      await u.type(within(sheet).getByLabelText("Lý do khóa"), "Tái phạm nhiều lần");
+      await u.click(within(sheet).getByRole("button", { name: "Khóa vĩnh viễn" }));
       expect(admin.setUserStatus).not.toHaveBeenCalled();
-      expect(screen.getByRole("checkbox")).toHaveFocus();
-      expect(screen.getByRole("checkbox")).toHaveAccessibleDescription("Xác nhận trước khi khóa vĩnh viễn.");
-      await u.click(screen.getByRole("checkbox"));
-      await u.click(screen.getByRole("button", { name: "Khóa vĩnh viễn" }));
-      expect(admin.setUserStatus).toHaveBeenLastCalledWith("0911222333", { status: "banned", suspended_until: null, reason: "Tái phạm nhiều lần" });
-
-      await u.type(screen.getByLabelText("Số điện thoại tài khoản"), "0911222333");
-      await u.click(screen.getByRole("radio", { name: "Mở khóa" }));
-      await u.click(screen.getByRole("button", { name: "Mở khóa" }));
-      expect(admin.setUserStatus).toHaveBeenLastCalledWith("0911222333", { status: "active", suspended_until: null, reason: "" });
-      expect(screen.getByRole("status")).toHaveTextContent("0911222333: đã mở khóa.");
+      expect(within(sheet).getByRole("checkbox")).toHaveFocus();
+      expect(within(sheet).getByRole("checkbox")).toHaveAccessibleDescription("Xác nhận trước khi khóa vĩnh viễn.");
+      await u.click(within(sheet).getByRole("checkbox"));
+      await u.click(within(sheet).getByRole("button", { name: "Khóa vĩnh viễn" }));
+      expect(admin.setUserStatus).toHaveBeenLastCalledWith("u-lan", { status: "banned", suspended_until: null, reason: "Tái phạm nhiều lần" });
     });
 
-    it("không cho admin tự khóa tài khoản đang đăng nhập", async () => {
+    it("mở khóa không cần lý do; máy chủ từ chối thì giữ bảng mở và hiện lý do", async () => {
+      admin.setUserStatus.mockRejectedValueOnce({ response: { status: 404, data: { detail: { code: "USER_NOT_FOUND", message: "Không tìm thấy tài khoản người dùng" } } } });
+      admin.setUserStatus.mockResolvedValueOnce({ status: "active", suspended_until: null });
       const u = userEvent.setup();
       render(<AdminPage />);
-      await u.type(await screen.findByLabelText("Số điện thoại tài khoản"), "0900000000");
-      await u.click(screen.getByRole("radio", { name: "Khóa vĩnh viễn" }));
-      await u.click(screen.getByRole("button", { name: "Khóa vĩnh viễn" }));
-      expect(screen.getByLabelText("Số điện thoại tài khoản")).toHaveAccessibleDescription("Không thể tự khóa tài khoản đang đăng nhập.");
-      expect(admin.setUserStatus).not.toHaveBeenCalled();
+      const sheet = await openSheet(u, "Lê Minh", /^Mở khóa/);
+      await u.click(within(sheet).getByRole("button", { name: "Mở khóa" }));
+      expect(within(sheet).getByRole("alert")).toHaveTextContent("Không tìm thấy tài khoản người dùng");
+      await u.click(within(sheet).getByRole("button", { name: "Mở khóa" }));
+      expect(admin.setUserStatus).toHaveBeenLastCalledWith("u-minh", { status: "active", suspended_until: null, reason: "" });
+      expect(within(await rowOf("Lê Minh")).getByText("Đang hoạt động")).toBeInTheDocument();
     });
 
-    it("không tìm thấy tài khoản thì hiện lý do của máy chủ, giữ dữ liệu đã nhập", async () => {
-      admin.setUserStatus.mockRejectedValue({ response: { status: 404, data: { detail: { code: "USER_NOT_FOUND", message: "Không tìm thấy tài khoản người dùng" } } } });
+    it("tải danh sách lỗi thì báo và thử lại được", async () => {
+      admin.users.mockRejectedValueOnce({ response: { status: 503, data: { detail: { code: "DATABASE_UNAVAILABLE", message: "Cơ sở dữ liệu đang bận" } } } });
       const u = userEvent.setup();
       render(<AdminPage />);
-      await u.type(await screen.findByLabelText("Số điện thoại tài khoản"), "0911222333");
-      await u.click(screen.getByRole("radio", { name: "Mở khóa" }));
-      await u.click(screen.getByRole("button", { name: "Mở khóa" }));
-      expect(screen.getByRole("alert")).toHaveTextContent("Không tìm thấy tài khoản người dùng");
-      expect(screen.getByLabelText("Số điện thoại tài khoản")).toHaveValue("0911222333");
+      const alert = await screen.findByRole("alert");
+      expect(alert).toHaveTextContent("Cơ sở dữ liệu đang bận");
+      await u.click(within(alert).getByRole("button", { name: "Thử lại" }));
+      expect(await rowOf("Trần Lan")).toBeInTheDocument();
     });
+  });
+
+  it("tab Tên miền hiển thị quản lý trang chính thức và tên miền lừa đảo", async () => {
+    h.search.current = new URLSearchParams("tab=domains");
+    render(<AdminPage />);
+    expect(await screen.findByRole("heading", { name: "Trang chính thức" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Tên miền lừa đảo" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: /^vietcombank\.com\.vn/ })).toBeInTheDocument();
   });
 });

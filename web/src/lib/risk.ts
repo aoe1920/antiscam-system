@@ -1,3 +1,5 @@
+import { DEFAULT_SCORING_CONFIG, rangeForLevel, type ScoringThresholds } from "./scoringConfig";
+
 export type RiskLevel = "SAFE" | "CAUTION" | "HIGH_RISK" | "CRITICAL";
 
 export interface RiskInfo {
@@ -55,9 +57,24 @@ export const UNVERIFIED_RISK: RiskInfo = {
   glow: "rgba(130,175,220,.45)",
 };
 
+export const UNREADABLE_RISK: RiskInfo = {
+  level: "CAUTION",
+  label: "Chưa đọc được ảnh",
+  range: "Cần tự kiểm tra",
+  color: "#9ec5e8",
+  drop: ["#647c9c", "#3b506e", "#1e2d42"],
+  glow: "rgba(130,175,220,.45)",
+};
+
 export const VERIFIED_SAFE_RISK: RiskInfo = {
   ...RISK.SAFE,
   range: "Đã xác minh chính thức",
+};
+
+export const GROUP_INVITE_RISK: RiskInfo = {
+  ...RISK.CAUTION,
+  label: "Thận trọng với nhóm lạ",
+  range: "Cần xác minh người mời",
 };
 
 export const RISK_ORDER: RiskLevel[] = ["SAFE", "CAUTION", "HIGH_RISK", "CRITICAL"];
@@ -65,27 +82,40 @@ export const RISK_ORDER: RiskLevel[] = ["SAFE", "CAUTION", "HIGH_RISK", "CRITICA
 const isLevel = (v: unknown): v is RiskLevel =>
   typeof v === "string" && (RISK_ORDER as string[]).includes(v);
 
-export function levelFromScore(score: number): RiskLevel {
+export function levelFromScore(score: number, thresholds: ScoringThresholds = DEFAULT_SCORING_CONFIG.thresholds): RiskLevel {
   if (typeof score !== "number" || !Number.isFinite(score)) return "CAUTION";
-  if (score >= 80) return "SAFE";
-  if (score >= 50) return "CAUTION";
-  if (score >= 25) return "HIGH_RISK";
+  if (score >= thresholds.safe) return "SAFE";
+  if (score >= thresholds.caution) return "CAUTION";
+  if (score >= thresholds.high_risk) return "HIGH_RISK";
   return "CRITICAL";
 }
 
-export function rangeText(risk: RiskInfo, score: number | null): string {
-  const raised = score !== null && RISK_ORDER.indexOf(risk.level) > RISK_ORDER.indexOf(levelFromScore(score));
-  return raised ? "Nâng mức do có dấu hiệu lừa đảo" : risk.range;
+export function rangeText(risk: RiskInfo, score: number | null, thresholds?: ScoringThresholds): string {
+  const t = thresholds ?? DEFAULT_SCORING_CONFIG.thresholds;
+  const raised = score !== null && RISK_ORDER.indexOf(risk.level) > RISK_ORDER.indexOf(levelFromScore(score, t));
+  if (raised) return "Nâng mức do có dấu hiệu lừa đảo";
+  if (
+    risk === UNVERIFIED_RISK ||
+    risk === VERIFIED_SAFE_RISK ||
+    risk === UNREADABLE_RISK ||
+    risk === GROUP_INVITE_RISK
+  ) return risk.range;
+  return thresholds ? rangeForLevel(risk.level, t) : risk.range;
 }
 
-export function riskOf(level?: string | null, score?: number): RiskInfo {
+export function riskOf(level?: string | null, score?: number, thresholds?: ScoringThresholds): RiskInfo {
   if (isLevel(level)) return RISK[level];
-  if (typeof score === "number") return RISK[levelFromScore(score)];
+  if (typeof score === "number") return RISK[levelFromScore(score, thresholds)];
   return RISK.CAUTION;
 }
 
-export function verifiedRiskOf(level?: string | null, score?: number, isWhitelisted?: boolean): RiskInfo {
-  const base = riskOf(level, score);
+export function verifiedRiskOf(
+  level?: string | null,
+  score?: number,
+  isWhitelisted?: boolean,
+  thresholds?: ScoringThresholds,
+): RiskInfo {
+  const base = riskOf(level, score, thresholds);
   if (base.level === "SAFE") {
     return isWhitelisted ? VERIFIED_SAFE_RISK : UNVERIFIED_RISK;
   }

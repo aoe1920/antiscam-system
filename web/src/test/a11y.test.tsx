@@ -25,9 +25,16 @@ vi.mock("@/lib/api", () => ({
     fetchNearbyAlerts: async () => [{ id: "rep_1", title: "Lừa cọc phòng Q.5", distance_meters: 420, risk_level: "CRITICAL" }],
     admin: {
       reports: async () => [{ report_id: "rep_1", entity_type: "bank_account", entity_value: "1029384756", incident_type: "DEPOSIT_SCAM", description: "x", status: "PENDING_VERIFICATION" }],
+      receiptCheck: async () => ({ checked: false, saved: false, result: null, reported_account: "1029384756", receipt_account: null, partial: false, checked_at: null }),
+      runReceiptCheck: async () => ({ checked: false, saved: false, result: null, reported_account: "1029384756", receipt_account: null, partial: false, checked_at: null }),
       disputes: async () => [{ dispute_id: "dsp_1", report_id: "rep_1", applicant_name: "A", applicant_phone: "0987", reason: "r", status: "PROCESSING", deadline_at: new Date().toISOString() }],
       configs: async () => ({ w_graph: 0.4, w_payment: 0.25, w_script: 0.2, w_image: 0.15, threshold_safe: 80, threshold_caution: 50, threshold_high_risk: 25 }),
       banks: async () => [{ bin: "970436", code: "VCB", short_name: "Vietcombank", name: "NH Ngoại Thương", account_no_regex: "^[0-9]{10,13}$", is_napas_supported: true, is_active: true }],
+      users: async () => ({
+        items: [{ user_id: "u-lan", full_name: "Trần Lan", phone_masked: "090****001", role: "user", status: "active", suspended_until: null, created_at: null, is_me: false }],
+        total: 1,
+        page_size: 20,
+      }),
       auditLogs: async () => [{ id: "l1", action: "MODERATE_REPORT", target_table: "scam_reports", target_id: "rep_1", created_at: new Date().toISOString() }],
     },
   },
@@ -120,6 +127,14 @@ describe("axe: không có vi phạm khả năng truy cập", () => {
     expect(await violations()).toEqual([]);
   });
 
+  it("Xem kết quả khiếu nại có lỗi", async () => {
+    h.search.current = new URLSearchParams("tab=track");
+    const user = userEvent.setup();
+    render(<Shell><ReportPage /></Shell>);
+    await user.click(screen.getByRole("button", { name: "Xem kết quả" }));
+    expect(await violations()).toEqual([]);
+  });
+
   it("Đăng nhập và Đăng ký có lỗi", async () => {
     const user = userEvent.setup();
     render(<Shell><LoginPage /></Shell>);
@@ -164,6 +179,7 @@ describe("axe: không có vi phạm khả năng truy cập", () => {
       h.search.current = new URLSearchParams("tab=users");
       const user = userEvent.setup();
       render(<Shell><AdminPage /></Shell>);
+      await user.click(await screen.findByRole("button", { name: /^Khóa Trần Lan/ }));
       await user.click(await screen.findByRole("radio", { name: "Khóa vĩnh viễn" }));
       await user.click(screen.getByRole("button", { name: "Khóa vĩnh viễn" }));
       expect(await violations()).toEqual([]);

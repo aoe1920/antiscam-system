@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import EmbraceMark from "./EmbraceMark";
 import Link from "next/link";
+import TextSizeToggle from "./TextSizeToggle";
 import ThemeToggle from "./ThemeToggle";
 import TabDock from "./TabDock";
 import NotifyBell from "./NotifyBell";
@@ -82,6 +83,7 @@ export default function TopBar() {
       <Link ref={replay} className="skip" href="/?intro=1">Xem lại giới thiệu</Link>
       <TabDock items={navFor(isAdmin(session))} />
       <div className="tbar-end">
+        <TextSizeToggle />
         <ThemeToggle />
         <NotifyBell />
         <AccountMenu />

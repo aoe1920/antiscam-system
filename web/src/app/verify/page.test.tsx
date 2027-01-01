@@ -131,7 +131,7 @@ describe("Trang Kiểm tra", () => {
     });
     const user = userEvent.setup();
     render(<VerifyPage />);
-    await user.type(screen.getByLabelText(/Dán chuỗi VietQR/), "000201xyz");
+    await user.type(screen.getByLabelText(/Dán mã QR/), "000201xyz");
     await user.click(screen.getByRole("button", { name: "Kiểm tra" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Chuỗi mã QR không đúng định dạng chuẩn VietQR/Napas");
     expect(screen.getByRole("button", { name: "Kiểm tra" })).toBeEnabled();
@@ -191,7 +191,7 @@ describe("Trang Kiểm tra", () => {
       expect(api.verifyVietQR).toHaveBeenCalledTimes(1);
       expect(api.verifyVietQR).toHaveBeenCalledWith("000201010212CAM");
       expect(api.decodeQrImage).not.toHaveBeenCalled();
-      expect(screen.getByLabelText(/Dán chuỗi VietQR/)).toHaveValue("000201010212CAM");
+      expect(screen.getByLabelText(/Dán mã QR/)).toHaveValue("000201010212CAM");
       expect(track.stop).toHaveBeenCalled();
     } finally {
       if (media) Object.defineProperty(navigator, "mediaDevices", media);
@@ -251,14 +251,27 @@ describe("Trang Kiểm tra", () => {
     expect(screen.queryByTestId("result-score")).toBeNull();
   });
 
-  it("ảnh không có mã VietQR thì báo lỗi, không gọi kiểm tra", async () => {
+  it("ảnh QR chứa đường dẫn thì kiểm tra link (không gọi VietQR); ảnh không có QR thì báo lỗi", async () => {
     h.search.current = new URLSearchParams("type=qr");
-    api.decodeQrImage.mockResolvedValue("https://example.com");
+    api.decodeQrImage.mockResolvedValueOnce("https://example.com");
+    api.verifyUrl.mockResolvedValueOnce({
+      normalized_url: "https://example.com/",
+      is_malicious: false,
+      is_whitelisted: false,
+      threat_type: null,
+      target_brand: null,
+      url_penalty: 0,
+    });
     const user = userEvent.setup();
     render(<VerifyPage />);
     await user.upload(screen.getByLabelText("Chọn ảnh mã QR"), new File(["png"], "a.png", { type: "image/png" }));
     await user.click(screen.getByRole("button", { name: "Kiểm tra" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Ảnh này không chứa mã VietQR");
+    await waitFor(() => expect(api.verifyUrl).toHaveBeenCalledWith("https://example.com"));
+    expect(api.verifyVietQR).not.toHaveBeenCalled();
+
+    api.decodeQrImage.mockResolvedValueOnce(null);
+    await user.click(screen.getByRole("button", { name: "Kiểm tra" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Ảnh này không chứa mã QR đọc được");
     expect(api.verifyVietQR).not.toHaveBeenCalled();
   });
 
@@ -291,7 +304,7 @@ describe("Trang Kiểm tra", () => {
 
   it("mở chi tiết thấy điểm trừ theo nguồn và đồ thị", async () => {
     h.search.current = new URLSearchParams("type=phone");
-    api.verifyEntity.mockResolvedValue(resp({ what_if_scenarios: ["Bị yêu cầu chuyển thêm phí"] }));
+    api.verifyEntity.mockResolvedValue(resp({ risk_level: "HIGH_RISK", credit_score: 40, what_if_scenarios: ["Bị yêu cầu chuyển thêm phí"] }));
     api.fetchEntityGraph.mockResolvedValue({ nodes: [{ id: "a" }, { id: "b" }], edges: [] });
     const user = userEvent.setup();
     render(<VerifyPage />);
