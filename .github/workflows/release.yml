@@ -213,7 +213,7 @@ jobs:
         run: mv smartguard-extension.zip "SmartGuard-extension-${TAG}.zip"
 
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ needs.meta.outputs.tag }}
           name: SmartGuard ${{ needs.meta.outputs.tag }}
