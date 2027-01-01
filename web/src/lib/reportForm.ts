@@ -110,9 +110,17 @@ export type DisputeField = keyof DisputeDraft;
 
 export const REASON_MIN = 10;
 
+const SHORT_REPORT_ID = /^rep_[a-z0-9_]{3,}$/i;
+const UUID_REPORT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function isValidReportId(raw: string): boolean {
+  const value = raw.trim();
+  return SHORT_REPORT_ID.test(value) || UUID_REPORT_ID.test(value);
+}
+
 export function validateDispute(d: DisputeDraft): Errors<DisputeField> {
   const e: Errors<DisputeField> = {};
-  if (!/^rep_[a-z0-9_]{3,}$/i.test(d.reportId.trim())) e.reportId = "Mã báo cáo có dạng rep_xxxxxxxx.";
+  if (!isValidReportId(d.reportId)) e.reportId = "Mã báo cáo chưa đúng. Nhập mã hồ sơ nhận được khi gửi tố cáo.";
   const name = d.name.trim();
   if (name.length < 2 || name.length > 100) e.name = "Họ tên từ 2 đến 100 ký tự.";
   else if (/\d/.test(name)) e.name = "Họ tên không chứa chữ số.";

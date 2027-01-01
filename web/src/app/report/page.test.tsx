@@ -214,4 +214,53 @@ describe("Khiếu nại gỡ nhãn", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Không tìm thấy mã báo cáo bị khiếu nại");
     expect(screen.getByLabelText("Số CCCD")).toHaveValue("079099001234");
   });
+
+  it("gõ mã hồ sơ có khoảng trắng hai đầu thì gửi một lần với mã đã bỏ khoảng trắng", async () => {
+    api.submitDispute.mockResolvedValue({ dispute_id: "dsp_99887766", status: "PROCESSING", deadline_at: new Date(2026, 11, 15, 17, 0).toISOString() });
+    const user = userEvent.setup();
+    render(<ReportPage />);
+    const input = screen.getByLabelText("Mã báo cáo bị khiếu nại");
+    const placeholder = input.getAttribute("placeholder") ?? "";
+    expect(placeholder).toMatch(/mã hồ sơ/i);
+    expect(placeholder).not.toMatch(/rep_xxxxxxxx|uuid|[—–]/i);
+
+    await user.type(input, "  550e8400-e29b-41d4-a716-446655440000  ");
+    await user.type(screen.getByLabelText("Họ và tên chủ tài khoản"), "Nguyễn Văn B");
+    await user.type(screen.getByLabelText("Số điện thoại liên hệ"), "0933100201");
+    await user.type(screen.getByLabelText("Số CCCD"), "0790 9900 1234");
+    await user.type(screen.getByLabelText("Lý do khiếu nại"), "Giao dịch hoàn toàn hợp pháp có biên lai");
+    await user.click(screen.getByRole("button", { name: "Gửi khiếu nại" }));
+
+    expect(api.submitDispute).toHaveBeenCalledTimes(1);
+    expect(api.submitDispute).toHaveBeenCalledWith({
+      report_id: "550e8400-e29b-41d4-a716-446655440000",
+      applicant_name: "Nguyễn Văn B",
+      applicant_phone: "0933100201",
+      citizen_id: "079099001234",
+      reason: "Giao dịch hoàn toàn hợp pháp có biên lai",
+    });
+    expect(await screen.findByRole("status")).toHaveTextContent("dsp_99887766");
+  });
+
+  it("gửi mã hồ sơ gặp lỗi 404 thì hiện lỗi và giữ nguyên toàn bộ dữ liệu đã nhập", async () => {
+    api.submitDispute.mockRejectedValue({
+      response: { status: 404, data: { detail: { code: "REPORT_NOT_FOUND", message: "Không tìm thấy mã báo cáo bị khiếu nại" } } },
+    });
+    const user = userEvent.setup();
+    render(<ReportPage />);
+    await user.type(screen.getByLabelText("Mã báo cáo bị khiếu nại"), "550e8400-e29b-41d4-a716-446655440000");
+    await user.type(screen.getByLabelText("Họ và tên chủ tài khoản"), "Nguyễn Văn C");
+    await user.type(screen.getByLabelText("Số điện thoại liên hệ"), "0933100202");
+    await user.type(screen.getByLabelText("Số CCCD"), "079099001235");
+    await user.type(screen.getByLabelText("Lý do khiếu nại"), "Tôi bị nhầm số tài khoản trong bài tố cáo");
+    await user.click(screen.getByRole("button", { name: "Gửi khiếu nại" }));
+
+    expect(api.submitDispute).toHaveBeenCalledTimes(1);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Không tìm thấy mã báo cáo bị khiếu nại");
+    expect(screen.getByLabelText("Mã báo cáo bị khiếu nại")).toHaveValue("550e8400-e29b-41d4-a716-446655440000");
+    expect(screen.getByLabelText("Họ và tên chủ tài khoản")).toHaveValue("Nguyễn Văn C");
+    expect(screen.getByLabelText("Số điện thoại liên hệ")).toHaveValue("0933100202");
+    expect(screen.getByLabelText("Số CCCD")).toHaveValue("079099001235");
+    expect(screen.getByLabelText("Lý do khiếu nại")).toHaveValue("Tôi bị nhầm số tài khoản trong bài tố cáo");
+  });
 });
