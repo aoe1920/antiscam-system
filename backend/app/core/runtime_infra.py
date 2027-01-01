@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 import json
 import os
 import queue
+import selectors
 import socket
 import ssl
 import threading
@@ -12,6 +13,13 @@ import time
 import urllib.parse
 import uuid
 from typing import Any, Callable, Dict, Iterator, List, Optional, Tuple
+
+try:
+    import psycopg
+    from psycopg.conninfo import conninfo_to_dict
+    from psycopg.rows import tuple_row
+except ImportError:
+    psycopg = None
 
 
 class _RespRedisClient:
@@ -218,12 +226,100 @@ class HotLookupCache:
         }
 
 
+class _BoundedConnection(psycopg.Connection if psycopg is not None else object):
+
+    def wait(self, gen: Any, interval: float = 0.1, timeout: Optional[float] = None) -> Any:
+        try:
+            result = super().wait(gen, interval, PgConnectionPool.TIMEOUT_SEC if timeout is None else timeout)
+        except psycopg.OperationalError:
+            PgConnectionPool.note_failure()
+            self.close()
+            raise
+        PgConnectionPool._failed_at = None
+        return result
+
+
 class PgConnectionPool:
+
+    TIMEOUT_SEC = 8
+    MIN_CONNECT_SEC = 2
+    MAX_IDLE_SEC = 60.0
+    FAILURE_MEMORY_SEC = 5.0
 
     _pool_lock = threading.Lock()
     _idle_queues: Dict[str, "queue.LifoQueue[Any]"] = {}
     _created_count = 0
     _reused_count = 0
+    _failed_at: Optional[float] = None
+    _local = threading.local()
+
+    @classmethod
+    def note_failure(cls) -> None:
+        cls._failed_at = time.monotonic()
+
+    @classmethod
+    def recently_failed(cls) -> bool:
+        failed_at = cls._failed_at
+        return failed_at is not None and time.monotonic() - failed_at < cls.FAILURE_MEMORY_SEC
+
+    @classmethod
+    @contextmanager
+    def give_up_after(cls, seconds: float) -> Iterator[None]:
+        """In this thread, open no more connections once the time is up, so callers fall back to memory."""
+        cls._local.give_up_at = time.monotonic() + seconds
+        try:
+            yield
+        finally:
+            cls._local.give_up_at = None
+
+    @classmethod
+    def _check_give_up(cls) -> None:
+        give_up_at = getattr(cls._local, "give_up_at", None)
+        if give_up_at is not None and time.monotonic() >= give_up_at:
+            raise psycopg.OperationalError("no time left for the database")
+
+    @staticmethod
+    def _addresses(dsn: str) -> List[Dict[str, str]]:
+        params = conninfo_to_dict(dsn)
+        host = str(params.get("host") or "")
+        if not host or "," in host or host.startswith(("/", "@")) or params.get("hostaddr"):
+            return [{}]
+        try:
+            found = socket.getaddrinfo(host, params.get("port") or 5432, type=socket.SOCK_STREAM)
+        except OSError as exc:
+            raise psycopg.OperationalError(f"could not resolve the database host: {exc}") from exc
+        return [{"hostaddr": item[4][0]} for item in found]
+
+    @classmethod
+    def connect(cls, dsn: str, **kwargs: Any) -> Any:
+        cls._check_give_up()
+        if cls._is_pooler_dsn(dsn):
+            kwargs["prepare_threshold"] = None
+        # psycopg gives every address of a host its own timeout; the pooler has three, so they share one here.
+        deadline = time.monotonic() + cls.TIMEOUT_SEC
+        try:
+            addresses = cls._addresses(dsn)
+            while True:
+                address = addresses.pop(0)
+                spare = deadline - time.monotonic() - cls.MIN_CONNECT_SEC * len(addresses)
+                kwargs["connect_timeout"] = max(cls.MIN_CONNECT_SEC, int(spare + 0.1))
+                try:
+                    return _BoundedConnection.connect(dsn, **address, **kwargs)
+                except psycopg.OperationalError:
+                    if not addresses or deadline - time.monotonic() < cls.MIN_CONNECT_SEC:
+                        raise
+        except psycopg.OperationalError:
+            cls.note_failure()
+            raise
+
+    @classmethod
+    def _still_open(cls, conn: Any) -> bool:
+        if conn.closed or conn.broken:
+            return False
+        # The server never speaks first on an idle connection, so anything to read means it is closing.
+        with selectors.DefaultSelector() as selector:
+            selector.register(conn.fileno(), selectors.EVENT_READ)
+            return not selector.select(0)
 
     @classmethod
     def _is_pooler_dsn(cls, dsn: str) -> bool:
@@ -242,16 +338,15 @@ class PgConnectionPool:
     @classmethod
     @contextmanager
     def connection(cls, dsn: str, row_factory: Any = None, max_idle: int = 4) -> Iterator[Any]:
-        import psycopg
-
+        cls._check_give_up()
         q = cls._get_queue(dsn, max_idle=max_idle)
         conn = None
         while True:
             try:
-                candidate = q.get_nowait()
+                candidate, idle_since = q.get_nowait()
             except queue.Empty:
                 break
-            if not getattr(candidate, "closed", True) and not getattr(candidate, "broken", False):
+            if time.monotonic() - idle_since < cls.MAX_IDLE_SEC and cls._still_open(candidate):
                 conn = candidate
                 with cls._pool_lock:
                     cls._reused_count += 1
@@ -262,21 +357,13 @@ class PgConnectionPool:
                 pass
 
         if conn is None:
-            kwargs: Dict[str, Any] = {"autocommit": True, "connect_timeout": 8}
-            if cls._is_pooler_dsn(dsn):
-                kwargs["prepare_threshold"] = None
-            conn = psycopg.connect(dsn, **kwargs)
+            conn = cls.connect(dsn, autocommit=True)
             with cls._pool_lock:
                 cls._created_count += 1
 
         healthy = True
         try:
-            if row_factory is not None:
-                conn.row_factory = row_factory
-            else:
-                from psycopg.rows import tuple_row
-
-                conn.row_factory = tuple_row
+            conn.row_factory = row_factory or tuple_row
             yield conn
         except Exception:
             healthy = False
@@ -284,7 +371,7 @@ class PgConnectionPool:
         finally:
             if healthy and not getattr(conn, "closed", True) and not getattr(conn, "broken", False):
                 try:
-                    q.put_nowait(conn)
+                    q.put_nowait((conn, time.monotonic()))
                 except queue.Full:
                     try:
                         conn.close()

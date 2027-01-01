@@ -5,6 +5,7 @@ from typing import Any, Dict, List, Optional
 
 from backend.app.core.config import settings
 from backend.app.core.pg_store import SupabasePgStore
+from backend.app.core.runtime_infra import AsyncTaskQueue, PgConnectionPool
 
 try:
     from pywebpush import WebPushException, webpush
@@ -23,7 +24,9 @@ _GONE = (404, 410)
 
 
 class WebPushService:
+    MAX_REMEMBERED = 5000
     MEMORY: Dict[str, Dict[str, Dict[str, Any]]] = {}
+    _edits = 0
     _lock = threading.RLock()
 
     @classmethod
@@ -49,7 +52,7 @@ class WebPushService:
         }
         dsn = cls._dsn()
         if dsn:
-            with psycopg.connect(dsn, autocommit=True) as conn:
+            with PgConnectionPool.connect(dsn, autocommit=True) as conn:
                 with conn.cursor() as cur:
                     uid = SupabasePgStore._ensure_user_id(cur, phone)
                     cur.execute(
@@ -65,18 +68,32 @@ class WebPushService:
                         """,
                         (uid, endpoint, p256dh, auth, record["user_agent"]),
                     )
-            return record
         with cls._lock:
-            for subs in cls.MEMORY.values():
-                subs.pop(endpoint, None)
-            cls.MEMORY.setdefault(phone, {})[endpoint] = record
+            cls._forget(endpoint)
+            cls._remember(phone, {**cls.MEMORY.get(phone, {}), endpoint: record})
         return record
 
     @classmethod
+    def _forget(cls, endpoint: str) -> None:
+        with cls._lock:
+            cls._edits += 1
+            for subs in cls.MEMORY.values():
+                subs.pop(endpoint, None)
+
+    @classmethod
+    def _remember(cls, phone: str, subs: Dict[str, Dict[str, Any]]) -> None:
+        cls.MEMORY.pop(phone, None)
+        if subs:
+            cls.MEMORY[phone] = subs
+        while cls._dsn() and len(cls.MEMORY) > cls.MAX_REMEMBERED:
+            del cls.MEMORY[next(iter(cls.MEMORY))]
+
+    @classmethod
     def unsubscribe(cls, phone: str, endpoint: str) -> bool:
+        removed = False
         dsn = cls._dsn()
         if dsn:
-            with psycopg.connect(dsn, autocommit=True) as conn:
+            with PgConnectionPool.connect(dsn, autocommit=True) as conn:
                 with conn.cursor() as cur:
                     cur.execute(
                         """
@@ -86,16 +103,19 @@ class WebPushService:
                         """,
                         (phone, endpoint),
                     )
-                    return cur.fetchone() is not None
+                    removed = cur.fetchone() is not None
         with cls._lock:
-            return cls.MEMORY.get(phone, {}).pop(endpoint, None) is not None
+            cls._edits += 1
+            known = cls.MEMORY.get(phone, {}).pop(endpoint, None) is not None
+        return removed if dsn else known
 
     @classmethod
     def subscriptions(cls, phone: str) -> List[Dict[str, Any]]:
         dsn = cls._dsn()
         if dsn:
+            edits = cls._edits
             try:
-                with psycopg.connect(dsn, row_factory=dict_row) as conn:
+                with PgConnectionPool.connection(dsn, row_factory=dict_row, max_idle=settings.PG_POOL_MAX_IDLE) as conn:
                     with conn.cursor() as cur:
                         cur.execute(
                             """
@@ -104,26 +124,23 @@ class WebPushService:
                             """,
                             (phone,),
                         )
-                        return list(cur.fetchall())
+                        rows = list(cur.fetchall())
+                with cls._lock:
+                    if edits == cls._edits:
+                        cls._remember(phone, {r["endpoint"]: r for r in rows})
+                return rows
             except Exception:
-                return []
+                pass
         with cls._lock:
             return [dict(s) for s in cls.MEMORY.get(phone, {}).values()]
 
     @classmethod
     def _drop_endpoint(cls, endpoint: str) -> None:
+        cls._forget(endpoint)
         dsn = cls._dsn()
         if dsn:
-            try:
-                with psycopg.connect(dsn, autocommit=True) as conn:
-                    with conn.cursor() as cur:
-                        cur.execute("DELETE FROM web_push_subscriptions WHERE endpoint = %s;", (endpoint,))
-            except Exception:
-                pass
-            return
-        with cls._lock:
-            for subs in cls.MEMORY.values():
-                subs.pop(endpoint, None)
+            with PgConnectionPool.connect(dsn, autocommit=True) as conn:
+                conn.execute("DELETE FROM web_push_subscriptions WHERE endpoint = %s;", (endpoint,))
 
     @classmethod
     def _send_one(cls, sub: Dict[str, Any], data: str) -> Optional[int]:
@@ -145,7 +162,12 @@ class WebPushService:
             return 0
 
     @classmethod
-    def send(cls, phones: List[str], payload: Dict[str, Any]) -> List[Dict[str, Any]]:
+    def send(
+        cls,
+        phones: List[str],
+        payload: Dict[str, Any],
+        known_subscriptions: Optional[Dict[str, List[Dict[str, Any]]]] = None,
+    ) -> List[Dict[str, Any]]:
         deliveries: List[Dict[str, Any]] = []
         if not phones:
             return deliveries
@@ -153,7 +175,7 @@ class WebPushService:
         data = json.dumps(payload, ensure_ascii=False)
         now_iso = datetime.now(timezone.utc).isoformat()
         for phone in phones:
-            for sub in cls.subscriptions(phone):
+            for sub in cls.subscriptions(phone) if known_subscriptions is None else known_subscriptions.get(phone, []):
                 base = {"guardian_phone": phone, "channel": "WEB_PUSH", "fcm_message_id": None, "delivered_at": None}
                 if not enabled:
                     deliveries.append(dict(base, delivery_status="PENDING", note="Web Push chưa được cấu hình khoá VAPID"))
@@ -163,7 +185,7 @@ class WebPushService:
                     deliveries.append(dict(base, delivery_status="SENT", delivered_at=now_iso, note="Đã gửi thông báo tới trình duyệt"))
                     continue
                 if error in _GONE:
-                    cls._drop_endpoint(sub["endpoint"])
+                    AsyncTaskQueue.fire_and_forget(cls._drop_endpoint, sub["endpoint"])
                     deliveries.append(dict(base, delivery_status="FAILED", note="Trình duyệt đã huỷ đăng ký nhận thông báo"))
                 else:
                     deliveries.append(dict(base, delivery_status="FAILED", note=f"Gửi Web Push lỗi ({error})"))

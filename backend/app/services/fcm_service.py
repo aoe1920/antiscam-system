@@ -1,11 +1,12 @@
 import json
 import os
+import threading
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Set
 
-from backend.app.core.pg_store import SupabasePgStore
+from backend.app.core.pg_store import StoreUnavailable, SupabasePgStore
 
 try:
     import firebase_admin
@@ -19,36 +20,40 @@ except ImportError:
 class FcmAdapter:
 
     DEVICE_REGISTRY: Dict[str, List[Dict[str, Any]]] = {}
+    # Phones whose newest device is only in memory; the row in the database is older.
+    UNSAVED_PHONES: Set[str] = set()
     _firebase_app: Optional[Any] = None
     _init_attempted: bool = False
+    _init_lock = threading.Lock()
 
     @classmethod
     def get_firebase_app(cls) -> Optional[Any]:
         if cls._firebase_app is not None:
             return cls._firebase_app
-        if cls._init_attempted or firebase_admin is None or credentials is None:
-            return None
-        cls._init_attempted = True
-
-        try:
-            if firebase_admin._apps:
-                cls._firebase_app = firebase_admin.get_app()
+        with cls._init_lock:
+            if cls._init_attempted or firebase_admin is None or credentials is None:
                 return cls._firebase_app
+            cls._init_attempted = True
 
-            raw_json = os.getenv("FIREBASE_SERVICE_ACCOUNT_JSON", "").strip()
-            cred_path = os.getenv(
-                "FIREBASE_CREDENTIALS_PATH",
-                "./backend/app/core/firebase-service-account.json",
-            )
-            if raw_json:
-                cred = credentials.Certificate(json.loads(raw_json))
-                cls._firebase_app = firebase_admin.initialize_app(cred)
-            elif Path(cred_path).is_file():
-                cred = credentials.Certificate(cred_path)
-                cls._firebase_app = firebase_admin.initialize_app(cred)
-        except Exception:
-            cls._firebase_app = None
-        return cls._firebase_app
+            try:
+                if firebase_admin._apps:
+                    cls._firebase_app = firebase_admin.get_app()
+                    return cls._firebase_app
+
+                raw_json = os.getenv("FIREBASE_SERVICE_ACCOUNT_JSON", "").strip()
+                cred_path = os.getenv(
+                    "FIREBASE_CREDENTIALS_PATH",
+                    "./backend/app/core/firebase-service-account.json",
+                )
+                if raw_json:
+                    cred = credentials.Certificate(json.loads(raw_json))
+                    cls._firebase_app = firebase_admin.initialize_app(cred)
+                elif Path(cred_path).is_file():
+                    cred = credentials.Certificate(cred_path)
+                    cls._firebase_app = firebase_admin.initialize_app(cred)
+            except Exception:
+                cls._firebase_app = None
+            return cls._firebase_app
 
     @classmethod
     def register_device(
@@ -67,14 +72,19 @@ class FcmAdapter:
             "updated_at": datetime.now(timezone.utc).isoformat(),
         }
         cls.DEVICE_REGISTRY[phone] = [record]
-        SupabasePgStore.upsert_user_device(phone, token, state)
+        try:
+            SupabasePgStore.upsert_user_device(phone, token, state)
+        except StoreUnavailable:
+            cls.UNSAVED_PHONES.add(phone)
+            raise
+        cls.UNSAVED_PHONES.discard(phone)
         return record
 
     @classmethod
     def get_registered_devices(cls, user_phone: str) -> List[Dict[str, Any]]:
         phone = user_phone.strip()
         pg_devices = SupabasePgStore.list_user_devices(phone)
-        if pg_devices:
+        if pg_devices and phone not in cls.UNSAVED_PHONES:
             cls.DEVICE_REGISTRY[phone] = pg_devices
             return pg_devices
         if phone in cls.DEVICE_REGISTRY:
@@ -87,6 +97,7 @@ class FcmAdapter:
         alert_id: str,
         guardians: List[Dict[str, Any]],
         payload: Dict[str, Any],
+        known_devices: Optional[Dict[str, List[Dict[str, Any]]]] = None,
     ) -> List[Dict[str, Any]]:
         deliveries: List[Dict[str, Any]] = []
         now_iso = datetime.now(timezone.utc).isoformat()
@@ -98,7 +109,7 @@ class FcmAdapter:
             if not guardian.get("can_receive_sos", True):
                 continue
             g_phone = guardian["guardian_phone"]
-            devices = cls.get_registered_devices(g_phone)
+            devices = cls.get_registered_devices(g_phone) if known_devices is None else known_devices.get(g_phone)
             if not devices:
                 deliveries.append(
                     {

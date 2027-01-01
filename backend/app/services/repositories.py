@@ -1,4 +1,5 @@
 import re
+import threading
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
@@ -95,8 +96,8 @@ class ConfigRepository:
             raise ValueError("Ngưỡng phân tầng phải thỏa mãn 100 >= SAFE > CAUTION > HIGH_RISK > 0.")
 
         old_snapshot = dict(current)
-        cls.CONFIGS = candidate
         SupabasePgStore.upsert_system_configs(updates)
+        cls.CONFIGS = candidate
         AuditRepository.record(
             action="UPDATE_SYSTEM_CONFIGS",
             target_table="system_configs",
@@ -168,7 +169,7 @@ class LookupRepository:
         if not owner:
             return []
         stored = SupabasePgStore.list_lookup_history(user_id=owner, limit=limit)
-        items = [item for item in cls.HISTORY if item.get("user_id") == owner]
+        items = [item for item in list(cls.HISTORY) if item.get("user_id") == owner]
         if stored:
             newest = datetime.fromisoformat(stored[0]["created_at"])
             waiting = [i for i in items if datetime.fromisoformat(i["created_at"]) > newest]
@@ -242,8 +243,8 @@ class BankRepository:
             "is_napas_supported": bool(payload.get("is_napas_supported", True)),
             "is_active": bool(payload.get("is_active", True)),
         }
-        cls.BANKS[bank_bin] = record
         SupabasePgStore.upsert_bank(record)
+        cls.BANKS[bank_bin] = record
         HotLookupCache.invalidate(f"bank_bin:{bank_bin}")
         AuditRepository.record(
             action="UPSERT_BANK",
@@ -261,6 +262,9 @@ class OutboxSyncService:
     BATCH_SIZE = 100
     APPROVED_PHASHES: List[str] = []
     OUTBOX_QUEUE: Dict[str, Dict[str, Any]] = {}
+    # Held for a whole decision, database calls included: two opposite decisions running at once
+    # would leave a number cleared in one store and still flagged in another.
+    DECISION_LOCK = threading.RLock()
 
     @classmethod
     def _record_sync(cls, kind: str, reports: List[Dict[str, Any]], sync_status: str) -> None:
@@ -370,7 +374,25 @@ class OutboxSyncService:
         elif is_neo4j_configured():
             sync_status = "FAILED"
 
-        GraphService.OFFLINE_REGISTRY.pop(entity_val, None)
+        cls.OUTBOX_QUEUE.pop(report["report_id"], None)
+        remaining = next(
+            (
+                item["payload"]
+                for item in cls.OUTBOX_QUEUE.values()
+                if item["type"] == "REPORT_APPROVAL"
+                and item["payload"]["entity_value"] == entity_val
+                and item["payload"].get("status") == "APPROVED"
+            ),
+            None,
+        )
+        if remaining is None:
+            GraphService.OFFLINE_REGISTRY.pop(entity_val, None)
+        else:
+            GraphService.OFFLINE_REGISTRY[entity_val] = {
+                "depth": 1,
+                "penalty": 100.0,
+                "reason": remaining.get("description") or f"Báo cáo đã duyệt #{remaining['report_id']}",
+            }
         phash = report.get("evidence_phash")
         if phash and phash in cls.APPROVED_PHASHES:
             cls.APPROVED_PHASHES.remove(phash)
@@ -387,7 +409,7 @@ class OutboxSyncService:
     def retry_failed(cls, neo4j_driver: Optional[Any] = None, force_all: bool = False) -> Dict[str, Any]:
         pending = {
             report_id: item
-            for report_id, item in cls.OUTBOX_QUEUE.items()
+            for report_id, item in list(cls.OUTBOX_QUEUE.items())
             if force_all or item["sync_status"] in ("FAILED", "PENDING")
         }
         for kind, rows in (

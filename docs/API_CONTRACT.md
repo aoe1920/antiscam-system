@@ -20,7 +20,7 @@ Tài liệu xác lập hợp đồng giao tiếp REST JSON giữa máy chủ Bac
 }
 ```
 
-### Phản hồi lỗi — HTTP `400`, `401`, `403`, `404`, `422`, `500`
+### Phản hồi lỗi — HTTP `400`, `401`, `403`, `404`, `422`, `500`, `503`
 ```json
 {
   "detail": {
@@ -29,6 +29,23 @@ Tài liệu xác lập hợp đồng giao tiếp REST JSON giữa máy chủ Bac
   }
 }
 ```
+
+### Không đọc hoặc không ghi được cơ sở dữ liệu — HTTP `503`
+
+Các API dưới đây trả `503` với mã `DATABASE_UNAVAILABLE` thay vì báo thành công, báo sai mật khẩu hay báo không tìm thấy. Yêu cầu đó chưa được lưu và máy chủ không giữ lại phần nào, trừ thiết bị nhận SOS.
+
+| API | Client làm gì |
+| :--- | :--- |
+| `/auth/register`, `/auth/google`, `/auth/login` | Giữ nội dung đang nhập, cho thử lại |
+| `/auth/me`, `/auth/refresh` | Giữ phiên cũ, thử lại lần sau |
+| `/reports/submit`, `/disputes/submit` | Giữ nội dung và ảnh đã chọn, cho gửi lại |
+| `/sos/link-guardian`, `/sos/confirm-guardian`, `/sos/unlink-guardian` | Giữ trạng thái cũ trên màn hình, cho thử lại |
+| `/sos/register-device` | Tự gửi lại sau. Thiết bị vẫn nhận SOS cho tới khi máy chủ khởi động lại |
+| `/admin/reports/{report_id}/moderate`, `/admin/disputes/{dispute_id}/resolve`, `/admin/users/{phone}/status`, `/admin/banks`, `/admin/banks/{bank_bin}`, `/admin/configs` | Giữ ghi chú và biểu mẫu, cho thử lại |
+
+- `/verify/*` và `/sos/trigger` vẫn trả `200` với đủ kết quả khi không ghi được lịch sử tra cứu hoặc nhật ký SOS. Quyết định quản trị đã lưu vẫn có hiệu lực khi không ghi được nhật ký kiểm toán.
+- Nội dung mà cơ sở dữ liệu từ chối, ví dụ họ tên quá dài, trả `400 INVALID_DATA`. Gửi lại y nguyên vẫn lỗi, client để người dùng sửa.
+- PostgreSQL đã lưu mà Neo4j lỗi thì quyết định vẫn trả thành công với `sync_status` là `FAILED`; `POST /admin/outbox/retry` đồng bộ lại sau.
 
 ---
 
@@ -40,6 +57,7 @@ Tài liệu xác lập hợp đồng giao tiếp REST JSON giữa máy chủ Bac
 | :---: | :--- | :--- |
 | `POST` | `/auth/register` | Đăng ký tài khoản mới và đồng bộ xuống bảng `users` |
 | `POST` | `/auth/login` | Xác thực mật khẩu PBKDF2, kiểm tra trạng thái khóa và cấp JWT |
+| `POST` | `/auth/refresh` | Đổi token còn hạn lấy phiên mới 30 ngày |
 | `GET` | `/auth/me` | Giải mã Bearer Token và trả thông tin tài khoản hiện tại |
 
 **Payload `POST /auth/register`:**
@@ -53,6 +71,8 @@ Tài liệu xác lập hợp đồng giao tiếp REST JSON giữa máy chủ Bac
 }
 ```
 
+`POST /auth/register` trả `400` với mã `PHONE_ALREADY_EXISTS` hoặc `EMAIL_ALREADY_EXISTS` khi số điện thoại, email đã thuộc tài khoản khác. `POST /auth/login` chỉ trả `401 INVALID_CREDENTIALS` khi đã đọc được tài khoản hoặc chắc chắn không có tài khoản.
+
 **Response `POST /auth/login` — HTTP `200`:**
 ```json
 {
@@ -60,7 +80,7 @@ Tài liệu xác lập hợp đồng giao tiếp REST JSON giữa máy chủ Bac
   "data": {
     "access_token": "<jwt-hs256>",
     "token_type": "bearer",
-    "expires_in": 86400,
+    "expires_in": 2592000,
     "user": {
       "user_id": "uuid",
       "full_name": "Nguyễn Văn A",
@@ -71,6 +91,24 @@ Tài liệu xác lập hợp đồng giao tiếp REST JSON giữa máy chủ Bac
   "message": "Đăng nhập thành công"
 }
 ```
+
+**Thời hạn phiên:** `expires_in` là 30 ngày (`2592000` giây) với người dùng thường và 24 giờ (`86400` giây) với quản trị viên, áp dụng cả khi đăng nhập Google. Máy chủ đổi hai mức này bằng biến môi trường `USER_TOKEN_EXPIRE_MINUTES` và `ACCESS_TOKEN_EXPIRE_MINUTES`. Token đã cấp giữ nguyên hạn cũ.
+
+**`POST /auth/refresh`:** gửi token hiện tại ở `Authorization`, không cần nội dung. Phản hồi `200` có `data` giống lúc đăng nhập.
+
+| Trả về | Khi nào | Client làm gì |
+| :--- | :--- | :--- |
+| `200` | Gia hạn được | Lưu phiên mới |
+| `401 TOKEN_EXPIRED_OR_INVALID` | Phiên hỏng, đã hết hạn hoặc tài khoản không còn | Xóa phiên, nhắc đăng nhập lại |
+| `403 ACCOUNT_SUSPENDED`, `403 ACCOUNT_BANNED` | Tài khoản bị khóa | Giữ phiên cũ, không thử lại trong 24 giờ |
+| `403 ADMIN_REFRESH_FORBIDDEN` | Phiên hoặc tài khoản là quản trị viên | Giữ phiên cũ, không thử lại trong 24 giờ |
+| `503 DATABASE_UNAVAILABLE` | Máy chủ chưa kiểm tra được tài khoản | Giữ phiên cũ, thử lại lần sau |
+
+**Tài khoản bị khóa:** Khi tài khoản bị khóa tạm còn hạn hoặc bị khóa vĩnh viễn, máy chủ trả `403` với mã `ACCOUNT_SUSPENDED` hoặc `ACCOUNT_BANNED` ngay từ yêu cầu kế tiếp, kể cả với token đã cấp trước đó.
+
+- Bị chặn: đăng nhập, `/auth/me`, `/family/*`, `/sos/guardians`, `/sos/link-guardian`, `/sos/confirm-guardian`, `/sos/unlink-guardian`, `/verify/history`, `/reports/submit`, `/disputes/submit` và mọi API quản trị.
+- Vẫn dùng được: các API kiểm chứng `/verify/*` còn lại, `/sos/register-device` và `/push/web/*` để tiếp tục nhận SOS của người thân.
+- Khóa tạm tự hết khi qua `suspended_until`. Đổi trạng thái hoặc vai trò trực tiếp trong bảng `users` có tác dụng sau tối đa 60 giây.
 
 ---
 
@@ -88,7 +126,7 @@ Tài liệu xác lập hợp đồng giao tiếp REST JSON giữa máy chủ Bac
 | `POST` | `/verify/audio` | Phân tích tệp ghi âm, tin nhắn thoại hoặc luồng lời thoại cuộc gọi thời gian thực kết hợp phát hiện kịch bản đe dọa |
 | `POST` | `/verify/jobs` | Đẩy tác vụ phân tích nặng vào hàng đợi bất đồng bộ và trả về `job_id` |
 | `GET` | `/verify/jobs/{job_id}` | Truy vấn trạng thái và kết quả xử lý của tác vụ bất đồng bộ |
-| `GET` | `/verify/history` | Truy vấn lịch sử kiểm chứng theo `user_id` và `limit` |
+| `GET` | `/verify/history` | Truy vấn lịch sử kiểm chứng theo `user_id` và `limit`. Khi yêu cầu có Bearer token, các API `/verify/*` chỉ ghi và API này chỉ trả lịch sử của chủ token |
 
 **Request `POST /verify/entity`:**
 ```json
@@ -175,9 +213,12 @@ Trả về danh sách nút và cạnh định dạng chuẩn cho thư viện Cyt
 | :---: | :--- | :--- |
 | `POST` | `/sos/link-guardian` | Gửi yêu cầu liên kết người bảo hộ, chặn tự liên kết và liên kết trùng |
 | `POST` | `/sos/confirm-guardian` | Người bảo hộ xác nhận chấp nhận liên kết hai chiều |
+| `GET` | `/sos/guardians` | Lấy danh sách người bảo hộ và người được bảo hộ theo `phone`; yêu cầu Bearer token của chính chủ hoặc `admin` |
 | `POST` | `/sos/register-device` | Lưu `fcm_token` và trạng thái thiết bị phục vụ chuyển phát đẩy |
-| `POST` | `/sos/trigger` | Ghi nhận sự kiện SOS và đẩy thông báo qua Firebase Cloud Messaging HTTP v1 |
+| `POST` | `/sos/trigger` | Ghi nhận sự kiện SOS và đẩy thông báo qua Firebase Cloud Messaging HTTP v1. Khi PostgreSQL chậm hoặc lỗi, máy chủ gửi ngay cho người thân đã biết gần nhất: `deliveries` chỉ gồm lượt gửi tính tới lúc trả lời, người tìm thấy sau vẫn được gửi tiếp. Nhật ký SOS được ghi sau khi trả lời |
 | `GET` | `/alerts/nearby` | Lấy cảnh báo trong bán kính `radius_km` tính theo khoảng cách Haversine từ `lat`, `lng` |
+
+*`/sos/trigger` xét trạng thái theo tài khoản `user_id` của người gửi, dù có token hay không. SOS do app và web tự gửi khi kết quả nguy hiểm luôn được gửi: `incident_type` là `HIGH_RISK_CALL_OR_TRANSFER`, `MESSAGE_LINK_OR_TRANSFER`, `HIGH_RISK_CONTENT`, `HIGH_RISK_CALL`, `RISKY_BANK_TRANSFER` hoặc `RISKY_QR_TRANSFER`. Các loại khác, gồm `MANUAL_BUTTON`, trả `403 ACCOUNT_SUSPENDED` hoặc `403 ACCOUNT_BANNED` khi người gửi đang bị khóa; client nhắc người dùng gọi thẳng cho người thân.*
 
 ---
 
@@ -186,10 +227,10 @@ Trả về danh sách nút và cạnh định dạng chuẩn cho thư viện Cyt
 | Phương thức | Đường dẫn | Mô tả |
 | :---: | :--- | :--- |
 | `POST` | `/reports/submit` | Tiếp nhận tố cáo qua `multipart/form-data`, tính điểm uy tín người gửi, tự động gắn cờ spam hoặc phá hoại và tính `pHash` |
-| `GET` | `/reports` | Lấy danh sách báo cáo gần đây |
+| `GET` | `/reports` | Lấy danh sách báo cáo gần đây (chỉ quản trị viên) |
 | `GET` | `/reports/reputation/{reporter_id}` | Truy vấn điểm uy tín và phân hạng tin cậy của người báo cáo |
 | `POST` | `/disputes/submit` | Tiếp nhận khiếu nại chính chủ, băm SHA-256 số CCCD, tự động xác minh gỡ cảnh báo khi đủ căn cứ và tính hạn 48 giờ làm việc |
-| `GET` | `/disputes` | Lấy danh sách hồ sơ khiếu nại |
+| `GET` | `/disputes` | Lấy danh sách hồ sơ khiếu nại (chỉ quản trị viên) |
 | `POST` | `/admin/reports/{report_id}/moderate` | Duyệt hoặc từ chối báo cáo, đồng bộ Neo4j theo mẫu Outbox và phát cảnh báo khu vực |
 | `POST` | `/admin/outbox/retry` | Đồng bộ lại các bản ghi Outbox trạng thái `FAILED` hoặc `PENDING` bằng `MERGE` luỹ đẳng |
 | `POST` | `/admin/disputes/{dispute_id}/resolve` | Chấp nhận hoặc bác bỏ khiếu nại và gỡ nhãn trên đồ thị nếu hợp lệ |
@@ -201,7 +242,9 @@ Trả về danh sách nút và cạnh định dạng chuẩn cho thư viện Cyt
 | `GET` | `/admin/threat-feeds/status` | Xem báo cáo kết quả lần đồng bộ nguồn dữ liệu đe dọa gần nhất |
 | `GET` | `/admin/infra/metrics` | Giám sát tỷ lệ trúng bộ đệm tra cứu nóng, hồ kết nối PostgreSQL và hàng đợi tác vụ |
 
-*Lưu ý: Toàn bộ nhóm endpoint `/admin/*` kiểm tra quyền `role == "admin"` trong JWT khi `APP_ENV=production` hoặc khi có header `Authorization`.*
+*Lưu ý: Toàn bộ nhóm endpoint `/admin/*` kiểm tra quyền `role == "admin"` trong JWT khi `APP_ENV=production` hoặc khi có header `Authorization`. Vai trò hiện tại của tài khoản cũng phải là `admin`: token của quản trị viên đã bị hạ quyền hoặc không còn tài khoản nhận `403 ADMIN_REQUIRED`, kể cả ở `GET /reports` và `GET /disputes`.*
+
+*`POST /admin/users/{phone}/status` nhận `suspended_until` theo ISO 8601, ví dụ `2027-01-31T18:00:00+07:00` hoặc `2027-01-31T11:00:00Z`; thiếu múi giờ thì hiểu là UTC. Sai định dạng trả `400 INVALID_SUSPENDED_UNTIL`, không lưu được trả `503 DATABASE_UNAVAILABLE`; cả hai trường hợp trạng thái cũ giữ nguyên.*
 
 **Đồng bộ Neo4j khi mất kết nối:** Nếu máy chủ có cấu hình `NEO4J_URI` nhưng không nối được, duyệt báo cáo và chấp nhận khiếu nại vẫn được lưu, `sync_status` trả `FAILED` và cảnh báo vẫn đổi theo dữ liệu PostgreSQL. Yêu cầu đầu tiên sau 30 giây sẽ thử nối lại, không cần khởi động lại máy chủ.
 
@@ -214,4 +257,4 @@ Trả về danh sách nút và cạnh định dạng chuẩn cho thư viện Cyt
 ### 2.6. Giám sát Trạng thái Dịch vụ
 
 - `GET /health`: Kiểm tra trạng thái sống của máy chủ ứng dụng.
-- `GET /keepalive`: Kiểm tra nhanh cho tác vụ giữ thức định kỳ; truyền `?db=true` để kiểm tra đồng thời kết nối Supabase PostgreSQL và Neo4j AuraDB.
+- `GET /keepalive`: Kiểm tra nhanh cho tác vụ giữ thức định kỳ; truyền `?db=true` để kiểm tra đồng thời kết nối Supabase PostgreSQL và Neo4j AuraDB. PostgreSQL không trả lời trong khoảng 8 giây thì `postgres` là `error`.

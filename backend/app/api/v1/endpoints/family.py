@@ -57,14 +57,14 @@ class UnsubscribeRequest(BaseModel):
     endpoint: str = Field(..., min_length=12, max_length=2048)
 
 
-def _me(phone: str, authorization: Optional[str]) -> str:
+def _me(phone: str, authorization: Optional[str], allow_locked: bool = False) -> str:
     if not authorization:
         raise HTTPException(
             status_code=401,
             detail={"code": "FAMILY_AUTH_REQUIRED", "message": "Vui lòng đăng nhập để dùng tính năng gia đình"},
         )
     me = _normalize_vn_phone(phone)
-    _verify_sos_caller_identity([me], authorization)
+    _verify_sos_caller_identity([me], authorization, allow_locked=allow_locked)
     return me
 
 
@@ -80,40 +80,40 @@ def _ok(data: Any, message: str) -> Dict[str, Any]:
 
 
 @router.get("/family", summary="Gia đình của tôi: thành viên, tình trạng và lời mời đang chờ")
-async def get_family(phone: str = Query(..., min_length=9, max_length=15), authorization: Optional[str] = Header(None)):
+def get_family(phone: str = Query(..., min_length=9, max_length=15), authorization: Optional[str] = Header(None)):
     me = _me(phone, authorization)
     return _ok(_run(family_service.view, me), "Lấy thông tin gia đình thành công")
 
 
 @router.post("/family/invite", summary="Mời một số điện thoại vào gia đình; chưa có gia đình thì tạo mới")
-async def invite_member(payload: InviteRequest, authorization: Optional[str] = Header(None)):
+def invite_member(payload: InviteRequest, authorization: Optional[str] = Header(None)):
     me = _me(payload.phone, authorization)
     target = _normalize_vn_phone(payload.member_phone)
     return _ok(_run(family_service.invite, me, target), "Đã gửi lời mời vào gia đình")
 
 
 @router.post("/family/respond", summary="Đồng ý hoặc từ chối lời mời vào gia đình")
-async def respond_invite(payload: RespondRequest, authorization: Optional[str] = Header(None)):
+def respond_invite(payload: RespondRequest, authorization: Optional[str] = Header(None)):
     me = _me(payload.phone, authorization)
     data = _run(family_service.respond, me, payload.family_id.strip(), payload.accept)
     return _ok(data, "Đã vào gia đình" if payload.accept else "Đã từ chối lời mời")
 
 
 @router.post("/family/leave", summary="Rời khỏi gia đình; người tạo rời thì chuyển quyền cho thành viên vào sớm nhất")
-async def leave_family(payload: PhoneRequest, authorization: Optional[str] = Header(None)):
+def leave_family(payload: PhoneRequest, authorization: Optional[str] = Header(None)):
     me = _me(payload.phone, authorization)
     return _ok(_run(family_service.leave, me), "Đã rời khỏi gia đình")
 
 
 @router.post("/family/remove", summary="Người tạo gia đình mời một thành viên ra khỏi gia đình hoặc rút lời mời")
-async def remove_member(payload: InviteRequest, authorization: Optional[str] = Header(None)):
+def remove_member(payload: InviteRequest, authorization: Optional[str] = Header(None)):
     me = _me(payload.phone, authorization)
     target = _normalize_vn_phone(payload.member_phone)
     return _ok(_run(family_service.remove, me, target), "Đã mời thành viên ra khỏi gia đình")
 
 
 @router.post("/family/mute", summary="Bật hoặc tắt thông báo khẩn cấp từ một thành viên")
-async def mute_member(payload: MuteRequest, authorization: Optional[str] = Header(None)):
+def mute_member(payload: MuteRequest, authorization: Optional[str] = Header(None)):
     me = _me(payload.phone, authorization)
     target = _normalize_vn_phone(payload.member_phone)
     data = _run(family_service.mute, me, target, payload.muted)
@@ -121,7 +121,7 @@ async def mute_member(payload: MuteRequest, authorization: Optional[str] = Heade
 
 
 @router.get("/family/alerts", summary="Cảnh báo khẩn cấp gần đây của các thành viên trong gia đình")
-async def family_alerts(
+def family_alerts(
     phone: str = Query(..., min_length=9, max_length=15),
     limit: int = Query(20, ge=1, le=50),
     authorization: Optional[str] = Header(None),
@@ -144,7 +144,7 @@ async def family_alerts(
                 "lng": e.get("lng"),
                 "sent_time": e.get("sent_time"),
             }
-            for e in reversed(sos_module.SOS_EVENTS_LOG)
+            for e in reversed(list(sos_module.SOS_EVENTS_LOG))
             if e.get("user_phone") in names
         ][:limit]
     alerts: List[Dict[str, Any]] = [dict(r, full_name=names.get(r.get("user_phone"))) for r in rows]
@@ -158,8 +158,8 @@ async def web_push_key():
 
 
 @router.post("/push/web/subscribe", summary="Đăng ký trình duyệt nhận thông báo khẩn cấp")
-async def web_push_subscribe(payload: SubscribeRequest, authorization: Optional[str] = Header(None)):
-    me = _me(payload.phone, authorization)
+def web_push_subscribe(payload: SubscribeRequest, authorization: Optional[str] = Header(None)):
+    me = _me(payload.phone, authorization, allow_locked=True)
     sub = payload.subscription
     if not sub.endpoint.startswith("https://") or any(ch.isspace() for ch in sub.endpoint):
         raise HTTPException(status_code=400, detail={"code": "INVALID_PUSH_ENDPOINT", "message": "Địa chỉ nhận thông báo không hợp lệ"})
@@ -170,15 +170,15 @@ async def web_push_subscribe(payload: SubscribeRequest, authorization: Optional[
 
 
 @router.post("/push/web/unsubscribe", summary="Huỷ nhận thông báo trên một trình duyệt")
-async def web_push_unsubscribe(payload: UnsubscribeRequest, authorization: Optional[str] = Header(None)):
-    me = _me(payload.phone, authorization)
+def web_push_unsubscribe(payload: UnsubscribeRequest, authorization: Optional[str] = Header(None)):
+    me = _me(payload.phone, authorization, allow_locked=True)
     removed = WebPushService.unsubscribe(me, payload.endpoint)
     return _ok({"phone": me, "removed": removed}, "Đã tắt thông báo trên trình duyệt này")
 
 
 @router.post("/push/web/test", summary="Gửi thử một thông báo tới các trình duyệt của chính mình")
-async def web_push_test(payload: PhoneRequest, authorization: Optional[str] = Header(None)):
-    me = _me(payload.phone, authorization)
+def web_push_test(payload: PhoneRequest, authorization: Optional[str] = Header(None)):
+    me = _me(payload.phone, authorization, allow_locked=True)
     deliveries = WebPushService.send(
         [me],
         {"type": "TEST", "title": "SmartGuard", "body": "Thông báo trên máy tính đã hoạt động.", "url": "/family"},

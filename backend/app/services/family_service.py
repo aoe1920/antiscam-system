@@ -1,11 +1,14 @@
 import re
 import threading
 import uuid
+from collections import OrderedDict
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from typing import Any, Callable, Dict, Iterator, List, Optional, Set, Tuple
 
+from backend.app.core.config import settings
 from backend.app.core.pg_store import SupabasePgStore
+from backend.app.core.runtime_infra import PgConnectionPool
 
 try:
     import psycopg
@@ -36,9 +39,13 @@ def _clean_name(name: Optional[str]) -> Optional[str]:
     return name.strip()
 
 
+Contact = Tuple[List[str], Optional[str]]
+
+
 class _MemoryTx:
     def __init__(self, store: "MemoryFamilyStore"):
         self.s = store
+        self.contacts: Dict[str, Optional[Contact]] = {}
 
     def active_family_of(self, phone: str) -> Optional[str]:
         for (fid, p), m in self.s.members.items():
@@ -118,11 +125,8 @@ class _MemoryTx:
         else:
             self.s.mutes.discard((phone, target))
 
-    def mutes_of(self, phone: str) -> Set[str]:
-        return {t for p, t in self.s.mutes if p == phone}
-
-    def muted_by(self, target: str) -> Set[str]:
-        return {p for p, t in self.s.mutes if t == target}
+    def mutes_in(self, fid: str) -> Set[Tuple[str, str]]:
+        return {(p, t) for p, t in self.s.mutes if (fid, p) in self.s.members}
 
     def clear_mutes_between(self, phone: str, others: List[str]) -> None:
         group = set(others)
@@ -146,6 +150,7 @@ class MemoryFamilyStore:
 class _PgTx:
     def __init__(self, cur: Any):
         self.cur = cur
+        self.contacts: Dict[str, Optional[Contact]] = {}
 
     def _one(self, sql: str, args: tuple) -> Optional[Dict[str, Any]]:
         self.cur.execute(sql, args)
@@ -290,25 +295,19 @@ class _PgTx:
                 (phone, target),
             )
 
-    def mutes_of(self, phone: str) -> Set[str]:
+    def mutes_in(self, fid: str) -> Set[Tuple[str, str]]:
         rows = self._all(
             """
-            SELECT b.phone FROM family_mutes m JOIN users a ON a.id = m.user_id JOIN users b ON b.id = m.muted_user_id
-            WHERE a.phone = %s;
+            SELECT a.phone, b.phone AS muted_phone
+            FROM family_mutes m
+            JOIN family_members fm ON fm.user_id = m.user_id
+            JOIN users a ON a.id = m.user_id
+            JOIN users b ON b.id = m.muted_user_id
+            WHERE fm.family_id = %s::uuid;
             """,
-            (phone,),
+            (fid,),
         )
-        return {r["phone"] for r in rows}
-
-    def muted_by(self, target: str) -> Set[str]:
-        rows = self._all(
-            """
-            SELECT a.phone FROM family_mutes m JOIN users a ON a.id = m.user_id JOIN users b ON b.id = m.muted_user_id
-            WHERE b.phone = %s;
-            """,
-            (target,),
-        )
-        return {r["phone"] for r in rows}
+        return {(r["phone"], r["muted_phone"]) for r in rows}
 
     def clear_mutes_between(self, phone: str, others: List[str]) -> None:
         if not others:
@@ -330,7 +329,7 @@ class PgFamilyStore:
     @contextmanager
     def tx(self) -> Iterator[_PgTx]:
         try:
-            with psycopg.connect(self.dsn, row_factory=dict_row) as conn:
+            with PgConnectionPool.connection(self.dsn, row_factory=dict_row, max_idle=settings.PG_POOL_MAX_IDLE) as conn:
                 with conn.transaction():
                     with conn.cursor() as cur:
                         yield _PgTx(cur)
@@ -343,8 +342,13 @@ class PgFamilyStore:
 
 
 class FamilyService:
+    MAX_REMEMBERED = 5000
+
     def __init__(self, memory: MemoryFamilyStore):
         self.memory = memory
+        self._lock = threading.Lock()
+        self._contacts: "OrderedDict[str, Contact]" = OrderedDict()
+        self._edits = 0
 
     def store(self) -> Any:
         dsn = SupabasePgStore.dsn()
@@ -352,14 +356,41 @@ class FamilyService:
             return PgFamilyStore(dsn)
         return self.memory
 
-    def view(self, me: str) -> Dict[str, Any]:
+    @contextmanager
+    def _tx(self, editing: bool = False) -> Iterator[Any]:
+        edits = self._edits
         with self.store().tx() as t:
+            yield t
+        with self._lock:
+            unchanged = edits == self._edits
+            self._edits += editing
+            if not unchanged and not editing:
+                return
+            for phone, contact in t.contacts.items():
+                self._contacts.pop(phone, None)
+                if contact and unchanged:
+                    self._contacts[phone] = contact
+            while len(self._contacts) > self.MAX_REMEMBERED:
+                self._contacts.popitem(last=False)
+
+    @staticmethod
+    def _note_contacts(t: Any, members: List[Dict[str, Any]], mutes: Set[Tuple[str, str]]) -> None:
+        active = [m for m in members if m["status"] == "active"]
+        for sender in active:
+            others = [m["phone"] for m in active if m["phone"] != sender["phone"] and (m["phone"], sender["phone"]) not in mutes]
+            t.contacts[sender["phone"]] = (others, _clean_name(sender.get("full_name")))
+
+    def view(self, me: str) -> Dict[str, Any]:
+        with self._tx() as t:
             fid = t.active_family_of(me)
             invites = [dict(r, owner_name=_clean_name(r.get("owner_name")), invited_by_name=_clean_name(r.get("invited_by_name"))) for r in t.pending_for(me)]
             if not fid:
+                t.contacts[me] = None
                 return {"phone": me, "family": None, "invites": invites}
             owner = t.family_owner(fid)
-            muted = t.mutes_of(me)
+            mutes = t.mutes_in(fid)
+            rows = t.members_of(fid)
+            self._note_contacts(t, rows, mutes)
             members = [
                 {
                     "phone": m["phone"],
@@ -367,11 +398,11 @@ class FamilyService:
                     "status": m["status"],
                     "is_owner": m["phone"] == owner,
                     "is_me": m["phone"] == me,
-                    "muted": m["phone"] in muted,
+                    "muted": (me, m["phone"]) in mutes,
                     "joined_at": m.get("joined_at"),
                     "invited_at": m.get("created_at"),
                 }
-                for m in t.members_of(fid)
+                for m in rows
             ]
             return {
                 "phone": me,
@@ -407,7 +438,7 @@ class FamilyService:
             fid = str(uuid.UUID(fid))
         except (ValueError, AttributeError, TypeError):
             raise FamilyError(404, "INVITE_NOT_FOUND", "Không tìm thấy lời mời")
-        with self.store().tx() as t:
+        with self._tx(editing=True) as t:
             if t.member_status(fid, me) != "pending":
                 raise FamilyError(404, "INVITE_NOT_FOUND", "Không tìm thấy lời mời")
             if not accept:
@@ -417,15 +448,17 @@ class FamilyService:
                 raise FamilyError(409, "IN_OTHER_FAMILY", "Bạn đang ở một gia đình khác, hãy rời gia đình đó trước")
             t.activate(fid, me)
             t.delete_pending_except(me, fid)
+            self._note_contacts(t, t.members_of(fid), t.mutes_in(fid))
             return {"family_id": fid, "joined": True}
 
     def leave(self, me: str) -> Dict[str, Any]:
-        with self.store().tx() as t:
+        with self._tx(editing=True) as t:
             fid = t.active_family_of(me)
             if not fid:
                 raise FamilyError(404, "NOT_IN_FAMILY", "Bạn chưa ở trong gia đình nào")
             members = t.members_of(fid)
             others = [m["phone"] for m in members if m["phone"] != me]
+            t.contacts[me] = None
             t.clear_mutes_between(me, others)
             new_owner = None
             if t.family_owner(fid) == me:
@@ -436,12 +469,13 @@ class FamilyService:
                 new_owner = heirs[0]
                 t.set_owner(fid, new_owner)
             t.delete_member(fid, me)
+            self._note_contacts(t, t.members_of(fid), t.mutes_in(fid))
             return {"family_id": fid, "dissolved": False, "new_owner_phone": new_owner}
 
     def remove(self, me: str, target: str) -> Dict[str, Any]:
         if me == target:
             raise FamilyError(400, "USE_LEAVE", "Muốn ra khỏi gia đình thì dùng chức năng rời gia đình")
-        with self.store().tx() as t:
+        with self._tx(editing=True) as t:
             fid = t.active_family_of(me)
             if not fid:
                 raise FamilyError(404, "NOT_IN_FAMILY", "Bạn chưa ở trong gia đình nào")
@@ -453,25 +487,36 @@ class FamilyService:
             if status == "active":
                 t.clear_mutes_between(target, [m["phone"] for m in t.members_of(fid) if m["phone"] != target])
             t.delete_member(fid, target)
+            if status == "active":
+                t.contacts[target] = None
+                self._note_contacts(t, t.members_of(fid), t.mutes_in(fid))
             return {"family_id": fid, "removed": target, "was_pending": status == "pending"}
 
     def mute(self, me: str, target: str, muted: bool) -> Dict[str, Any]:
         if me == target:
             raise FamilyError(400, "CANNOT_MUTE_SELF", "Không thể tắt thông báo của chính mình")
-        with self.store().tx() as t:
+        with self._tx(editing=True) as t:
             fid = t.active_family_of(me)
             if not fid or t.member_status(fid, target) != "active":
                 raise FamilyError(404, "MEMBER_NOT_FOUND", "Người này không ở trong gia đình")
             t.set_mute(me, target, muted)
+            self._note_contacts(t, t.members_of(fid), t.mutes_in(fid))
             return {"member_phone": target, "muted": muted}
 
     def recipients(self, sender: str) -> List[str]:
-        with self.store().tx() as t:
-            fid = t.active_family_of(sender)
-            if not fid:
-                return []
-            muted = t.muted_by(sender)
-            return [m["phone"] for m in t.members_of(fid) if m["status"] == "active" and m["phone"] != sender and m["phone"] not in muted]
+        return self.sos_contacts(sender)[0]
+
+    def sos_contacts(self, sender: str) -> Contact:
+        try:
+            with self._tx() as t:
+                fid = t.active_family_of(sender)
+                t.contacts[sender] = None
+                if fid:
+                    self._note_contacts(t, t.members_of(fid), t.mutes_in(fid))
+                return t.contacts[sender] or ([], None)
+        except FamilyError:
+            with self._lock:
+                return self._contacts.get(sender, ([], None))
 
 
 def _memory_name(phone: str) -> Optional[str]:

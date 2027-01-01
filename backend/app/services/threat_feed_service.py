@@ -10,6 +10,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from backend.app.core.database import get_neo4j_driver
 from backend.app.core.pg_store import SupabasePgStore
+from backend.app.core.runtime_infra import PgConnectionPool
 from backend.app.services.url_service import UrlService
 
 
@@ -40,6 +41,7 @@ class ThreatFeedSyncService:
         "drive.google.com",
     )
 
+    BATCH_SIZE = 100
     LAST_SYNC_SUMMARY: Dict[str, Any] = {}
 
     @classmethod
@@ -152,8 +154,6 @@ class ThreatFeedSyncService:
         neo4j_upserted = 0
         dsn = SupabasePgStore.dsn()
         if dsn and records:
-            import psycopg
-
             sql = (
                 "INSERT INTO malicious_domains (domain, original_url, threat_type, target_brand, is_active, reported_count) "
                 "VALUES (%s, %s, %s, %s, TRUE, 1) "
@@ -167,9 +167,10 @@ class ThreatFeedSyncService:
                 (r["domain"], r["original_url"], r["threat_type"], r["target_brand"])
                 for r in records
             ]
-            with psycopg.connect(dsn, connect_timeout=12) as conn:
+            with PgConnectionPool.connect(dsn) as conn:
                 with conn.cursor() as cur:
-                    cur.executemany(sql, rows)
+                    for start in range(0, len(rows), cls.BATCH_SIZE):
+                        cur.executemany(sql, rows[start : start + cls.BATCH_SIZE])
                 conn.commit()
             pg_upserted = len(rows)
 

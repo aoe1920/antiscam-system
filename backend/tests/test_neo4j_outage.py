@@ -257,9 +257,12 @@ def _row(report_id, phone, status="APPROVED"):
 
 def test_approval_during_an_outage_is_kept_as_failed_and_still_warns(graph, monkeypatch):
     phone = "0900000401"
-    saved = []
+    saved, synced = [], []
     monkeypatch.setattr(
         SupabasePgStore, "update_report_moderation", classmethod(lambda cls, **kwargs: saved.append(kwargs))
+    )
+    monkeypatch.setattr(
+        SupabasePgStore, "update_sync_status", classmethod(lambda cls, ids, status, disputes=False: synced.append(status))
     )
     report_id = _report(phone)
     assert _level(phone) == "SAFE"
@@ -267,7 +270,8 @@ def test_approval_during_an_outage_is_kept_as_failed_and_still_warns(graph, monk
     graph.up = False
     assert _approve(report_id)["sync_status"] == "FAILED"
     assert _stored(REPORT_STORE, "report_id", report_id)["status"] == "APPROVED"
-    assert (saved[0]["decision"], saved[0]["sync_status"]) == ("APPROVED", "FAILED")
+    assert (saved[0]["decision"], saved[0]["sync_status"]) == ("APPROVED", "PENDING")
+    assert synced == ["FAILED"]
     assert _level(phone) == "CRITICAL"
 
     GraphService.OFFLINE_REGISTRY.clear()
@@ -446,7 +450,7 @@ def test_outbox_queries_send_matching_placeholders(monkeypatch):
             return [{**_row("r-1", "0900000409"), "title": "[DEPOSIT_SCAM] 0900000409", "incident_code": None}]
 
     monkeypatch.setattr(SupabasePgStore, "dsn", classmethod(lambda cls: "postgresql://test"))
-    monkeypatch.setattr(pg_store.psycopg, "connect", lambda *_, **__: _Cursor())
+    monkeypatch.setattr(pg_store.PgConnectionPool, "connect", lambda *_, **__: _Cursor())
 
     assert SupabasePgStore.list_unsynced_approved_reports()[0]["report_id"] == "r-1"
     assert "'APPROVED'" in sent[-1][0] and "'FAILED'" in sent[-1][0]

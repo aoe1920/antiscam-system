@@ -1,13 +1,14 @@
 import base64
 from io import BytesIO
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Query, Request, UploadFile, status
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
 from backend.app.core.config import settings
 from backend.app.core.database import get_neo4j_driver
 from backend.app.core.runtime_infra import AsyncTaskQueue, HotLookupCache
-from backend.app.core.security import decode_access_token
+from backend.app.core.security import decode_access_token, optional_active_caller
 from backend.app.schemas.verification import (
     EntityType,
     ProtectionMode,
@@ -67,8 +68,9 @@ def get_verification_service() -> VerificationService:
 
 
 @router.post("/entity", summary="Kiểm tra an toàn thực thể (Phone, Bank, Domain, Content)")
-async def verify_entity(
+def verify_entity(
     payload: VerifyEntityContractRequest,
+    authorization: Optional[str] = Header(None),
     service: VerificationService = Depends(get_verification_service),
 ):
     e_type_map = {
@@ -101,7 +103,7 @@ async def verify_entity(
         penalty_breakdown=res.penalties.model_dump(),
         what_if_scenarios=res.what_if_scenarios,
         channel=payload.channel,
-        user_id=payload.user_id,
+        user_id=_history_write_owner(payload.user_id, authorization),
         is_whitelisted=res.is_whitelisted,
     )
     return {
@@ -112,8 +114,9 @@ async def verify_entity(
 
 
 @router.post("/vietqr", summary="Bóc tách mã thanh toán VietQR Napas EMVCo")
-async def verify_vietqr(
+def verify_vietqr(
     payload: VietQRContractRequest,
+    authorization: Optional[str] = Header(None),
     service: VerificationService = Depends(get_verification_service),
 ):
     data = VisionService.parse_vietqr_tlv(payload.qr_payload)
@@ -135,7 +138,8 @@ async def verify_vietqr(
             "trigger_sos": verify_res.trigger_sos,
             "is_whitelisted": verify_res.is_whitelisted,
         }
-        if normalize_user_key(payload.user_id):
+        history_owner = _history_write_owner(payload.user_id, authorization)
+        if history_owner:
             LookupRepository.save(
                 entity_type="vietqr",
                 entity_value=data.account_number,
@@ -144,7 +148,7 @@ async def verify_vietqr(
                 penalty_breakdown=verify_res.penalties.model_dump(),
                 what_if_scenarios=verify_res.what_if_scenarios,
                 channel=payload.channel,
-                user_id=payload.user_id,
+                user_id=history_owner,
                 is_whitelisted=verify_res.is_whitelisted,
             )
 
@@ -163,8 +167,8 @@ async def verify_vietqr(
 
 
 @router.post("/qr-image", summary="Giải mã ảnh QR / VietQR tải lên và từ chối ảnh hỏng (FR-2.6, TC-14)")
-async def verify_qr_image(image: UploadFile = File(...)):
-    raw_bytes = await image.read(VisionService.MAX_IMAGE_BYTES + 1)
+def verify_qr_image(image: UploadFile = File(...)):
+    raw_bytes = image.file.read(VisionService.MAX_IMAGE_BYTES + 1)
     if not raw_bytes:
         raise HTTPException(
             status_code=400,
@@ -208,7 +212,10 @@ async def verify_qr_image(image: UploadFile = File(...)):
 
 
 @router.post("/url", summary="Kiểm tra an toàn đường dẫn URL & tên miền giả mạo (FR-2.7, TC-15, TC-16)")
-async def verify_url(payload: UrlInspectRequest):
+def verify_url(
+    payload: UrlInspectRequest,
+    authorization: Optional[str] = Header(None),
+):
     try:
         result = UrlService.inspect_url(
             payload.url,
@@ -220,7 +227,8 @@ async def verify_url(payload: UrlInspectRequest):
             detail={"code": "INVALID_URL", "message": str(exc)},
         )
     result["is_whitelisted"] = not result["is_malicious"] and UrlService.is_whitelisted_domain(result["domain"])
-    if normalize_user_key(payload.user_id):
+    history_owner = _history_write_owner(payload.user_id, authorization)
+    if history_owner:
         score, level = ScoringService.score_url(result["url_penalty"], result["is_malicious"])
         LookupRepository.save(
             entity_type="domain",
@@ -229,7 +237,7 @@ async def verify_url(payload: UrlInspectRequest):
             risk_level=level.value,
             penalty_breakdown={"url_penalty": result["url_penalty"]},
             channel=payload.channel,
-            user_id=payload.user_id,
+            user_id=history_owner,
             is_whitelisted=result["is_whitelisted"],
         )
     return {
@@ -245,8 +253,18 @@ async def verify_image_phash(
     image: Optional[UploadFile] = File(None),
 ):
     target_phash: Optional[str] = None
+    if image is None:
+        try:
+            body = await request.json()
+            target_phash = body.get("phash") if isinstance(body, dict) else None
+        except Exception:
+            target_phash = None
+    return await run_in_threadpool(_match_image, image, target_phash)
+
+
+def _match_image(image: Optional[UploadFile], target_phash: Optional[str]) -> Dict[str, Any]:
     if image is not None:
-        raw_bytes = await image.read(VisionService.MAX_IMAGE_BYTES + 1)
+        raw_bytes = image.file.read(VisionService.MAX_IMAGE_BYTES + 1)
         if len(raw_bytes) > VisionService.MAX_IMAGE_BYTES:
             raise HTTPException(
                 status_code=413,
@@ -259,12 +277,6 @@ async def verify_image_phash(
                 status_code=400,
                 detail={"code": "INVALID_IMAGE", "message": "Tệp ảnh không hợp lệ hoặc không thể đọc được"},
             )
-    else:
-        try:
-            body = await request.json()
-            target_phash = body.get("phash") if isinstance(body, dict) else None
-        except Exception:
-            target_phash = None
 
     if not target_phash:
         raise HTTPException(
@@ -294,9 +306,10 @@ async def verify_image_phash(
 
 
 @router.post("/post", summary="Thẩm định toàn diện bài đăng đa kênh (Web deep audit)")
-async def verify_post(
+def verify_post(
     payload: VerifyPostRequest,
     user_id: Optional[str] = Query(None),
+    authorization: Optional[str] = Header(None),
     service: VerificationService = Depends(get_verification_service),
 ):
     res = service.verify_post(payload)
@@ -308,7 +321,7 @@ async def verify_post(
         penalty_breakdown=res.penalties.model_dump(),
         what_if_scenarios=res.what_if_scenarios,
         channel="WEB",
-        user_id=user_id,
+        user_id=_history_write_owner(user_id, authorization),
         is_whitelisted=res.is_whitelisted,
     )
     return {
@@ -316,6 +329,24 @@ async def verify_post(
         "data": res.model_dump(),
         "message": "Thẩm định bài đăng đa kênh hoàn tất",
     }
+
+
+def _token_owner_keys(authorization: str) -> List[str]:
+    claims = decode_access_token(authorization[7:].strip()) if authorization.startswith("Bearer ") else None
+    return [
+        key
+        for key in (normalize_user_key((claims or {}).get("phone")), normalize_user_key((claims or {}).get("sub")))
+        if key
+    ]
+
+
+def _history_write_owner(user_id: Optional[str], authorization: Optional[str]) -> Optional[str]:
+    requested = normalize_user_key(user_id)
+    if requested is None:
+        return None
+    if authorization is None:
+        return None if settings.HISTORY_REQUIRE_AUTH else requested
+    return requested if requested in _token_owner_keys(authorization) else None
 
 
 def _history_owner(user_id: Optional[str], authorization: Optional[str]) -> str:
@@ -327,12 +358,7 @@ def _history_owner(user_id: Optional[str], authorization: Optional[str]) -> str:
                 detail={"code": "HISTORY_AUTH_REQUIRED", "message": "Vui lòng đăng nhập để xem lịch sử kiểm chứng"},
             )
         return requested
-    claims = decode_access_token(authorization[7:].strip()) if authorization.startswith("Bearer ") else None
-    own_keys = [
-        key
-        for key in (normalize_user_key((claims or {}).get("phone")), normalize_user_key((claims or {}).get("sub")))
-        if key
-    ]
+    own_keys = _token_owner_keys(authorization)
     if not own_keys:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -349,10 +375,10 @@ def _history_owner(user_id: Optional[str], authorization: Optional[str]) -> str:
 
 
 @router.get("/history", summary="Tra cứu lịch sử các lần kiểm chứng (FR-2.8, TC-21)")
-async def get_lookup_history(
+def get_lookup_history(
     user_id: Optional[str] = Query(None),
     limit: int = Query(20, ge=1, le=100),
-    authorization: Optional[str] = Header(None),
+    authorization: Optional[str] = Depends(optional_active_caller),
 ):
     records = LookupRepository.list_history(user_id=_history_owner(user_id, authorization), limit=limit)
     return {
@@ -363,13 +389,14 @@ async def get_lookup_history(
 
 
 @router.post("/receipt", summary="Kiểm tra biên lai chuyển khoản bất thường (ELA, metadata, pHash, QR & cảnh báo số dư)")
-async def verify_transfer_receipt(
+def verify_transfer_receipt(
     image: UploadFile = File(...),
     caption_text: str = Form(""),
     user_id: Optional[str] = Query(None),
+    authorization: Optional[str] = Header(None),
     service: VerificationService = Depends(get_verification_service),
 ):
-    raw_bytes = await image.read(VisionService.MAX_IMAGE_BYTES + 1)
+    raw_bytes = image.file.read(VisionService.MAX_IMAGE_BYTES + 1)
     if not raw_bytes:
         raise HTTPException(
             status_code=400,
@@ -433,7 +460,7 @@ async def verify_transfer_receipt(
         penalty_breakdown={"image_penalty": forensic["anomaly_score"]},
         what_if_scenarios=[forensic["balance_check_warning"]],
         channel="WEB",
-        user_id=user_id,
+        user_id=_history_write_owner(user_id, authorization),
     )
     return {
         "success": True,
@@ -449,14 +476,36 @@ async def verify_audio_or_call_stream(
     transcript_text: Optional[str] = Form(None),
     is_realtime_call: bool = Form(False),
     user_id: Optional[str] = Query(None),
+    authorization: Optional[str] = Header(None),
     service: VerificationService = Depends(get_verification_service),
 ):
+    if audio is None and transcript_text is None:
+        try:
+            body = await request.json()
+            if isinstance(body, dict):
+                transcript_text = body.get("transcript_text")
+                is_realtime_call = bool(body.get("is_realtime_call", is_realtime_call))
+        except Exception:
+            transcript_text = None
+    return await run_in_threadpool(
+        _analyze_audio, audio, transcript_text, is_realtime_call, user_id, authorization, service
+    )
+
+
+def _analyze_audio(
+    audio: Optional[UploadFile],
+    transcript_text: Optional[str],
+    is_realtime_call: bool,
+    user_id: Optional[str],
+    authorization: Optional[str],
+    service: VerificationService,
+) -> Dict[str, Any]:
     raw_audio: Optional[bytes] = None
     filename: Optional[str] = None
     content_type: Optional[str] = None
 
     if audio is not None:
-        raw_audio = await audio.read(AudioService.MAX_AUDIO_BYTES + 1)
+        raw_audio = audio.file.read(AudioService.MAX_AUDIO_BYTES + 1)
         if not raw_audio:
             raise HTTPException(
                 status_code=400,
@@ -469,14 +518,6 @@ async def verify_audio_or_call_stream(
             )
         filename = audio.filename
         content_type = audio.content_type
-    elif transcript_text is None:
-        try:
-            body = await request.json()
-            if isinstance(body, dict):
-                transcript_text = body.get("transcript_text")
-                is_realtime_call = bool(body.get("is_realtime_call", is_realtime_call))
-        except Exception:
-            transcript_text = None
 
     if raw_audio is None and not (transcript_text and transcript_text.strip()):
         raise HTTPException(
@@ -504,7 +545,7 @@ async def verify_audio_or_call_stream(
         penalty_breakdown=ver["penalties"],
         what_if_scenarios=ver.get("what_if_scenarios") or [],
         channel="MOBILE" if is_realtime_call else "WEB",
-        user_id=user_id,
+        user_id=_history_write_owner(user_id, authorization),
     )
     return {
         "success": True,
@@ -514,7 +555,7 @@ async def verify_audio_or_call_stream(
 
 
 @router.post("/jobs", status_code=status.HTTP_202_ACCEPTED, summary="Đẩy tác vụ phân tích AI/ảnh/ghi âm nặng vào hàng đợi xử lý bất đồng bộ")
-async def enqueue_verification_job(payload: AsyncVerifyJobRequest):
+def enqueue_verification_job(payload: AsyncVerifyJobRequest):
     t_type = (payload.task_type or "").strip().lower()
     if t_type not in ("post", "url", "receipt_base64", "audio_base64"):
         raise HTTPException(
@@ -562,7 +603,7 @@ async def enqueue_verification_job(payload: AsyncVerifyJobRequest):
 
 
 @router.get("/jobs/{job_id}", summary="Truy vấn trạng thái và kết quả tác vụ phân tích bất đồng bộ")
-async def get_verification_job_status(job_id: str):
+def get_verification_job_status(job_id: str):
     job = AsyncTaskQueue.get_job(job_id)
     if job is None:
         raise HTTPException(

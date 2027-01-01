@@ -429,10 +429,9 @@ def test_enterprise_security_headers_rate_limiter_jwt_sos_binding_and_pii_redact
     assert ssrf_dispute.status_code == 400
     assert ssrf_dispute.json()["detail"]["code"] == "UNSAFE_DOCUMENT_URL"
 
-    pub_disputes = client.get("/api/v1/disputes").json()["data"]
-    if pub_disputes:
-        assert pub_disputes[0]["citizen_id_front_url"] == "[REDACTED_ADMIN_ONLY]"
-        assert "****" in pub_disputes[0]["applicant_phone"]
+    pub_disputes = client.get("/api/v1/disputes")
+    assert pub_disputes.status_code == 401
+    assert "data" not in pub_disputes.json()
 
     admin_token = create_access_token({"sub": "adm", "phone": "0900000001", "role": "admin"})
     adm_disputes = client.get("/api/v1/disputes", headers={"Authorization": f"Bearer {admin_token}"}).json()["data"]

@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta, timezone
 from io import BytesIO
 from fastapi.testclient import TestClient
 from PIL import Image
@@ -32,9 +33,10 @@ def test_tc02_tc33_suspend_and_ban_user_blocks_login_with_audit_log():
         "/api/v1/auth/register",
         json={"full_name": "Lê Văn Rác", "phone": phone, "password": "Password123@"},
     )
+    until = (datetime.now(timezone.utc) + timedelta(days=7)).isoformat()
     res_lock = client.post(
         f"/api/v1/admin/users/{phone}/status",
-        json={"status": "suspended", "suspended_until": "2026-12-31T00:00:00Z", "reason": "Spam báo cáo giả"},
+        json={"status": "suspended", "suspended_until": until, "reason": "Spam báo cáo giả"},
     )
     assert res_lock.status_code == 200
     assert res_lock.json()["data"]["status"] == "suspended"
@@ -173,9 +175,12 @@ def test_sos_recovers_guardians_and_devices_from_pg_store_after_ram_wipe(monkeyp
     )
     assert dup.status_code == 400
 
+    from backend.app.core.security import create_access_token
+
     res = client.post(
         "/api/v1/sos/trigger",
         json={"user_id": "0955000111", "suspicious_entity": "0987654321", "credit_score": 8.0},
+        headers={"Authorization": f"Bearer {create_access_token({'sub': 'u-0955000111', 'phone': '0955000111', 'role': 'user'})}"},
     )
     assert res.status_code == 200
     body = res.json()

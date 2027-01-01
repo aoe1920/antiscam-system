@@ -1,10 +1,11 @@
 import re
+import time
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
-from fastapi import APIRouter, File, Form, Header, HTTPException, Query, Request, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile, status
 from backend.app.core.pg_store import SupabasePgStore
-from backend.app.core.security import decode_access_token
+from backend.app.core.security import decode_access_token, optional_active_caller, require_admin_token
 from backend.app.services.reputation_service import ReputationService
 from backend.app.services.storage_service import SupabaseStorageAdapter
 from backend.app.services.url_service import UrlService
@@ -64,7 +65,7 @@ def normalize_and_validate_report_entity(entity_type: str, entity_value: str) ->
 
 
 @router.post("/submit", status_code=status.HTTP_201_CREATED, summary="Gửi báo cáo tố cáo kèm ảnh bằng chứng")
-async def submit_report(
+def submit_report(
     request: Request,
     entity_type: str = Form(...),
     entity_value: str = Form(...),
@@ -72,7 +73,7 @@ async def submit_report(
     description: str = Form(...),
     evidence_image: UploadFile = File(...),
     reporter_id: Optional[str] = Form(None),
-    authorization: Optional[str] = Header(None),
+    authorization: Optional[str] = Depends(optional_active_caller),
 ):
     etype, normalized_value = normalize_and_validate_report_entity(entity_type, entity_value)
     clean_desc = (description or "").strip()
@@ -82,7 +83,7 @@ async def submit_report(
             detail={"code": "SHORT_DESCRIPTION", "message": "Nội dung mô tả vụ việc quá ngắn"},
         )
 
-    raw_bytes = await evidence_image.read(VisionService.MAX_IMAGE_BYTES + 1)
+    raw_bytes = evidence_image.file.read(VisionService.MAX_IMAGE_BYTES + 1)
     if not raw_bytes:
         raise HTTPException(
             status_code=400,
@@ -113,6 +114,7 @@ async def submit_report(
         else (reporter_id.strip() if reporter_id and reporter_id.strip() else f"anon:{client_host}")
     )
 
+    submitted_at = time.time()
     integrity = ReputationService.evaluate_report_submission(
         reporter_key=str(effective_reporter),
         is_authenticated=is_authenticated,
@@ -120,7 +122,8 @@ async def submit_report(
         entity_value=normalized_value,
         description=clean_desc,
         evidence_phash=phash,
-        existing_reports=REPORT_STORE,
+        existing_reports=list(REPORT_STORE),
+        now_ts=submitted_at,
     )
 
     report_id = str(uuid.uuid4()) if SupabasePgStore.is_enabled() else f"rep_{uuid.uuid4().hex[:8]}"
@@ -147,7 +150,11 @@ async def submit_report(
         "reporter_trust_tier": integrity["reporter_trust_tier"],
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
-    db_id = SupabasePgStore.insert_report(record)
+    try:
+        db_id = SupabasePgStore.insert_report(record)
+    except Exception:
+        ReputationService.withdraw_report_submission(str(effective_reporter), integrity["spam_flagged"], submitted_at)
+        raise
     if db_id:
         record["report_id"] = db_id
         report_id = db_id
@@ -175,7 +182,7 @@ async def get_reporter_reputation(reporter_id: str):
     profile = ReputationService.get_reputation(
         reporter_id,
         is_authenticated=not reporter_id.startswith("anon:"),
-        reports_snapshot=REPORT_STORE,
+        reports_snapshot=list(REPORT_STORE),
     )
     return {
         "success": True,
@@ -184,29 +191,14 @@ async def get_reporter_reputation(reporter_id: str):
     }
 
 
-@router.get("", summary="Danh sách báo cáo tố cáo gần đây")
-async def list_reports(
+@router.get("", summary="Danh sách báo cáo tố cáo gần đây", dependencies=[Depends(require_admin_token)])
+def list_reports(
     limit: int = Query(20, ge=1, le=100),
-    authorization: Optional[str] = Header(None),
 ):
-    is_admin_viewer = False
-    if authorization and authorization.startswith("Bearer "):
-        claims = decode_access_token(authorization.split("Bearer ", 1)[1].strip())
-        is_admin_viewer = bool(claims and claims.get("role") == "admin")
-
     pg_rows = SupabasePgStore.list_reports(limit=limit)
     source = pg_rows if pg_rows else REPORT_STORE[: max(1, min(limit, 100))]
-    sanitized: List[Dict[str, Any]] = []
-    for item in source:
-        row = dict(item)
-        if not is_admin_viewer and str(row.get("reporter_id") or "").startswith("anon:"):
-            row["reporter_id"] = "anonymous"
-        elif not is_admin_viewer and re.fullmatch(r"0\d{8,10}", str(row.get("reporter_id") or "")):
-            p = str(row["reporter_id"])
-            row["reporter_id"] = f"{p[:3]}****{p[-3:]}"
-        sanitized.append(row)
     return {
         "success": True,
-        "data": sanitized,
+        "data": [dict(item) for item in source],
         "message": "Lấy danh sách báo cáo thành công",
     }

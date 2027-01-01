@@ -2,16 +2,17 @@ import hashlib
 import ipaddress
 import urllib.parse
 import uuid
+from contextlib import nullcontext
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
-from fastapi import APIRouter, Header, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 
 from backend.app.api.v1.endpoints.reports import REPORT_STORE
 from backend.app.api.v1.endpoints.sos import REGIONAL_ALERTS
 from backend.app.core.database import get_neo4j_driver
 from backend.app.core.pg_store import SupabasePgStore
-from backend.app.core.security import decode_access_token
+from backend.app.core.security import decode_access_token, optional_active_caller, require_admin_token
 from backend.app.services.repositories import AuditRepository, ConfigRepository, OutboxSyncService
 from backend.app.services.reputation_service import ReputationService
 
@@ -68,29 +69,10 @@ def _validate_safe_document_url(url_val: Optional[str], field_label: str) -> Non
         pass
 
 
-def _mask_phone(phone: str) -> str:
-    p = (phone or "").strip()
-    if len(p) < 7:
-        return "***"
-    return f"{p[:3]}****{p[-3:]}"
-
-
-def _sanitize_dispute_for_public(item: Dict[str, Any], is_admin_viewer: bool) -> Dict[str, Any]:
-    if is_admin_viewer:
-        return item
-    out = dict(item)
-    out["applicant_phone"] = _mask_phone(str(out.get("applicant_phone") or ""))
-    out["citizen_id_front_url"] = "[REDACTED_ADMIN_ONLY]"
-    out["citizen_id_back_url"] = "[REDACTED_ADMIN_ONLY]"
-    if out.get("bank_confirmation_url"):
-        out["bank_confirmation_url"] = "[REDACTED_ADMIN_ONLY]"
-    return out
-
-
 @router.post("/submit", status_code=status.HTTP_201_CREATED, summary="Gửi khiếu nại chính chủ gỡ nhãn cảnh báo (FR-5.3, TC-30)")
-async def submit_dispute(
+def submit_dispute(
     payload: DisputeSubmitRequest,
-    authorization: Optional[str] = Header(None),
+    authorization: Optional[str] = Depends(optional_active_caller),
 ):
     _validate_safe_document_url(payload.citizen_id_front_url, "CCCD mặt trước")
     _validate_safe_document_url(payload.citizen_id_back_url, "CCCD mặt sau")
@@ -118,9 +100,8 @@ async def submit_dispute(
         reason=payload.reason,
         citizen_id_front_url=payload.citizen_id_front_url,
         citizen_id_back_url=payload.citizen_id_back_url,
-        bank_confirmation_url=payload.bank_confirmation_url,
         authenticated_phone=auth_phone,
-        all_reports=REPORT_STORE,
+        all_reports=list(REPORT_STORE),
     )
 
     now_utc = datetime.now(timezone.utc)
@@ -128,17 +109,8 @@ async def submit_dispute(
     deadline_dt = _compute_working_hours_deadline(now_utc, working_hours=sla_hours)
     citizen_hash = hashlib.sha256(payload.citizen_id.strip().encode("utf-8")).hexdigest()
 
-    dispute_id = f"dsp_{uuid.uuid4().hex[:8]}"
-    initial_status = "ACCEPTED" if auto_eval["auto_accepted"] else "PROCESSING"
-    initial_sync = "PENDING"
-    if auto_eval["auto_accepted"]:
-        report["status"] = "DISPUTED"
-        initial_sync = OutboxSyncService.sync_accepted_dispute(report, neo4j_driver=get_neo4j_driver())
-        REGIONAL_ALERTS[:] = [a for a in REGIONAL_ALERTS if a.get("id") != payload.report_id]
-        ReputationService.record_moderation_outcome(report.get("reporter_id"), "DISPUTED")
-
     record = {
-        "dispute_id": dispute_id,
+        "dispute_id": f"dsp_{uuid.uuid4().hex[:8]}",
         "report_id": payload.report_id,
         "applicant_name": payload.applicant_name.strip(),
         "applicant_phone": payload.applicant_phone.strip(),
@@ -147,8 +119,8 @@ async def submit_dispute(
         "citizen_id_front_url": payload.citizen_id_front_url,
         "citizen_id_back_url": payload.citizen_id_back_url,
         "bank_confirmation_url": payload.bank_confirmation_url,
-        "status": initial_status,
-        "sync_status": initial_sync,
+        "status": "ACCEPTED" if auto_eval["auto_accepted"] else "PROCESSING",
+        "sync_status": "PENDING",
         "auto_verification": auto_eval,
         "resolved_at": now_utc.isoformat() if auto_eval["auto_accepted"] else None,
         "resolution_note": (
@@ -159,16 +131,14 @@ async def submit_dispute(
         "deadline_at": deadline_dt.isoformat(),
         "created_at": now_utc.isoformat(),
     }
-    db_id = SupabasePgStore.insert_dispute(record)
-    if db_id:
-        record["dispute_id"] = db_id
+    with OutboxSyncService.DECISION_LOCK if auto_eval["auto_accepted"] else nullcontext():
+        record["dispute_id"] = SupabasePgStore.insert_dispute(record) or record["dispute_id"]
+        if auto_eval["auto_accepted"]:
+            report["status"] = "DISPUTED"
+            record["sync_status"] = OutboxSyncService.sync_accepted_dispute(report, neo4j_driver=get_neo4j_driver())
+            REGIONAL_ALERTS[:] = [a for a in REGIONAL_ALERTS if a.get("id") != payload.report_id]
+            ReputationService.record_moderation_outcome(report.get("reporter_id"), "DISPUTED")
     if auto_eval["auto_accepted"]:
-        SupabasePgStore.resolve_dispute(
-            dispute_id=record["dispute_id"],
-            decision="ACCEPTED",
-            sync_status=initial_sync,
-            resolution_note=record["resolution_note"] or "Tự động xác minh",
-        )
         AuditRepository.record(
             action="AUTO_RESOLVE_DISPUTE",
             target_table="disputes",
@@ -190,20 +160,14 @@ async def submit_dispute(
     }
 
 
-@router.get("", summary="Danh sách hồ sơ khiếu nại chính chủ")
-async def list_disputes(
+@router.get("", summary="Danh sách hồ sơ khiếu nại chính chủ", dependencies=[Depends(require_admin_token)])
+def list_disputes(
     limit: int = Query(20, ge=1, le=100),
-    authorization: Optional[str] = Header(None),
 ):
-    is_admin_viewer = False
-    if authorization and authorization.startswith("Bearer "):
-        claims = decode_access_token(authorization.split("Bearer ", 1)[1].strip())
-        is_admin_viewer = bool(claims and claims.get("role") == "admin")
-
     pg_rows = SupabasePgStore.list_disputes(limit=limit)
     rows = pg_rows if pg_rows else DISPUTE_STORE[: max(1, min(limit, 100))]
     return {
         "success": True,
-        "data": [_sanitize_dispute_for_public(r, is_admin_viewer=is_admin_viewer) for r in rows],
+        "data": [dict(r) for r in rows],
         "message": "Lấy danh sách khiếu nại thành công",
     }

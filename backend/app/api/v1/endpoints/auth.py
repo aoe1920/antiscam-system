@@ -1,5 +1,6 @@
 import hashlib
 import json
+import threading
 import urllib.parse
 import urllib.request
 import uuid
@@ -12,6 +13,7 @@ from backend.app.schemas.auth import (
     GoogleAuthRequest,
     GenericAuthResponse
 )
+from backend.app.core.account_status import USER_STORE, ensure_account_active, read_account, refuse_locked
 from backend.app.core.security import (
     hash_password,
     verify_password,
@@ -19,11 +21,11 @@ from backend.app.core.security import (
     decode_access_token
 )
 from backend.app.core.config import settings
-from backend.app.core.pg_store import SupabasePgStore
+from backend.app.core.pg_store import EmailInUse, SupabasePgStore
 
 router = APIRouter()
 
-USER_STORE: Dict[str, Dict[str, Any]] = {}
+_REGISTER_LOCK = threading.Lock()
 
 
 def verify_google_id_token(credential: str) -> Dict[str, Any]:
@@ -56,6 +58,30 @@ def verify_google_id_token(credential: str) -> Dict[str, Any]:
     return info
 
 
+def _session_data(user: Dict[str, Any]) -> Dict[str, Any]:
+    minutes = settings.ACCESS_TOKEN_EXPIRE_MINUTES if user["role"] == "admin" else settings.USER_TOKEN_EXPIRE_MINUTES
+    return {
+        "access_token": create_access_token(
+            data={"sub": user["user_id"], "phone": user["phone"], "role": user["role"]},
+            expires_delta=minutes * 60,
+        ),
+        "token_type": "bearer",
+        "expires_in": minutes * 60,
+        "user": {
+            "user_id": user["user_id"],
+            "full_name": user["full_name"],
+            "phone": user["phone"],
+            "role": user["role"],
+        },
+    }
+
+
+def _google_session_data(user: Dict[str, Any]) -> Dict[str, Any]:
+    data = _session_data(user)
+    data["user"]["email"] = user.get("email")
+    return data
+
+
 @router.get("/oauth-config", response_model=GenericAuthResponse)
 async def get_oauth_config():
     cid = (settings.GOOGLE_CLIENT_ID or "").strip()
@@ -66,24 +92,25 @@ async def get_oauth_config():
 
 
 @router.post("/google", response_model=GenericAuthResponse)
-async def login_with_google(payload: GoogleAuthRequest):
+def login_with_google(payload: GoogleAuthRequest):
     info = verify_google_id_token(payload.credential)
     email = str(info["email"]).strip().lower()[:100]
     sub = str(info.get("sub") or email)
     full_name = str(info.get("name") or email.split("@", 1)[0]).strip()[:100] or "Người dùng Google"
 
-    user = next((u for u in USER_STORE.values() if str(u.get("email") or "").lower() == email), None)
+    user = next((u for u in list(USER_STORE.values()) if str(u.get("email") or "").lower() == email), None)
     if not user:
-        user = SupabasePgStore.get_user_by_email(email)
+        user = SupabasePgStore.get_user_by_email(email, strict=True)
         if user:
-            USER_STORE[user["phone"]] = user
+            user = USER_STORE.setdefault(user["phone"], user)
 
     if not user:
         synthetic_phone = "gg_" + hashlib.sha256(sub.encode("utf-8")).hexdigest()[:12]
-        existing_by_key = USER_STORE.get(synthetic_phone) or SupabasePgStore.get_user_by_phone(synthetic_phone)
+        existing_by_key = USER_STORE.get(synthetic_phone) or SupabasePgStore.get_user_by_phone(
+            synthetic_phone, strict=True
+        )
         if existing_by_key:
-            user = existing_by_key
-            USER_STORE[user["phone"]] = user
+            user = USER_STORE.setdefault(synthetic_phone, existing_by_key)
         else:
             now_iso = datetime.now(timezone.utc).isoformat()
             user = {
@@ -97,45 +124,20 @@ async def login_with_google(payload: GoogleAuthRequest):
                 "suspended_until": None,
                 "created_at": now_iso,
             }
-            USER_STORE[synthetic_phone] = user
             SupabasePgStore.upsert_user(user)
-            persisted = SupabasePgStore.get_user_by_phone(synthetic_phone)
-            if persisted:
-                user = persisted
-                USER_STORE[synthetic_phone] = user
+            user = SupabasePgStore.get_user_by_phone(synthetic_phone, strict=True) or user
+            USER_STORE[synthetic_phone] = user
 
-    if user.get("status") in ("suspended", "banned"):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail={
-                "code": f"ACCOUNT_{user['status'].upper()}",
-                "message": "Tài khoản đang bị tạm khóa hoặc cấm truy cập do vi phạm quy định",
-            },
-        )
+    ensure_account_active(user["phone"], fresh=True)
 
-    token = create_access_token(
-        data={"sub": user["user_id"], "phone": user["phone"], "role": user["role"]},
-        expires_delta=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
-    )
     return GenericAuthResponse(
         success=True,
-        data={
-            "access_token": token,
-            "token_type": "bearer",
-            "expires_in": settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
-            "user": {
-                "user_id": user["user_id"],
-                "full_name": user["full_name"],
-                "phone": user["phone"],
-                "email": user.get("email"),
-                "role": user["role"],
-            },
-        },
+        data=_google_session_data(user),
         message="Đăng nhập Google thành công",
     )
 
 @router.post("/register", status_code=status.HTTP_201_CREATED, response_model=GenericAuthResponse)
-async def register(payload: UserRegisterRequest):
+def register(payload: UserRegisterRequest):
     requested_role = (payload.role or "user").strip().lower()
     if requested_role not in ("user", "guardian"):
         raise HTTPException(
@@ -145,7 +147,7 @@ async def register(payload: UserRegisterRequest):
 
     clean_phone = payload.phone.strip()
     existing_ram = USER_STORE.get(clean_phone)
-    existing_pg = SupabasePgStore.get_user_by_phone(clean_phone)
+    existing_pg = SupabasePgStore.get_user_by_phone(clean_phone, strict=True)
     if existing_ram and existing_ram.get("hashed_password") != "unclaimed_mobile_account":
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -158,10 +160,10 @@ async def register(payload: UserRegisterRequest):
             detail={"code": "PHONE_ALREADY_EXISTS", "message": "Số điện thoại đã được đăng ký"}
         )
 
-    user_id = (existing_pg or {}).get("user_id") or str(uuid.uuid4())
     now_iso = datetime.now(timezone.utc).isoformat()
+    refuse_locked(existing_pg or existing_ram)
     user_record = {
-        "user_id": user_id,
+        "user_id": (existing_pg or {}).get("user_id") or str(uuid.uuid4()),
         "full_name": payload.full_name.strip(),
         "phone": clean_phone,
         "email": payload.email,
@@ -171,8 +173,27 @@ async def register(payload: UserRegisterRequest):
         "suspended_until": None,
         "created_at": now_iso
     }
-    USER_STORE[clean_phone] = user_record
-    SupabasePgStore.upsert_user(user_record)
+    try:
+        user_id = SupabasePgStore.upsert_user(user_record)
+    except EmailInUse:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={"code": "EMAIL_ALREADY_EXISTS", "message": "Email đã được dùng cho tài khoản khác"}
+        )
+    if user_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={"code": "PHONE_ALREADY_EXISTS", "message": "Số điện thoại đã được đăng ký"}
+        )
+    user_record["user_id"] = user_id
+    with _REGISTER_LOCK:
+        known = USER_STORE.get(clean_phone)
+        if known and known.get("hashed_password") != "unclaimed_mobile_account" and known["user_id"] != user_id:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail={"code": "PHONE_ALREADY_EXISTS", "message": "Số điện thoại đã được đăng ký"}
+            )
+        USER_STORE[clean_phone] = user_record
 
     return GenericAuthResponse(
         success=True,
@@ -187,48 +208,56 @@ async def register(payload: UserRegisterRequest):
     )
 
 @router.post("/login", response_model=GenericAuthResponse)
-async def login(payload: UserLoginRequest):
-    user = USER_STORE.get(payload.phone) or SupabasePgStore.get_user_by_phone(payload.phone)
-    if user and payload.phone not in USER_STORE:
-        USER_STORE[payload.phone] = user
+def login(payload: UserLoginRequest):
+    user = USER_STORE.get(payload.phone) or SupabasePgStore.get_user_by_phone(payload.phone, strict=True)
+    if user:
+        user = USER_STORE.setdefault(payload.phone, user)
     if not user or not verify_password(payload.password, user["hashed_password"]):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail={"code": "INVALID_CREDENTIALS", "message": "Số điện thoại hoặc mật khẩu không chính xác"}
         )
 
-    if user.get("status") in ("suspended", "banned"):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail={
-                "code": f"ACCOUNT_{user['status'].upper()}",
-                "message": "Tài khoản đang bị tạm khóa hoặc cấm truy cập do vi phạm quy định",
-            },
-        )
-
-    token = create_access_token(
-        data={"sub": user["user_id"], "phone": user["phone"], "role": user["role"]},
-        expires_delta=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60
-    )
+    ensure_account_active(user["phone"], fresh=True)
 
     return GenericAuthResponse(
         success=True,
-        data={
-            "access_token": token,
-            "token_type": "bearer",
-            "expires_in": settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
-            "user": {
-                "user_id": user["user_id"],
-                "full_name": user["full_name"],
-                "phone": user["phone"],
-                "role": user["role"]
-            }
-        },
+        data=_session_data(user),
         message="Đăng nhập thành công"
     )
 
+
+@router.post("/refresh", response_model=GenericAuthResponse)
+def refresh_session(authorization: Optional[str] = Header(None)):
+    token = authorization[7:].strip() if authorization and authorization.startswith("Bearer ") else ""
+    claims = decode_access_token(token) or {}
+    phone = str(claims.get("phone") or "").strip()
+    try:
+        account = read_account(phone) if phone else None
+    except Exception:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={"code": "DATABASE_UNAVAILABLE", "message": "Hệ thống dữ liệu đang tạm bận. Thử lại sau ít phút."},
+        )
+    if not account:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"code": "TOKEN_EXPIRED_OR_INVALID", "message": "Token không hợp lệ hoặc đã hết hạn"},
+        )
+    if "admin" in (claims.get("role"), account["role"]):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={"code": "ADMIN_REFRESH_FORBIDDEN", "message": "Phiên quản trị không gia hạn được, vui lòng đăng nhập lại"},
+        )
+    refuse_locked(account)
+    return GenericAuthResponse(
+        success=True,
+        data=_google_session_data(account) if phone.startswith("gg_") else _session_data(account),
+        message="Đã gia hạn phiên đăng nhập",
+    )
+
 @router.get("/me", response_model=GenericAuthResponse)
-async def get_current_user(authorization: Optional[str] = Header(None)):
+def get_current_user(authorization: Optional[str] = Header(None)):
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -244,14 +273,14 @@ async def get_current_user(authorization: Optional[str] = Header(None)):
         )
 
     user = None
-    for u in USER_STORE.values():
+    for u in list(USER_STORE.values()):
         if u["user_id"] == payload.get("sub"):
             user = u
             break
     if not user and payload.get("phone"):
-        user = SupabasePgStore.get_user_by_phone(str(payload["phone"]))
+        user = SupabasePgStore.get_user_by_phone(str(payload["phone"]), strict=True)
         if user:
-            USER_STORE[user["phone"]] = user
+            user = USER_STORE.setdefault(user["phone"], user)
 
     if not user:
         raise HTTPException(
@@ -259,14 +288,7 @@ async def get_current_user(authorization: Optional[str] = Header(None)):
             detail={"code": "USER_NOT_FOUND", "message": "Người dùng không tồn tại"}
         )
 
-    if user.get("status") in ("suspended", "banned"):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail={
-                "code": f"ACCOUNT_{user['status'].upper()}",
-                "message": "Tài khoản đã bị khóa quyền truy cập",
-            },
-        )
+    ensure_account_active(user["phone"])
 
     return GenericAuthResponse(
         success=True,

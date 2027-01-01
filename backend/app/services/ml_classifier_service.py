@@ -1,6 +1,7 @@
 import csv
 import math
 import re
+import threading
 import unicodedata
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -237,6 +238,7 @@ class VietnameseScamMLClassifier:
         ("CLEAN", "xin chào cả nhóm chiều nay mình rảnh hẹn gặp nhau ôn bài ở quán quen nhé"),
     )
 
+    _train_lock = threading.Lock()
     _trained: bool = False
     _idf: Dict[str, float] = {}
     _class_priors: Dict[str, float] = {}
@@ -383,6 +385,12 @@ class VietnameseScamMLClassifier:
     def ensure_trained(cls) -> None:
         if cls._trained:
             return
+        with cls._train_lock:
+            if not cls._trained:
+                cls._train()
+
+    @classmethod
+    def _train(cls) -> None:
         n_docs = len(cls.TRAINING_CORPUS)
         doc_freq: Dict[str, int] = {}
         parsed_docs: List[Tuple[str, Dict[str, float]]] = []
