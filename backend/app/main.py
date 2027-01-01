@@ -7,15 +7,20 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from backend.app.api.v1.endpoints.admin import router as admin_router
+from backend.app.api.v1.endpoints.admin_domains import router as admin_domains_router
+from backend.app.api.v1.endpoints.admin_review import router as admin_review_router
 from backend.app.api.v1.endpoints.auth import router as auth_router
 from backend.app.api.v1.endpoints.disputes import router as disputes_router
 from backend.app.api.v1.endpoints.family import router as family_router
 from backend.app.api.v1.endpoints.graph import router as graph_router
+from backend.app.api.v1.endpoints.offline_list import router as offline_list_router
 from backend.app.api.v1.endpoints.reports import router as reports_router
 from backend.app.api.v1.endpoints.sos import router as sos_router
+from backend.app.api.v1.endpoints.scoring import router as scoring_router
 from backend.app.api.v1.endpoints.verification import router as verification_router
 from backend.app.core.config import settings
 from backend.app.core.database import get_neo4j_driver
+from backend.app.core.domain_store import DatabaseNeedsUpdate
 from backend.app.core.pg_store import InvalidRecord, StoreUnavailable, SupabasePgStore
 from backend.app.core.runtime_infra import PgConnectionPool, RateLimitGuard
 
@@ -65,7 +70,7 @@ async def security_and_telemetry_middleware(request: Request, call_next):
     response.headers["Cross-Origin-Opener-Policy"] = "same-origin"
     if settings.APP_ENV.lower() == "production" or request.url.scheme == "https":
         response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
-    if request.url.path.startswith(("/api/v1/auth", "/api/v1/admin")):
+    if request.url.path.startswith(("/api/v1/auth", "/api/v1/admin", "/api/v1/disputes")):
         response.headers["Cache-Control"] = "no-store"
     return response
 
@@ -92,19 +97,36 @@ async def store_unavailable(request: Request, exc: StoreUnavailable):
     )
 
 
+@app.exception_handler(DatabaseNeedsUpdate)
+async def database_needs_update(request: Request, exc: DatabaseNeedsUpdate):
+    return JSONResponse(
+        status_code=503,
+        content={
+            "detail": {
+                "code": "DATABASE_NEEDS_UPDATE",
+                "message": "Chức năng này chưa dùng được vì cơ sở dữ liệu chưa được cập nhật. Cần chạy tệp 07-domains.sql.",
+            }
+        },
+    )
+
+
 @app.exception_handler(InvalidRecord)
 async def invalid_record(request: Request, exc: InvalidRecord):
     return JSONResponse(status_code=400, content={"detail": {"code": "INVALID_DATA", "message": f"{exc}."}})
 
 
 app.include_router(verification_router, prefix=settings.API_V1_STR)
+app.include_router(offline_list_router, prefix=settings.API_V1_STR)
 app.include_router(auth_router, prefix=f"{settings.API_V1_STR}/auth", tags=["Authentication"])
 app.include_router(graph_router, prefix=settings.API_V1_STR)
+app.include_router(scoring_router, prefix=settings.API_V1_STR)
 app.include_router(reports_router, prefix=settings.API_V1_STR)
 app.include_router(sos_router, prefix=settings.API_V1_STR)
 app.include_router(family_router, prefix=settings.API_V1_STR)
 app.include_router(disputes_router, prefix=settings.API_V1_STR)
 app.include_router(admin_router, prefix=settings.API_V1_STR)
+app.include_router(admin_domains_router, prefix=settings.API_V1_STR)
+app.include_router(admin_review_router, prefix=settings.API_V1_STR)
 
 
 @app.get("/", tags=["Health"])

@@ -1,7 +1,8 @@
 import json
 import os
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+from backend.app.core.area import public_point
 from backend.app.core.config import settings
 from backend.app.core.runtime_infra import HotLookupCache, PgConnectionPool
 
@@ -26,6 +27,8 @@ class InvalidRecord(ValueError):
 
 
 def _failure(exc: Exception) -> Exception:
+    if isinstance(exc, StoreUnavailable):
+        return exc
     refused = (psycopg.DataError, psycopg.IntegrityError, psycopg.errors.ProgramLimitExceeded)
     if isinstance(exc, refused):
         return InvalidRecord("Nội dung quá dài, có ký tự không hợp lệ hoặc trùng với dữ liệu đã có")
@@ -182,8 +185,8 @@ class SupabasePgStore:
                     cat_id = cat_row[0] if cat_row else None
                     cur.execute(
                         """
-                        INSERT INTO scam_reports (id, category_id, entity_type, entity_value, title, description, status, sync_status)
-                        VALUES (%s::uuid, %s::uuid, %s, %s, %s, %s, 'PENDING', 'PENDING')
+                        INSERT INTO scam_reports (id, category_id, entity_type, entity_value, title, description, lat, lng, status, sync_status)
+                        VALUES (%s::uuid, %s::uuid, %s, %s, %s, %s, %s, %s, 'PENDING', 'PENDING')
                         RETURNING id::text;
                         """,
                         (
@@ -193,6 +196,8 @@ class SupabasePgStore:
                             record["entity_value"],
                             f"[{inc_code}] {record['entity_value']}"[:250],
                             record["description"],
+                            record.get("lat"),
+                            record.get("lng"),
                         ),
                     )
                     row = cur.fetchone()
@@ -221,6 +226,8 @@ class SupabasePgStore:
                                     ev_url,
                                 ),
                             )
+                        from backend.app.core.report_entity_store import ReportEntityStore
+                        ReportEntityStore.save_reporter(cur, db_report_id, record.get("reporter_hash"))
                         return db_report_id
         except Exception as exc:
             raise _failure(exc) from exc
@@ -246,6 +253,8 @@ class SupabasePgStore:
             "reviewed_at": row.get("reviewed_at"),
             "evidence_phash": (row.get("evidence_phash") or "").strip() or None,
             "evidence_url": row.get("evidence_url"),
+            "lat": row.get("lat"),
+            "lng": row.get("lng"),
             "created_at": row.get("created_at"),
         }
 
@@ -268,6 +277,8 @@ class SupabasePgStore:
                                sr.sync_status,
                                sr.reviewer_note,
                                sr.reviewed_at::text AS reviewed_at,
+                               sr.lat,
+                               sr.lng,
                                sr.created_at::text AS created_at,
                                ic.code AS incident_code,
                                (SELECT ea.file_url FROM evidence_attachments ea WHERE ea.report_id = sr.id ORDER BY ea.created_at ASC LIMIT 1) AS evidence_url,
@@ -279,9 +290,14 @@ class SupabasePgStore:
                         """,
                         (max(1, min(limit, 100)),),
                     )
-                    return [cls._format_report_row(r) for r in cur.fetchall()]
+                    rows = [cls._format_report_row(r) for r in cur.fetchall()]
         except Exception:
             return []
+        from backend.app.core.report_entity_store import ReportEntityStore
+        try:
+            return ReportEntityStore.attach(rows)
+        except StoreUnavailable:
+            return rows
 
     @classmethod
     def get_report_by_id(cls, report_id: str) -> Optional[Dict[str, Any]]:
@@ -307,6 +323,8 @@ class SupabasePgStore:
                                sr.sync_status,
                                sr.reviewer_note,
                                sr.reviewed_at::text AS reviewed_at,
+                               sr.lat,
+                               sr.lng,
                                sr.created_at::text AS created_at,
                                ic.code AS incident_code,
                                (SELECT ea.file_url FROM evidence_attachments ea WHERE ea.report_id = sr.id ORDER BY ea.created_at ASC LIMIT 1) AS evidence_url,
@@ -319,7 +337,8 @@ class SupabasePgStore:
                         (str(report_id),),
                     )
                     row = cur.fetchone()
-                    return cls._format_report_row(row) if row else None
+            from backend.app.core.report_entity_store import ReportEntityStore
+            return ReportEntityStore.attach([cls._format_report_row(row)])[0] if row else None
         except Exception as exc:
             raise _failure(exc) from exc
 
@@ -330,6 +349,14 @@ class SupabasePgStore:
 
     @classmethod
     def _has_approved_report(cls, cur: Any, entity_type: str, entity_value: str) -> bool:
+        from backend.app.core.report_entity_store import ReportEntityStore
+        if cls._is_main_entity_of_approved_report(cur, entity_type, entity_value):
+            return True
+        value = cls._domain_host(entity_value) if entity_type == "domain" else entity_value
+        return ReportEntityStore.named_in_approved_report(cur, entity_type, value)
+
+    @classmethod
+    def _is_main_entity_of_approved_report(cls, cur: Any, entity_type: str, entity_value: str) -> bool:
         if entity_type == "domain":
             host = cls._domain_host(entity_value)
             cur.execute(
@@ -443,6 +470,7 @@ class SupabasePgStore:
         lng: Optional[float] = None,
         community_group: Optional[str] = None,
         alert_title: Optional[str] = None,
+        related_entities: Sequence[Tuple[str, str]] = (),
     ) -> Optional[bool]:
         """False when the database no longer has this report."""
         dsn = cls.dsn()
@@ -464,8 +492,8 @@ class SupabasePgStore:
                             sync_status = %s,
                             reviewer_note = %s,
                             reviewed_at = CURRENT_TIMESTAMP,
-                            lat = COALESCE(%s, lat),
-                            lng = COALESCE(%s, lng)
+                            lat = %s,
+                            lng = %s
                         WHERE id = %s::uuid
                         RETURNING entity_type, entity_value;
                         """,
@@ -473,15 +501,21 @@ class SupabasePgStore:
                     )
                     updated = cur.fetchone()
                     if updated and decision == "APPROVED":
-                        cls._sync_reported_entity_table(cur, updated[0], updated[1], mark_blacklisted=True)
+                        from backend.app.core.report_entity_store import ReportEntityStore
+                        dropped = ReportEntityStore.replace(cur, str(report_id), related_entities)
+                        for entity_type, value in [(updated[0], updated[1]), *related_entities]:
+                            cls._sync_reported_entity_table(cur, entity_type, value, mark_blacklisted=True)
+                        for entity_type, value in dropped:
+                            if not cls._has_approved_report(cur, entity_type, value):
+                                cls._sync_reported_entity_table(cur, entity_type, value, mark_blacklisted=False)
+                        cur.execute("DELETE FROM area_alerts WHERE report_id = %s::uuid;", (str(report_id),))
                         if lat is not None and lng is not None and alert_title:
-                            cur.execute("DELETE FROM area_alerts WHERE report_id = %s::uuid;", (str(report_id),))
                             cur.execute(
                                 """
                                 INSERT INTO area_alerts (report_id, lat, lng, radius_m, community_group, content)
                                 VALUES (%s::uuid, %s, %s, 3000, %s, %s);
                                 """,
-                                (str(report_id), float(lat), float(lng), (community_group or "")[:100] or None, alert_title),
+                                (str(report_id), *public_point(lat, lng), (community_group or "")[:100] or None, alert_title),
                             )
                     return updated is not None
         except Exception as exc:
@@ -619,9 +653,10 @@ class SupabasePgStore:
                         INSERT INTO disputes (
                             report_id, applicant_name, applicant_phone, citizen_id_hash,
                             reason, citizen_id_front_url, citizen_id_back_url, bank_confirmation_url,
-                            status, sync_status, deadline_at
+                            status, sync_status, deadline_at, applicant_id
                         )
-                        VALUES (%s::uuid, %s, %s, %s, %s, %s, %s, %s, 'PROCESSING', 'PENDING', %s::timestamptz)
+                        VALUES (%s::uuid, %s, %s, %s, %s, %s, %s, %s, 'PROCESSING', 'PENDING', %s::timestamptz,
+                                (SELECT u.id FROM users u WHERE u.phone = %s LIMIT 1))
                         RETURNING id::text;
                         """,
                         (
@@ -634,6 +669,7 @@ class SupabasePgStore:
                             record["citizen_id_back_url"],
                             record.get("bank_confirmation_url"),
                             record.get("deadline_at"),
+                            record.get("applicant_account"),
                         ),
                     )
                     row = cur.fetchone()
@@ -669,7 +705,9 @@ class SupabasePgStore:
                                resolved_at::text AS resolved_at,
                                created_at::text AS created_at
                         FROM disputes
-                        ORDER BY created_at DESC
+                        ORDER BY status = 'PROCESSING' DESC,
+                                 CASE WHEN status = 'PROCESSING' THEN deadline_at END ASC,
+                                 created_at DESC
                         LIMIT %s;
                         """,
                         (max(1, min(limit, 100)),),
@@ -741,8 +779,12 @@ class SupabasePgStore:
                 (rep_id,),
             )
             r_row = cur.fetchone()
-            if r_row and not cls._has_approved_report(cur, r_row[0], r_row[1]):
-                cls._sync_reported_entity_table(cur, r_row[0], r_row[1], mark_blacklisted=False)
+            if r_row:
+                from backend.app.core.report_entity_store import ReportEntityStore
+                named = [(r_row[0], r_row[1]), *ReportEntityStore.related(cur, rep_id)]
+                for entity_type, value in dict.fromkeys(named):
+                    if not cls._has_approved_report(cur, entity_type, value):
+                        cls._sync_reported_entity_table(cur, entity_type, value, mark_blacklisted=False)
         return d_row is not None
 
     @classmethod
@@ -778,7 +820,7 @@ class SupabasePgStore:
                                credit_score, risk_level, penalty_breakdown, what_if_text, created_at::text AS created_at
                         FROM lookup_history
                         WHERE user_id = (SELECT id FROM users WHERE id::text = %s OR phone = %s LIMIT 1)
-                        ORDER BY created_at DESC
+                        ORDER BY created_at DESC, id DESC
                         LIMIT %s;
                         """,
                         (str(user_id), str(user_id), max(1, min(limit, 100))),
@@ -797,11 +839,14 @@ class SupabasePgStore:
                 with conn.cursor() as cur:
                     cur.execute(
                         """
-                        SELECT id::text AS id, COALESCE(actor_id::text, 'admin') AS actor_id,
-                               action, target_table, target_id::text AS target_id,
-                               old_values, new_values, created_at::text AS created_at
-                        FROM audit_logs
-                        ORDER BY created_at DESC
+                        SELECT a.id::text AS id,
+                               COALESCE(a.actor_id::text, CASE WHEN a.action LIKE 'AUTO%%' THEN 'system' ELSE 'admin' END) AS actor_id,
+                               u.full_name AS actor_name, u.phone AS actor_phone,
+                               a.action, a.target_table, a.target_id::text AS target_id,
+                               a.old_values, a.new_values, a.created_at::text AS created_at
+                        FROM audit_logs a
+                        LEFT JOIN users u ON u.id = a.actor_id
+                        ORDER BY a.created_at DESC
                         LIMIT %s;
                         """,
                         (max(1, min(limit, 200)),),
@@ -936,10 +981,12 @@ class SupabasePgStore:
                 with conn.cursor() as cur:
                     cur.execute(
                         """
-                        INSERT INTO audit_logs (action, target_table, target_id, old_values, new_values)
-                        VALUES (%s, %s, %s::uuid, %s::jsonb, %s::jsonb);
+                        INSERT INTO audit_logs (actor_id, action, target_table, target_id, old_values, new_values)
+                        VALUES ((SELECT id FROM users WHERE id::text = %s OR phone = %s LIMIT 1), %s, %s, %s::uuid, %s::jsonb, %s::jsonb);
                         """,
                         (
+                            str(entry.get("actor_id") or ""),
+                            str(entry.get("actor_id") or ""),
                             entry["action"][:50],
                             entry["target_table"][:50],
                             target_uuid,
@@ -1091,15 +1138,16 @@ class SupabasePgStore:
                 with conn.cursor() as cur:
                     cur.execute(
                         """
-                        INSERT INTO banks (bin, code, short_name, name, account_no_regex, is_napas_supported, is_active)
-                        VALUES (%s, %s, %s, %s, %s, %s, %s)
+                        INSERT INTO banks (bin, code, short_name, name, account_no_regex, is_napas_supported, is_active, logo_url)
+                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
                         ON CONFLICT (bin) DO UPDATE SET
                             code = EXCLUDED.code,
                             short_name = EXCLUDED.short_name,
                             name = EXCLUDED.name,
                             account_no_regex = EXCLUDED.account_no_regex,
                             is_napas_supported = EXCLUDED.is_napas_supported,
-                            is_active = EXCLUDED.is_active;
+                            is_active = EXCLUDED.is_active,
+                            logo_url = COALESCE(EXCLUDED.logo_url, banks.logo_url);
                         """,
                         (
                             record["bin"],
@@ -1109,6 +1157,7 @@ class SupabasePgStore:
                             record.get("account_no_regex", r"^[0-9]{6,19}$"),
                             bool(record.get("is_napas_supported", True)),
                             bool(record.get("is_active", True)),
+                            record.get("logo_url"),
                         ),
                     )
         except Exception as exc:
@@ -1134,7 +1183,15 @@ class SupabasePgStore:
         return created["id"] if isinstance(created, dict) else created[0]
 
     @classmethod
-    def upsert_user_device(cls, user_phone: str, fcm_token: str, device_state: str = "ONLINE") -> None:
+    def upsert_user_device(
+        cls,
+        user_phone: str,
+        fcm_token: str,
+        device_state: str = "ONLINE",
+        device_id: Optional[str] = None,
+        capabilities: Optional[List[str]] = None,
+        keep: int = 5,
+    ) -> None:
         dsn = cls.dsn()
         if not dsn:
             return
@@ -1146,9 +1203,16 @@ class SupabasePgStore:
             with PgConnectionPool.connect(dsn, autocommit=True) as conn:
                 with conn.transaction(), conn.cursor() as cur:
                     uid = cls._ensure_user_id(cur, phone)
+                    device_uuid = device_id or f"android_{phone}"
                     cur.execute(
-                        "DELETE FROM user_devices WHERE user_id = %s::uuid AND fcm_token <> %s;",
-                        (uid, token),
+                        """
+                        DELETE FROM user_devices
+                        WHERE user_id = %s::uuid AND fcm_token <> %s
+                          AND (device_uuid = %s OR id IN (
+                              SELECT id FROM user_devices WHERE user_id = %s::uuid AND fcm_token <> %s
+                              ORDER BY last_active_at DESC NULLS LAST OFFSET %s));
+                        """,
+                        (uid, token, device_uuid, uid, token, keep - 1),
                     )
                     cur.execute(
                         """
@@ -1161,8 +1225,38 @@ class SupabasePgStore:
                             is_active = EXCLUDED.is_active,
                             last_active_at = CURRENT_TIMESTAMP;
                         """,
-                        (uid, f"android_{phone}", token, state, is_active),
+                        (uid, device_uuid, token, state, is_active),
                     )
+                    cls._save_capabilities(conn, cur, token, capabilities or [])
+        except Exception as exc:
+            raise _failure(exc) from exc
+
+    @staticmethod
+    def _save_capabilities(conn: Any, cur: Any, token: str, capabilities: List[str]) -> None:
+        """Without 06-family.sql the device still gets SOS, it only counts as one that shows no invitations."""
+        try:
+            with conn.transaction():
+                cur.execute("UPDATE user_devices SET capabilities = %s WHERE fcm_token = %s;", (capabilities, token))
+        except psycopg.errors.UndefinedColumn:
+            pass
+
+    @classmethod
+    def delete_user_device(cls, user_phone: str, fcm_token: str) -> bool:
+        dsn = cls.dsn()
+        if not dsn:
+            return False
+        try:
+            with PgConnectionPool.connect(dsn, autocommit=True) as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        DELETE FROM user_devices ud USING users u
+                        WHERE u.id = ud.user_id AND u.phone = %s AND ud.fcm_token = %s
+                        RETURNING 1;
+                        """,
+                        (user_phone.strip()[:20], fcm_token.strip()),
+                    )
+                    return cur.fetchone() is not None
         except Exception as exc:
             raise _failure(exc) from exc
 
@@ -1180,6 +1274,8 @@ class SupabasePgStore:
                         SELECT ud.fcm_token,
                                COALESCE(ud.device_model, 'ONLINE') AS device_state,
                                ud.is_active,
+                               ud.device_uuid,
+                               to_jsonb(ud) -> 'capabilities' AS capabilities,
                                COALESCE(ud.last_active_at, ud.created_at)::text AS updated_at
                         FROM user_devices ud
                         JOIN users u ON u.id = ud.user_id
@@ -1189,14 +1285,17 @@ class SupabasePgStore:
                         (phone,),
                     )
                     rows = cur.fetchall()
+                    ids = [str(r.get("device_uuid") or "") for r in rows]
                     return [
                         {
                             "user_phone": phone,
                             "fcm_token": r["fcm_token"],
                             "device_state": "EXPIRED" if not r["is_active"] else r["device_state"],
+                            "device_id": None if device_id.startswith("android_") else device_id or None,
+                            "capabilities": r.get("capabilities") or [],
                             "updated_at": r["updated_at"],
                         }
-                        for r in rows
+                        for r, device_id in zip(rows, ids)
                     ]
         except Exception:
             return []

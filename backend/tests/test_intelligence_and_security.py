@@ -1,5 +1,6 @@
 import pytest
 from backend.app.services.url_service import UrlService
+from backend.tests.photos import id_photos
 
 
 def test_url_homograph_and_typosquatting_detection():
@@ -239,15 +240,14 @@ def test_reporter_reputation_anti_poisoning_and_auto_dispute_verification():
 
     auto_dsp = client.post(
         "/api/v1/disputes/submit",
-        json={
+        data={
             "report_id": p_data["report_id"],
             "applicant_name": "Ngân hàng TMCP Ngoại thương Việt Nam",
             "applicant_phone": "0912345678",
             "citizen_id": "079200012345",
             "reason": "Tên miền chính thức thuộc danh mục ngân hàng đã xác thực trên hệ thống",
-            "citizen_id_front_url": "https://storage.smartguard.vn/kyc/vcb_front.jpg",
-            "citizen_id_back_url": "https://storage.smartguard.vn/kyc/vcb_back.jpg",
         },
+        files=id_photos(),
     )
     assert auto_dsp.status_code == 201
     dsp_data = auto_dsp.json()["data"]
@@ -414,29 +414,29 @@ def test_enterprise_security_headers_rate_limiter_jwt_sos_binding_and_pii_redact
     with pytest.raises(ValueError):
         UrlService.inspect_url("https://vietcombank.com.vn@evil-phishing.xyz/login")
 
-    ssrf_dispute = client.post(
+    linked_dispute = client.post(
         "/api/v1/disputes/submit",
         json={
             "report_id": "non_existent",
             "applicant_name": "Nguyen Van A",
             "applicant_phone": "0912345678",
             "citizen_id": "079200012345",
-            "reason": "Kiểm tra chặn đường dẫn nội bộ SSRF",
-            "citizen_id_front_url": "https://169.254.169.254/latest/meta-data/",
-            "citizen_id_back_url": "https://storage.smartguard.vn/kyc/back.jpg",
+            "reason": "Đường dẫn không thay được ảnh chụp giấy tờ",
+            "citizen_id_front_url": "https://example.com/front.jpg",
+            "citizen_id_back_url": "https://example.com/back.jpg",
         },
     )
-    assert ssrf_dispute.status_code == 400
-    assert ssrf_dispute.json()["detail"]["code"] == "UNSAFE_DOCUMENT_URL"
+    assert linked_dispute.status_code == 400
+    assert linked_dispute.json()["detail"]["code"] == "DISPUTE_DOCUMENTS_REQUIRED"
 
     pub_disputes = client.get("/api/v1/disputes")
     assert pub_disputes.status_code == 401
     assert "data" not in pub_disputes.json()
 
     admin_token = create_access_token({"sub": "adm", "phone": "0900000001", "role": "admin"})
-    adm_disputes = client.get("/api/v1/disputes", headers={"Authorization": f"Bearer {admin_token}"}).json()["data"]
-    if adm_disputes:
-        assert adm_disputes[0]["citizen_id_front_url"].startswith("https://")
+    adm_disputes = client.get("/api/v1/disputes", headers={"Authorization": f"Bearer {admin_token}"})
+    assert adm_disputes.status_code == 200
+    assert all("citizen_id_hash" not in row for row in adm_disputes.json()["data"])
 
 
 def test_generalized_scam_families_beyond_seed_examples():

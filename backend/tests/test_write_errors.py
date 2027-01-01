@@ -29,6 +29,7 @@ from backend.app.services.repositories import (
     OutboxSyncService,
 )
 from backend.app.services.reputation_service import ReputationService
+from backend.tests.photos import id_photos
 
 client = TestClient(app)
 
@@ -265,20 +266,21 @@ def _submit_report(**changes):
 
 
 def _submit_dispute(report_id=REPORT):
-    return _post(
-        "/disputes/submit",
-        {
+    return client.post(
+        "/api/v1/disputes/submit",
+        data={
             "report_id": report_id,
             "applicant_name": "Người Khiếu Nại",
             "applicant_phone": NUMBER,
             "citizen_id": "079200012345",
             "reason": "Đây là số của tôi, đề nghị gỡ cảnh báo",
         },
+        files=id_photos(),
     )
 
 
 def _moderate(decision="APPROVED", report_id=REPORT, **extra):
-    return _post(f"/admin/reports/{report_id}/moderate", {"decision": decision, **extra})
+    return _post(f"/admin/reports/{report_id}/moderate", {"decision": decision, "lat": 21.03, "lng": 105.85, **extra})
 
 
 def _resolve(decision="ACCEPTED", dispute_id=DISPUTE):

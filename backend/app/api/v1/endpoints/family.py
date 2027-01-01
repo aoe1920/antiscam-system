@@ -1,18 +1,26 @@
 import re
-from typing import Any, Dict, List, Optional
+import threading
+import time
+from typing import Any, Dict, List, Optional, Tuple
 
 from fastapi import APIRouter, Header, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from backend.app.api.v1.endpoints import sos as sos_module
-from backend.app.api.v1.endpoints.sos import _normalize_vn_phone, _verify_sos_caller_identity
+from backend.app.api.v1.endpoints.sos import _decode_sos_caller, _normalize_vn_phone, _verify_sos_caller_identity, require_own_phone
 from backend.app.core.pg_store import SupabasePgStore
+from backend.app.core.runtime_infra import AsyncTaskQueue
+from backend.app.services.family_history_service import danger_history
 from backend.app.services.family_service import FamilyError, family_service
+from backend.app.services.fcm_service import FAMILY_INVITE, FcmAdapter
 from backend.app.services.web_push_service import WebPushService
 
 router = APIRouter(tags=["Family"])
 
 _B64URL = re.compile(r"^[A-Za-z0-9_\-=]+$")
+INVITE_NOTICE_GAP_SEC = 3600.0
+INVITE_NOTICES: Dict[Tuple[str, str], float] = {}
+_INVITE_NOTICES_LOCK = threading.Lock()
 
 
 class InviteRequest(BaseModel):
@@ -34,6 +42,17 @@ class MuteRequest(BaseModel):
     phone: str = Field(..., min_length=9, max_length=15)
     member_phone: str = Field(..., min_length=9, max_length=15)
     muted: bool
+
+
+class InviteByCodeRequest(BaseModel):
+    phone: str = Field(..., min_length=9, max_length=15)
+    code: str = Field(..., min_length=1, max_length=512)
+
+
+class ShareHistoryRequest(BaseModel):
+    phone: str = Field(..., min_length=9, max_length=15)
+    member_phone: str = Field(..., min_length=9, max_length=15)
+    allowed: bool
 
 
 class PushKeys(BaseModel):
@@ -68,6 +87,42 @@ def _me(phone: str, authorization: Optional[str], allow_locked: bool = False) ->
     return me
 
 
+def _only_me(phone: str, authorization: Optional[str]) -> str:
+    me = _me(phone, authorization)
+    require_own_phone(me, _decode_sos_caller(authorization) or {})
+    return me
+
+
+def _claim_invite_notice(me: str, target: str) -> bool:
+    now = time.monotonic()
+    with _INVITE_NOTICES_LOCK:
+        for pair in [p for p, sent in INVITE_NOTICES.items() if now - sent >= INVITE_NOTICE_GAP_SEC]:
+            del INVITE_NOTICES[pair]
+        if (me, target) in INVITE_NOTICES:
+            return False
+        INVITE_NOTICES[(me, target)] = now
+        return True
+
+
+def _tell_invited(me: str, target: str, family_id: str) -> None:
+    sender = family_service.name_of(me) or me
+    notice = {
+        "type": FAMILY_INVITE,
+        "title": "Lời mời vào gia đình",
+        "body": f"{sender[:60]} mời bạn vào gia đình trên SmartGuard. Mở mục Gia đình để trả lời.",
+        "family_id": family_id,
+        "invited_by_phone": me,
+    }
+    FcmAdapter.send_family_invite(target, notice)
+    WebPushService.send([target], {**notice, "url": "/family"})
+
+
+def _invited(me: str, data: Dict[str, Any]) -> Dict[str, Any]:
+    if _claim_invite_notice(me, data["member_phone"]):
+        AsyncTaskQueue.fire_and_forget(_tell_invited, me, data["member_phone"], data["family_id"])
+    return _ok(data, "Đã gửi lời mời vào gia đình")
+
+
 def _run(fn, *args) -> Dict[str, Any]:
     try:
         return fn(*args)
@@ -89,7 +144,39 @@ def get_family(phone: str = Query(..., min_length=9, max_length=15), authorizati
 def invite_member(payload: InviteRequest, authorization: Optional[str] = Header(None)):
     me = _me(payload.phone, authorization)
     target = _normalize_vn_phone(payload.member_phone)
-    return _ok(_run(family_service.invite, me, target), "Đã gửi lời mời vào gia đình")
+    return _invited(me, _run(family_service.invite, me, target))
+
+
+@router.post("/family/my-code", summary="Tạo mã QR của tôi để người thân quét mời, dùng một lần trong 10 phút")
+def my_family_code(payload: PhoneRequest, authorization: Optional[str] = Header(None)):
+    me = _only_me(payload.phone, authorization)
+    return _ok(_run(family_service.my_code, me), "Đã tạo mã của bạn")
+
+
+@router.post("/family/invite-by-code", summary="Mời chủ nhân của mã vừa quét; người đó vẫn phải bấm đồng ý")
+def invite_by_code(payload: InviteByCodeRequest, authorization: Optional[str] = Header(None)):
+    me = _only_me(payload.phone, authorization)
+    return _invited(me, _run(family_service.invite_by_code, me, payload.code))
+
+
+@router.post("/family/history-access", summary="Cho hoặc thôi cho một người thân xem lịch sử cảnh báo của chính mình")
+def set_history_access(payload: ShareHistoryRequest, authorization: Optional[str] = Header(None)):
+    me = _only_me(payload.phone, authorization)
+    data = _run(family_service.share_history, me, _normalize_vn_phone(payload.member_phone), payload.allowed)
+    return _ok(data, "Người này đã xem được lịch sử cảnh báo của bạn" if payload.allowed else "Người này không còn xem được lịch sử cảnh báo của bạn")
+
+
+@router.get("/family/history", summary="Cảnh báo nguy hiểm của người thân đã cho phép xem: chỉ loại, mức và giờ")
+def member_history(
+    phone: str = Query(..., min_length=9, max_length=15),
+    member_phone: str = Query(..., min_length=9, max_length=15),
+    limit: int = Query(20, ge=1, le=50),
+    authorization: Optional[str] = Header(None),
+):
+    me = _only_me(phone, authorization)
+    member = _normalize_vn_phone(member_phone)
+    _run(family_service.require_shared_history, me, member)
+    return _ok({"member_phone": member, "items": danger_history(member, limit)}, "Lấy lịch sử cảnh báo thành công")
 
 
 @router.post("/family/respond", summary="Đồng ý hoặc từ chối lời mời vào gia đình")

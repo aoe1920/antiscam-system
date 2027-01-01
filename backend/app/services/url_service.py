@@ -7,6 +7,8 @@ import urllib.request
 from typing import Any, Dict, List, Optional, Tuple
 
 from backend.app.core.pg_store import SupabasePgStore
+from backend.app.services.official_domains import OfficialDomains
+from backend.app.services.short_link_service import ShortLinkService
 
 
 class GoogleSafeBrowsingAdapter:
@@ -190,6 +192,8 @@ class UrlService:
         "vietlott.vn",
         "vietlottsms.vn",
     )
+    BUILT_IN_OFFICIAL = frozenset(OFFICIAL_DOMAINS)
+    UNSEEN_LINK_PENALTY = 40.0
     VERIFIED_APP_LINK_HOSTS: Tuple[str, ...] = (
         "viettelmoney.go.link",
         "myviettel.go.link",
@@ -440,7 +444,7 @@ class UrlService:
         asc, _, _ = cls._decode_idn_domain(domain)
         if not asc:
             return False
-        return any(asc == safe or asc.endswith(f".{safe}") for safe in cls.OFFICIAL_DOMAINS)
+        return OfficialDomains.covers(asc, cls.BUILT_IN_OFFICIAL)
 
     @classmethod
     def _brand_matches_domain(cls, brand_token: str, domain: str) -> bool:
@@ -511,6 +515,49 @@ class UrlService:
 
     @classmethod
     def inspect_url(
+        cls,
+        raw_url: str,
+        adapter: Optional[GoogleSafeBrowsingAdapter] = None,
+        simulate_external_failure: bool = False,
+        open_seconds: Optional[float] = None,
+    ) -> Dict[str, Any]:
+        """Judges a link. A short link is judged by the page it leads to, seen within open_seconds."""
+        result = cls._inspect_address(raw_url, adapter, simulate_external_failure)
+        link = raw_url.strip()
+        if "://" not in link:
+            link = f"https://{link}"
+        if not ShortLinkService.is_short_link(link):
+            return result
+
+        seen: Optional[Dict[str, Any]] = None
+        destination = (
+            None
+            if open_seconds is not None and open_seconds <= 0
+            else ShortLinkService.destination(link, open_seconds)
+        )
+        if destination:
+            try:
+                seen = cls._inspect_address(destination, adapter, simulate_external_failure)
+            except ValueError:
+                seen = None
+        result["is_short_link"] = True
+        result["destination_domain"] = seen["domain"] if seen else None
+        result["destination_url"] = seen["normalized_url"] if seen else None
+        if seen is None:
+            result["url_penalty"] = max(result["url_penalty"], cls.UNSEEN_LINK_PENALTY)
+            result["is_partial_result"] = True
+            result["note"] = "Link rút gọn, chưa xem được trang đích"
+            return result
+        # The short domain is shared by everyone, so what is known about it says little about this one link.
+        official = cls.is_whitelisted_domain(seen["domain"]) and result["matched_technique"] != "GOOGLE_SAFE_BROWSING"
+        own_risk = (result["is_malicious"], result["url_penalty"])
+        if official or (seen["is_malicious"], seen["url_penalty"]) >= own_risk:
+            kept = ("normalized_url", "domain", "unicode_domain")
+            result.update({key: value for key, value in seen.items() if key not in kept})
+        return result
+
+    @classmethod
+    def _inspect_address(
         cls,
         raw_url: str,
         adapter: Optional[GoogleSafeBrowsingAdapter] = None,

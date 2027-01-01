@@ -4,8 +4,10 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile, status
+from backend.app.core.area import read_location
 from backend.app.core.pg_store import SupabasePgStore
 from backend.app.core.security import decode_access_token, optional_active_caller, require_admin_token
+from backend.app.services.report_entities import reporter_hash
 from backend.app.services.reputation_service import ReputationService
 from backend.app.services.storage_service import SupabaseStorageAdapter
 from backend.app.services.url_service import UrlService
@@ -73,9 +75,12 @@ def submit_report(
     description: str = Form(...),
     evidence_image: UploadFile = File(...),
     reporter_id: Optional[str] = Form(None),
+    lat: Optional[float] = Form(None),
+    lng: Optional[float] = Form(None),
     authorization: Optional[str] = Depends(optional_active_caller),
 ):
     etype, normalized_value = normalize_and_validate_report_entity(entity_type, entity_value)
+    location = read_location(lat, lng)
     clean_desc = (description or "").strip()
     if len(clean_desc) < 5:
         raise HTTPException(
@@ -148,8 +153,11 @@ def submit_report(
         "review_queue": integrity["review_queue"],
         "reporter_reputation": integrity["reporter_reputation"],
         "reporter_trust_tier": integrity["reporter_trust_tier"],
+        "lat": location[0] if location else None,
+        "lng": location[1] if location else None,
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
+    record["reporter_hash"] = reporter_hash(record)
     try:
         db_id = SupabasePgStore.insert_report(record)
     except Exception:
@@ -172,6 +180,7 @@ def submit_report(
             "review_queue": integrity["review_queue"],
             "reporter_reputation": integrity["reporter_reputation"],
             "reporter_trust_tier": integrity["reporter_trust_tier"],
+            "has_location": location is not None,
             "message": "Báo cáo đã được tiếp nhận và chuyển đến hàng đợi thẩm định",
         },
     }
@@ -197,8 +206,15 @@ def list_reports(
 ):
     pg_rows = SupabasePgStore.list_reports(limit=limit)
     source = pg_rows if pg_rows else REPORT_STORE[: max(1, min(limit, 100))]
+    from backend.app.api.v1.endpoints.report_entities import suggested_entities
     return {
         "success": True,
-        "data": [dict(item) for item in source],
+        "data": [
+            {
+                **{key: value for key, value in item.items() if key != "reporter_hash"},
+                "suggested_entities": suggested_entities(item),
+            }
+            for item in source
+        ],
         "message": "Lấy danh sách báo cáo thành công",
     }

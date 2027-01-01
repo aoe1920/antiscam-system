@@ -1,30 +1,43 @@
 from datetime import datetime, timezone
 from functools import wraps
-from typing import Any, Callable, Dict, Optional
+from typing import Any, Callable, Dict, List, Optional
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from pydantic import BaseModel, Field
 
+from backend.app.core import area
 from backend.app.core.account_status import USER_STORE, parse_suspended_until, remember_account
+from backend.app.core.audit import mask_phone, set_actor
 from backend.app.core.config import settings
 from backend.app.core.security import require_admin_token
 from backend.app.api.v1.endpoints.disputes import DISPUTE_STORE
+from backend.app.api.v1.endpoints.report_entities import ReportEntityInput, confirmed_related_entities
 from backend.app.api.v1.endpoints.reports import REPORT_STORE
 from backend.app.api.v1.endpoints.sos import REGIONAL_ALERTS
 from backend.app.core.database import get_neo4j_driver
 from backend.app.core.pg_store import StoreUnavailable, SupabasePgStore
+from backend.app.core.report_entity_store import RelatedEntitiesUnavailable
+from backend.app.core.runtime_infra import AsyncTaskQueue
+from backend.app.services.dispute_service import admin_view
+from backend.app.services.fcm_service import FcmAdapter
 from backend.app.services.repositories import (
     AuditRepository,
     BankRepository,
     ConfigRepository,
     OutboxSyncService,
 )
+from backend.app.services.report_entities import as_items, entities_of
 from backend.app.services.reputation_service import ReputationService
 from backend.app.services.threat_feed_service import ThreatFeedSyncService
+from backend.app.services.user_directory import phone_of
 
-def require_admin_role(authorization: Optional[str] = Header(None)) -> None:
+def require_admin_role(authorization: Optional[str] = Header(None)) -> Optional[Dict[str, Any]]:
     if not authorization and settings.APP_ENV.lower() != "production":
-        return
-    require_admin_token(authorization)
+        return None
+    return require_admin_token(authorization)
+
+
+async def remember_admin(claims: Optional[Dict[str, Any]] = Depends(require_admin_role)) -> None:
+    set_actor(claims)
 
 
 def _one_decision_at_a_time(endpoint: Callable[..., Any]) -> Callable[..., Any]:
@@ -36,16 +49,22 @@ def _one_decision_at_a_time(endpoint: Callable[..., Any]) -> Callable[..., Any]:
     return run
 
 
-router = APIRouter(prefix="/admin", tags=["Administration"], dependencies=[Depends(require_admin_role)])
+router = APIRouter(prefix="/admin", tags=["Administration"], dependencies=[Depends(remember_admin)])
 
 
 class ModerateReportRequest(BaseModel):
     decision: str = Field(..., description="APPROVED | REJECTED")
     reviewer_note: str = Field("", max_length=500)
-    lat: Optional[float] = 10.762622
-    lng: Optional[float] = 106.682333
+    lat: Optional[float] = None
+    lng: Optional[float] = None
+    remove_location: bool = False
     community_group: Optional[str] = None
     simulate_sync_failure: bool = False
+    confirmed_entities: Optional[List[ReportEntityInput]] = Field(
+        None,
+        max_length=20,
+        description="Đối tượng quản trị xác nhận, gồm cả đối tượng chính. Bỏ trống thì chỉ dùng đối tượng chính",
+    )
 
 
 class ResolveDisputeRequest(BaseModel):
@@ -61,6 +80,7 @@ class BankUpsertRequest(BaseModel):
     account_no_regex: str = Field(r"^[0-9]{6,19}$")
     is_napas_supported: bool = True
     is_active: bool = True
+    logo_url: Optional[str] = Field(None, max_length=500, description="Bỏ trống trường này để giữ logo cũ, gửi chuỗi rỗng để xóa")
 
 
 class UserStatusUpdateRequest(BaseModel):
@@ -94,20 +114,32 @@ def moderate_report(report_id: str, payload: ModerateReportRequest):
         raise not_found
 
     approved = decision == "APPROVED"
-    alert_title = None
-    if approved and payload.lat is not None and payload.lng is not None:
-        alert_title = f"Cảnh báo lừa đảo ({report['incident_type']}): {report['description'][:90]}"
+    named_before = entities_of(report)
+    related = confirmed_related_entities(report, payload.confirmed_entities) if approved else []
+    location = area.moderated_location(report, payload.lat, payload.lng, payload.remove_location)
+    lat, lng = location or (None, None)
+    alert_title = area.alert_title(report) if approved and location else None
     # Saved before anything else changes: a decision that is not stored must not turn a number red.
-    saved = SupabasePgStore.update_report_moderation(
-        report_id=report_id,
-        decision=decision,
-        sync_status="PENDING" if approved else "SYNCED",
-        reviewer_note=payload.reviewer_note,
-        lat=payload.lat,
-        lng=payload.lng,
-        community_group=payload.community_group,
-        alert_title=alert_title,
-    )
+    try:
+        saved = SupabasePgStore.update_report_moderation(
+            report_id=report_id,
+            decision=decision,
+            sync_status="PENDING" if approved else "SYNCED",
+            reviewer_note=payload.reviewer_note,
+            lat=lat,
+            lng=lng,
+            community_group=payload.community_group,
+            alert_title=alert_title,
+            related_entities=related,
+        )
+    except RelatedEntitiesUnavailable:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "code": "RELATED_ENTITIES_NOT_READY",
+                "message": "Máy chủ chưa lưu được nhiều đối tượng cho một tố cáo. Hãy duyệt với riêng đối tượng chính, hoặc báo người vận hành chạy tệp 03-report-entities.sql.",
+            },
+        )
     if saved is False:
         raise not_found
     if remembered is None:
@@ -118,26 +150,36 @@ def moderate_report(report_id: str, payload: ModerateReportRequest):
     report["status"] = decision
     report["reviewer_note"] = payload.reviewer_note
     report["reviewed_at"] = now_iso
+    report["lat"], report["lng"] = lat, lng
 
     broadcast_alert = None
+    REGIONAL_ALERTS[:] = [a for a in REGIONAL_ALERTS if a["id"] != report_id]
     if approved:
+        if related or "related_entities" in report:
+            report["related_entities"] = as_items(related)
+        named = entities_of(report)
         sync_status = OutboxSyncService.sync_approved_report(
             report,
             neo4j_driver=get_neo4j_driver(),
             simulate_failure=payload.simulate_sync_failure,
+            dropped=[entity for entity in named_before if entity not in named],
         )
         if alert_title:
+            public_lat, public_lng = area.public_point(lat, lng)
             broadcast_alert = {
                 "id": report_id,
                 "title": alert_title,
-                "lat": payload.lat,
-                "lng": payload.lng,
+                "lat": public_lat,
+                "lng": public_lng,
                 "community_group": payload.community_group,
                 "reported_at": now_iso,
                 "risk_level": "CRITICAL",
             }
-            if not any(a["id"] == report_id for a in REGIONAL_ALERTS):
-                REGIONAL_ALERTS.insert(0, broadcast_alert)
+            REGIONAL_ALERTS.insert(0, broadcast_alert)
+            if old_snapshot["status"] != "APPROVED":
+                AsyncTaskQueue.fire_and_forget(
+                    FcmAdapter.send_area_alert, area.push_payload(broadcast_alert, report.get("incident_type"))
+                )
     else:
         sync_status = "SKIPPED"
         report["sync_status"] = "SYNCED"
@@ -158,6 +200,7 @@ def moderate_report(report_id: str, payload: ModerateReportRequest):
             "status": decision,
             "sync_status": sync_status,
             "area_alert": broadcast_alert,
+            "confirmed_entities": as_items(entities_of(report)) if approved else [],
         },
         "message": "Đã cập nhật kết quả kiểm duyệt báo cáo",
     }
@@ -250,11 +293,11 @@ def resolve_dispute(dispute_id: str, payload: ResolveDisputeRequest):
         target_table="disputes",
         target_id=dispute_id,
         old_values={"status": old_status},
-        new_values={"status": decision, "sync_status": dispute["sync_status"]},
+        new_values={"status": decision, "sync_status": dispute["sync_status"], "note": payload.resolution_note},
     )
     return {
         "success": True,
-        "data": dispute,
+        "data": admin_view(dispute),
         "message": "Đã xử lý hồ sơ khiếu nại thành công",
     }
 
@@ -316,12 +359,27 @@ def update_configs(updates: Dict[str, Any]):
 
 
 @router.post("/users/{phone}/status", summary="Khóa tạm / khóa vĩnh viễn tài khoản vi phạm & ghi kiểm toán (FR-5.6, TC-33)")
-def update_user_status(phone: str, payload: UserStatusUpdateRequest):
+def update_user_status(
+    phone: str,
+    payload: UserStatusUpdateRequest,
+    claims: Optional[Dict[str, Any]] = Depends(require_admin_role),
+):
+    shown = phone
+    if phone not in USER_STORE:
+        # The user list only knows account ids: phone numbers there are masked.
+        found = phone_of(phone)
+        if found:
+            phone, shown = found, mask_phone(found)
     new_status = payload.status.lower()
     if new_status not in ("active", "suspended", "banned"):
         raise HTTPException(
             status_code=400,
             detail={"code": "INVALID_USER_STATUS", "message": "Trạng thái chỉ nhận active, suspended hoặc banned"},
+        )
+    if new_status != "active" and claims and str(claims.get("phone") or "") == phone:
+        raise HTTPException(
+            status_code=400,
+            detail={"code": "CANNOT_LOCK_SELF", "message": "Bạn không thể tự khóa tài khoản của chính mình"},
         )
     suspended_until = None
     if payload.suspended_until:
@@ -353,7 +411,12 @@ def update_user_status(phone: str, payload: UserStatusUpdateRequest):
     user["suspended_until"] = suspended_until
     USER_STORE[phone] = user
     remember_account(phone, saved or user)
-    new_values = {"status": new_status, "suspended_until": suspended_until, "reason": payload.reason}
+    new_values = {
+        "status": new_status,
+        "suspended_until": suspended_until,
+        "reason": payload.reason,
+        "account": mask_phone(phone),
+    }
 
     audit = AuditRepository.record(
         action="UPDATE_USER_STATUS",
@@ -364,7 +427,7 @@ def update_user_status(phone: str, payload: UserStatusUpdateRequest):
     )
     return {
         "success": True,
-        "data": {"phone": phone, "status": new_status, "suspended_until": suspended_until, "audit_id": audit["id"]},
+        "data": {"phone": shown, "status": new_status, "suspended_until": suspended_until, "audit_id": audit["id"]},
         "message": "Đã cập nhật trạng thái tài khoản người dùng",
     }
 

@@ -3,6 +3,7 @@ import re
 import unicodedata
 from typing import List, Dict, Any, Tuple
 
+from backend.app.services.short_link_service import ShortLinkService
 from backend.app.services.url_service import UrlService
 
 _HOST_LABEL = r"[^\W_](?:[\w-]{0,61}[^\W_])?"
@@ -13,6 +14,10 @@ class NLPService:
         r"(com|vn|net|org|info|biz|xyz|icu|cfd|sbs|cyou|buzz|monster"
         r"|top|click|shop|site|online|store|app|live|link|vip|work|fun|rest|cam|loan|me|io|co|cc|pw|tk|ml|ga|cf)"
         r"(?::\d{2,5})?(/[^\s<>\"')]*)?(?![\w@]|-\w)(?!\.\w)",
+        flags=re.IGNORECASE,
+    )
+    SHORT_LINK_RE = re.compile(
+        r"(?<![\w@./-])(?:" + "|".join(re.escape(host) for host in sorted(ShortLinkService.HOSTS)) + r")/[^\s<>\"')”’]+",
         flags=re.IGNORECASE,
     )
     UNAMBIGUOUS_TLDS = {"com", "vn", "net", "org", "info", "biz", "xyz", "icu", "cfd", "sbs", "cyou", "buzz", "monster"}
@@ -293,6 +298,22 @@ class NLPService:
         return detected, s_s
 
     @classmethod
+    def matched_phrases(cls, text: str, tactics: List[str]) -> List[str]:
+        """The words of the message that gave each tactic, in the order they appear."""
+        without_negated = cls.NEGATED_DEPOSIT_RE.sub(lambda m: " " * len(m.group(0)), text or "")
+        patterns = [cls.TACTIC_RULES[tactic][0] for tactic in tactics if tactic in cls.TACTIC_RULES]
+        if patterns:
+            patterns += [keyword for scam in cls.SCAM_PATTERNS.values() for keyword in scam["keywords"]]
+        found: Dict[int, str] = {}
+        for pattern in patterns:
+            for match in re.finditer(pattern, without_negated, re.IGNORECASE):
+                phrase = re.sub(r"\s+", " ", match.group(0)).strip()
+                if len(phrase) > len(found.get(match.start(), "")):
+                    found[match.start()] = phrase
+        phrases = [found[start] for start in sorted(found)]
+        return [p for p in dict.fromkeys(phrases) if not any(p != other and p in other for other in phrases)]
+
+    @classmethod
     def _is_link_without_scheme(cls, host: str, tld: str, path: str) -> bool:
         labels = host.lower().rstrip(".").split(".")
         if not re.search(r"[^\W\d_]", labels[-1]):
@@ -355,6 +376,10 @@ class NLPService:
                 continue
             bare_links[m.start() : m.end()] = b"\x01" * (m.end() - m.start())
             url_set.add(m.group(0).rstrip(".,;:!?)]}"))
+        for m in cls.SHORT_LINK_RE.finditer(text):
+            if 1 not in taken[m.start() : m.end()] and 1 not in bare_links[m.start() : m.end()]:
+                bare_links[m.start() : m.end()] = b"\x01" * (m.end() - m.start())
+                url_set.add(m.group(0).rstrip(".,;:!?)]}"))
         urls = sorted(url_set)
 
         socials = sorted(

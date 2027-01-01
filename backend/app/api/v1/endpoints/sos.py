@@ -1,4 +1,5 @@
 import asyncio
+import logging
 import math
 import os
 import re
@@ -12,6 +13,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from pydantic import BaseModel, Field
 
 from backend.app.core.account_status import USER_STORE, admin_role_revoked, ensure_account_active
+from backend.app.core.area import hide_contacts, public_point
 from backend.app.core.config import settings
 from backend.app.core.pg_store import SupabasePgStore
 from backend.app.core.runtime_infra import AsyncTaskQueue, PgConnectionPool
@@ -31,8 +33,10 @@ SOS_COOLDOWN_SEC = 10.0
 SOS_LOOKUP_WAIT_SEC = 3.0
 SOS_LOOKUP_GIVE_UP_SEC = 10.0
 # SOS has its own threads so that requests stuck on the database cannot hold it back.
+logger = logging.getLogger(__name__)
 _SOS_WORKERS = ThreadPoolExecutor(max_workers=32, thread_name_prefix="sg-sos")
 _SOS_LOOKUPS = ThreadPoolExecutor(max_workers=32, thread_name_prefix="sg-sos-lookup")
+_SOS_CHANNELS = ThreadPoolExecutor(max_workers=16, thread_name_prefix="sg-sos-ch")
 
 # Sent by the app and the website on their own when a result is dangerous.
 AUTO_SOS_INCIDENT_TYPES = (
@@ -65,6 +69,13 @@ class RegisterDeviceRequest(BaseModel):
     user_phone: str = Field(..., min_length=9, max_length=15)
     fcm_token: str = Field(..., min_length=4, max_length=4096)
     device_state: str = Field("ONLINE", description="ONLINE | OFFLINE | EXPIRED")
+    device_id: Optional[str] = Field(None, pattern=r"^[A-Za-z0-9_\-]{8,64}$", description="Mã cài đặt do app tự sinh")
+    capabilities: List[str] = Field(default_factory=list, description="Loại thông báo app xử lý được, ví dụ FAMILY_INVITE")
+
+
+class UnregisterDeviceRequest(BaseModel):
+    user_phone: str = Field(..., min_length=9, max_length=15)
+    fcm_token: str = Field(..., min_length=4, max_length=4096)
 
 
 class SosTriggerRequest(BaseModel):
@@ -158,6 +169,15 @@ def _verify_sos_caller_identity(
     return True
 
 
+def require_own_phone(phone: str, claims: Dict[str, Any]) -> None:
+    """For private data: not even an administrator acts for someone else."""
+    if str(claims.get("phone") or "").strip() != phone:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={"code": "SOS_IDENTITY_MISMATCH", "message": "Chỉ thao tác được trên tài khoản của chính mình"},
+        )
+
+
 def _mask_deliveries(deliveries: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     masked: Dict[str, str] = {}
     for phone in dict.fromkeys(d["guardian_phone"] for d in deliveries):
@@ -231,8 +251,10 @@ def _not_yet_alerted(found: Dict[str, Any], alerted: Dict[str, Any]) -> Dict[str
 
 
 def _send_sos(alert: Dict[str, Any], targets: Dict[str, Any]) -> List[Dict[str, Any]]:
+    started = time.perf_counter()
     uid, entity, sender_name = alert["user_phone"], alert["suspicious_entity"], targets["sender_name"]
-    deliveries = FcmAdapter.dispatch_sos(
+    fcm_future = _SOS_CHANNELS.submit(
+        FcmAdapter.dispatch_sos,
         alert_id=alert["alert_id"],
         guardians=targets["guardians"],
         payload={
@@ -245,7 +267,8 @@ def _send_sos(alert: Dict[str, Any], targets: Dict[str, Any]) -> List[Dict[str, 
         },
         known_devices=targets["devices"],
     )
-    return deliveries + WebPushService.send(
+    web_future = _SOS_CHANNELS.submit(
+        WebPushService.send,
         targets["phones"],
         {
             "type": "SOS",
@@ -259,6 +282,16 @@ def _send_sos(alert: Dict[str, Any], targets: Dict[str, Any]) -> List[Dict[str, 
         },
         known_subscriptions=targets["subscriptions"],
     )
+    deliveries = fcm_future.result() + web_future.result()
+    sos_dispatch_ms = (time.perf_counter() - started) * 1000.0
+    logger.info(
+        "sos_dispatch alert_id=%s delivery_count=%d sent_count=%d sos_dispatch_ms=%.2f",
+        alert["alert_id"],
+        len(deliveries),
+        sum(1 for d in deliveries if d.get("delivery_status") == "SENT"),
+        sos_dispatch_ms,
+    )
+    return deliveries
 
 
 def _save_sos(alert: Dict[str, Any]) -> None:
@@ -447,8 +480,22 @@ def register_device(payload: RegisterDeviceRequest, authorization: Optional[str]
         user_phone=u_phone,
         fcm_token=clean_token,
         device_state=state_upper,
+        device_id=payload.device_id,
+        capabilities=payload.capabilities,
     )
     return {"success": True, "data": rec, "message": "Đã đăng ký thiết bị FCM"}
+
+
+@router.post("/sos/unregister-device", summary="Đăng xuất: máy này thôi nhận SOS của tài khoản")
+def unregister_device(payload: UnregisterDeviceRequest, claims: Dict[str, Any] = Depends(_require_sos_caller)):
+    u_phone = _normalize_vn_phone(payload.user_phone)
+    require_own_phone(u_phone, claims)
+    removed = FcmAdapter.unregister_device(u_phone, payload.fcm_token)
+    return {
+        "success": True,
+        "data": {"user_phone": u_phone, "removed": removed},
+        "message": "Máy này không còn nhận SOS của tài khoản",
+    }
 
 
 @router.post("/sos/trigger", summary="Phát tín hiệu SOS khẩn cấp tới người bảo hộ qua FCM")
@@ -509,27 +556,35 @@ def _trigger_sos(payload: SosTriggerRequest, authorization: Optional[str]) -> Di
 
 @router.get("/alerts/nearby", summary="Lấy danh sách cảnh báo lừa đảo gần vị trí hiện tại")
 def get_nearby_alerts(
-    lat: float = Query(10.762622, ge=-90.0, le=90.0),
-    lng: float = Query(106.682333, ge=-180.0, le=180.0),
+    lat: Optional[float] = Query(None, ge=-90.0, le=90.0),
+    lng: Optional[float] = Query(None, ge=-180.0, le=180.0),
     radius_km: float = Query(3.0, gt=0.1, le=50.0),
 ):
+    """Without a position, every recent alert comes back and the client measures the distance itself."""
+    if (lat is None) != (lng is None):
+        raise HTTPException(
+            status_code=400,
+            detail={"code": "INCOMPLETE_LOCATION", "message": "Vị trí phải có đủ vĩ độ và kinh độ"},
+        )
     max_meters = radius_km * 1000.0
     pg_alerts = SupabasePgStore.list_area_alerts(limit=200)
     source_alerts = pg_alerts if pg_alerts else list(REGIONAL_ALERTS)
     results = []
     for alert in source_alerts:
-        dist = _haversine_meters(lat, lng, alert["lat"], alert["lng"])
-        if dist <= max_meters:
+        alert_lat, alert_lng = public_point(alert["lat"], alert["lng"])
+        dist = None if lat is None else _haversine_meters(lat, lng, alert_lat, alert_lng)
+        if dist is None or dist <= max_meters:
             results.append(
                 {
                     "id": alert["id"],
-                    "title": alert["title"],
-                    "lat": alert["lat"],
-                    "lng": alert["lng"],
+                    "title": hide_contacts(alert["title"]),
+                    "lat": alert_lat,
+                    "lng": alert_lng,
                     "distance_meters": dist,
                     "reported_at": alert["reported_at"],
                     "risk_level": alert["risk_level"],
                 }
             )
-    results.sort(key=lambda x: x["distance_meters"])
+    if lat is not None:
+        results.sort(key=lambda x: x["distance_meters"])
     return {"success": True, "data": results}

@@ -42,6 +42,7 @@ def init_neo4j_schema(wipe_existing: bool = False) -> None:
             "CREATE CONSTRAINT unique_social_val IF NOT EXISTS FOR (s:SocialProfile) REQUIRE s.value IS UNIQUE",
             "CREATE CONSTRAINT unique_domain_val IF NOT EXISTS FOR (d:Domain) REQUIRE d.value IS UNIQUE",
             "CREATE CONSTRAINT unique_imghash_val IF NOT EXISTS FOR (i:ImageHash) REQUIRE i.value IS UNIQUE",
+            "CREATE CONSTRAINT unique_reporter_key IF NOT EXISTS FOR (p:Reporter) REQUIRE p.key IS UNIQUE",
             "CREATE CONSTRAINT unique_report_id IF NOT EXISTS FOR (r:ScamReport) REQUIRE r.report_id IS UNIQUE",
             "CREATE CONSTRAINT unique_user_id IF NOT EXISTS FOR (u:User) REQUIRE u.user_id IS UNIQUE",
             "CREATE INDEX idx_bank_acc_num IF NOT EXISTS FOR (b:BankAccount) ON (b.account_number)",

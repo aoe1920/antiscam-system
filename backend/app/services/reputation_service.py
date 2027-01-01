@@ -185,8 +185,7 @@ class ReputationService:
         applicant_phone: str,
         citizen_id: str,
         reason: str,
-        citizen_id_front_url: str,
-        citizen_id_back_url: str,
+        has_id_photos: bool,
         authenticated_phone: Optional[str],
         all_reports: List[Dict[str, Any]],
     ) -> Dict[str, Any]:
@@ -203,13 +202,10 @@ class ReputationService:
         if norm_app_phone.startswith("+84"):
             norm_app_phone = "0" + norm_app_phone[3:]
 
-        has_kyc_docs = bool(
-            citizen_id_front_url.startswith("https://") and citizen_id_back_url.startswith("https://")
-        )
-        if has_kyc_docs:
+        if has_id_photos:
             checks_passed.append("KYC_ID_IMAGES_ATTACHED")
         else:
-            checks_failed.append("INVALID_KYC_IMAGE_URLS")
+            checks_failed.append("KYC_ID_IMAGES_MISSING")
 
         etype = (report.get("entity_type") or "").lower()
         eval_val = (report.get("entity_value") or "").strip()
@@ -253,7 +249,7 @@ class ReputationService:
         return {
             "auto_accepted": auto_accept,
             "verification_tier": "AUTO_VERIFIED_ACCEPTED" if auto_accept else (
-                "FAST_TRACK_REVIEW" if (ownership_verified and has_kyc_docs) else "STANDARD_MANUAL_REVIEW"
+                "FAST_TRACK_REVIEW" if (ownership_verified and has_id_photos) else "STANDARD_MANUAL_REVIEW"
             ),
             "confidence": confidence,
             "corroborating_approved_reports": corroborating_approved,

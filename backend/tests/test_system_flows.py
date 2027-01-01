@@ -10,6 +10,7 @@ from backend.app.services.nlp_service import (
     TransformerTacticClassifier,
 )
 from backend.app.services.vision_service import VisionService
+from backend.tests.photos import id_photos
 
 client = TestClient(app)
 
@@ -340,17 +341,18 @@ def test_tc27_tc28_tc29_tc30_report_moderation_outbox_retry_and_48h_dispute():
     raw_cccd = "079204001234"
     dsp_res = client.post(
         "/api/v1/disputes/submit",
-        json={
+        data={
             "report_id": report_id,
             "applicant_name": "Trần Chính Chủ",
             "applicant_phone": "0977888999",
             "citizen_id": raw_cccd,
             "reason": "Tài khoản bị kẻ gian mạo danh nhận hộ tiền bán hàng hợp pháp",
         },
+        files=id_photos(),
     )
     assert dsp_res.status_code == 201
     dsp_data = dsp_res.json()["data"]
-    assert len(dsp_data["citizen_id_hash"]) == 64
+    assert "citizen_id_hash" not in dsp_data
     assert raw_cccd not in str(dsp_data)
     assert dsp_data["deadline_at"] is not None
 

@@ -57,6 +57,7 @@ class VerificationResult(BaseModel):
     detected_patterns: List[str] = Field(default_factory=list)
     detected_tactics: List[str] = Field(default_factory=list, description="Danh sách nhãn đòn tâm lý phát hiện được (URGENCY, DEPOSIT, COMMISSION, AUTHORITY)")
     extracted_entities: Dict[str, List[str]] = Field(default_factory=dict, description="Thực thể trích xuất tự động từ văn bản/bài đăng")
+    recognized_banks: List[Dict[str, Optional[str]]] = Field(default_factory=list, description="Ngân hàng nhận ra được của từng số tài khoản trong nội dung: account, bank_name, logo_url")
     what_if_scenarios: List[str] = Field(default_factory=list)
     trigger_sos: bool = False
     is_whitelisted: bool = False
@@ -64,3 +65,6 @@ class VerificationResult(BaseModel):
     ml_scam_probability: Optional[float] = None
     ml_category: Optional[str] = None
     message: str = "Thẩm định hoàn tất"
+    score_explanation: Optional[Dict[str, Any]] = Field(None, description="Từng khoản trừ từ 100 xuống điểm cuối")
+    graph_path: Optional[Dict[str, Any]] = Field(None, description="Đường ngắn nhất tới tố cáo đã duyệt")
+    graph_note: Optional[str] = Field(None, description="Có giá trị khi chưa xem được các mối liên kết")

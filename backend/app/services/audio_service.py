@@ -11,7 +11,8 @@ import wave
 from typing import Any, Dict, List, Optional
 
 from backend.app.core.config import settings
-from backend.app.schemas.verification import VerifyPostRequest
+from backend.app.schemas.verification import RiskLevel, VerifyPostRequest
+from backend.app.services import score_explanation, what_if_service
 from backend.app.services.nlp_service import NLPService
 from backend.app.services.verification_service import VerificationService
 
@@ -243,7 +244,11 @@ class AudioService:
 
         svc = verification_service or VerificationService()
         if transcript:
-            post_res = svc.verify_post(VerifyPostRequest(content=transcript))
+            post_res = svc.verify_post(
+                VerifyPostRequest(content=transcript),
+                allow_llm=not is_realtime_call,
+                open_short_links=not is_realtime_call,
+            )
             result_dict = post_res.model_dump()
         else:
             empty_res = svc.verify_post(VerifyPostRequest(content=""))
@@ -258,6 +263,13 @@ class AudioService:
                 result_dict["risk_level"] = "HIGH_RISK"
             elif result_dict["credit_score"] < 85.0 and result_dict["risk_level"] == "SAFE":
                 result_dict["risk_level"] = "CAUTION"
+            score_explanation.adjust(
+                result_dict["score_explanation"],
+                "SYNTHETIC_VOICE",
+                "Giọng nói có dấu hiệu do máy tạo nên bị trừ thêm điểm",
+                result_dict["credit_score"],
+                RiskLevel(result_dict["risk_level"]),
+            )
 
         coercion_families = cls.evaluate_vishing_coercion(transcript)
         high_severity_voice = (
@@ -273,6 +285,16 @@ class AudioService:
             if high_severity_voice and result_dict.get("risk_level") == "SAFE":
                 result_dict["risk_level"] = "HIGH_RISK"
                 result_dict["credit_score"] = min(float(result_dict["credit_score"]), 48.0)
+                score_explanation.adjust(
+                    result_dict["score_explanation"],
+                    "CALL_COERCION",
+                    "Lời nói trong cuộc gọi có dấu hiệu ép buộc nên điểm bị hạ thêm",
+                    result_dict["credit_score"],
+                    RiskLevel.HIGH_RISK,
+                )
+        result_dict["what_if_scenarios"] = what_if_service.complete(
+            result_dict["what_if_scenarios"], RiskLevel(result_dict["risk_level"]), "phone_number"
+        )
 
         immediate_hangup = bool(
             transcript and (
