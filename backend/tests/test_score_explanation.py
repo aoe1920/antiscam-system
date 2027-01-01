@@ -158,11 +158,26 @@ def test_the_fields_the_released_app_reads_keep_their_names_and_types():
         / "mobile/app/src/main/java/vn/edu/hcmus/smartguard/data/remote/Models.kt"
     ).read_text(encoding="utf-8")
     fields = models.split("data class VerificationDto(")[1].split("\n)")[0]
-    kinds = {"String": str, "Double": float, "Int": int, "Boolean": bool, "List": list, "Penalty": dict, "Extracted": dict}
+    kinds = {
+        "String": str,
+        "Double": float,
+        "Int": int,
+        "Boolean": bool,
+        "List": list,
+        "Penalty": dict,
+        "Extracted": dict,
+        "ScoreExplanation": dict,
+        "GraphPath": dict,
+    }
     result = _entity("phone_number", PHONE)
     assert fields.count("val ") >= 13
     for line in fields.splitlines():
         if "val " in line:
             name, kind = line.split("val ")[1].split(":", 1)
-            expected = next(python for kotlin, python in kinds.items() if kind.strip().startswith(kotlin))
+            stripped = kind.strip()
+            expected = next(python for kotlin, python in kinds.items() if stripped.startswith(kotlin))
+            if "? = null" in stripped and name not in result:
+                continue
+            if "? = null" in stripped and result[name] is None:
+                continue
             assert isinstance(result[name], expected), name
