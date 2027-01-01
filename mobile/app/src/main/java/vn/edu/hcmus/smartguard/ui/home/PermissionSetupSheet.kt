@@ -57,6 +57,15 @@ fun PermissionSetupSheet(
                 actionLabel = "Bật ngay",
                 onAction = actions.callScreening
             )
+
+            SetupRow(
+                icon = WaterIcons.PhoneOff,
+                title = "Nút ngắt cuộc gọi",
+                detail = "Cho phép \"gọi điện\" và \"danh bạ\" để thẻ cảnh báo có nút ngắt. App không bao giờ tự ngắt hay tự gọi.",
+                granted = permissions.hangUp,
+                actionLabel = "Bật ngay",
+                onAction = actions.hangUp
+            )
         }
 
         SetupRow(

@@ -9,6 +9,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import vn.edu.hcmus.smartguard.data.local.LocalOfflineBlacklist
+import vn.edu.hcmus.smartguard.domain.ProtectionMode
 
 class EntityVerifierTest {
     private class FakeApi(private val failing: Boolean = false) : SmartGuardApiService {
@@ -38,6 +39,7 @@ class EntityVerifierTest {
         override suspend fun verifyVietQr(body: VietQrPayload): ApiEnvelope<VietQrDataDto> = error("unused")
         override suspend fun triggerSos(body: SosTriggerPayload): Map<String, Any> = error("unused")
         override suspend fun registerDevice(body: RegisterDevicePayload): Map<String, Any> = error("unused")
+        override suspend fun unregisterDevice(body: UnregisterDevicePayload): Map<String, Any> = error("unused")
         override suspend fun getHistory(userId: String?, limit: Int): ApiEnvelope<List<Map<String, Any>>> =
             error("unused")
         override suspend fun keepAlive(): Map<String, Any> = error("unused")
@@ -59,6 +61,19 @@ class EntityVerifierTest {
         val api = FakeApi()
         EntityVerifier.verify("content_text", "Bạn trúng thưởng, chuyển phí gấp", api = api)
         assertEquals("Bạn trúng thưởng, chuyển phí gấp", api.lastEntity?.content_text)
+    }
+
+    @Test
+    fun protectionModeIsSentWithTextOnly() = runBlocking {
+        val api = FakeApi()
+        EntityVerifier.verify("content_text", "Bạn trúng thưởng", api = api)
+        assertEquals("STRICT", api.lastEntity?.protection_mode)
+        EntityVerifier.verify("content_text", "Bạn trúng thưởng", api = api, protection = ProtectionMode.RELAXED)
+        assertEquals("RELAXED", api.lastEntity?.protection_mode)
+        for (type in listOf("phone_number", "bank_account")) {
+            EntityVerifier.verify(type, "0977000111", api = api, protection = ProtectionMode.RELAXED)
+            assertNull(type, api.lastEntity?.protection_mode)
+        }
     }
 
     @Test

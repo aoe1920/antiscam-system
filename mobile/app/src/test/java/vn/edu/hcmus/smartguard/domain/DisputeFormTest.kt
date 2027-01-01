@@ -7,13 +7,18 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+import vn.edu.hcmus.smartguard.data.device.PickedImage
+
 class DisputeFormTest {
+    private val sampleDoc = PickedImage("image/jpeg", byteArrayOf(1, 2, 3))
     private val validShort = DisputeDraft(
         reportId = "rep_demo_001",
         name = "Nguyễn Văn A",
         phone = "0987 654 321",
         citizenId = "0790 9900 1234",
-        reason = "Đây là tiền cọc hợp pháp đã hoàn lại"
+        reason = "Đây là tiền cọc hợp pháp đã hoàn lại",
+        frontImage = sampleDoc,
+        backImage = sampleDoc
     )
 
     @Test

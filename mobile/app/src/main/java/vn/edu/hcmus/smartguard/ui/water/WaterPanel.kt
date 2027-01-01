@@ -55,7 +55,7 @@ fun WaterPanel(
         Column(
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .padding(start = edge, end = edge, top = PanelTop, bottom = 96.dp)
+                .padding(start = edge, end = edge, top = PanelTop, bottom = 104.dp)
                 .then(if (width == null) Modifier.fillMaxWidth() else Modifier.width(width))
                 .graphicsLayer {
                     alpha = shown.value
@@ -65,7 +65,7 @@ fun WaterPanel(
                 .pointerInput(Unit) { detectTapGestures { } }
                 .semantics { paneTitle = label }
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 19.dp, vertical = 17.dp),
+                .padding(start = 19.dp, end = 19.dp, top = 17.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(gap)
         ) { DeepWater { content() } }
     }

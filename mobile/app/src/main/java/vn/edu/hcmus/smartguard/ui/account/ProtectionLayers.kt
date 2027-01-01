@@ -48,6 +48,16 @@ fun ProtectionLayers(permissions: PermissionState, actions: PermissionActions) {
                 onClick = actions.callScreening
             )
             HorizontalDivider(color = Water.Hairline)
+            if (permissions.callScreeningSupported) {
+                LayerRow(
+                    icon = WaterIcons.PhoneOff,
+                    title = "Nút ngắt cuộc gọi",
+                    detail = "Bấm một lần trên thẻ cảnh báo là ngắt. Cần quyền gọi điện và danh bạ. App không bao giờ tự ngắt.",
+                    on = permissions.hangUp,
+                    onClick = actions.hangUp
+                )
+                HorizontalDivider(color = Water.Hairline)
+            }
             LayerRow(
                 icon = WaterIcons.Message,
                 title = "Đọc tin nhắn",
@@ -79,12 +89,51 @@ fun ProtectionLayers(permissions: PermissionState, actions: PermissionActions) {
                 on = permissions.locationAndContacts,
                 onClick = actions.locationAndContacts
             )
+            HorizontalDivider(color = Water.Hairline)
+            GuideRow(
+                icon = WaterIcons.ShieldCheck,
+                title = "Tự khởi chạy (chạy nền)",
+                detail = "Bật \"Tự khởi chạy\" trên Xiaomi/HyperOS để hệ thống không tự tắt cảnh báo tin nhắn, cuộc gọi.",
+                onClick = actions.autostart
+            )
+            HorizontalDivider(color = Water.Hairline)
+            GuideRow(
+                icon = WaterIcons.Warning,
+                title = "Không hạn chế pin",
+                detail = "Chọn \"Không hạn chế\" để ứng dụng không bị đóng băng khi tắt màn hình.",
+                onClick = actions.battery
+            )
         }
         Text(
             "App không gửi nội dung tin nhắn đi. Khi phát hiện nguy hiểm, app tự báo cho người thân của bạn.",
             style = MaterialTheme.typography.labelSmall,
             color = Water.Ink2
         )
+    }
+}
+
+@Composable
+private fun GuideRow(
+    icon: ImageVector,
+    title: String,
+    detail: String,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClickLabel = "Mở cài đặt", onClick = onClick)
+            .semantics(mergeDescendants = true) { }
+            .padding(vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(icon, contentDescription = null, tint = Water.Link, modifier = Modifier.size(20.dp))
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = MaterialTheme.typography.titleSmall, color = Water.Ink)
+            Text(detail, style = MaterialTheme.typography.labelSmall, color = Water.Ink2)
+        }
+        Text("Mở cài đặt", style = MaterialTheme.typography.labelSmall, color = Water.Link)
     }
 }
 

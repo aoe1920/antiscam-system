@@ -12,7 +12,9 @@ data class FamilyMember(
     val active: Boolean,
     val isOwner: Boolean,
     val isMe: Boolean,
-    val muted: Boolean
+    val muted: Boolean,
+    val canViewMyHistory: Boolean = false,
+    val sharesHistoryWithMe: Boolean = false
 ) {
     val title: String
         get() = name ?: PhoneFormat.format(phone)
@@ -168,7 +170,9 @@ private fun FamilyMemberDto.toMember(): FamilyMember? = phone.clean()?.let {
         active = status == "active",
         isOwner = is_owner == true,
         isMe = is_me == true,
-        muted = muted == true
+        muted = muted == true,
+        canViewMyHistory = can_view_my_history == true,
+        sharesHistoryWithMe = shares_history_with_me == true
     )
 }
 

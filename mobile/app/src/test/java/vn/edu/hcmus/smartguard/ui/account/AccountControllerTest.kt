@@ -57,6 +57,8 @@ class AccountControllerTest {
             registerCalls += body
             return onRegister(body)
         }
+
+        override suspend fun refresh(): ApiEnvelope<LoginDataDto> = error("unexpected refresh")
     }
 
     private fun validLoginEnvelope(

@@ -577,8 +577,13 @@ data class WaterTab(val label: String, val icon: ImageVector)
 @Composable
 fun WaterTabBar(tabs: List<WaterTab>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     CappedText {
+        val measurer = rememberTextMeasurer()
+        val density = LocalDensity.current
+        val natural = remember(tabs, density) {
+            tabs.map { with(density) { measurer.measure(it.label, TabLabelStyle, maxLines = 1).size.width.toDp() } + 20.dp }
+        }
         SlidingRow(
-            natural = tabs.map { 1.dp },
+            natural = natural,
             selected = selected,
             onSelect = onSelect,
             role = Role.Tab,
@@ -588,7 +593,11 @@ fun WaterTabBar(tabs: List<WaterTab>, selected: Int, onSelect: (Int) -> Unit, mo
             glider = bubbleSkin()
         ) { index, active ->
             val ink = if (active) Color.White else Water.OnDark2
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(
+                modifier = Modifier.padding(horizontal = 4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
                 Icon(tabs[index].icon, contentDescription = null, tint = ink, modifier = Modifier.size(18.dp))
                 Text(
                     tabs[index].label,

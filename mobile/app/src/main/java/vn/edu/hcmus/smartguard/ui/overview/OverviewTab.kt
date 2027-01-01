@@ -62,6 +62,7 @@ import vn.edu.hcmus.smartguard.domain.DayStats
 import vn.edu.hcmus.smartguard.domain.LookupMode
 import vn.edu.hcmus.smartguard.domain.ScamTips
 import vn.edu.hcmus.smartguard.ui.home.Capsule
+import vn.edu.hcmus.smartguard.ui.home.SosButton
 import vn.edu.hcmus.smartguard.ui.theme.CapsuleSubStyle
 import vn.edu.hcmus.smartguard.ui.theme.CapsuleTitleStyle
 import vn.edu.hcmus.smartguard.ui.theme.CircleDigitsStyle
@@ -97,13 +98,19 @@ fun OverviewTab(
     areaOn: Boolean,
     onArea: (Boolean) -> Unit,
     stage: Dp,
+    sosEnabled: Boolean,
+    onSos: () -> Unit,
     actions: OverviewActions
 ) {
+    val tight = tightRoom()
+    val gap = if (tight) 14.dp else 22.dp
     Column(modifier = Modifier.centredIn(stage)) {
         TipsCapsule(today?.total, dayKey, actions.openToday)
-        Spacer(Modifier.height(22.dp))
+        Spacer(Modifier.height(gap))
         StatCircles(today, areaOn, onArea, actions.openToday)
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(if (tight) 14.dp else 24.dp))
+        SosButton("Gửi SOS cho người thân", enabled = sosEnabled, onSos = onSos, minHeight = 56.dp)
+        Spacer(Modifier.height(14.dp))
         QuickDock(actions)
         if (areaOn) {
             Spacer(Modifier.height(14.dp))

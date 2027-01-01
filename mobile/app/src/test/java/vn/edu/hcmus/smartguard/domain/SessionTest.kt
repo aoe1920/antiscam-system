@@ -120,7 +120,8 @@ class SessionTest {
             Session(
                 token = "jwt-token",
                 user = SessionUser("u-1", "Nguyễn Văn A", "0912345678", "a@example.com", UserRole.GUARDIAN),
-                expiresAt = now + 86_400_000L
+                expiresAt = now + 86_400_000L,
+                issuedAt = now
             ),
             parsed
         )

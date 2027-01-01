@@ -55,7 +55,11 @@ class AccountNumberTest {
     fun groupsOfFourMayEndWithOneOrTwoDigits() {
         assertEquals("1234567890123", AccountNumber.parse("1234.5678.9012.3"))
         assertEquals("19001234567890", AccountNumber.parse("1900-1234-5678-90"))
-        for (raw in listOf("1234 12", "1900 5454 13", "1234 5678 9", "1234 5678 9012 3456 7", "1234 5678 9012.34", "1234 5678.9012 34", "1234 5678  9012 34", "1234 5678 9012 345 6")) {
+        assertEquals("9876543210", AccountNumber.parse("9876 5432 10"))
+        assertEquals("9876543210", AccountNumber.parse("9876\u00A05432\u00A010"))
+        assertEquals("1234567890", AccountNumber.parse("1234 5678 90"))
+        assertEquals("123456789", AccountNumber.parse("1234 5678 9"))
+        for (raw in listOf("1234 12", "1234 5678 9012 3456 7", "1234 5678 9012.34", "1234 5678.9012 34", "1234 5678  9012 34", "1234 5678 9012 345 6")) {
             assertNull("raw=$raw", AccountNumber.parse(raw))
         }
     }

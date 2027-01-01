@@ -55,4 +55,7 @@ interface AuthApi {
 
     @POST("auth/register")
     suspend fun register(@Body body: RegisterPayload): ApiEnvelope<RegisterDataDto>
+
+    @POST("auth/refresh")
+    suspend fun refresh(): ApiEnvelope<LoginDataDto>
 }

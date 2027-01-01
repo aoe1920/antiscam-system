@@ -155,10 +155,28 @@ private val WaterTypography = Typography(
     labelSmall = Small
 )
 
+private val LargeTitle = sans(19.0, weight = FontWeight.SemiBold)
+private val LargeBody = sans(18.0, 26.0)
+private val LargeSmall = sans(16.0, 23.0)
+
+private val LargeWaterTypography = Typography(
+    headlineSmall = LargeTitle,
+    titleLarge = LargeTitle,
+    titleMedium = LargeTitle,
+    titleSmall = LargeBody.copy(fontWeight = FontWeight.SemiBold),
+    bodyLarge = LargeBody,
+    bodyMedium = LargeBody,
+    bodySmall = LargeSmall,
+    labelLarge = LargeTitle,
+    labelMedium = LargeSmall.copy(fontWeight = FontWeight.SemiBold),
+    labelSmall = LargeSmall
+)
+
 @Composable
-fun SmartGuardTheme(dark: Boolean = false, content: @Composable () -> Unit) {
+fun SmartGuardTheme(dark: Boolean = false, largeText: Boolean = false, content: @Composable () -> Unit) {
     val palette = if (dark) NightPalette else DayPalette
-    MaterialTheme(colorScheme = if (dark) NightColors else DayColors, typography = WaterTypography) {
+    val typography = if (largeText) LargeWaterTypography else WaterTypography
+    MaterialTheme(colorScheme = if (dark) NightColors else DayColors, typography = typography) {
         CompositionLocalProvider(
             LocalWaterPalette provides palette,
             LocalContentColor provides palette.ink,

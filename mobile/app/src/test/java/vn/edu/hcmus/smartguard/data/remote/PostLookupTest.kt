@@ -18,6 +18,7 @@ import retrofit2.HttpException
 import retrofit2.Response
 import vn.edu.hcmus.smartguard.data.device.PickedImage
 import vn.edu.hcmus.smartguard.domain.LookupRequest
+import vn.edu.hcmus.smartguard.domain.ProtectionMode
 import vn.edu.hcmus.smartguard.domain.ReportTarget
 import vn.edu.hcmus.smartguard.domain.RiskTone
 import vn.edu.hcmus.smartguard.ui.lookup.thumbnailSampleSize
@@ -33,6 +34,7 @@ class PostLookupTest {
         override suspend fun verifyVietQr(body: VietQrPayload) = ApiEnvelope(true, qr(), null)
         override suspend fun triggerSos(body: SosTriggerPayload): Map<String, Any> = error("unused")
         override suspend fun registerDevice(body: RegisterDevicePayload): Map<String, Any> = error("unused")
+        override suspend fun unregisterDevice(body: UnregisterDevicePayload): Map<String, Any> = error("unused")
         override suspend fun getHistory(userId: String?, limit: Int): ApiEnvelope<List<Map<String, Any>>> = error("unused")
         override suspend fun keepAlive(): Map<String, Any> = error("unused")
     }
@@ -121,6 +123,16 @@ class PostLookupTest {
         assertEquals(80, outcome.detail.penalties[3].score)
         assertEquals(listOf("Bước 1: Đòi chuyển cọc giữ phòng"), outcome.detail.whatIf)
         assertEquals("Thuê bao di động Viettel", outcome.detail.phoneMeta?.kind)
+    }
+
+    @Test
+    fun lookupPostSendsTheChosenProtectionMode() = runBlocking {
+        val posts = FakePostApi(onPost = { _, _ -> ApiEnvelope(true, postDto(), null) })
+        val service = LookupService(FakeEntityApi(), posts)
+        service.lookupPost("tin tuyen dung", sampleImage, null)
+        assertEquals("STRICT", posts.lastPayload?.protection_mode)
+        service.lookupPost("tin tuyen dung", sampleImage, null, ProtectionMode.RELAXED)
+        assertEquals("RELAXED", posts.lastPayload?.protection_mode)
     }
 
     @Test

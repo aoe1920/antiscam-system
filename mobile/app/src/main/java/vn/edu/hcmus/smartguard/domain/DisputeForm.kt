@@ -5,6 +5,7 @@ import java.time.Instant
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.util.Locale
+import vn.edu.hcmus.smartguard.data.device.PickedImage
 import vn.edu.hcmus.smartguard.data.remote.DisputeSubmitPayload
 
 enum class DisputeField {
@@ -12,7 +13,10 @@ enum class DisputeField {
     NAME,
     PHONE,
     CITIZEN_ID,
-    REASON
+    REASON,
+    CITIZEN_ID_FRONT,
+    CITIZEN_ID_BACK,
+    BANK_CONFIRMATION
 }
 
 class DisputeDraft(
@@ -20,15 +24,21 @@ class DisputeDraft(
     val name: String = "",
     val phone: String = "",
     val citizenId: String = "",
-    val reason: String = ""
+    val reason: String = "",
+    val frontImage: PickedImage? = null,
+    val backImage: PickedImage? = null,
+    val bankImage: PickedImage? = null
 ) {
     fun copy(
         reportId: String = this.reportId,
         name: String = this.name,
         phone: String = this.phone,
         citizenId: String = this.citizenId,
-        reason: String = this.reason
-    ): DisputeDraft = DisputeDraft(reportId, name, phone, citizenId, reason)
+        reason: String = this.reason,
+        frontImage: PickedImage? = this.frontImage,
+        backImage: PickedImage? = this.backImage,
+        bankImage: PickedImage? = this.bankImage
+    ): DisputeDraft = DisputeDraft(reportId, name, phone, citizenId, reason, frontImage, backImage, bankImage)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -37,7 +47,10 @@ class DisputeDraft(
             name == other.name &&
             phone == other.phone &&
             citizenId == other.citizenId &&
-            reason == other.reason
+            reason == other.reason &&
+            frontImage == other.frontImage &&
+            backImage == other.backImage &&
+            bankImage == other.bankImage
     }
 
     override fun hashCode(): Int {
@@ -46,6 +59,9 @@ class DisputeDraft(
         result = 31 * result + phone.hashCode()
         result = 31 * result + citizenId.hashCode()
         result = 31 * result + reason.hashCode()
+        result = 31 * result + (frontImage?.hashCode() ?: 0)
+        result = 31 * result + (backImage?.hashCode() ?: 0)
+        result = 31 * result + (bankImage?.hashCode() ?: 0)
         return result
     }
 
@@ -54,6 +70,7 @@ class DisputeDraft(
 
 object DisputeForm {
     const val REASON_MIN = 10
+    private val ALLOWED_MIMES = setOf("image/jpeg", "image/png", "image/webp")
 
     private val SHORT_REPORT_ID = Regex("^rep_[a-z0-9_]{3,}$", RegexOption.IGNORE_CASE)
     private val UUID_REPORT_ID = Regex(
@@ -96,7 +113,24 @@ object DisputeForm {
         if (draft.reason.trim().length < REASON_MIN) {
             errors[DisputeField.REASON] = "Giải trình ít nhất $REASON_MIN ký tự."
         }
+        checkDocument(draft.frontImage, requiredMessage = "Cần ảnh CCCD mặt trước.")?.let {
+            errors[DisputeField.CITIZEN_ID_FRONT] = it
+        }
+        checkDocument(draft.backImage, requiredMessage = "Cần ảnh CCCD mặt sau.")?.let {
+            errors[DisputeField.CITIZEN_ID_BACK] = it
+        }
+        draft.bankImage?.let { bank ->
+            checkDocument(bank, requiredMessage = null)?.let { errors[DisputeField.BANK_CONFIRMATION] = it }
+        }
         return errors
+    }
+
+    private fun checkDocument(image: PickedImage?, requiredMessage: String?): String? {
+        if (image == null) return requiredMessage
+        if (image.mime.lowercase(Locale.ROOT) !in ALLOWED_MIMES) return "Ảnh phải là JPG, PNG hoặc WebP."
+        if (image.bytes.isEmpty()) return "Tệp ảnh trống."
+        if (image.bytes.size > PickedImage.MAX_BYTES) return "Ảnh lớn hơn 5 MB. Hãy chụp lại hoặc nén ảnh."
+        return null
     }
 
     fun toPayload(draft: DisputeDraft): DisputeSubmitPayload = DisputeSubmitPayload(

@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
@@ -57,13 +56,16 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import vn.edu.hcmus.smartguard.domain.LatLng
+import vn.edu.hcmus.smartguard.domain.VietnamPlaces
 import vn.edu.hcmus.smartguard.data.device.PickedImage
 import vn.edu.hcmus.smartguard.domain.IncidentType
 import vn.edu.hcmus.smartguard.domain.ReportDraft
 import vn.edu.hcmus.smartguard.domain.ReportField
 import vn.edu.hcmus.smartguard.domain.ReportForm
 import vn.edu.hcmus.smartguard.domain.ReportTargetType
-import vn.edu.hcmus.smartguard.ui.theme.TinyStyle
 import vn.edu.hcmus.smartguard.ui.theme.Water
 import vn.edu.hcmus.smartguard.ui.water.CardHeading
 import vn.edu.hcmus.smartguard.ui.water.FrostCard
@@ -71,6 +73,7 @@ import vn.edu.hcmus.smartguard.ui.water.WaterButton
 import vn.edu.hcmus.smartguard.ui.water.WaterButtonKind
 import vn.edu.hcmus.smartguard.ui.water.WaterFormField
 import vn.edu.hcmus.smartguard.ui.water.WaterIcons
+import vn.edu.hcmus.smartguard.ui.water.WaterOptionRow
 import vn.edu.hcmus.smartguard.ui.water.WaterPickButton
 import vn.edu.hcmus.smartguard.ui.water.WaterSegmented
 import vn.edu.hcmus.smartguard.ui.water.primaryFill
@@ -111,9 +114,11 @@ fun ReportWizard(controller: ReportController) {
                 draft = draft,
                 incidentError = errors[ReportField.INCIDENT],
                 descriptionError = errors[ReportField.DESCRIPTION],
+                locationLabel = controller.reportLocationLabel,
                 enabled = !busy,
                 onSelectIncident = controller::selectIncident,
-                onChangeDescription = controller::setDescription
+                onChangeDescription = controller::setDescription,
+                onSelectLocation = controller::setReportLocation
             )
             else -> EvidenceStep(
                 draft = draft,
@@ -243,14 +248,17 @@ private fun TargetStep(
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun IncidentStep(
     draft: ReportDraft,
     incidentError: String?,
     descriptionError: String?,
+    locationLabel: String?,
     enabled: Boolean,
     onSelectIncident: (IncidentType) -> Unit,
-    onChangeDescription: (String) -> Unit
+    onChangeDescription: (String) -> Unit,
+    onSelectLocation: (LatLng?, String?) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -261,8 +269,9 @@ private fun IncidentStep(
         Text("Loại lừa đảo", style = MaterialTheme.typography.labelMedium, color = Water.Ink)
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             IncidentType.entries.forEach { incident ->
-                IncidentOptionRow(
-                    incident = incident,
+                WaterOptionRow(
+                    label = incident.label,
+                    detail = incident.hint,
                     selected = draft.incident == incident,
                     enabled = enabled,
                     onSelect = { onSelectIncident(incident) }
@@ -301,54 +310,32 @@ private fun IncidentStep(
             color = Water.Ink2
         )
     }
-}
 
-@Composable
-private fun IncidentOptionRow(
-    incident: IncidentType,
-    selected: Boolean,
-    enabled: Boolean,
-    onSelect: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(OptionShape)
-            .background(if (selected) Water.Now.rowOn else Water.Now.row)
-            .border(
-                width = if (selected) 1.5.dp else 1.dp,
-                color = if (selected) Water.Now.rowOnEdge else Water.Now.rowEdge,
-                shape = OptionShape
-            )
-            .selectable(
-                selected = selected,
-                enabled = enabled,
-                role = Role.RadioButton,
-                onClick = onSelect
-            )
-            .padding(horizontal = 15.dp, vertical = 13.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        RadioMark(selected)
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(incident.label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Water.Ink)
-            Text(incident.hint, style = TinyStyle, color = Water.Ink2)
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Nơi xảy ra (không bắt buộc)", style = MaterialTheme.typography.labelMedium, color = Water.Ink)
+        Text(
+            locationLabel?.let { "Đã chọn: $it" } ?: "Chưa chọn. Ứng dụng không tự lấy GPS khi bạn chưa bấm chọn.",
+            style = MaterialTheme.typography.labelSmall,
+            color = Water.Ink2
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            VietnamPlaces.COMMON.forEach { place ->
+                val selected = locationLabel == place.label
+                WaterPickButton(
+                    if (selected) "✓ ${place.label}" else place.label,
+                    onClick = {
+                        if (selected) onSelectLocation(null, null) else onSelectLocation(place.coords, place.label)
+                    },
+                    enabled = enabled
+                )
+            }
+            if (locationLabel != null) {
+                WaterPickButton("Bỏ vị trí", onClick = { onSelectLocation(null, null) }, enabled = enabled)
+            }
         }
-    }
-}
-
-@Composable
-private fun RadioMark(selected: Boolean) {
-    val edge = if (selected) Water.Link else Water.Ink2
-    Box(
-        modifier = Modifier
-            .padding(top = 4.dp)
-            .size(13.dp)
-            .background(if (Water.Dark) Color.Transparent else Color.White, CircleShape)
-            .border(1.dp, edge, CircleShape),
-        contentAlignment = Alignment.Center
-    ) {
-        if (selected) Box(Modifier.size(7.dp).background(edge, CircleShape))
     }
 }
 

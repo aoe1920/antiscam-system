@@ -78,6 +78,10 @@ class FamilyControllerTest {
         }
 
         override suspend fun invite(body: FamilyMemberPayload) = record("invite" to body)
+        override suspend fun myCode(body: vn.edu.hcmus.smartguard.data.remote.FamilyPhonePayload) = error("unused")
+        override suspend fun inviteByCode(body: vn.edu.hcmus.smartguard.data.remote.FamilyInviteByCodePayload) = record("inviteByCode" to body)
+        override suspend fun setHistoryAccess(body: vn.edu.hcmus.smartguard.data.remote.FamilyHistoryAccessPayload) = record("historyAccess" to body)
+        override suspend fun sharedHistory(phone: String, memberPhone: String, limit: Int) = error("unused")
         override suspend fun respond(body: FamilyRespondPayload) = record(body)
         override suspend fun leave(body: FamilyLeavePayload) = record(body)
         override suspend fun remove(body: FamilyMemberPayload) = record("remove" to body)

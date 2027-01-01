@@ -13,12 +13,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import vn.edu.hcmus.smartguard.data.device.DeviceRegistrar
 import vn.edu.hcmus.smartguard.data.device.LocationHelper
+import vn.edu.hcmus.smartguard.data.device.OnDeviceImageReader
 import vn.edu.hcmus.smartguard.data.device.PickedImage
 import vn.edu.hcmus.smartguard.data.local.DayStatsStore
+import vn.edu.hcmus.smartguard.data.local.ProtectionStore
 import vn.edu.hcmus.smartguard.data.local.SessionStore
 import vn.edu.hcmus.smartguard.data.local.UserPrefs
 import vn.edu.hcmus.smartguard.data.remote.LookupOutcome
 import vn.edu.hcmus.smartguard.data.remote.LookupService
+import vn.edu.hcmus.smartguard.data.remote.PostApi
 import vn.edu.hcmus.smartguard.data.remote.SmartGuardNetwork
 import vn.edu.hcmus.smartguard.domain.AccountPhone
 import vn.edu.hcmus.smartguard.domain.DayStats
@@ -26,9 +29,14 @@ import vn.edu.hcmus.smartguard.domain.LookupInput
 import vn.edu.hcmus.smartguard.domain.LookupMode
 import vn.edu.hcmus.smartguard.domain.LookupRequest
 import vn.edu.hcmus.smartguard.domain.PhoneValidator
+import vn.edu.hcmus.smartguard.domain.ProtectionMode
+import vn.edu.hcmus.smartguard.domain.QrClassifier
+import vn.edu.hcmus.smartguard.domain.QrKind
+import vn.edu.hcmus.smartguard.domain.RiskDisplay
 import vn.edu.hcmus.smartguard.domain.SosSender
 import vn.edu.hcmus.smartguard.domain.SosStatus
 import vn.edu.hcmus.smartguard.util.runSuspendCatching
+import kotlin.math.roundToInt
 
 private val sosSender by lazy {
     SosSender(CoroutineScope(SupervisorJob() + Dispatchers.Main)) { payload ->
@@ -58,6 +66,7 @@ class HomeController(private val context: Context, private val scope: CoroutineS
     var postImage by mutableStateOf<PickedImage?>(null)
         private set
 
+    val protection: StateFlow<ProtectionMode> = ProtectionStore.mode
     val query: String get() = drafts[mode].orEmpty()
     private val sosEntity: String get() = result?.entity ?: query.trim()
     val sos: StateFlow<SosStatus> = sosSender.status
@@ -82,6 +91,12 @@ class HomeController(private val context: Context, private val scope: CoroutineS
         result = null
     }
 
+    fun chooseProtection(next: ProtectionMode) {
+        if (next == protection.value) return
+        ProtectionStore.choose(next)
+        if (mode == LookupMode.TEXT) result = null
+    }
+
     fun attachImage(image: PickedImage) {
         postImage = image
         inputError = null
@@ -104,21 +119,129 @@ class HomeController(private val context: Context, private val scope: CoroutineS
 
     fun clearSosResult() = sosSender.clearResult()
 
-    fun sendSos() = sosSender.send(UserPrefs.getUserPhone(context), sosEntity, LocationHelper.lastKnown(context))
+    fun sendSos(aboutLookup: Boolean) =
+        sosSender.send(UserPrefs.getUserPhone(context), if (aboutLookup) sosEntity else "", LocationHelper.lastKnown(context))
 
     fun lookup() {
+        val me = UserPrefs.getUserPhone(context)
+        val level = protection.value
+        val image = postImage.takeIf { mode == LookupMode.TEXT }
+
+        if (mode == LookupMode.TEXT && query.isBlank() && image != null) {
+            showResult { lookupImageOnly(image, me, level) }
+            return
+        }
+
+        if (mode == LookupMode.QR) {
+            val rawQr = query.trim()
+            if (rawQr.isEmpty()) {
+                result = null
+                inputError = "Hãy quét mã hoặc dán chuỗi trong mã QR."
+                return
+            }
+            showResult { lookupClassifiedQr(rawQr, me, level) }
+            return
+        }
+
         when (val request = LookupInput.resolve(mode, query)) {
             is LookupRequest.Invalid -> {
                 result = null
                 inputError = request.message
             }
             is LookupRequest.Entity -> {
-                val me = UserPrefs.getUserPhone(context)
-                val image = postImage.takeIf { mode == LookupMode.TEXT }
-                showResult { if (image == null) lookups.lookup(request, me) else lookups.lookupPost(query, image, me) }
+                showResult {
+                    if (image == null) lookups.lookup(request, me, level) else lookups.lookupPost(query, image, me, level)
+                }
             }
-            is LookupRequest.VietQr -> showResult { lookups.lookup(request, UserPrefs.getUserPhone(context)) }
+            is LookupRequest.VietQr -> showResult { lookups.lookup(request, me) }
         }
+    }
+
+    private suspend fun lookupClassifiedQr(rawQr: String, userId: String?, protection: ProtectionMode): LookupOutcome {
+        val classified = QrClassifier.classify(rawQr)
+        return when (classified.kind) {
+            QrKind.VIETQR -> lookups.lookup(LookupRequest.VietQr(classified.rawPayload), userId)
+            QrKind.UNSUPPORTED -> LookupOutcome(
+                subject = "Mã QR không phải giao dịch/link",
+                risk = RiskDisplay.UNVERIFIED,
+                reason = classified.explanation ?: "Không thể kiểm tra loại mã QR này.",
+                entity = "qr_unsupported",
+                dangerous = false
+            )
+            QrKind.GROUP_INVITE -> {
+                val url = classified.normalizedUrl ?: classified.rawPayload
+                val base = lookups.lookup(LookupRequest.Entity("domain", url), userId, protection)
+                val warn = classified.groupWarning.orEmpty()
+                base.copy(
+                    reason = if (base.reason.isBlank()) warn else "$warn\n${base.reason}",
+                    notice = warn
+                )
+            }
+            QrKind.LINK -> {
+                val url = classified.normalizedUrl ?: classified.rawPayload
+                lookups.lookup(LookupRequest.Entity("domain", url), userId, protection)
+            }
+            QrKind.TEXT -> lookups.lookup(LookupRequest.Entity("content_text", classified.rawPayload), userId, protection)
+        }
+    }
+
+    private suspend fun lookupImageOnly(image: PickedImage, userId: String?, protection: ProtectionMode): LookupOutcome {
+        val local = OnDeviceImageReader.read(image)
+        val phashMatch = runSuspendCatching {
+            PostApi.default.verifyImagePhash(image.part("image")).data
+        }.getOrNull()
+        val duplicate = phashMatch?.is_duplicate_scam_image == true
+        val simPercent = phashMatch?.min_hamming_distance?.let { dist ->
+            ((1.0 - dist.coerceIn(0, 64) / 64.0) * 100.0).roundToInt()
+        }
+        val dupNote = if (duplicate) {
+            "Ảnh trùng kho lừa đảo${simPercent?.let { " (độ giống $it%)" }.orEmpty()}."
+        } else {
+            null
+        }
+
+        if (!local.qrPayload.isNullOrBlank()) {
+            val qrOutcome = lookupClassifiedQr(local.qrPayload, userId, protection)
+            return applyDuplicateIfAny(qrOutcome, duplicate, dupNote)
+        }
+
+        if (local.text.isNotBlank()) {
+            // Put extracted text in the box so users can correct misread characters and re-check.
+            drafts[LookupMode.TEXT] = local.text
+            val postOutcome = lookups.lookupPost(local.text, image, userId, protection)
+            val editHint = "Đã đọc chữ từ ảnh ngay trên máy. Sửa nếu chưa đúng rồi bấm Kiểm tra lại."
+            return applyDuplicateIfAny(postOutcome.copy(notice = listOfNotNull(dupNote, editHint).joinToString(" ")), duplicate, dupNote)
+        }
+
+        if (duplicate) {
+            return LookupOutcome(
+                subject = "Ảnh đã gửi",
+                risk = RiskDisplay.of("CRITICAL", 10.0, false),
+                reason = dupNote ?: "Ảnh trùng khớp tang vật lừa đảo đã xác nhận.",
+                dangerous = true,
+                entity = phashMatch?.calculated_phash ?: "duplicate_image",
+                notice = dupNote
+            )
+        }
+
+        return LookupOutcome(
+            subject = "Ảnh đã gửi",
+            risk = RiskDisplay.UNVERIFIED,
+            reason = "Chưa đọc được chữ hoặc mã QR trong ảnh này. Hãy chọn ảnh rõ nét hơn hoặc gõ nội dung cần kiểm tra.",
+            dangerous = false,
+            entity = "unreadable_image"
+        )
+    }
+
+    private fun applyDuplicateIfAny(outcome: LookupOutcome, duplicate: Boolean, dupNote: String?): LookupOutcome {
+        if (!duplicate || dupNote == null) return outcome
+        val forcedRisk = if (outcome.dangerous) outcome.risk else RiskDisplay.of("CRITICAL", 15.0, false)
+        return outcome.copy(
+            risk = forcedRisk,
+            dangerous = true,
+            reason = "$dupNote ${outcome.reason}".trim(),
+            notice = listOfNotNull(dupNote, outcome.notice).distinct().joinToString(" ")
+        )
     }
 
     fun onQrScanned(rawQr: String) {

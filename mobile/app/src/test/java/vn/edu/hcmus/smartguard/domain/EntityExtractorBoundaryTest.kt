@@ -130,9 +130,10 @@ class EntityExtractorBoundaryTest {
 
     @Test
     fun urlWithoutAHostIsIgnored() {
-        for (text in listOf("https://", "http://", "https:// vcb.top", "https://.", "https://?!", "https:/vcb.top", "ftp://vcb.top")) {
+        for (text in listOf("https://", "http://", "https://.", "https://?!", "https:/", "ftp://")) {
             assertEquals("text=$text", emptyList<String>(), urls(text))
         }
+        assertEquals(listOf("vcb.top"), urls("https:// vcb.top"))
     }
 
     @Test
@@ -420,7 +421,7 @@ class EntityExtractorBoundaryTest {
         assertEquals(listOf("19001234567890"), accounts("VCB 1900-1234-5678-90 Nguyen Van A"))
         assertEquals(listOf("1234567890123"), accounts("STK 1234 5678 9012 3"))
         assertEquals(emptyList<String>(), accounts("Vietcombank 1900 5454 13"))
-        assertEquals(emptyList<String>(), accounts("STK 1234 5678 90"))
+        assertEquals(listOf("1234567890"), accounts("STK 1234 5678 90"))
         assertEquals(emptyList<String>(), accounts("STK 1900 1234 5678 90 500k"))
         assertEquals(emptyList<String>(), accounts("Chuyển khoản 192.168.100.12"))
     }

@@ -12,15 +12,21 @@ import vn.edu.hcmus.smartguard.data.local.AlertSeen
 import vn.edu.hcmus.smartguard.data.remote.ApiEnvelope
 import vn.edu.hcmus.smartguard.data.remote.ApiError
 import vn.edu.hcmus.smartguard.data.remote.FamilyApi
+import vn.edu.hcmus.smartguard.data.remote.FamilyCodeDto
+import vn.edu.hcmus.smartguard.data.remote.FamilyHistoryAccessPayload
+import vn.edu.hcmus.smartguard.data.remote.FamilyInviteByCodePayload
 import vn.edu.hcmus.smartguard.data.remote.FamilyLeavePayload
 import vn.edu.hcmus.smartguard.data.remote.FamilyMemberPayload
 import vn.edu.hcmus.smartguard.data.remote.FamilyMutePayload
+import vn.edu.hcmus.smartguard.data.remote.FamilyPhonePayload
 import vn.edu.hcmus.smartguard.data.remote.FamilyRespondPayload
+import vn.edu.hcmus.smartguard.data.remote.FamilySharedHistoryItemDto
 import vn.edu.hcmus.smartguard.data.remote.OldLinkApi
 import vn.edu.hcmus.smartguard.data.remote.OldLinksDto
 import vn.edu.hcmus.smartguard.data.remote.SmartGuardNetwork
 import vn.edu.hcmus.smartguard.domain.FamilyAlert
 import vn.edu.hcmus.smartguard.domain.FamilyInvite
+import vn.edu.hcmus.smartguard.domain.FamilyInviteErrors
 import vn.edu.hcmus.smartguard.domain.FamilyMember
 import vn.edu.hcmus.smartguard.domain.FamilyRules
 import vn.edu.hcmus.smartguard.domain.FamilyView
@@ -72,6 +78,20 @@ class FamilyController(
     var asking by mutableStateOf<String?>(null)
         private set
     var busy by mutableStateOf(false)
+        private set
+    var myCode by mutableStateOf<FamilyCodeDto?>(null)
+        private set
+    var myCodeError by mutableStateOf<String?>(null)
+        private set
+    var myCodeBusy by mutableStateOf(false)
+        private set
+    var historyOwner by mutableStateOf<FamilyMember?>(null)
+        private set
+    var sharedHistory by mutableStateOf<List<FamilySharedHistoryItemDto>>(emptyList())
+        private set
+    var sharedHistoryError by mutableStateOf<String?>(null)
+        private set
+    var sharedHistoryBusy by mutableStateOf(false)
         private set
 
     private var oldLinks by mutableStateOf<OldLinksDto?>(null)
@@ -201,6 +221,95 @@ class FamilyController(
         failed = "Chưa thực hiện được.",
         after = { asking = null }
     ) { me -> api.remove(FamilyMemberPayload(me, member.phone)) }
+
+    fun generateMyCode() {
+        val me = phone ?: return
+        if (myCodeBusy) return
+        myCodeBusy = true
+        myCodeError = null
+        scope.launch {
+            try {
+                runSuspendCatching { api.myCode(FamilyPhonePayload(me)).requireSuccess() }
+                    .onSuccess { if (me == phone) myCode = it.data }
+                    .onFailure {
+                        if (me == phone) {
+                            myCodeError = FamilyInviteErrors.messageFor(it, "Chưa tạo được mã QR. Thử lại sau.")
+                        }
+                    }
+            } finally {
+                if (me == phone) myCodeBusy = false
+            }
+        }
+    }
+
+    fun clearMyCode() {
+        myCode = null
+        myCodeError = null
+    }
+
+    fun inviteByCode(rawCode: String) {
+        val me = phone ?: return
+        val code = rawCode.trim()
+        if (code.isEmpty()) {
+            notice = FamilyNotice("Mã này không phải mã mời gia đình SmartGuard.", error = true)
+            return
+        }
+        if (busy) return
+        notice = null
+        run(me) {
+            runSuspendCatching { api.inviteByCode(FamilyInviteByCodePayload(me, code)).requireSuccess() }
+                .onSuccess {
+                    if (me != phone) return@onSuccess
+                    notice = FamilyNotice("Đã gửi lời mời từ mã QR. Chờ người thân bấm đồng ý.")
+                    fetchView(me)
+                }
+                .onFailure {
+                    if (me == phone) {
+                        notice = FamilyNotice(FamilyInviteErrors.messageFor(it), error = true)
+                    }
+                }
+        }
+    }
+
+    fun setHistoryAccess(member: FamilyMember, allowed: Boolean) = act(
+        done = if (allowed) {
+            "Đã cho phép ${member.title} xem cảnh báo nguy hiểm của bạn."
+        } else {
+            "Đã tắt quyền xem lịch sử của ${member.title}."
+        },
+        failed = "Chưa đổi được quyền xem lịch sử."
+    ) { me -> api.setHistoryAccess(FamilyHistoryAccessPayload(me, member.phone, allowed)) }
+
+    fun openSharedHistory(member: FamilyMember) {
+        val me = phone ?: return
+        historyOwner = member
+        sharedHistory = emptyList()
+        sharedHistoryError = null
+        sharedHistoryBusy = true
+        scope.launch {
+            try {
+                runSuspendCatching { api.sharedHistory(me, member.phone).requireSuccess() }
+                    .onSuccess {
+                        if (me == phone && historyOwner?.phone == member.phone) {
+                            sharedHistory = it.data?.items.orEmpty().filterNotNull()
+                        }
+                    }
+                    .onFailure {
+                        if (me == phone && historyOwner?.phone == member.phone) {
+                            sharedHistoryError = FamilyInviteErrors.messageFor(it, "Chưa tải được lịch sử cảnh báo.")
+                        }
+                    }
+            } finally {
+                if (me == phone && historyOwner?.phone == member.phone) sharedHistoryBusy = false
+            }
+        }
+    }
+
+    fun closeSharedHistory() {
+        historyOwner = null
+        sharedHistory = emptyList()
+        sharedHistoryError = null
+    }
 
     private fun act(done: String, failed: String, after: () -> Unit = {}, job: suspend (String) -> ApiEnvelope<*>) {
         val me = phone ?: return

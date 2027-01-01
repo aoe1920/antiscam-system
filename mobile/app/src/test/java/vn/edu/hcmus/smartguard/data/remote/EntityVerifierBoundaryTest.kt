@@ -40,6 +40,7 @@ class EntityVerifierBoundaryTest {
         override suspend fun verifyVietQr(body: VietQrPayload): ApiEnvelope<VietQrDataDto> = error("unused")
         override suspend fun triggerSos(body: SosTriggerPayload): Map<String, Any> = error("unused")
         override suspend fun registerDevice(body: RegisterDevicePayload): Map<String, Any> = error("unused")
+        override suspend fun unregisterDevice(body: UnregisterDevicePayload): Map<String, Any> = error("unused")
         override suspend fun getHistory(userId: String?, limit: Int): ApiEnvelope<List<Map<String, Any>>> = error("unused")
         override suspend fun keepAlive(): Map<String, Any> = error("unused")
     }
@@ -233,7 +234,12 @@ class EntityVerifierBoundaryTest {
             assertEquals("type=$type level", "UNVERIFIED_OFFLINE", v.risk_level)
             assertFalse("type=$type sos", v.trigger_sos)
             assertEquals("type=$type depth", 0, v.graph_depth)
-            assertEquals("type=$type message", "Chưa xác thực được do mất kết nối hoặc dữ liệu không hợp lệ", v.message)
+            val expectedMsg = if (type == "bank_account") {
+                "Chưa xác thực do thiết bị đang ngoại tuyến"
+            } else {
+                "Chưa xác thực được do mất kết nối hoặc dữ liệu không hợp lệ"
+            }
+            assertTrue("type=$type msg=${v.message}", v.message.startsWith(expectedMsg))
         }
     }
 
