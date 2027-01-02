@@ -13,8 +13,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install minimal sync dependencies
-        run: pip install psycopg[binary] neo4j pydantic pydantic-settings
+          cache: "pip"
+      - name: Install sync dependencies
+        run: pip install -r backend/requirements.txt
       - name: Run automated threat feed sync
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
